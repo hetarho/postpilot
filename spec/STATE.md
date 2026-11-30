@@ -19,6 +19,7 @@
 | unmeasured-search-exposure | open@261111 |
 | job-content-retention | open@261111 |
 | voice-fidelity | open@261116 |
+| thumbnail-marketplace | open@261130 |
 
 ## ssot
 | id | rev | tasked | pending | [?] |
