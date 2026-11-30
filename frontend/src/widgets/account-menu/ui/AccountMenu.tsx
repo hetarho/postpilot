@@ -10,6 +10,7 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react'
+import { earnedCredits, netCredits, useMarketAccount } from '@/entities/market'
 import { useMyPlan, planLabel, hasServerExportAccess, type MyPlan } from '@/entities/plan'
 import { formatDateTime } from '@/shared/lib'
 import { useLogout, useSession } from '@/entities/session'
@@ -232,6 +233,10 @@ function CreditSummary({
   isError: boolean
 }) {
   const { t } = useTranslation('plans')
+  const { t: tMarket } = useTranslation('market')
+  // What the shelf moved: credits from sales are a lot of their own, spent like the rest.
+  const { user } = useSession()
+  const { ledger } = useMarketAccount(user?.id ?? '')
 
   if (isPending)
     return (
@@ -254,6 +259,8 @@ function CreditSummary({
       <Meter label={t('balance.heading')} value={0} max={0} valueText={t('balance.unlimited')} />
     )
 
+  const credits = netCredits(balance.credits, ledger)
+  const sales = earnedCredits(ledger)
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {/* The meter fills against everything the account was GRANTED, not against the monthly
@@ -261,12 +268,9 @@ function CreditSummary({
           that read 100/50 would be nonsense. */}
       <Meter
         label={t('balance.heading')}
-        value={balance.credits}
-        max={Math.max(
-          balance.credits,
-          balance.lots.reduce((total, lot) => total + lot.granted, 0),
-        )}
-        valueText={t('balance.credits', { count: balance.credits })}
+        value={credits}
+        max={Math.max(credits, balance.lots.reduce((total, lot) => total + lot.granted, 0) + sales)}
+        valueText={t('balance.credits', { count: credits })}
         note={undefined}
       />
       {myPlan.plan === 'free' && <Typography variant="meta">{t('balance.freeAccess')}</Typography>}
@@ -338,6 +342,16 @@ function CreditSummary({
             </Typography>
           </li>
         ))}
+        {sales > 0 && (
+          <li className="flex items-baseline justify-between gap-2">
+            <Typography variant="meta">
+              {tMarket('ledger.sales')}
+              {' · '}
+              {tMarket('ledger.noExpiry')}
+            </Typography>
+            <Typography variant="meta">{t('balance.credits', { count: sales })}</Typography>
+          </li>
+        )}
       </ul>
     </div>
   )

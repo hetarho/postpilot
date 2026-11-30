@@ -13,6 +13,7 @@ export const i18n = {
         guideline: '지침',
         ai: '글 쓰는 AI',
         memory: '기억',
+        thumbnail: '썸네일',
       },
       facts: {
         loading: '확인 중',
@@ -29,6 +30,7 @@ export const i18n = {
         defaultsOnly: '기본 지침만',
         noTemplate: '템플릿 없이',
         unavailable: '다시 골라 주세요',
+        styles: '스타일 {{count}}개',
       },
       state: {
         loading: '확인 중',
@@ -43,6 +45,7 @@ export const i18n = {
         guideline: '지침 화면으로 가기',
         ai: '글 쓰는 AI 화면으로 가기',
         memory: '기억 화면으로 가기',
+        thumbnail: '썸네일 화면으로 가기',
       },
       mode: {
         names: { post: '글쓰기', video: '영상 만들기' },
@@ -95,6 +98,7 @@ export const i18n = {
         guideline: 'Guidelines',
         ai: 'Writing AI',
         memory: 'Memories',
+        thumbnail: 'Thumbnails',
       },
       facts: {
         loading: 'Checking',
@@ -111,6 +115,7 @@ export const i18n = {
         defaultsOnly: 'Defaults only',
         noTemplate: 'No template',
         unavailable: 'Choose again',
+        styles: '{{count}} styles',
       },
       state: {
         loading: 'checking',
@@ -125,6 +130,7 @@ export const i18n = {
         guideline: 'Open guidelines',
         ai: 'Open writing AI',
         memory: 'Open memories',
+        thumbnail: 'Open thumbnails',
       },
       mode: {
         names: { post: 'Write', video: 'Make a video' },

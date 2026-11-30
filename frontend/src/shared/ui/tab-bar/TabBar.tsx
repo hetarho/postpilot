@@ -1,13 +1,20 @@
 import type { ComponentType } from 'react'
 import { clsx } from 'clsx'
+import { useMediaQuery } from '../media-query/useMediaQuery'
 import { useNavigationContext, type NavigationLinkProps } from '../navigation/context'
 
 export interface TabBarItem {
   href: string
   label: string
+  /** The label's short form for a phone too narrow for the whole one (THEME-23: never clipped). */
+  shortLabel?: string
   icon: ComponentType<{ className?: string }>
   current: boolean
 }
+
+/** Below this width five tabs leave a label about 52px: a label longer than that takes its short
+ *  form rather than being cut. */
+const NARROW_TAB_BAR_QUERY = '(max-width: 26.1875rem)'
 
 function NativeLink(props: NavigationLinkProps) {
   return <a {...props} />
@@ -24,6 +31,7 @@ function NativeLink(props: NavigationLinkProps) {
  *  dock in the page floats above the bar instead of under it. */
 export function TabBar({ items, ariaLabel }: { items: readonly TabBarItem[]; ariaLabel: string }) {
   const Link = useNavigationContext()?.Link ?? NativeLink
+  const narrow = useMediaQuery(NARROW_TAB_BAR_QUERY)
   return (
     <nav
       aria-label={ariaLabel}
@@ -35,13 +43,13 @@ export function TabBar({ items, ariaLabel }: { items: readonly TabBarItem[]; ari
           'lg:flex lg:gap-1 lg:rounded-full lg:p-1.5',
         )}
       >
-        {items.map(({ href, label, icon: Icon, current }) => (
+        {items.map(({ href, label, shortLabel, icon: Icon, current }) => (
           <li key={href} className="min-w-0">
             <Link
               href={href}
               aria-current={current ? 'page' : undefined}
               className={clsx(
-                'group duration-fast ease-standard text-meta flex h-18 min-w-0 items-center justify-center px-1 leading-none font-semibold transition-colors',
+                'group duration-fast ease-standard text-meta flex h-18 min-w-0 items-center justify-center px-0.5 leading-none font-semibold transition-colors',
                 'lg:h-12 lg:rounded-full lg:px-5',
                 current
                   ? 'text-tab-bar-fg-current lg:bg-tab-bar-indicator'
@@ -53,13 +61,17 @@ export function TabBar({ items, ariaLabel }: { items: readonly TabBarItem[]; ari
                   (owner 2026-11-16). On the desk the link itself is the pill. */}
               <span
                 className={clsx(
-                  'flex w-full max-w-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 transition-colors',
+                  'flex w-full max-w-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 transition-colors',
                   'lg:max-w-none lg:flex-row lg:gap-2 lg:rounded-none lg:bg-transparent lg:p-0',
                   current && 'bg-tab-bar-indicator',
                 )}
               >
                 <Icon aria-hidden="true" className="size-5.5 shrink-0 lg:size-5" />
-                <span className="max-w-full truncate">{label}</span>
+                {/* Five tabs share a 360px row: a label too long for its fifth swaps to its short
+                    form below the width it fits, rather than being cut. */}
+                <span className="max-w-full truncate">
+                  {narrow && shortLabel ? shortLabel : label}
+                </span>
               </span>
             </Link>
           </li>

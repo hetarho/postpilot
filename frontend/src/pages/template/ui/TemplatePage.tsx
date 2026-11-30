@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { MessagesSquare, PencilLine } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { LibraryBig, MessagesSquare, PencilLine } from 'lucide-react'
+import { useListingFor, useMarketText } from '@/entities/market'
 import { useSession } from '@/entities/session'
 import { usePost } from '@/entities/post'
 import {
@@ -15,7 +16,15 @@ import { TemplateDirectEditor } from '@/features/edit-template'
 import { BlockType } from '@/shared/api'
 import { AIAuthoringStudio } from '@/widgets/ai-authoring-studio'
 import { templateIllustration } from '@/shared/assets'
-import { Button, LoadingState, Notice, Typography, PageFrame } from '@/shared/ui'
+import {
+  Badge,
+  Button,
+  LoadingState,
+  Notice,
+  Typography,
+  PageFrame,
+  buttonStyles,
+} from '@/shared/ui'
 
 export function TemplatePage() {
   const { templateId } = useParams({ strict: false }) as { templateId?: string }
@@ -211,6 +220,7 @@ function TemplateAuthoringPage({
               template={stored}
               onDeleted={() => void navigate({ to: '/templates', replace: true })}
             />
+            <ApplyToMarket templateId={stored.id} />
             <Button
               variant="secondary"
               aria-label={t('directNamed', { ns: 'authoring', ...named })}
@@ -310,5 +320,39 @@ function TemplateAuthoringPage({
         />
       )}
     </PageFrame>
+  )
+}
+
+/** The template's way onto the market's shelf: 진열 신청, which opens the check of its public
+ *  copy, with what came of an application already sent beside it. */
+function ApplyToMarket({ templateId }: { templateId: string }) {
+  const { t } = useTranslation('market')
+  const text = useMarketText()
+  const { user } = useSession()
+  const listing = useListingFor(user?.id ?? '', 'template', templateId)
+  return (
+    <span className="flex items-center gap-2">
+      {listing && (
+        <Badge
+          tone={
+            listing.status === 'published'
+              ? 'done'
+              : listing.status === 'needsFix'
+                ? 'danger'
+                : 'info'
+          }
+        >
+          {text.status(listing.status)}
+        </Badge>
+      )}
+      <Link
+        to="/market/submit"
+        search={{ kind: 'template', id: templateId, entry: '/templates' }}
+        className={buttonStyles({ variant: 'secondary' })}
+      >
+        <LibraryBig aria-hidden="true" className="size-4" />
+        {t('thumbnails.apply')}
+      </Link>
+    </span>
   )
 }

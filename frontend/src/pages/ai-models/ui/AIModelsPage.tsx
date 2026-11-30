@@ -11,6 +11,7 @@ import { OptionalTestPair, StageModelRow } from '@/features/configure-model-pair
 import { PostCreditEstimate } from '@/features/select-model'
 import { tournamentIllustration } from '@/shared/assets'
 import {
+  Badge,
   Button,
   ListEmptyState,
   LoadingState,
@@ -94,6 +95,19 @@ export function AIModelsPage() {
             <StageModelRow stage="write" />
             <StageModelRow stage="observe" />
             <StageModelRow stage="analyze" />
+            {/* The touch-up stage's place, greyed: it comes after v1. */}
+            <div
+              aria-disabled="true"
+              className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-3 opacity-60"
+            >
+              <span className={typographyStyles({ variant: 'label' })}>
+                {t('page.retouchStage')}
+              </span>
+              <Badge tone="neutral">{t('page.tbd')}</Badge>
+              <Typography variant="meta" as="span" className="w-full">
+                {t('page.retouchStageHelp')}
+              </Typography>
+            </div>
           </div>
           <PostCreditEstimate className="mt-3 px-4" />
         </section>

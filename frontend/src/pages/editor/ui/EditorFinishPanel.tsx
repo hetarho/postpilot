@@ -5,12 +5,14 @@ import type { PostDraft } from '@/entities/post'
 import { isEmptyGuide, type AdvertiserGuide } from '@/entities/advertiser-guide'
 import type { PostContent } from '@/shared/api'
 import { AdvertiserChecklist } from '@/features/check-advertiser-guide'
+import { CoverExport } from '@/features/compose-post-cover'
 import { ExtractMemoriesButton } from '@/features/extract-memories'
 import { PublishedUrlField } from '@/features/record-published-url'
 import { Notice, Typography, buttonStyles, cardStyles } from '@/shared/ui'
 import { ExportPanel } from '@/widgets/export-panel'
 import { EmptyStep } from './EmptyStep'
 import { CreateClipFromPostButton } from './CreateClipFromPostButton'
+import { firstBodyPhoto } from '../model/cover'
 
 /** The 체험단 parts ③ reads: the switch, the guide and the owner's ticks, with how a tick saves. */
 export interface FinishCampaign {
@@ -36,6 +38,7 @@ export function EditorFinishPanel({
   beforeCreateClip,
   onPhotoUrlsStale,
   onGoGenerate,
+  onGoRefine,
 }: {
   post: PostDraft
   ownerId: string
@@ -48,6 +51,8 @@ export function EditorFinishPanel({
   liveContent?: PostContent
   onPhotoUrlsStale: () => void
   onGoGenerate: () => void
+  /** To ④, where the 대표 이미지 is shaped. */
+  onGoRefine?: () => void
 }) {
   const { t } = useTranslation('posts')
   if (!result)
@@ -75,6 +80,18 @@ export function EditorFinishPanel({
           ticks={campaign.ticks}
           readOnly={campaign.readOnly}
           onTicksChange={campaign.onTicksChange}
+        />
+      )}
+      {/* The 대표 이미지 the post was confirmed with, saved or copied as one picture before the
+          text goes to Naver. */}
+      {onGoRefine && (
+        <CoverExport
+          slug={post.slug}
+          title={(liveContent ?? result).title}
+          photos={post.images}
+          firstPhoto={firstBodyPhoto(liveContent ?? result, post.images)}
+          templateId={post.template.id || undefined}
+          onGoRefine={onGoRefine}
         />
       )}
       {post.contentLanguage ? (

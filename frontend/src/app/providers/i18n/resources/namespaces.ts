@@ -32,4 +32,5 @@ export const RESOURCE_NAMESPACES = [
   'plans',
   'billing',
   'clips',
+  'market',
 ] as const

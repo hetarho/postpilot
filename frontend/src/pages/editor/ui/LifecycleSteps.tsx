@@ -247,6 +247,7 @@ export function LifecycleSteps({
       beforeCreateClip={beforeStart}
       onPhotoUrlsStale={refreshPhotoUrls}
       onGoGenerate={() => onStepChange('generate')}
+      onGoRefine={() => onStepChange('refine')}
     />
   )
   const jobNotice = (

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { ClipAccounting } from '@/entities/clip-project'
 import { isTerminal, type GenerationJob } from '@/entities/generation-job'
 import { formatDateTime } from '@/shared/lib'
-import { Typography } from '@/shared/ui'
+import { CreditSettlement } from '@/shared/ui'
 
 /** What this generation cost, as ONE figure (CLIP-81, owner decision 2026-09-19): the credits it
  *  used once settled, and a pending word until then. The ceiling, the reservation, the refund and
@@ -32,40 +32,23 @@ export function ClipCreditSettlement({
         : isTerminal(job)
           ? t('credits.settling')
           : t('credits.pendingAmount')
-  return (
-    <section
-      aria-label={t('credits.title')}
-      className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1"
-    >
-      <Typography variant="meta" as="h2">
-        {t('credits.title')}
-      </Typography>
-      <Typography variant="body" role="status">
-        {value}
-      </Typography>
-      {settled && !exempt && a && (
-        <div className="grid w-full gap-1">
-          <Typography variant="meta" as="span">
-            {t('credits.debit', { amount: a.confirmedChargeCredits ?? a.finalChargeCredits ?? 0 })}
-          </Typography>
-          {(a.refundCredits ?? 0) > 0 && (
-            <Typography variant="meta" as="span">
-              {t('credits.returned', { amount: a.refundCredits ?? 0 })}
-            </Typography>
-          )}
-          {(a.compensationCredits ?? 0) > 0 && (
-            <Typography variant="meta" as="span">
-              {t('credits.compensation', {
-                amount: a.compensationCredits ?? 0,
-                at: a.compensationExpiresAt ? formatDateTime(a.compensationExpiresAt) : '—',
-              })}
-            </Typography>
-          )}
-          <Typography variant="meta" as="span">
-            {t('credits.net', { amount: a.netDebitCredits ?? a.finalChargeCredits ?? 0 })}
-          </Typography>
-        </div>
-      )}
-    </section>
-  )
+  const lines =
+    settled && !exempt && a
+      ? [
+          t('credits.debit', { amount: a.confirmedChargeCredits ?? a.finalChargeCredits ?? 0 }),
+          ...((a.refundCredits ?? 0) > 0
+            ? [t('credits.returned', { amount: a.refundCredits ?? 0 })]
+            : []),
+          ...((a.compensationCredits ?? 0) > 0
+            ? [
+                t('credits.compensation', {
+                  amount: a.compensationCredits ?? 0,
+                  at: a.compensationExpiresAt ? formatDateTime(a.compensationExpiresAt) : '—',
+                }),
+              ]
+            : []),
+          t('credits.net', { amount: a.netDebitCredits ?? a.finalChargeCredits ?? 0 }),
+        ]
+      : []
+  return <CreditSettlement title={t('credits.title')} value={value} lines={lines} />
 }

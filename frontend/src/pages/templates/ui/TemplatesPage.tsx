@@ -2,7 +2,13 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { useSession } from '@/entities/session'
 import { useAuthoringSummaries, type AuthoringSummary } from '@/entities/ai-authoring'
-import { TemplatePreview, useTemplates, type Template } from '@/entities/template'
+import {
+  partsToBody,
+  phraseDecided,
+  useMarketAccount,
+  type ReceivedTemplate,
+} from '@/entities/market'
+import { TemplatePreview, encode, useTemplates, type Template } from '@/entities/template'
 import { ChannelActions } from '@/widgets/channel-actions'
 import { KitScreenHeader } from '@/widgets/writing-kit'
 import {
@@ -31,6 +37,8 @@ export function TemplatesPage() {
   const { templates, isPending, isError, isFetching, refetch } = useTemplates(ownerId)
   const summaries = useAuthoringSummaries({ ownerId, kind: 'post-template' })
   const unsaved = summaries.data?.filter((row) => !row.targetId && !row.lastPublication) ?? []
+  // Taken from the market and not yet made the owner's own: shown, and not usable, until it is.
+  const preparing = useMarketAccount(ownerId).received.filter((copy) => !copy.templateId)
 
   return (
     <main className={pageStyles({ width: 'wide', className: 'flex flex-1 flex-col pt-4 sm:pt-8' })}>
@@ -75,6 +83,14 @@ export function TemplatesPage() {
           ),
         }))}
       />
+
+      {preparing.length > 0 && (
+        <TemplateTileGrid label={t('preparing.heading', { ns: 'market' })}>
+          {preparing.map((copy) => (
+            <PreparingTile key={copy.id} copy={copy} />
+          ))}
+        </TemplateTileGrid>
+      )}
 
       {!isError && !isPending && templates.length === 0 && (
         // The way to make one floats at the bottom; the empty space only says what to bring.
@@ -143,6 +159,34 @@ function PostTemplateTile({
                 ? t('unpublished', { ns: 'authoring', ...named })
                 : undefined
       }
+    />
+  )
+}
+
+/** A template taken from the market and still 준비 중: its shape with the author's phrases shown
+ *  only as places, how many places are left, and the way back into making it the owner's own. */
+function PreparingTile({ copy }: { copy: ReceivedTemplate }) {
+  const { t } = useTranslation('market')
+  const left = copy.phrases.filter((choice) => !phraseDecided(choice)).length
+  return (
+    <TemplateTile
+      link={(props) => <Link to="/market/adopt/$copyId" params={{ copyId: copy.id }} {...props} />}
+      miniature={
+        <div className="bg-card-bg duration-slow ease-emphasized origin-top rounded-t-xl px-4 pt-4 shadow-sm transition-transform group-hover:-translate-y-1">
+          <TemplatePreview
+            variant="thumbnail"
+            titleArea=""
+            body={partsToBody(copy.parts, {
+              encode,
+              phrase: (part) => t('detail.phrase', { slot: part.slot, before: part.before }),
+            })}
+          />
+        </div>
+      }
+      name={copy.itemName}
+      description={t('preparing.description')}
+      count={left > 0 ? t('page.receivedPreparing', { count: left }) : t('page.receivedReady')}
+      workState={t('thumbnail.preparing')}
     />
   )
 }

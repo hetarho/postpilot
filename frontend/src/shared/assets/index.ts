@@ -13,3 +13,4 @@ export { default as tournamentIllustration } from './illustrations/tournament.we
 export { default as creditsIllustration } from './illustrations/credits.webp'
 export { default as videoTemplateIllustration } from './illustrations/video-template.webp'
 export { default as videoGuidelineIllustration } from './illustrations/video-guideline.webp'
+export { default as thumbnailIllustration } from './illustrations/thumbnail.svg'

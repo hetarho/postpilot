@@ -5,18 +5,27 @@ import {
   useReorderPhotos,
   useRotatePhoto,
   useUploadPhotos,
+  type PhotoSelection,
 } from '@/features/upload-photos'
 
 interface EditorPhotosProps {
   post: PostDraft | undefined
   ensureSlug: () => Promise<string>
+  /** The slot as a choice of one photo — the 대표 이미지 sheet's 사진. */
+  selection?: PhotoSelection
+  className?: string
 }
 
 /** The editor's photo slot: the shared `PhotoAttachments` bound to the post — pick (or drop), watch
  *  them convert and upload, delete, turn, move, and press a saved one to see it large (POST-100). A
  *  published post's photos and clips are shown and open large, and none is added or deleted
  *  (POST-86). */
-export function EditorPhotos({ post, ensureSlug }: EditorPhotosProps) {
+export function EditorPhotos({
+  post,
+  ensureSlug,
+  selection,
+  className = 'mt-4',
+}: EditorPhotosProps) {
   const slug = post?.slug
   const published = post ? isPublished(post) : false
   const images = post?.images ?? []
@@ -39,7 +48,7 @@ export function EditorPhotos({ post, ensureSlug }: EditorPhotosProps) {
   const { movePhoto, failure: moveFailure } = useReorderPhotos(slug, images)
 
   return (
-    <div className="mt-4">
+    <div className={className}>
       <PhotoAttachments
         images={images}
         videos={videos}
@@ -54,6 +63,7 @@ export function EditorPhotos({ post, ensureSlug }: EditorPhotosProps) {
         deleteFailedId={failedId}
         deleteFailure={deleteFailure}
         onMove={movePhoto}
+        selection={selection}
       />
     </div>
   )

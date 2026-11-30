@@ -4,11 +4,14 @@ import { BlockList, isPublished, type PostDraft } from '@/entities/post'
 import { PostMeasurementRow } from '@/entities/quality'
 import { BlockEditor, type BlockEditorHandle } from '@/features/edit-post-content'
 import { WritingOriginReview, type WritingOriginVoice } from '@/features/review-writing-origins'
+import { CoverBlock } from '@/features/compose-post-cover'
 import type { PostContent } from '@/shared/api'
 import { Notice } from '@/shared/ui'
 import { usePostFingerprint } from '@/entities/voice'
 import { PostVoiceReading } from '@/widgets/voice-fingerprint'
+import { EditorPhotos } from './EditorPhotos'
 import { EmptyStep } from './EmptyStep'
+import { firstBodyPhoto } from '../model/cover'
 
 /** ④'s panel: the block editor over the generated draft, or what it waits for — 이 스토리로 글 쓰기 —
  *  with the way to ③ when there is nothing written yet (POST-95). A published post reads its prose instead, under the one sentence that
@@ -86,6 +89,29 @@ export function EditorRefinePanel({
           ref={editorRef}
           post={post}
           onContentChange={onContentChange}
+          // The 대표 이미지 heads the draft under its title, from the post's own photo slot.
+          afterHeader={(content) => (
+            <CoverBlock
+              slug={post.slug}
+              title={content.title}
+              photos={post.images}
+              firstPhoto={firstBodyPhoto(content, post.images)}
+              templateId={post.template.id || undefined}
+              sponsored={post.campaign}
+              renderPhotos={(choice) => (
+                <EditorPhotos
+                  post={post}
+                  ensureSlug={() => Promise.resolve(post.slug)}
+                  className=""
+                  selection={{
+                    selected: choice.selected,
+                    onSelect: (image) => choice.onSelect(image.filename),
+                    label: (image, index) => choice.label(image.filename, index),
+                  }}
+                />
+              )}
+            />
+          )}
           renderReview={({ content, pending, children }) => (
             <WritingOriginReview
               ownerId={ownerId}

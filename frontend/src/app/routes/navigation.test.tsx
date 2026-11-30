@@ -76,19 +76,20 @@ it('places the kit screens under 홈 and every post and clip under its list', ()
 })
 // Guide: the destinations are a bottom tab bar at every width, a floating pill on the desk. The
 // writing screen is a focused flow: it hides the bar and keeps its own way back.
-it.each([false, true])('keeps the four places one tap away, desktop=%s', async (desktop) => {
+it.each([false, true])('keeps the five places one tap away, desktop=%s', async (desktop) => {
   viewport(desktop)
   const user = userEvent.setup()
   const calls: string[] = []
   const view = renderAppAt('/posts', { user: { id: 'alice', plan: ProtoPlan.FREE }, calls })
   const nav = await screen.findByRole('navigation', { name: '주요' })
   const links = within(nav).getAllByRole('link')
-  expect(links.map((link) => link.textContent)).toEqual(['홈', '글', '영상', 'AI 토너먼트'])
+  expect(links.map((link) => link.textContent)).toEqual(['홈', '글', '영상', 'AI 토너먼트', '마켓'])
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     '/',
     '/posts',
     '/clips',
     '/ai-models',
+    '/market',
   ])
   // The current tab is told by the accent ink and aria-current, never by colour alone; its
   // highlight holds the icon and the name together as one block.

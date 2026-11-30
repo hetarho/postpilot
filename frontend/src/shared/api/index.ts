@@ -13,6 +13,7 @@ export {
   unauthenticatedInterceptor,
 } from './transport'
 export { onUnauthenticated, emitUnauthenticated } from './auth-events'
+export { createMemoryStore, type MemoryStore } from './memory-store'
 export { ClipTemplateService } from './gen/postpilot/v1/clip_template_pb'
 export { ClipSourceService } from './gen/postpilot/v1/clip_source_pb'
 export { ClipGenerationService } from './gen/postpilot/v1/clip_generation_pb'

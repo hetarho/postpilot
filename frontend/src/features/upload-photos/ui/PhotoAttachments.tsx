@@ -40,6 +40,18 @@ export interface PhotoAttachmentsProps {
   deleteFailedId?: string
   deleteFailure?: AppFailure
   onMove?: (from: number, to: number) => void
+  /** Makes each saved photo a choice — the 대표 이미지 sheet's 사진: a press picks the photo instead
+   *  of opening it large, and the tile's move, turn and delete step aside so the press is the pick
+   *  alone. The slot still adds photos. */
+  selection?: PhotoSelection
+}
+
+export interface PhotoSelection {
+  /** The picked photo's filename. */
+  selected: string
+  onSelect: (image: PostImage) => void
+  /** Each tile's name as a choice, e.g. "3번 사진 고르기". */
+  label: (image: PostImage, index: number) => string
 }
 
 /** The one photo slot (POST-100): pick or drop, watch the batch convert and upload, see every photo
@@ -61,6 +73,7 @@ export function PhotoAttachments({
   deleteFailedId,
   deleteFailure,
   onMove,
+  selection,
 }: PhotoAttachmentsProps) {
   // The large view walks the strip's order — photos, then clips — over the ones with a picture.
   const attachments = useMemo(
@@ -112,6 +125,7 @@ export function PhotoAttachments({
           readOnly={readOnly}
           onView={setViewing}
           onMove={onMove}
+          selection={selection}
         />
         <SkippedList items={upload.items} onDismiss={upload.dismiss} />
         <AttachmentViewer

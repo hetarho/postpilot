@@ -57,6 +57,15 @@ import {
 } from '@/features/revise-clip/config/i18n'
 import { i18n as uploadClipSourcesClipsI18n } from '@/features/upload-clip-sources/config/i18n'
 import { i18n as videoTemplatesClipsI18n } from '@/pages/video-templates/config/i18n'
+import { i18n as thumbnailEntityI18n } from '@/entities/thumbnail/config/i18n'
+import { i18n as marketEntityI18n } from '@/entities/market/config/i18n'
+import { i18n as composePostCoverI18n } from '@/features/compose-post-cover/config/i18n'
+import { i18n as editThumbnailStyleI18n } from '@/features/edit-thumbnail-style/config/i18n'
+import { i18n as receiveMarketItemI18n } from '@/features/receive-market-item/config/i18n'
+import { i18n as adoptMarketTemplateI18n } from '@/features/adopt-market-template/config/i18n'
+import { i18n as submitMarketListingI18n } from '@/features/submit-market-listing/config/i18n'
+import { i18n as thumbnailsPageI18n } from '@/pages/thumbnails/config/i18n'
+import { i18n as marketPageI18n } from '@/pages/market/config/i18n'
 // The fragments are imported as MODULES rather than through their slices' public APIs, and
 // `steiger.config.ts` allows it for this file alone: a fragment is a leaf (its only import is
 // the type above), while a slice barrel drags that slice's whole module graph in. Pulling 60
@@ -291,6 +300,15 @@ export const FRAGMENTS: readonly I18nFragment[] = [
   voiceEntityI18n,
   voicePageI18n,
   voicesI18n,
+  thumbnailEntityI18n,
+  marketEntityI18n,
+  composePostCoverI18n,
+  editThumbnailStyleI18n,
+  receiveMarketItemI18n,
+  adoptMarketTemplateI18n,
+  submitMarketListingI18n,
+  thumbnailsPageI18n,
+  marketPageI18n,
 ]
 
 export const resources = {
@@ -446,6 +464,17 @@ export const resources = {
       ...uploadClipSourcesClipsI18n.ko,
       ...videoTemplatesClipsI18n.ko,
     },
+    market: {
+      ...thumbnailEntityI18n.ko,
+      ...marketEntityI18n.ko,
+      ...composePostCoverI18n.ko,
+      ...editThumbnailStyleI18n.ko,
+      ...receiveMarketItemI18n.ko,
+      ...adoptMarketTemplateI18n.ko,
+      ...submitMarketListingI18n.ko,
+      ...thumbnailsPageI18n.ko,
+      ...marketPageI18n.ko,
+    },
   },
   en: {
     requestInspection: requestInspectionI18n.en,
@@ -598,6 +627,17 @@ export const resources = {
       ...requestClipStorylineClipsI18n.en,
       ...uploadClipSourcesClipsI18n.en,
       ...videoTemplatesClipsI18n.en,
+    },
+    market: {
+      ...thumbnailEntityI18n.en,
+      ...marketEntityI18n.en,
+      ...composePostCoverI18n.en,
+      ...editThumbnailStyleI18n.en,
+      ...receiveMarketItemI18n.en,
+      ...adoptMarketTemplateI18n.en,
+      ...submitMarketListingI18n.en,
+      ...thumbnailsPageI18n.en,
+      ...marketPageI18n.en,
     },
   },
 } as const

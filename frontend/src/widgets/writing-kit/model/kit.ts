@@ -20,6 +20,23 @@ export const KIT_HREF: Record<KitKey, string> = {
   memory: '/memories',
 }
 
+/** 썸네일 shares the 템플릿 piece's place on the orbit — the two halves of one arc, each pressed on
+ *  its own. It is not a sixth piece: the kit is still the five things above, and the picture's
+ *  count reads the template's half. Ready from the first usable style. */
+export const KIT_COMPANION_HREF = '/thumbnails'
+export interface KitCompanion {
+  href: string
+  state: KitState
+  fill: number
+  count: number
+}
+export function thumbnailCompanion(count: number, pending: boolean): KitCompanion {
+  if (pending) return { href: KIT_COMPANION_HREF, state: 'loading', fill: 0, count: 0 }
+  return count > 0
+    ? { href: KIT_COMPANION_HREF, state: 'ready', fill: 1, count }
+    : { href: KIT_COMPANION_HREF, state: 'empty', fill: 0, count: 0 }
+}
+
 /** Where on its screen a piece is made ready, when that is not the screen's top: the writing AI
  *  is chosen under AI 토너먼트's 지금 쓰는 AI, below the comparisons that open the tab. */
 export const KIT_HASH: Partial<Record<KitKey, string>> = { ai: 'ai-in-use' }

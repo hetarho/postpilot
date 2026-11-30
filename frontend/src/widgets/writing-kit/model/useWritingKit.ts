@@ -3,6 +3,7 @@ import { useVoices } from '@/entities/voice'
 import { listedLastTemplate, useLastTemplate, useTemplates } from '@/entities/template'
 import { useGuidelines } from '@/entities/guideline'
 import { useMemories } from '@/entities/memory'
+import { useThumbnailStyles } from '@/entities/thumbnail'
 import { sameRef, useModels, useSelections, useStageSelection } from '@/entities/model-catalog'
 import {
   aiElement,
@@ -11,6 +12,7 @@ import {
   kitSummary,
   listElement,
   nextKitStep,
+  thumbnailCompanion,
   voiceElement,
   type KitElement,
   type KitKey,
@@ -26,6 +28,7 @@ export function useWritingKit(ownerId: string) {
   const chosenTemplate = listedLastTemplate(useLastTemplate(ownerId), templates.templates)
   const guidelines = useGuidelines(ownerId, 'post')
   const memories = useMemories(ownerId)
+  const thumbnails = useThumbnailStyles(ownerId)
   const write = useStageSelection('write')
   // The two reads the write stage's choice is judged from, for their failure and their retry.
   const catalog = useModels()
@@ -116,6 +119,8 @@ export function useWritingKit(ownerId: string) {
   return {
     elements,
     ordered,
+    /** The 썸네일 half of the 템플릿 piece's arc. */
+    companion: thumbnailCompanion(thumbnails.ready.length, false),
     summary: kitSummary(ordered),
     next: nextKitStep(ordered),
     retry,

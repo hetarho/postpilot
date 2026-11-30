@@ -44,6 +44,7 @@ export function HomePage() {
 
       <WritingKit
         elements={kit.ordered}
+        companion={kit.companion}
         fill={kit.summary.fill}
         complete={kit.summary.complete}
         className="mx-auto w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none"

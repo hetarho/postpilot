@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AppFailure } from '@/shared/api'
-import { Button, Typography } from '@/shared/ui'
+import { Button, CreditQuote, Typography } from '@/shared/ui'
 import type { ClipQuote } from '../model/types'
 import { ClipFailureNotice } from './ClipFailureNotice'
 
@@ -61,7 +61,15 @@ export function ClipQuoteApproval({
       : t('credits.sequenceNone')
   }
   return (
-    <div className="w-full min-w-0 space-y-2">
+    <CreditQuote
+      approveLabel={approveLabel}
+      disabled={!quote?.cancellationPolicy || approveDisabled}
+      refused={insufficient}
+      pending={quoting}
+      onApprove={() => {
+        if (quote?.cancellationPolicy && !insufficient) onApprove(quote)
+      }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         {/* One live region whose TEXT changes: a region mounted only when it already holds its
             message announces nothing. */}
@@ -132,18 +140,7 @@ export function ClipQuoteApproval({
           {t('credits.refresh')}
         </Button>
       )}
-      <Button
-        variant="cta"
-        className="w-full whitespace-normal"
-        disabled={!quote?.cancellationPolicy || approveDisabled || insufficient}
-        pending={quoting}
-        onClick={() => {
-          if (quote?.cancellationPolicy && !insufficient) onApprove(quote)
-        }}
-      >
-        {approveLabel}
-      </Button>
-    </div>
+    </CreditQuote>
   )
 }
 

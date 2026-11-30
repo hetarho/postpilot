@@ -20,6 +20,9 @@ export const i18n = {
       guideTitle: 'AI 토너먼트',
       guideLead: '두 AI에게 같은 일을 맡겨 겨루게 하고, 이긴 AI로 써요',
       inUse: '지금 쓰는 AI',
+      retouchStage: '사진 손질',
+      retouchStageHelp: '대표 이미지 사진을 AI가 손보는 단계가 들어올 자리예요. v1에 넣지 않아요.',
+      tbd: 'TBD',
       writingTests: '두 AI에게 같은 글을 맡겨 보기',
       writingTestsHelp:
         '후보마다 완성된 글을 읽고 두 글 중 하나를 고르는 글쓰기 테스트로 비교해 보세요. 테스트를 열거나 후보를 고르는 동안에는 AI가 실행되지 않아요.',
@@ -104,6 +107,9 @@ export const i18n = {
       guideTitle: 'AI Arena',
       guideLead: 'Give two AIs the same job, pick the winner, and write with it',
       inUse: 'AI in use',
+      retouchStage: 'Photo touch-up',
+      retouchStageHelp: 'Where the stage that touches up cover photos will go. Not in v1.',
+      tbd: 'TBD',
       writingTests: 'Give two AIs the same post',
       writingTestsHelp:
         'Compare complete posts in writing tests by choosing one of each pair. Opening a test and choosing candidates do not run AI.',

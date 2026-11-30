@@ -1,16 +1,19 @@
 import { CLIP_LIST_PATH } from '@/entities/clip-project'
 import type { navigationI18n } from './navigation-i18n'
 
-/** Guide: four places. 홈 is the owner's writing kit — 말투 · 템플릿 · 지침 · 기억 · 글 쓰는 AI —
- *  and the one 글쓰기; 글 holds every blog post; 영상 holds every video and the kit that makes one;
- *  AI 토너먼트 pits models against each other and keeps the ones in use. Account, plan and settings
- *  live behind the avatar, not in a tab. The bar is the bottom tab bar on a phone and a floating
- *  pill on the desk, visible at every width (no hamburger). */
+/** Guide: five places — four that make, then one for looking. 홈 is the owner's writing kit —
+ *  말투 · 템플릿과 썸네일 · 지침 · 기억 · 글 쓰는 AI — and the one 글쓰기; 글 holds every blog post;
+ *  영상 holds every video and the kit that makes one; AI 토너먼트 pits models against each other and
+ *  keeps the ones in use; 마켓 is the operators' shelf of shared templates and styles. Account, plan
+ *  and settings live behind the avatar, not in a tab. The bar is the bottom tab bar on a phone and
+ *  a floating pill on the desk, visible at every width (no hamburger). A label that would not fit
+ *  a narrow phone has a short form (`shortKey`). */
 export const TAB_DESTINATIONS = [
   { to: '/', labelKey: 'tabs.home' },
   { to: '/posts', labelKey: 'tabs.posts' },
   { to: '/clips', labelKey: 'tabs.videos' },
-  { to: '/ai-models', labelKey: 'tabs.tournament' },
+  { to: '/ai-models', labelKey: 'tabs.tournament', shortKey: 'tabs.tournamentShort' },
+  { to: '/market', labelKey: 'tabs.market' },
 ] as const
 export type PrimaryDestination = (typeof TAB_DESTINATIONS)[number]['to']
 
@@ -23,6 +26,9 @@ export function isFocusedFlow(pathname: string): boolean {
   return (
     /^\/(posts|clips)\/[^/]+$/.test(path) ||
     /^\/(video-)?templates\/[^/]+$/.test(path) ||
+    /^\/thumbnails\/[^/]+$/.test(path) ||
+    path === '/market/submit' ||
+    path.startsWith('/market/adopt/') ||
     path === '/spoken-voices/new' ||
     path === '/setup' ||
     path === '/tests' ||
@@ -63,7 +69,13 @@ export const VIDEO_SECTIONS: readonly { key: VideoSection; href: string }[] = [
 ]
 /** The writing kit's screens: each is a child of 홈, which draws all of them as one picture, so
  *  each opens with a way back to it and lights the 홈 tab. */
-export const KIT_PATHS = ['/voices', '/templates', '/guidelines', '/memories'] as const
+export const KIT_PATHS = [
+  '/voices',
+  '/templates',
+  '/thumbnails',
+  '/guidelines',
+  '/memories',
+] as const
 export type LocationKey = keyof typeof navigationI18n.ko.location
 export interface LocationAncestor {
   href: string
@@ -80,6 +92,8 @@ const ME: LocationAncestor = { href: '/settings', key: 'settings' }
 const AI_PICK: LocationAncestor = { href: '/ai-models', key: 'models' }
 const TESTS: LocationAncestor = { href: '/tests', key: 'tests' }
 const SPOKEN_VOICES: LocationAncestor = { href: '/spoken-voices', key: 'spokenVoices' }
+const MARKET: LocationAncestor = { href: '/market', key: 'market' }
+const THUMBNAILS: LocationAncestor = { href: '/thumbnails', key: 'thumbnails' }
 
 /** Which tab a page's root belongs to. */
 function tabOf(root: string): PrimaryDestination | undefined {
@@ -148,6 +162,18 @@ function structuralLocation(path: string): Omit<RouteLocation, 'destination'> {
               },
             ],
           }
+  if (path === '/thumbnails') return { current: 'thumbnails', ancestors: [HOME] }
+  if (path === '/thumbnails/retouch') return { current: 'coverRetouch', ancestors: [POSTS] }
+  if (path.startsWith('/thumbnails/'))
+    return {
+      current: path === '/thumbnails/new' ? 'newThumbnailStyle' : 'thumbnailStyle',
+      ancestors: [THUMBNAILS],
+    }
+  if (path === '/market') return { current: 'market', ancestors: [] }
+  if (path === '/market/submit') return { current: 'marketSubmit', ancestors: [MARKET] }
+  if (path.startsWith('/market/adopt/')) return { current: 'marketAdopt', ancestors: [MARKET] }
+  if (path.startsWith('/market/')) return { current: 'marketItem', ancestors: [MARKET] }
+  if (path === '/showcase') return { current: 'showcase', ancestors: [] }
   if (path === '/guidelines') return { current: 'guidelines', ancestors: [HOME] }
   if (path === '/memories') return { current: 'memories', ancestors: [HOME] }
   if (path === '/video-guidelines') return { current: 'videoGuidelines', ancestors: [] }

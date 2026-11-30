@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link, Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
-import { Clapperboard, House, PenLine, Trophy } from 'lucide-react'
+import { Clapperboard, House, LibraryBig, PenLine, Trophy } from 'lucide-react'
 import { takePendingGift } from '@/features/redeem-voucher'
 import {
   Button,
@@ -51,6 +51,8 @@ const TAB_ICONS = {
   '/posts': PenLine,
   '/clips': Clapperboard,
   '/ai-models': Trophy,
+  // The shelf the operators fill: the one tab for looking rather than making.
+  '/market': LibraryBig,
 } as const
 
 function NavigationLink({ href, children, className, onClick, ...rest }: NavigationLinkProps) {
@@ -163,6 +165,11 @@ export function AuthenticatedLayout() {
   const guidelinesPostReturn = guidelinesPost
     ? `/posts/${encodeURIComponent(guidelinesPost)}`
     : undefined
+  // A screen opened from a post's 대표 이미지 sheet — a new 썸네일 스타일, the touch-up preview —
+  // returns to that post's ④ 다듬기, where the sheet was.
+  const coverPost =
+    pathname.startsWith('/thumbnails/') && typeof search.post === 'string' ? search.post : ''
+  const coverPostReturn = coverPost ? `/posts/${encodeURIComponent(coverPost)}` : undefined
   const parent = metadata.ancestors.at(-1)
   const returnHref =
     postReturn?.href ??
@@ -170,10 +177,12 @@ export function AuthenticatedLayout() {
     ownedSourceReturn ??
     templatePostReturn ??
     guidelinesPostReturn ??
+    coverPostReturn ??
     origin ??
     parent?.href
-  const returnName =
-    ownedSourceReturn || templatePostReturn || guidelinesPostReturn
+  const returnName = coverPostReturn
+    ? t('location.refine')
+    : ownedSourceReturn || templatePostReturn || guidelinesPostReturn
       ? t('location.post')
       : parent && returnHref === parent.href
         ? t(`location.${parent.key}`)
@@ -342,11 +351,12 @@ export function AuthenticatedLayout() {
   // Guide: the tab bar is the thumb's home row on every screen except a focused flow, where the
   // flow's own bottom bar owns the thumb zone.
   const tabBar = !isFocusedFlow(pathname)
-  const tabs = TAB_DESTINATIONS.map(({ to, labelKey }) => ({
-    href: to,
-    label: t(labelKey),
-    icon: TAB_ICONS[to],
-    current: currentDestination(tappedPath) === to,
+  const tabs = TAB_DESTINATIONS.map((tab) => ({
+    href: tab.to,
+    label: t(tab.labelKey),
+    shortLabel: 'shortKey' in tab ? t(tab.shortKey) : undefined,
+    icon: TAB_ICONS[tab.to],
+    current: currentDestination(tappedPath) === tab.to,
   }))
   // Only 영상 has sibling pages: the videos, then what makes one. 글 is one list. Between
   // siblings the row stays where it is, so the tapped chip lights at once, as a tab does (and as

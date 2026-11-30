@@ -1,0 +1,52 @@
+import type { I18nFragment } from '@/shared/lib'
+
+/** This slice's share of the `market` namespace (ARCH-16): the 썸네일 스타일 form. */
+export const i18n = {
+  namespace: 'market',
+  ko: {
+    styleForm: {
+      name: '이름',
+      namePlaceholder: '예: 아래 흰 띠',
+      ratio: '비율',
+      overlay: '글자',
+      place: '글자 자리',
+      font: '글꼴 느낌',
+      band: '띠',
+      template: '기본으로 쓸 글 템플릿',
+      templateHelp: '이 템플릿으로 쓰는 글은 대표 이미지가 이 스타일로 시작해요.',
+      noTemplate: '없음',
+      preview: '스타일 미리보기',
+      later: '다음에 들어올 것',
+      laterItems: '분위기 설명문 · 손질 강도 · 바꾸지 않을 것 · 전후 예시',
+      tbd: 'TBD',
+      save: '저장',
+      saved: '저장했어요.',
+      nameRequired: '이름을 적어야 저장할 수 있어요.',
+      received: '마켓에서 받은 스타일이에요. 내 이름을 붙여 저장해야 대표 이미지에 쓸 수 있어요.',
+      receivedSameName: '받은 이름 그대로는 쓸 수 없어요. 내 이름으로 바꿔 주세요.',
+    },
+  },
+  en: {
+    styleForm: {
+      name: 'Name',
+      namePlaceholder: 'e.g. White band below',
+      ratio: 'Ratio',
+      overlay: 'Words',
+      place: 'Where the words go',
+      font: 'Typeface feel',
+      band: 'Band',
+      template: 'Default for post template',
+      templateHelp: 'Posts written in this template start their cover in this style.',
+      noTemplate: 'None',
+      preview: 'Style preview',
+      later: 'Coming later',
+      laterItems: 'Mood note · touch-up strength · what not to change · before/after examples',
+      tbd: 'TBD',
+      save: 'Save',
+      saved: 'Saved.',
+      nameRequired: 'Give it a name to save.',
+      received: 'A style from the market. Save it under your own name to use it on covers.',
+      receivedSameName: 'Rename it before saving: the shelf name cannot be kept.',
+    },
+  },
+} as const satisfies I18nFragment

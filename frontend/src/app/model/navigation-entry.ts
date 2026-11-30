@@ -22,6 +22,8 @@ const STABLE_PARENTS = new Set([
   '/tests/history',
   '/voices',
   '/templates',
+  '/thumbnails',
+  '/market',
   '/guidelines',
   '/memories',
   '/video-templates',

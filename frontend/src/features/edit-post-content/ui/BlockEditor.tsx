@@ -66,9 +66,12 @@ export const BlockEditor = forwardRef<
     /** Rendered directly above the article, under the heading and its save status — where ②
      *  shows this post's own measurements (POST-83). */
     beforeArticle?: ReactNode
+    /** Rendered right under the title, summary and tags, from the content as it is being edited —
+     *  where ④ shows the post's 대표 이미지, whose words follow the title. */
+    afterHeader?: (content: PostContent) => ReactNode
     renderReview?: (review: ContentReviewRender) => ReactNode
   }
->(function BlockEditor({ post, onContentChange, beforeArticle, renderReview }, ref) {
+>(function BlockEditor({ post, onContentChange, beforeArticle, afterHeader, renderReview }, ref) {
   const { t } = useTranslation('posts')
   const [content, setContent] = useState(() => copyPostContent(post.content!))
   const valid = useMemo(
@@ -131,17 +134,20 @@ export const BlockEditor = forwardRef<
       renderTextField={renderTextField}
       renderAltField={renderAltField}
       renderHeader={(rendered) => (
-        <Editable
-          editLabel={t('edit.titleSummaryTags')}
-          edit={(exit) => (
-            <>
-              <HeaderFields content={content} onChange={setContent} onDone={exit} />
-              {renderTextField && <div className="mt-4">{rendered}</div>}
-            </>
-          )}
-        >
-          {rendered}
-        </Editable>
+        <>
+          <Editable
+            editLabel={t('edit.titleSummaryTags')}
+            edit={(exit) => (
+              <>
+                <HeaderFields content={content} onChange={setContent} onDone={exit} />
+                {renderTextField && <div className="mt-4">{rendered}</div>}
+              </>
+            )}
+          >
+            {rendered}
+          </Editable>
+          {afterHeader?.(content)}
+        </>
       )}
       renderBlock={(block, index, rendered) => (
         <BlockEditRow

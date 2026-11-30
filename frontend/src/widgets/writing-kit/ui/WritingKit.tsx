@@ -3,8 +3,15 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
+import { thumbnailIllustration } from '@/shared/assets'
 import { typographyStyles } from '@/shared/ui'
-import { KIT_HASH, hasKitDefault, type KitElement, type KitKey } from '../model/kit'
+import {
+  KIT_HASH,
+  hasKitDefault,
+  type KitCompanion,
+  type KitElement,
+  type KitKey,
+} from '../model/kit'
 import { CreationCentre } from './CreationCentre'
 import { KitDefaultControl } from './KitDefaultControl'
 import { KitRing } from './KitRing'
@@ -36,11 +43,14 @@ const ORBIT: Record<KitKey, { x: number; y: number }> = {
  *  the pieces as rows — where nothing can overlap. */
 export function WritingKit({
   elements,
+  companion,
   fill,
   complete,
   className,
 }: {
   elements: readonly KitElement[]
+  /** 썸네일, drawn as the other half of the 템플릿 piece's arc. */
+  companion?: KitCompanion
   /** The rings' fills, averaged: how strongly the halo glows. */
   fill: number
   complete: boolean
@@ -103,6 +113,7 @@ export function WritingKit({
         >
           {elements.map((element) => {
             const point = ORBIT[element.key]
+            const pair = element.key === 'template' && companion
             return (
               // No entrance of its own: the pieces stand where they belong from the first frame,
               // each ring holding its place while its data arrives, so nothing rises or staggers
@@ -117,15 +128,115 @@ export function WritingKit({
                   // piece stands alone on the centre line, so its words take a wider line.
                   point.y < 30
                     ? '@xs:w-36 @xs:-translate-y-[calc(100%-2rem)] @md:w-44 @md:-translate-y-[calc(100%-2.5rem)]'
-                    : '@xs:w-28 @xs:-translate-y-8 @md:w-36 @md:-translate-y-10',
+                    : pair
+                      ? // The pair's arc is 3.5rem tall, 4rem once it grows; its two names share a line.
+                        '@xs:w-32 @xs:-translate-y-7 @md:w-40 @md:-translate-y-8'
+                      : '@xs:w-28 @xs:-translate-y-8 @md:w-36 @md:-translate-y-10',
                 )}
               >
-                <KitPiece element={element} top={point.y < 30} />
+                {pair ? (
+                  <KitPairPiece element={element} companion={companion} />
+                ) : (
+                  <KitPiece element={element} top={point.y < 30} />
+                )}
               </li>
             )
           })}
         </ol>
       </div>
+    </div>
+  )
+}
+
+/** 템플릿 and 썸네일 as one piece: two rings sharing one arc, each its own press — the template's
+ *  ring opens 템플릿, the thumbnail's opens 썸네일 — over the two names, the template's being the
+ *  dropdown that changes the next post's template, as the single piece's is. */
+function KitPairPiece({ element, companion }: { element: KitElement; companion: KitCompanion }) {
+  const { t } = useTranslation('creation')
+  const text = useKitText()
+  const id = useId()
+  const stateId = `${id}-state`
+  const factId = `${id}-fact`
+  const companionId = `${id}-companion`
+  const ringClass = 'size-12 @md:size-14'
+  const press =
+    'duration-base ease-standard flex shrink-0 rounded-full transition-transform hover:scale-105 active:scale-100'
+  return (
+    <div className="group relative flex min-h-16 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left @xs:flex-col @xs:gap-1.5 @xs:p-0">
+      {/* One arc shared by the two halves. */}
+      <span className="bg-surface-raised ring-divider flex shrink-0 items-center gap-1 rounded-full p-1 shadow-sm ring-1">
+        <Link
+          to={element.href}
+          aria-label={t('kit.open.template')}
+          aria-describedby={`${stateId} ${factId}`}
+          className={press}
+        >
+          <KitRing
+            kitKey="template"
+            state={element.state}
+            fill={element.fill}
+            className={ringClass}
+          />
+        </Link>
+        <Link
+          to={companion.href}
+          aria-label={t('kit.open.thumbnail')}
+          aria-describedby={companionId}
+          className={press}
+        >
+          <KitRing
+            kitKey="template"
+            state={companion.state}
+            fill={companion.fill}
+            illustration={thumbnailIllustration}
+            className={ringClass}
+          />
+        </Link>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col items-start @xs:w-full @xs:items-center @xs:text-center">
+        <span id={stateId} className="sr-only">
+          {text.state(element)}
+        </span>
+        <span className="flex max-w-full min-w-0 flex-wrap items-center @xs:justify-center">
+          <KitDefaultControl
+            kit="template"
+            name={text.name(element)}
+            describedBy={`${stateId} ${factId}`}
+            className="-ml-2 @xs:ml-0"
+          />
+          {/* The word is a second press on the same place for the pointer; the ring is that
+              place's one stop for the keyboard and the reader. */}
+          <Link
+            to={companion.href}
+            tabIndex={-1}
+            aria-hidden="true"
+            className={typographyStyles({
+              variant: 'label',
+              className:
+                'text-content-primary inline-flex min-h-8 items-center px-1 pointer-coarse:min-h-11',
+            })}
+          >
+            {t('kit.names.thumbnail')}
+          </Link>
+        </span>
+        <span
+          className={typographyStyles({
+            variant: 'meta',
+            className: clsx(
+              'max-w-full break-words @xs:truncate',
+              element.state === 'ready' && 'text-content-secondary',
+            ),
+          })}
+        >
+          <span id={factId}>{text.fact(element)}</span>
+          <span aria-hidden="true"> · </span>
+          <span id={companionId}>
+            {companion.count > 0
+              ? t('kit.facts.styles', { count: companion.count })
+              : t('kit.facts.none')}
+          </span>
+        </span>
+      </span>
     </div>
   )
 }

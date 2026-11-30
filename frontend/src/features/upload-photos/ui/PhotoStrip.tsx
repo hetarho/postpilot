@@ -1,7 +1,8 @@
 import { MediaAction } from '@/shared/ui'
+import { clsx } from 'clsx'
 import { useCallback, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftRight, RotateCw, X } from 'lucide-react'
+import { ArrowLeftRight, Check, RotateCw, X } from 'lucide-react'
 import { type PostImage, Thumbnail } from '@/entities/image'
 import { type PostVideo, VideoTile } from '@/entities/video'
 import type { AppFailure } from '@/shared/api'
@@ -14,6 +15,7 @@ import {
   typographyStyles,
 } from '@/shared/ui'
 import type { UploadItem } from '../model/upload-batch'
+import type { PhotoSelection } from './PhotoAttachments'
 
 interface PhotoStripProps {
   /** The post's photos — the server's, plus the ones this client has confirmed. */
@@ -39,6 +41,8 @@ interface PhotoStripProps {
   onView?: (filename: string) => void
   /** Puts the photo at `from` at `to` in the post's photo order (POST-116). */
   onMove?: (from: number, to: number) => void
+  /** Each saved photo is a choice; see `PhotoAttachments`. */
+  selection?: PhotoSelection
 }
 
 /** The drag payload's type: a photo of this strip, never an arbitrary drop from outside the page. */
@@ -61,6 +65,7 @@ export function PhotoStrip({
   readOnly = false,
   onView,
   onMove,
+  selection,
 }: PhotoStripProps) {
   const { t } = useTranslation(['posts', 'common'])
   // The photo the confirm sheet is asking about, and whether this sheet has already fired its
@@ -77,7 +82,9 @@ export function PhotoStrip({
   // do not fire on touch — and it carries a photo across the whole strip in two presses, which is
   // what the photo remembered and shot late needs (POST-116).
   const [movingId, setMovingId] = useState<string>()
-  const movable = !readOnly && onMove !== undefined && images.length > 1
+  // A choosing strip keeps only the pick: the tile's corner controls would sit on the press.
+  const choosing = selection !== undefined
+  const movable = !readOnly && !choosing && onMove !== undefined && images.length > 1
   const movingIndex = movable ? images.findIndex((image) => image.id === movingId) : -1
   const moving = movingIndex >= 0
   const moveTo = (to: number) => {
@@ -168,7 +175,15 @@ export function PhotoStrip({
               rotation={image.rotation}
               dimmed={deletingId === image.id}
             >
-              {onView && image.viewUrl && <ViewTarget filename={image.filename} onView={onView} />}
+              {selection ? (
+                <SelectTarget
+                  label={selection.label(image, index)}
+                  selected={selection.selected === image.filename}
+                  onSelect={() => selection.onSelect(image)}
+                />
+              ) : (
+                onView && image.viewUrl && <ViewTarget filename={image.filename} onView={onView} />
+              )}
               {moving && index !== movingIndex && (
                 // Before this photo: moving rightwards, the photo lands just left of it.
                 <MoveTarget
@@ -200,7 +215,7 @@ export function PhotoStrip({
                   )}
                 </Button>
               )}
-              {!readOnly && !moving && onRotate && (
+              {!readOnly && !choosing && !moving && onRotate && (
                 // The opposite corner from the delete, so neither press lands on the other.
                 <Button
                   variant="ghost"
@@ -213,7 +228,7 @@ export function PhotoStrip({
                   <RotateCw aria-hidden="true" className="size-5" />
                 </Button>
               )}
-              {!readOnly && !moving && (
+              {!readOnly && !choosing && !moving && (
                 <Button
                   variant="danger"
                   size="icon"
@@ -252,7 +267,7 @@ export function PhotoStrip({
               controls={!(onView && video.viewUrl)}
             >
               {onView && video.viewUrl && <ViewTarget filename={video.filename} onView={onView} />}
-              {!readOnly && (
+              {!readOnly && !choosing && (
                 <Button
                   variant="danger"
                   size="icon"
@@ -368,6 +383,36 @@ function ViewTarget({
       onClick={() => onView(filename)}
       className="absolute inset-0 cursor-zoom-in rounded-lg focus-visible:-outline-offset-2"
     />
+  )
+}
+
+/** The whole tile as a choice: pressed, it is the one picked, ringed and checked. */
+function SelectTarget({
+  label,
+  selected,
+  onSelect,
+}: {
+  label: string
+  selected: boolean
+  onSelect: () => void
+}) {
+  return (
+    <MediaAction
+      type="button"
+      aria-label={label}
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={clsx(
+        'absolute inset-0 rounded-lg focus-visible:-outline-offset-2',
+        selected && 'ring-meter-fill ring-4 ring-inset',
+      )}
+    >
+      {selected && (
+        <span className="bg-badge-done-bg text-badge-done-fg ring-surface-base absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full ring-2">
+          <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+        </span>
+      )}
+    </MediaAction>
   )
 }
 

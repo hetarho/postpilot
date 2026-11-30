@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Zap } from 'lucide-react'
+import { useNetCredits } from '@/entities/market'
 import { planLabel, useMyPlan } from '@/entities/plan'
+import { useSession } from '@/entities/session'
 import { useMyBilling } from '@/entities/subscription'
 import { CreditPurchaseSection } from '@/features/purchase-credits'
 import { creditsIllustration } from '@/shared/assets'
@@ -35,10 +37,13 @@ export function CreditsCard({
   const { myPlan, isPending } = useMyPlan()
   const [packsOpen, setPacksOpen] = useState(false)
   const chargeToPlans = myPlan?.plan === 'free'
+  // The balance with what the market moved: credits from sales spend like the rest.
+  const { user } = useSession()
+  const credits = useNetCredits(user?.id ?? '', myPlan?.balance.credits)
   const figure = myPlan?.balance.unlimited
     ? t('balance.unlimited', { ns: 'plans' })
-    : myPlan && !isPending
-      ? t('balance.credits', { ns: 'plans', count: myPlan.balance.credits })
+    : myPlan && !isPending && credits !== undefined
+      ? t('balance.credits', { ns: 'plans', count: credits })
       : '—'
 
   const arrived = useRef(false)
