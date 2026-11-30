@@ -1,5 +1,5 @@
 # TMPL post templates (템플릿)
-> r38 | Owner-scoped post forms drafted in a conversation with the AI beside a live preview and edited directly as text, with explicit literal, instruction and supplied-fact boundaries and minimum tag seeds.
+> r37 | Owner-scoped post forms drafted in a conversation with the AI beside a live preview and edited directly as text, with explicit literal, instruction and supplied-fact boundaries and minimum tag seeds.
 
 ## decisions
 - TMPL-1 [o] a template decides the form of a post; three authored axes stand beside each other and each owns one question — the voice decides how sentences sound (VOICE), the template what form the post has and what each of its places is about, a guideline what kind of writing is wanted (GUIDE); a post combines at most one voice and at most one template ← prose about shape must be re-derived by the model every run, cannot require a literal line, and cannot bind output to the attachments
@@ -216,11 +216,6 @@
   - frozen into that request's job alone and part of its identity, never stored on the session, the template or the account (→EDIT-16); the request goes through the same estimate, confirmation and credits as any other (→EDIT-12)
   - a reference that cannot be read refuses the request with `AUTHORING_REFERENCE_UNAVAILABLE` and its `refusal` (`invalid`, `not_allowed`, `unreachable`, `not_html`, `too_large`, `empty`, `missing`, `too_many`); an unowned post or template reads as `missing`
   - the chips stay after a failed request, so a refusing one can be removed and the words sent again, and clear once a request succeeds; video templates, guidelines and writing styles take no references
-- TMPL-79 [o] a post template bought on the market (→MARKET-4 →MARKET-8) is the buyer's own template, scoped like one they made (→!TMPL-3) ← buying is the owner's explicit act, so it is neither inference nor a finished template the product ships (→TMPL-16 →TMPL-34)
-  - its literal spans arrive as marked empty places that the buyer fills in their own words or deletes in the template editor; an empty place adds nothing to a post
-  - an empty place is the self-closing `<blank/>` construct, parsed by both grammar twins (→=TMPL-18): it renders nothing into the prompt or the post, only the market's blanking writes it (no model and no authoring conversation emits it), and the editor and preview name it 빈 문구 자리 (→TMPL-36)
-  - it shows its source (seller nickname, purchase date) and never follows later changes on the seller's side
-  - a saved template's menu offers 마켓에 올리기 unless the template was bought or has already sold (→MARKET-8)
 
 ## flow
 - render evidence: authored literal/write/ask roles → explicit answers → role-preserving frozen brief → stage composition → current-result source review without treating template shape as visit facts
@@ -242,7 +237,6 @@
 - contract: `proto/postpilot/v1/template.proto`
 
 ## chg
-- r38 261130 TMPL-79+ a post template bought on the market: empty literal places as `<blank/>`, source mark, listing from the template menu
 - r37 261118 TMPL-78+ up to 3 post/template/web-page form references per post-template request, ≤12,000 chars split evenly, frozen in the job alone; TMPL-58✎ +a request's own references; TMPL-24✎ every unsaved conversation listed→only those holding owner work; TMPL-71✎ +a failed first request leaves no draft or save, words back in the field
 - r36 261118 TMPL-24✎ 내 스타일 cards with usability, wizard→kit screen under 홈: unsaved conversations first, miniature tiles with one work state, delete on the review, label-only floating 새 템플릿; TMPL-71✎ guided wizard→`/templates/new` conversation (one draft, no choice step, named 저장, hosted by setup); TMPL-26✎ builder + 원문 behind 고급→원문 fields only; TMPL-27- TMPL-28- TMPL-44- builder toolbar, reordering, 데이터 받기 switch; TMPL-74- TMPL-75- post wizard steps, preview; TMPL-76- heading-line reference; TMPL-29✎ TMPL-30✎ builder rows→원문 draft; TMPL-32✎ default 없음→last specified template; TMPL-77+ last specified template per account on this browser; TMPL-58✎ TMPL-64✎ wizard→conversation, post as form reference; TMPL-72✎ post section roles→tree for the video wizard; TMPL-73✎ post sections→video stages; TMPL-16✎ TMPL-34✎ wizard suggestions→conversation + video suggestions; TMPL-36✎ toolbar names→preview/parse names; TMPL-2✎ TMPL-19✎ TMPL-33✎ TMPL-37✎ TMPL-38✎ TMPL-42✎ TMPL-49✎ TMPL-57✎ TMPL-65✎ TMPL-66✎ builder→원문/preview
 - r35 261117 TMPL-45✎ removed field→field + its lead (literal lines directly above, no blank line; shared by fields stacked under it); TMPL-72✎ +별점 last in every leaf (질문을 바탕으로 작성, no photo); TMPL-74✎ 질문을 바탕으로 작성 +optional 고정 문구 above the field, blank lines closed up

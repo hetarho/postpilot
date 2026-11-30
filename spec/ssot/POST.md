@@ -1,5 +1,5 @@
 # POST posts, drafts, photos
-> r59 | Owner-controlled Naver Blog writing for sponsored products/services and self-paid experiences, with in-place review settings, safe first-save handoffs, an advertiser guide and pre-submission checklist, phrase-level semantic-origin review, explicit lifecycle and private effective-request inspection.
+> r58 | Owner-controlled Naver Blog writing for sponsored products/services and self-paid experiences, with in-place review settings, safe first-save handoffs, an advertiser guide and pre-submission checklist, phrase-level semantic-origin review, explicit lifecycle and private effective-request inspection.
 
 ## decisions
 - POST-1 [o] a post is identified by a slug minted once on the first save and never changed ← it is the primary key and part of every photo object key, so renaming would orphan the photos
@@ -276,7 +276,6 @@
 - POST-120 [o] ⑤ carries `이 체험으로 영상 만들기` whenever canonical content exists: the owner confirms and a new clip is created (→CLIP-209) seeded with the post's title, its memo as the clip's instruction, its 체험단 글 switch and advertiser guide, and its attached videos as sources, and the post is linked to that clip as its story (→CLIP-214 →CLIP-215)
   - photos stay with the post ← a clip takes only video sources (→CLIP-6)
   - it starts no AI work and changes nothing on the post; later edits on either side do not flow to the other
-- POST-130 [o] ⑤ carries the post's 대표 이미지 area above the Naver output (→THUMB-11): 대표 이미지 만들기 while none is confirmed, else the confirmed image with 이미지 저장 · 이미지 복사 · 다시 편집 and, when the title changed since, 현재 제목으로 바꾸기 (→THUMB-14); a published post keeps only 저장 and 복사 (→!POST-74)
 - POST-121 [o] a new post (`/posts/new`) on an account with no made writing voice or no template first offers, in the shared `Sheet`, to make what is missing; it forces nothing, and the post can always be written without either (→POST-101 →TMPL-32) ← the pickers' create options sit at the end of a closed list, so an owner with neither otherwise writes a first post in no voice and no shape without noticing
   - it opens only after both directory reads succeed and before the owner has typed or attached anything; a pending or failed read never opens it ← an unknown directory is never an empty one (→~AUTH-50)
   - its title names what is missing — 말투, 템플릿 or both — and it offers one action per missing kind:
@@ -308,7 +307,6 @@
 - ops: the production bucket needs a CORS rule allowing PUT/GET/HEAD from the FE origin (DEPLOY.md); MinIO in `docker-compose.yml` serves local development
 
 ## chg
-- r59 261130 POST-130+ ⑤ carries the 대표 이미지 area
 - r58 261123 POST-66✎ derived badges omit observation completion→include AI 사진 관찰 완료 under 초안; POST-129+ shared observation-complete draft badge
 - r57 261119 POST-118✎ counted items −필수 해시태그 (hashtags stay in the free text, stored or clip-seeded ones appended as `#tag`), scan chips −`#`hashtags, never the owner's experience→requests as owner-supplied facts; POST-119✎ each 필수 해시태그→each `#`hashtag the free text holds; POST-124✎ 필수 해시태그→the guide's hashtags; schema −`advertiser_hashtags`
 - r56 261119 POST-64✎ "history shows … the relevant continuation or result action"→each history item is THEME-83's work row: the row itself is the continuation, one trailing action only for a result that opens elsewhere (이전 AI 결과, else 발행한 글)

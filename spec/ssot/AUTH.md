@@ -1,5 +1,5 @@
 # AUTH accounts, passwords, sessions
-> r17 | Self-signed-up and operator-provisioned accounts, email/password or Google login, HttpOnly sessions, and an acting plan that grants free-model access without signup credits.
+> r16 | Self-signed-up and operator-provisioned accounts, email/password or Google login, HttpOnly sessions, and an acting plan that grants free-model access without signup credits.
 
 ## decisions
 - AUTH-1 [o] anyone may sign themselves up: AuthService carries Login · Logout · GetMe plus Signup, ResendVerification, VerifyEmail, RequestPasswordReset, ResetPassword and the Google sign-in exchange, and every one of the added procedures is public (→AUTH-17) ← paid subscriptions need an account a stranger can open without the operator
@@ -52,7 +52,6 @@
 - AUTH-48 [o] save login id is independent of automatic login and off until an id has been saved: only a successful password login stores the submitted id on that browser, later visits prefill it, unchecking immediately removes it, and logout retains it; failed login never overwrites it, and unavailable storage never prevents login
 - AUTH-49 [o] local seed accounts cover free/light/basic/pro/max/master, retaining the `base` login for basic and adding `light`; they have no email and use the local-only `seed-only` password. Fixtures retain their post-count coverage and use the current plan denominations and entitlement windows, with free accounts receiving no credit grants.
 - AUTH-50 [o] the default signed-in destination is `/` (홈, →THEME-47), which every account, a new one included, reaches with no first-use setup offer or redirect ← 홈's writing kit and its next step are the onboarding (→THEME-79)
-  - the one screen that may stand before it is the nickname step for an account that has no nickname (→AUTH-57)
   - first-use setup is entered at `/setup` from 설정's 시작 설정 다시 or a link; a new post or clip offers what it is missing (→POST-121)
   - inside setup, existing usable values omit their steps, and a read failure is unknown, never an empty directory
   - protected deep links, gifts, billing callbacks and existing projects keep their requested destination; setup does not intercept them
@@ -72,15 +71,9 @@
   - ready/completion acknowledges this browser and follows only `/`, `/posts/new` or `/clips/new`; an unsafe stored target falls back to `/`
 - AUTH-54 [o] writing-style and template setup may use EDIT recommendation, selection and chat; a step completes only after its setting publication is confirmed. Personal ten-question learning and explicit skip remain available, and merely entering setup starts no authoring generation.
 - AUTH-55 [o] setup navigation accounts for the active child step: Back first returns within the chosen method before leaving its setup form, and skipping is an explicit independent choice. Only the current scoped operation can block progression; unrelated background queries cannot disable the funnel.
-- AUTH-56 [o] every account carries a nickname and an optional profile picture, shown only on the market and its later seller ranking (→MARKET-13); nothing else on an account becomes visible to another
-  - nickname required: 2–12 characters of Hangul, Latin letters and digits, unique across accounts ignoring letter case; a name imitating the service (운영자, 관리자, postpilot, 포스트파일럿) is refused
-  - profile picture optional: one of the app's default pictures or an uploaded image, normalized like a post photo (→!POST-33); without one, a default picture stands
-  - both are changeable in 설정 > 계정 under the same rules, and listings show the current values
-- AUTH-57 [o] an account without a nickname meets the nickname step once, right after signing in, whether it signed up by email or Google or existed before nicknames: one focused screen (→THEME-38) asking the nickname and offering the profile picture, with no skip, that then continues to 홈 or the protected destination the sign-in was headed for ← every seller needs a public name, and asking at the first sign-in keeps the market itself free of setup detours
 
 ## flow
 - first use: default login → `/` → successful directory check → already configured/completed (launch) | missing setup (`/setup` → guarded optional steps → explicit finish/defer → launch or chosen creation)
-- nickname: sign-in → nickname missing → nickname step(닉네임·프로필 그림) → 홈 | requested destination
 - signup: email + password → account written unverified → verification mail → VerifyEmail → login is possible
 - login: id or email + password + automatic-login/save-id choices → IP throttle → lookup(present → verify | absent → dummy verify) → ok(verified and unlocked → set session or persistent cookie → save id when selected → seed session cache → follow safe redirect) | reject(identical error, counter++, mail on lock) | infra failure(CodeInternal)
 - google: provider exchange → verified address(existing account → joined | none → account created verified) → set session or persistent cookie from the authorization attempt
@@ -95,6 +88,5 @@
 - tests that pin it: dummy-path timing test (AUTH-9) · 401 on every non-public procedure · exact cookie attributes · replayed cookie after Logout is 401 · redirect validation · guard and reverse-guard behaviour
 
 ## chg
-- r17 261130 AUTH-50✎ no screen before 홈→the nickname step may stand before it for an account without a nickname; AUTH-56+ nickname and profile picture; AUTH-57+ the one-time nickname step after sign-in
 - r16 261118 AUTH-50✎ home offers first-use setup when a voice or template directory is missing→홈 for every account with no setup offer, setup entered from 설정 or a link
 -

@@ -1,5 +1,5 @@
 # QUOTA plans, credits, metering
-> r43 | Paid plans grant daily AI credits and monthly bonuses with model access; Max alone includes commercial server exports, while browser exports spend no export count. AI work reserves and settles confirmed usage at a job-frozen KRW conversion; BILL owns payments and refunds.
+> r42 | Paid plans grant daily AI credits and monthly bonuses with model access; Max alone includes commercial server exports, while browser exports spend no export count. AI work reserves and settles confirmed usage at a job-frozen KRW conversion; BILL owns payments and refunds.
 
 ## decisions
 - QUOTA-1 [o] every account carries exactly one plan `free | light | basic | pro | max | master`; free is the provisioning default, light/basic/pro/max are paid offers and master is operator-only. Stored plans and wire mappings reject unknown values without renumbering existing enum identities.
@@ -22,13 +22,13 @@
   - a previously admitted export retains its originating reservation; changing the offer never deletes a stored result, rewrites historical counts or revokes accepted work
   - daily and monthly figures are separate entitlements, never an immediately spendable monthly sum; BILL owns charges and subscription coverage
 - QUOTA-8 [o] every number in the ladder is a code-owned product rule in `backend/internal/plan`, published to the client; the frontend hardcodes none ← two deploys must never disagree
-- QUOTA-9 [o] signup and payment-method registration grant no credits. Credits arise from paid daily/monthly grants, purchased packs, voucher redemption, fault compensation (→QUOTA-60), market sale earnings (→QUOTA-76) or an explicit operator grant; free-model access requires no credit grant.
+- QUOTA-9 [o] signup and payment-method registration grant no credits. Credits arise from paid daily/monthly grants, purchased packs, voucher redemption, fault compensation (→QUOTA-60) or an explicit operator grant; free-model access requires no credit grant.
 - QUOTA-10 [o] charge a user-visible AI job once: `C = ceil(sum(confirmed_job_cost_usd) × applied_krw_per_usd)` using QUOTA-59's snapshot.
   - sum all of the job's billable calls before rounding; no fixed base or multiplier; zero confirmed cost yields zero
   - missing pricing is not a free price, and unconfirmed usage is not replaced with the reserved maximum (→QUOTA-21 →QUOTA-48)
   - bounded clip debit remains capped by QUOTA-44; failures and cancellation follow QUOTA-46 and QUOTA-49
 - QUOTA-11 [o] a balance is lots, not a counter: one `credit_lots` row per grant (granted, remaining, `expires_at` NULL = never), `CHECK (remaining >= 0 AND remaining <= granted)`, spend and refund statements guarded by the amount available ← the never-negative guarantee rests on SQL, not on Go alone
-- QUOTA-12 [o] consume expiring non-purchased lots in earliest-expiry order, then non-expiring promotional lots, then non-expiring sale-earnings lots (→QUOTA-76), then purchased lots; break ties by creation.
+- QUOTA-12 [o] consume expiring non-purchased lots in earliest-expiry order, then non-expiring promotional lots, then purchased lots; break ties by creation.
   - daily, monthly bonus, voucher and compensation credits participate by their actual expiry, so a sooner-expiring voucher may precede a daily grant
   - expired remainders stay in history and never roll over; unused daily allowance does not accumulate and requires no login claim
   - paid grants renew once per eligible window under QUOTA-37, atomically with balance/admission operations
@@ -63,14 +63,11 @@
 - QUOTA-26 [o] GetMyPlan publishes the acting tier, owned credit lots and expiries, spendable credit, separate daily/bonus entitlements and next reset instants, monthly export used/reserved/remaining counts and renewal, the five offers with monthly/annual KRW prices and recommendation, and estimator rates.
   - a balance read materializes only the current eligible daily/monthly grants, once; it does not grant missed days
   - a free account can inspect retained balances but cannot spend them on a paid model or buy/redeem new credit without paid coverage
-- QUOTA-27 [o] the authenticated header shows no credit figure; the account popover reads GetMyPlan when it opens, shows the tier and the spendable balance, links to `/plans` (플랜 보기) for every tier, and explains daily allowance, monthly bonus, purchased/voucher/compensation/sale-earnings lots (판매로 받은 크레딧), expiries and next daily/monthly resets separately. Free accounts see free-model access without a fictitious credit reset or unlimited-use claim; master's balance reads as unlimited credits with no operator wording (→QUOTA-68).
+- QUOTA-27 [o] the authenticated header shows no credit figure; the account popover reads GetMyPlan when it opens, shows the tier and the spendable balance, links to `/plans` (플랜 보기) for every tier, and explains daily allowance, monthly bonus, purchased/voucher/compensation lots, expiries and next daily/monthly resets separately. Free accounts see free-model access without a fictitious credit reset or unlimited-use claim; master's balance reads as unlimited credits with no operator wording (→QUOTA-68).
 - QUOTA-75 [o] 설정 (`/settings`, opened from the account menu, →THEME-38) and the billing screen each open on one shared credits card: the spendable balance from GetMyPlan, the tier name, the credits illustration and one 충전 action (→~QUOTA-27)
   - a paid-tier account's 충전 opens the fixed packs in a sheet over the screen it was pressed on — pack choice, quote, confirmation and purchase unchanged (→!BILL-14 →!QUOTA-34) ← buying more never leaves the screen the owner is on; `/billing#billing-charge` opens that sheet on arrival
   - a free account's 충전 leads to `/plans` instead (→!QUOTA-28) ← it cannot buy a pack (→!BILL-9), so subscribing is its way to more credit
   - master's balance reads as unlimited credits and its 충전 reaches the packs' own disabled state (→!QUOTA-68 →!BILL-20)
-- QUOTA-76 [o] a market purchase (→MARKET-9) moves credits without a model call: no admission, reservation or usage event; it spends the buyer's lots in QUOTA-12 order and opens one sale-earnings lot of 70% of the price for the seller that never expires; the other 30% opens no lot ← earned credits stay the seller's for good, and the platform share leaves circulation
-  - it is the only way credits pass from one account to another; earned credits are never paid out as money (→MARKET-10)
-  - a master account does not buy on the market ← its unlimited balance (→QUOTA-68) would mint seller credits from nothing
 - QUOTA-28 [o] `/plans` compares free/light/basic/pro/max and is the subscription entry.
   - one monthly/annual selector immediately above the cards changes every paid card's displayed price together; monthly is the initial selection, and the ten-for-twelve saving is stated accurately once, on the annual option (→QUOTA-55), never on a card
   - monthly shows the listed monthly charge; annual shows the full twelve-month upfront charge with one clearly approximate monthly-equivalent line beneath it
@@ -243,7 +240,6 @@
 - frontend reads contracts through `entities/plan`; `/plans`, admin plan management, the account menu and the credits cards on 설정 and the billing screen (→QUOTA-75) share the published offer and balance semantics
 
 ## chg
-- r43 261130 QUOTA-9✎ credit sources plus market sale earnings; QUOTA-12✎ order expiring→promotional→purchased→expiring→promotional→sale-earnings→purchased; QUOTA-27✎ popover explains sale-earnings lots; QUOTA-76+ market purchase settlement
 - r42 261119 QUOTA-75✎ "each open on a credits card"→one shared credits card with the credits illustration; paid 충전 "leads to the billing screen's fixed packs"→opens the fixed packs in a sheet over the screen it was pressed on, `/billing#billing-charge` opening that sheet on arrival
 - r41 261118 QUOTA-27✎ header credit control linking to /plans→no header credit figure; the account popover reads GetMyPlan on open, shows tier and balance and links to /plans; QUOTA-75✎ 나 (/settings)→설정 (/settings) opened from the account menu
 - r40 261113 QUOTA-13✎ admission list writing/revision, …→observation, writing/revision, …
