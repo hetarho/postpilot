@@ -1,9 +1,5 @@
 import { createMemoryStore } from '@/shared/api'
-import {
-  DEMO_MARKET_ACCOUNT,
-  DEMO_OWNER,
-  DEMO_SHELF,
-} from '@/showcase/variant/thumbnail-marketplace'
+import { DEMO_MARKET_ACCOUNT, DEMO_OWNER, DEMO_SHELF } from './seed'
 import type { Listing, ListingDraft, MarketItem, MarketLedger, ReceivedTemplate } from './types'
 
 /** What one account took home, put up and spent on the shelf. */

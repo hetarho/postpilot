@@ -1,5 +1,5 @@
 import { createMemoryStore } from '@/shared/api'
-import { DEMO_COVERS, DEMO_OWNER } from '@/showcase/variant/thumbnail-marketplace'
+import { DEMO_COVERS, DEMO_OWNER } from './seed'
 import type { PostCover, ThumbnailStyle } from './types'
 
 /** One account's 썸네일 스타일 and each of its posts' 대표 이미지. */
