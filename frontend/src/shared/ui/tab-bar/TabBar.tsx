@@ -5,6 +5,8 @@ import { useNavigationContext, type NavigationLinkProps } from '../navigation/co
 export interface TabBarItem {
   href: string
   label: string
+  /** What the label shortens to on a phone, where five full labels do not fit. */
+  shortLabel?: string
   icon: ComponentType<{ className?: string }>
   current: boolean
 }
@@ -35,13 +37,16 @@ export function TabBar({ items, ariaLabel }: { items: readonly TabBarItem[]; ari
           'lg:flex lg:gap-1 lg:rounded-full lg:p-1.5',
         )}
       >
-        {items.map(({ href, label, icon: Icon, current }) => (
+        {items.map(({ href, label, shortLabel, icon: Icon, current }) => (
           <li key={href} className="min-w-0">
             <Link
               href={href}
               aria-current={current ? 'page' : undefined}
+              // The name stays the full label whichever of the two is drawn.
+              aria-label={shortLabel ? label : undefined}
               className={clsx(
-                'group duration-fast ease-standard text-meta flex h-18 min-w-0 items-center justify-center px-1 leading-none font-semibold transition-colors',
+                // Under 360px five tabs share the row, so their padding gives way to the names.
+                'group duration-fast ease-standard text-meta flex h-18 min-w-0 items-center justify-center px-1 leading-none font-semibold transition-colors max-[359px]:px-0.5',
                 'lg:h-12 lg:rounded-full lg:px-5',
                 current
                   ? 'text-tab-bar-fg-current lg:bg-tab-bar-indicator'
@@ -53,13 +58,23 @@ export function TabBar({ items, ariaLabel }: { items: readonly TabBarItem[]; ari
                   (owner 2026-11-16). On the desk the link itself is the pill. */}
               <span
                 className={clsx(
-                  'flex w-full max-w-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 transition-colors',
+                  'flex w-full max-w-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 transition-colors max-[359px]:px-0',
                   'lg:max-w-none lg:flex-row lg:gap-2 lg:rounded-none lg:bg-transparent lg:p-0',
                   current && 'bg-tab-bar-indicator',
                 )}
               >
                 <Icon aria-hidden="true" className="size-5.5 shrink-0 lg:size-5" />
-                <span className="max-w-full truncate">{label}</span>
+                <span className={clsx('max-w-full truncate', shortLabel && 'max-[439px]:hidden')}>
+                  {label}
+                </span>
+                {shortLabel && (
+                  // Drawn from the attribute, so the tab's text stays its one full label.
+                  <span
+                    aria-hidden="true"
+                    data-short={shortLabel}
+                    className="hidden max-w-full truncate before:content-[attr(data-short)] max-[439px]:inline"
+                  />
+                )}
               </span>
             </Link>
           </li>

@@ -13,7 +13,9 @@ export const i18n = {
         guideline: '지침',
         ai: '글 쓰는 AI',
         memory: '기억',
+        thumbnail: '썸네일',
       },
+      groups: { self: '나를 담은 세 조각', result: '결과를 만드는 세 조각' },
       facts: {
         loading: '확인 중',
         failed: '불러오지 못했어요',
@@ -43,6 +45,7 @@ export const i18n = {
         guideline: '지침 화면으로 가기',
         ai: '글 쓰는 AI 화면으로 가기',
         memory: '기억 화면으로 가기',
+        thumbnail: '썸네일 화면으로 가기',
       },
       mode: {
         names: { post: '글쓰기', video: '영상 만들기' },
@@ -62,6 +65,7 @@ export const i18n = {
         template: 'AI와 템플릿 만들기',
         guideline: '지침 하나 남기기',
         memory: '기억할 이야기 적기',
+        thumbnail: '표지 조합 틀 만들기',
       },
       nextLabel: '다음',
       defaults: {
@@ -95,7 +99,9 @@ export const i18n = {
         guideline: 'Guidelines',
         ai: 'Writing AI',
         memory: 'Memories',
+        thumbnail: 'Thumbnail',
       },
+      groups: { self: 'Three pieces of you', result: 'Three pieces that make the result' },
       facts: {
         loading: 'Checking',
         failed: 'Could not load',
@@ -125,6 +131,7 @@ export const i18n = {
         guideline: 'Open guidelines',
         ai: 'Open writing AI',
         memory: 'Open memories',
+        thumbnail: 'Open thumbnails',
       },
       mode: {
         names: { post: 'Write', video: 'Make a video' },
@@ -144,6 +151,7 @@ export const i18n = {
         template: 'Make a template with AI',
         guideline: 'Write one guideline',
         memory: 'Note something to remember',
+        thumbnail: 'Make a cover collage template',
       },
       nextLabel: 'Next',
       defaults: {

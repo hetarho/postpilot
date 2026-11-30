@@ -4,24 +4,38 @@ import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
 import { typographyStyles } from '@/shared/ui'
-import { KIT_HASH, hasKitDefault, type KitElement, type KitKey } from '../model/kit'
+import {
+  KIT_GROUPS,
+  KIT_HASH,
+  hasKitDefault,
+  type KitElement,
+  type KitGroup,
+  type KitKey,
+} from '../model/kit'
 import { CreationCentre } from './CreationCentre'
 import { KitDefaultControl } from './KitDefaultControl'
 import { KitRing } from './KitRing'
 import { useKitText } from './useKitText'
 
-/** Where each piece sits on the orbit, in percent of the square: a pentagon on a circle of 36%
- *  radius around the pen, clockwise from the top (the order of `KIT_KEYS`). */
+/** Where each piece sits, in percent of the square: two rows of three around the pen — the
+ *  owner's pieces above it, the result's below (the order of `KIT_KEYS`). */
 const ORBIT: Record<KitKey, { x: number; y: number }> = {
-  voice: { x: 50, y: 18 },
-  template: { x: 84.24, y: 38.88 },
-  guideline: { x: 71.16, y: 79.12 },
-  ai: { x: 28.84, y: 79.12 },
-  memory: { x: 15.76, y: 38.88 },
+  voice: { x: 17, y: 17 },
+  guideline: { x: 50, y: 17 },
+  memory: { x: 83, y: 17 },
+  template: { x: 17, y: 80 },
+  thumbnail: { x: 50, y: 80 },
+  ai: { x: 83, y: 80 },
 }
 
-/** Guide: the writing kit as one picture — the pen in the middle, the five things that feed it
- *  on an orbit around it, each wired to the pen by a spoke. A ready piece is a full ring on a
+/** The row a piece leads, for the column layout's row name over it. */
+function leadsGroup(key: KitKey): KitGroup | undefined {
+  return (Object.keys(KIT_GROUPS) as KitGroup[]).find((group) => KIT_GROUPS[group][0] === key)
+}
+
+/** Guide: the writing kit as one picture — the pen in the middle, the six things that feed it
+ *  in two rows around it (나를 담은 세 조각 above, 결과를 만드는 세 조각 below), each wired to the
+ *  pen by a spoke and to nothing else. A ready piece is a full ring on a
  *  solid spoke; a piece being made draws as much ring as its own meter; a missing one is a dashed
  *  outline on a dashed spoke. The halo behind the pen glows with how much of the kit is there,
  *  and only once all of it is does it breathe — motion lives in the halo, never in a stroke.
@@ -47,26 +61,30 @@ export function WritingKit({
   className?: string
 }) {
   const { t } = useTranslation('creation')
+  const caption = typographyStyles({ variant: 'groupLabel' })
   return (
     <div className={clsx('@container', className)}>
-      <div className="relative flex flex-col gap-4 @xs:mb-6 @xs:block @xs:aspect-square @xs:w-full">
-        {/* The orbit and the spokes. Percent coordinates, a stroke that never scales. */}
+      <div className="relative flex flex-col gap-4 @xs:mt-20 @xs:mb-18 @xs:block @xs:aspect-square @xs:w-full">
+        {/* Each row's name, above the top row's words and below the bottom row's. */}
+        <p
+          aria-hidden="true"
+          className={clsx(caption, 'absolute inset-x-0 -top-18 hidden text-center @xs:block')}
+        >
+          {t('kit.groups.self')}
+        </p>
+        <p
+          aria-hidden="true"
+          className={clsx(caption, 'absolute inset-x-0 -bottom-16 hidden text-center @xs:block')}
+        >
+          {t('kit.groups.result')}
+        </p>
+        {/* The spokes. Percent coordinates, a stroke that never scales. */}
         <svg
           aria-hidden="true"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           className="absolute inset-0 hidden size-full @xs:block"
         >
-          <circle
-            cx="50"
-            cy="50"
-            r="36"
-            fill="none"
-            strokeWidth="1"
-            strokeDasharray="2 6"
-            vectorEffect="non-scaling-stroke"
-            className="stroke-divider"
-          />
           {elements.map((element) => {
             const point = ORBIT[element.key]
             const solid = element.state === 'ready' || element.state === 'partial'
@@ -103,6 +121,7 @@ export function WritingKit({
         >
           {elements.map((element) => {
             const point = ORBIT[element.key]
+            const group = leadsGroup(element.key)
             return (
               // No entrance of its own: the pieces stand where they belong from the first frame,
               // each ring holding its place while its data arrives, so nothing rises or staggers
@@ -116,10 +135,16 @@ export function WritingKit({
                   // it for the top piece. Half the ring: 2rem, and 2.5rem once it grows. The top
                   // piece stands alone on the centre line, so its words take a wider line.
                   point.y < 30
-                    ? '@xs:w-36 @xs:-translate-y-[calc(100%-2rem)] @md:w-44 @md:-translate-y-[calc(100%-2.5rem)]'
-                    : '@xs:w-28 @xs:-translate-y-8 @md:w-36 @md:-translate-y-10',
+                    ? '@xs:w-24 @xs:-translate-y-[calc(100%-2rem)] @md:w-36 @md:-translate-y-[calc(100%-2.5rem)]'
+                    : '@xs:w-24 @xs:-translate-y-8 @md:w-36 @md:-translate-y-10',
                 )}
               >
+                {group && (
+                  // The column layout names each row over its first piece.
+                  <p className={clsx(caption, 'px-3 pt-3 pb-1 @xs:hidden')}>
+                    {t(`kit.groups.${group}`)}
+                  </p>
+                )}
                 <KitPiece element={element} top={point.y < 30} />
               </li>
             )

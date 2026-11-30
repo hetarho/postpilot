@@ -35,6 +35,7 @@ import { EditorJobNotice } from './EditorJobNotice'
 import { EditorStepDock } from './EditorStepDock'
 import { EditorFinishPanel, type FinishCampaign } from './EditorFinishPanel'
 import { EditorRefinePanel } from './EditorRefinePanel'
+import { CoverEntry } from './CoverEntry'
 import { EmptyStep } from './EmptyStep'
 import { RunCard } from './RunCard'
 
@@ -429,6 +430,8 @@ function EditorStorylinePanel({
         </Notice>
       )}
       <StorylineSpace post={post} paragraphs={paragraphs} onChange={onChange} readOnly={readOnly} />
+      {/* The cover is chosen beside the storyline's scenes, and may be skipped (5-2). */}
+      <CoverEntry post={post} />
     </>
   )
 }

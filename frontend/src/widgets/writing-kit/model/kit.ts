@@ -4,10 +4,17 @@
  *  progress number. A list counts as ready from its first entry; only the voice has a real
  *  in-between, its readiness meter (VOICE-9). */
 
-/** Around the picture clockwise from the top. 말투 and 기억 — what makes a post the owner's own —
- *  sit side by side at the top left; 템플릿, 지침 and the AI — what makes it good — fill the
- *  rest of the circle. */
-export const KIT_KEYS = ['voice', 'template', 'guideline', 'ai', 'memory'] as const
+/** The picture's two rows, left to right. Above, the three pieces that carry the owner — 말투,
+ *  지침, 기억 (나를 담은 세 조각); below, the three that make the result — 템플릿, 썸네일 and the
+ *  writing AI (결과를 만드는 세 조각). 템플릿 and 썸네일 stand side by side and are not wired to
+ *  each other: a cover's collage template is no part of a post template. */
+export const KIT_KEYS = ['voice', 'guideline', 'memory', 'template', 'thumbnail', 'ai'] as const
+/** Which row a piece stands in. */
+export const KIT_GROUPS = {
+  self: ['voice', 'guideline', 'memory'],
+  result: ['template', 'thumbnail', 'ai'],
+} as const satisfies Record<string, readonly (typeof KIT_KEYS)[number][]>
+export type KitGroup = keyof typeof KIT_GROUPS
 export type KitKey = (typeof KIT_KEYS)[number]
 /** `failed`: the piece's data could not be read, so nothing is claimed about it either way. */
 export type KitState = 'loading' | 'failed' | 'empty' | 'partial' | 'ready'
@@ -18,6 +25,7 @@ export const KIT_HREF: Record<KitKey, string> = {
   guideline: '/guidelines',
   ai: '/ai-models',
   memory: '/memories',
+  thumbnail: '/thumbnails',
 }
 
 /** Where on its screen a piece is made ready, when that is not the screen's top: the writing AI
@@ -117,12 +125,12 @@ export function voiceElement(active: readonly VoiceLike[], pending: boolean): Ki
   }
 }
 
-/** 템플릿 · 기억: ready from the first one. The template's fact names the one the next new post
- *  starts on once the owner has specified one (`chosen`: its id, or '' for 없음, already checked
- *  against the list); until then, the most used template, so the picture says which shape the
- *  owner actually writes in. */
+/** 템플릿 · 기억 · 썸네일: ready from the first one. The template's fact names the one the next new
+ *  post starts on once the owner has specified one (`chosen`: its id, or '' for 없음, already
+ *  checked against the list); until then, the most used template, so the picture says which shape
+ *  the owner actually writes in. 썸네일 names its first collage template. */
 export function listElement(
-  key: 'template' | 'memory',
+  key: 'template' | 'memory' | 'thumbnail',
   items: readonly { id?: string; name?: string; postCount?: number }[],
   pending: boolean,
   chosen?: string,
@@ -145,7 +153,9 @@ export function listElement(
   const lead =
     key === 'template'
       ? [...items].sort((a, b) => (b.postCount ?? 0) - (a.postCount ?? 0))[0]?.name
-      : undefined
+      : key === 'thumbnail'
+        ? items[0]?.name
+        : undefined
   return {
     key,
     href: KIT_HREF[key],
@@ -202,8 +212,15 @@ export function aiElement(
 }
 
 /** Which missing piece to point at first: nothing is written without the AI, then the owner's own
- *  voice, then the shape, the rules and the memories. */
-const NEXT_ORDER: readonly KitKey[] = ['ai', 'voice', 'template', 'guideline', 'memory']
+ *  voice, then the shape, the rules and the memories — and last the cover, which a post can skip. */
+const NEXT_ORDER: readonly KitKey[] = [
+  'ai',
+  'voice',
+  'template',
+  'guideline',
+  'memory',
+  'thumbnail',
+]
 
 export function nextKitStep(elements: readonly KitElement[]): KitElement | undefined {
   for (const key of NEXT_ORDER) {

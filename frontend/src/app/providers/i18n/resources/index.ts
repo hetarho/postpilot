@@ -57,6 +57,15 @@ import {
 } from '@/features/revise-clip/config/i18n'
 import { i18n as uploadClipSourcesClipsI18n } from '@/features/upload-clip-sources/config/i18n'
 import { i18n as videoTemplatesClipsI18n } from '@/pages/video-templates/config/i18n'
+import { i18n as collageCoversI18n } from '@/entities/collage/config/i18n'
+import { i18n as makeCoverDecorCoversI18n } from '@/features/make-cover-decor/config/i18n'
+import { i18n as exportCoverCoversI18n } from '@/features/export-cover/config/i18n'
+import { i18n as thumbnailsCoversI18n } from '@/pages/thumbnails/config/i18n'
+import { i18n as postCoverCoversI18n } from '@/pages/post-cover/config/i18n'
+import { i18n as showcaseCoversI18n } from '@/pages/showcase/config/i18n'
+import { coverEditorI18n } from '@/pages/editor/config/cover-i18n'
+import { i18n as marketEntityI18n } from '@/entities/market/config/i18n'
+import { i18n as marketPagesI18n } from '@/pages/market/config/i18n'
 // The fragments are imported as MODULES rather than through their slices' public APIs, and
 // `steiger.config.ts` allows it for this file alone: a fragment is a leaf (its only import is
 // the type above), while a slice barrel drags that slice's whole module graph in. Pulling 60
@@ -160,6 +169,15 @@ export { defaultNS, RESOURCE_NAMESPACES } from './namespaces'
 import { i18n as clipDubbingI18n } from '@/features/regenerate-clip-speech/config/i18n'
 
 export const FRAGMENTS: readonly I18nFragment[] = [
+  collageCoversI18n,
+  makeCoverDecorCoversI18n,
+  exportCoverCoversI18n,
+  thumbnailsCoversI18n,
+  postCoverCoversI18n,
+  showcaseCoversI18n,
+  coverEditorI18n,
+  marketEntityI18n,
+  marketPagesI18n,
   lifecycleStepsI18n,
   headingErrors,
   requestInspectionI18n,
@@ -446,6 +464,16 @@ export const resources = {
       ...uploadClipSourcesClipsI18n.ko,
       ...videoTemplatesClipsI18n.ko,
     },
+    covers: {
+      ...collageCoversI18n.ko,
+      ...makeCoverDecorCoversI18n.ko,
+      ...exportCoverCoversI18n.ko,
+      ...thumbnailsCoversI18n.ko,
+      ...postCoverCoversI18n.ko,
+      ...showcaseCoversI18n.ko,
+      ...coverEditorI18n.ko,
+    },
+    market: { ...marketEntityI18n.ko, ...marketPagesI18n.ko },
   },
   en: {
     requestInspection: requestInspectionI18n.en,
@@ -599,5 +627,15 @@ export const resources = {
       ...uploadClipSourcesClipsI18n.en,
       ...videoTemplatesClipsI18n.en,
     },
+    covers: {
+      ...collageCoversI18n.en,
+      ...makeCoverDecorCoversI18n.en,
+      ...exportCoverCoversI18n.en,
+      ...thumbnailsCoversI18n.en,
+      ...postCoverCoversI18n.en,
+      ...showcaseCoversI18n.en,
+      ...coverEditorI18n.en,
+    },
+    market: { ...marketEntityI18n.en, ...marketPagesI18n.en },
   },
 } as const

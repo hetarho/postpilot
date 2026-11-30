@@ -40,6 +40,9 @@ export interface PhotoAttachmentsProps {
   deleteFailedId?: string
   deleteFailure?: AppFailure
   onMove?: (from: number, to: number) => void
+  /** Picks ONE saved photo for a place outside the slot (a cover's cell): a press of a photo
+   *  chooses it instead of opening it large, and the chosen one is marked. */
+  selection?: { selected?: string; onSelect: (image: PostImage) => void }
 }
 
 /** The one photo slot (POST-100): pick or drop, watch the batch convert and upload, see every photo
@@ -61,6 +64,7 @@ export function PhotoAttachments({
   deleteFailedId,
   deleteFailure,
   onMove,
+  selection,
 }: PhotoAttachmentsProps) {
   // The large view walks the strip's order — photos, then clips — over the ones with a picture.
   const attachments = useMemo(
@@ -112,6 +116,7 @@ export function PhotoAttachments({
           readOnly={readOnly}
           onView={setViewing}
           onMove={onMove}
+          selection={selection}
         />
         <SkippedList items={upload.items} onDismiss={upload.dismiss} />
         <AttachmentViewer

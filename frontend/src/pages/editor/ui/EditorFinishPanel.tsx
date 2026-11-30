@@ -11,6 +11,7 @@ import { Notice, Typography, buttonStyles, cardStyles } from '@/shared/ui'
 import { ExportPanel } from '@/widgets/export-panel'
 import { EmptyStep } from './EmptyStep'
 import { CreateClipFromPostButton } from './CreateClipFromPostButton'
+import { FinishCover } from './FinishCover'
 
 /** The 체험단 parts ③ reads: the switch, the guide and the owner's ticks, with how a tick saves. */
 export interface FinishCampaign {
@@ -77,6 +78,8 @@ export function EditorFinishPanel({
           onTicksChange={campaign.onTicksChange}
         />
       )}
+      {/* The cover chosen at ③, as the one image saved or copied for Naver's 대표 이미지 (5-2). */}
+      <FinishCover post={post} title={clipMaterial?.title ?? post.title} />
       {post.contentLanguage ? (
         <ExportPanel
           videos={post.videos}

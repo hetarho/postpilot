@@ -13,6 +13,7 @@ export {
 } from './model/creation-mode'
 export {
   KIT_KEYS,
+  KIT_GROUPS,
   KIT_HREF,
   KIT_HASH,
   KIT_NEXT_HREF,
@@ -26,6 +27,7 @@ export {
   voiceElement,
   type KitDefaultKey,
   type KitElement,
+  type KitGroup,
   type KitKey,
   type KitState,
 } from './model/kit'

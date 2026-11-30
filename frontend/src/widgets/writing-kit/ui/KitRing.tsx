@@ -7,6 +7,7 @@ import {
   guidelineIllustration,
   memoryIllustration,
   templateIllustration,
+  thumbnailIllustration,
   voiceIllustration,
 } from '@/shared/assets'
 import type { KitKey, KitState } from '../model/kit'
@@ -18,6 +19,7 @@ const KIT_ILLUSTRATIONS: Record<KitKey, string> = {
   guideline: guidelineIllustration,
   ai: aiIllustration,
   memory: memoryIllustration,
+  thumbnail: thumbnailIllustration,
 }
 
 /** Three sizes of the same piece: `sm` beside a line of text, `md` on 홈's orbit, `lg` at the

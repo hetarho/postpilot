@@ -53,10 +53,10 @@ it.each(['ko', 'en'] as const)(
       user: { id: 'alice', plan: ProtoPlan.FREE },
     })
     const main = within(await screen.findByRole('main'))
-    // Three plain stage rows — 글 쓰기 · 사진 보기 · 말투 분석 — each with its own 바꾸기.
+    // Four plain stage rows — 글 쓰기 · 사진 보기 · 말투 분석 · 구분 장식 — each with its own 바꾸기.
     expect(
       main.getAllByRole('button', { name: locale === 'ko' ? /^바꾸기 · / : /^Change · / }),
-    ).toHaveLength(3)
+    ).toHaveLength(4)
     expect(
       main.getByRole('button', {
         name: locale === 'ko' ? '바꾸기 · 말투 분석' : 'Change · Learning your style',
@@ -192,7 +192,7 @@ it('opens on its picture header with one 새 비교 menu and the empty compariso
   const page = within(await screen.findByRole('main'))
   // The default candidates are a setting of their own, outside the comparisons.
   await page.findByRole('region', { name: '비교' })
-  expect(page.getAllByRole('button', { name: /^바꾸기 · / })).toHaveLength(3)
+  expect(page.getAllByRole('button', { name: /^바꾸기 · / })).toHaveLength(4)
   await user.click(page.getByRole('button', { name: '두 모델 테스트의 기본 후보 (선택)' }))
   const pair = within(await page.findByRole('region', { name: '글 작성 두 모델 후보' }))
   await waitFor(() =>

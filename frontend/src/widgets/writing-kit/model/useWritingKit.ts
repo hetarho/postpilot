@@ -3,6 +3,7 @@ import { useVoices } from '@/entities/voice'
 import { listedLastTemplate, useLastTemplate, useTemplates } from '@/entities/template'
 import { useGuidelines } from '@/entities/guideline'
 import { useMemories } from '@/entities/memory'
+import { useCollageTemplates } from '@/entities/collage'
 import { sameRef, useModels, useSelections, useStageSelection } from '@/entities/model-catalog'
 import {
   aiElement,
@@ -26,6 +27,7 @@ export function useWritingKit(ownerId: string) {
   const chosenTemplate = listedLastTemplate(useLastTemplate(ownerId), templates.templates)
   const guidelines = useGuidelines(ownerId, 'post')
   const memories = useMemories(ownerId)
+  const thumbnails = useCollageTemplates()
   const write = useStageSelection('write')
   // The two reads the write stage's choice is judged from, for their failure and their retry.
   const catalog = useModels()
@@ -75,6 +77,7 @@ export function useWritingKit(ownerId: string) {
             memories.memories.map(() => ({})),
             !ownerId || memories.isPending,
           ),
+      thumbnail: listElement('thumbnail', thumbnails, !ownerId),
     }),
     [
       ownerId,
@@ -96,10 +99,18 @@ export function useWritingKit(ownerId: string) {
       memoriesFailed,
       memories.memories,
       memories.isPending,
+      thumbnails,
     ],
   )
   const ordered = useMemo(
-    () => [elements.voice, elements.template, elements.guideline, elements.ai, elements.memory],
+    () => [
+      elements.voice,
+      elements.guideline,
+      elements.memory,
+      elements.template,
+      elements.thumbnail,
+      elements.ai,
+    ],
     [elements],
   )
   /** Reads again only what failed. */

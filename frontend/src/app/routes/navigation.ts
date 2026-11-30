@@ -1,15 +1,17 @@
 import { CLIP_LIST_PATH } from '@/entities/clip-project'
 import type { navigationI18n } from './navigation-i18n'
 
-/** Guide: four places. 홈 is the owner's writing kit — 말투 · 템플릿 · 지침 · 기억 · 글 쓰는 AI —
- *  and the one 글쓰기; 글 holds every blog post; 영상 holds every video and the kit that makes one;
- *  AI 토너먼트 pits models against each other and keeps the ones in use. Account, plan and settings
+/** Guide: five places. 홈 is the owner's writing kit — 말투 · 지침 · 기억 over 템플릿 · 썸네일 ·
+ *  글 쓰는 AI — and the one 글쓰기; 글 holds every blog post; 영상 holds every video and the kit
+ *  that makes one; 장터 is where collage templates and post structures are taken, changed and
+ *  shared again; AI 토너먼트 pits models against each other and keeps the ones in use. Account, plan and settings
  *  live behind the avatar, not in a tab. The bar is the bottom tab bar on a phone and a floating
  *  pill on the desk, visible at every width (no hamburger). */
 export const TAB_DESTINATIONS = [
   { to: '/', labelKey: 'tabs.home' },
   { to: '/posts', labelKey: 'tabs.posts' },
   { to: '/clips', labelKey: 'tabs.videos' },
+  { to: '/market', labelKey: 'tabs.market' },
   { to: '/ai-models', labelKey: 'tabs.tournament' },
 ] as const
 export type PrimaryDestination = (typeof TAB_DESTINATIONS)[number]['to']
@@ -22,6 +24,9 @@ export function isFocusedFlow(pathname: string): boolean {
   const path = navigationPathname(pathname)
   return (
     /^\/(posts|clips)\/[^/]+$/.test(path) ||
+    /^\/posts\/[^/]+\/cover$/.test(path) ||
+    /^\/thumbnails\/[^/]+(\/share)?$/.test(path) ||
+    /^\/market\/[^/]+\/adapt$/.test(path) ||
     /^\/(video-)?templates\/[^/]+$/.test(path) ||
     path === '/spoken-voices/new' ||
     path === '/setup' ||
@@ -63,7 +68,13 @@ export const VIDEO_SECTIONS: readonly { key: VideoSection; href: string }[] = [
 ]
 /** The writing kit's screens: each is a child of 홈, which draws all of them as one picture, so
  *  each opens with a way back to it and lights the 홈 tab. */
-export const KIT_PATHS = ['/voices', '/templates', '/guidelines', '/memories'] as const
+export const KIT_PATHS = [
+  '/voices',
+  '/templates',
+  '/guidelines',
+  '/memories',
+  '/thumbnails',
+] as const
 export type LocationKey = keyof typeof navigationI18n.ko.location
 export interface LocationAncestor {
   href: string
@@ -80,6 +91,8 @@ const ME: LocationAncestor = { href: '/settings', key: 'settings' }
 const AI_PICK: LocationAncestor = { href: '/ai-models', key: 'models' }
 const TESTS: LocationAncestor = { href: '/tests', key: 'tests' }
 const SPOKEN_VOICES: LocationAncestor = { href: '/spoken-voices', key: 'spokenVoices' }
+const THUMBNAILS: LocationAncestor = { href: '/thumbnails', key: 'thumbnails' }
+const MARKET: LocationAncestor = { href: '/market', key: 'market' }
 
 /** Which tab a page's root belongs to. */
 function tabOf(root: string): PrimaryDestination | undefined {
@@ -115,6 +128,23 @@ function structuralLocation(path: string): Omit<RouteLocation, 'destination'> {
   )
     return { current: 'testHistory', ancestors: [AI_PICK] }
   if (/^\/posts\/[^/]+$/.test(path)) return { current: 'post', ancestors: [POSTS] }
+  const cover = /^\/posts\/([^/]+)\/cover$/.exec(path)
+  if (cover)
+    return { current: 'cover', ancestors: [POSTS, { href: `/posts/${cover[1]}`, key: 'post' }] }
+  if (path === '/thumbnails') return { current: 'thumbnails', ancestors: [HOME] }
+  if (path === '/thumbnails/new') return { current: 'newThumbnail', ancestors: [THUMBNAILS] }
+  if (/^\/thumbnails\/[^/]+\/share$/.test(path))
+    return { current: 'thumbnailShare', ancestors: [THUMBNAILS] }
+  if (/^\/thumbnails\/[^/]+$/.test(path)) return { current: 'thumbnail', ancestors: [THUMBNAILS] }
+  if (path === '/market') return { current: 'market', ancestors: [] }
+  const adapt = /^\/market\/([^/]+)\/adapt$/.exec(path)
+  if (adapt)
+    return {
+      current: 'marketAdapt',
+      ancestors: [MARKET, { href: `/market/${adapt[1]}`, key: 'marketItem' }],
+    }
+  if (/^\/market\/[^/]+$/.test(path)) return { current: 'marketItem', ancestors: [MARKET] }
+  if (path === '/showcase') return { current: 'showcase', ancestors: [] }
   if (/^\/clips\/[^/]+$/.test(path)) return { current: 'clip', ancestors: [clipHub] }
   if (path === '/tests' || path === '/tests/photos')
     return { current: 'tests', ancestors: [AI_PICK] }

@@ -22,7 +22,7 @@ const fact = async (name: string, value: RegExp) =>
 /** Every element of the picture works one way: its icon goes, its name chooses. A piece's ring
  *  opens its screen with 홈 as the way back, by the screen's ← and by history; the name of a piece
  *  with a default is ONE button with its chevron, which opens the dropdown and goes nowhere. 기억
- *  has no default (MEM-29), so its ring and its name are the one way to its screen. */
+ *  has no default (MEM-29), nor has 썸네일, so their names are the one way to their screens. */
 it('opens each screen from its ring only, and each default from its name', async () => {
   const user = userEvent.setup()
   const view = renderAppAt('/', { user: { id: 'alice' } })
@@ -33,21 +33,23 @@ it('opens each screen from its ring only, and each default from its name', async
     ['지침', '/guidelines'],
     ['글 쓰는 AI', '/ai-models#ai-in-use'],
     ['기억', '/memories'],
+    ['썸네일', '/thumbnails'],
   ])
     expect(kit.getByRole('link', { name: `${name} 화면으로 가기` })).toHaveAttribute('href', href)
-  expect(kit.getAllByRole('link')).toHaveLength(5)
-  // Each name and its chevron are one trigger; 기억 has none.
+  expect(kit.getAllByRole('link')).toHaveLength(6)
+  // Each name and its chevron are one trigger; 기억 and 썸네일 have none. The top row comes first
+  // (말투 · 지침 · 기억), then the bottom (템플릿 · 썸네일 · 글 쓰는 AI).
   const triggers = kit.getAllByRole('button')
   expect(triggers.map((button) => button.getAttribute('aria-label'))).toEqual([
     '말투 기본값 바꾸기',
-    '템플릿 기본값 바꾸기',
     '기본 지침 바꾸기',
+    '템플릿 기본값 바꾸기',
     '글 쓰는 AI 바꾸기',
   ])
   expect(triggers.map((button) => button.textContent)).toEqual([
     '말투',
-    '템플릿',
     '지침',
+    '템플릿',
     '글 쓰는 AI',
   ])
   for (const trigger of triggers) expect(trigger.querySelector('svg')).not.toBeNull()

@@ -27,6 +27,8 @@ export interface ModelChoiceListProps {
   pending?: (model: CatalogModel) => boolean
   /** The grade headings' level under the caller's own section heading. */
   headingLevel?: 2 | 3 | 4
+  /** What one row costs, for a stage that is not priced per post (구분 장식: per image). */
+  cost?: (model: CatalogModel) => string
 }
 
 interface GradeRun {
@@ -67,6 +69,7 @@ export function ModelChoiceList({
   mark,
   pending,
   headingLevel = 3,
+  cost: costOf,
 }: ModelChoiceListProps) {
   const { t } = useTranslation('models')
   const runs = gradeRuns(models, stage, grouped)
@@ -83,8 +86,9 @@ export function ModelChoiceList({
           {run.models.map((model) => {
             const reason = issue(model)
             const figure = stagePostFigure(model, stage)
-            const cost =
-              model.access?.[stage]?.grade === 'free'
+            const cost = costOf
+              ? costOf(model)
+              : model.access?.[stage]?.grade === 'free'
                 ? t('choice.free')
                 : figure
                   ? postCreditLabel(figure)
