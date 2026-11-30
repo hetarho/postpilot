@@ -24,12 +24,12 @@
 - v1: - / not: - (undecided)
 
 ## domains
-- [?] new THUMB candidate: owner-scoped thumbnail templates and per-post thumbnails; the first user stage of the image-generation purpose, which MODEL-14 keeps admin-only until a stage consumes it
-- [?] new MARKET candidate: public listings, import, author identity, reporting and takedown; the first cross-account surface, while AUTH has no public identity
+- [?] THUMB: new domain candidate — owner-scoped thumbnail templates and per-post thumbnails; the first user stage of the image-generation purpose, which MODEL-14 keeps admin-only until a stage consumes it
+- [?] MARKET: new domain candidate — public listings, import, author identity, reporting and takedown; the first cross-account surface, while AUTH has no public identity
 - [?] THEME: THEME-38's four tabs become five, THEME-79's five kit pieces gain 썸네일
 - [?] TMPL: TMPL-3 owner scoping and TMPL-16/TMPL-34 no finished templates, against marketplace imports
-- [?] QUOTA/BILL: image-generation reservation and plan gating; any marketplace money
-- [?] GEN/MKT/EXPORT: no-invention and own-experience rules applied to images; handing the image to Naver
+- [?] QUOTA: (with BILL) image-generation reservation and plan gating; any marketplace money
+- [?] GEN: (with MKT, EXPORT) no-invention and own-experience rules applied to images; handing the image to Naver
 - [?] CLIP: a Naver Clip cover as later scope
 
 ## open
