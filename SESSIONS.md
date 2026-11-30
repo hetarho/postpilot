@@ -217,11 +217,11 @@
 - 261130 sketch thumbnail-marketplace start
 - 261130 plan thumbnail-marketplace: ideation open, outside-LLM planning prompt made; plan-push failed (ssh publickey)
 - 261130 plan thumbnail-marketplace start
+- 261130 gusta-create-task T939-T949 THUMB MARKET MODEL
+- 261130 THEME r50 code-first design d2eea8ddd (no task); MODEL r47 tasked
+- 261130 gusta-create-ssot THUMB r1 MARKET r1 (showcase thumbnail-marketplace a)
+- 261130 gusta-create-ssot THUMB MARKET start (showcase thumbnail-marketplace a)
+- 261130 design thumbnails/market: adopt showcase thumbnail-marketplace a (square AI-overlay thumbnails, free market with own-post/own-photo previews, 홈 from c) behind VITE_THUMBNAIL_MARKET_PREVIEW
+- 261130 ab thumbnail-marketplace: adopt a — Square thumbnails an image model overlays on the owner photo from reusable thumbnail templates; a f…
 - 261124 fix authoring: AI template drafts repeated a body ask label in title_area (duplicate_ask_label -> AUTHORING_OUTPUT_INVALID); authoring guide now teaches title area ask rules (be2437cf1)
 - 261123 T915 done
-- 261123 gusta-create-task POST r58 -> T915
-- 261123 gusta-create-task POST start
-- 261123 gusta-update-ssot POST r58 POST-66 POST-129
-- 261123 gusta-update-ssot POST start
-- 261119 fix advertiser-guide: post guide help copy matches supplied-fact requests (clip keeps its copy)
-- 261119 T914 done
