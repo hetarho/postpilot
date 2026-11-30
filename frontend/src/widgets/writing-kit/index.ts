@@ -23,6 +23,7 @@ export {
   kitSummary,
   listElement,
   nextKitStep,
+  thumbnailElement,
   voiceElement,
   type KitDefaultKey,
   type KitElement,

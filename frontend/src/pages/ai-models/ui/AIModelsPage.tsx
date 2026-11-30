@@ -8,6 +8,7 @@ import { useSession } from '@/entities/session'
 import { useWritingTests } from '@/entities/writing-test'
 import { ApplyRecommendation } from '@/features/apply-model-recommendation'
 import { OptionalTestPair, StageModelRow } from '@/features/configure-model-pair'
+import { useCoverModelSource } from '@/features/draw-cover'
 import { PostCreditEstimate } from '@/features/select-model'
 import { tournamentIllustration } from '@/shared/assets'
 import {
@@ -33,7 +34,7 @@ const ENTRY = '/ai-models'
  *  use. It opens on the shared section header — its title, one line, the tournament picture and
  *  the one 새 비교 menu; then 비교, the owner's latest comparisons as the work rows 지난 비교
  *  draws, with 모두 보기 beside their heading; then the AI in use for each stage as plain rows
- *  (글 쓰기 · 사진 보기 · 말투 분석) whose 바꾸기 opens a picker, with 추천으로 적용 beside the
+ *  (글 쓰기 · 사진 보기 · 말투 분석 · 표지 그리기) whose 바꾸기 opens a picker, with 추천으로 적용 beside the
  *  heading; then, apart from them, the default candidates a two-model test starts from. */
 export function AIModelsPage() {
   const { t } = useTranslation('models')
@@ -94,6 +95,7 @@ export function AIModelsPage() {
             <StageModelRow stage="write" />
             <StageModelRow stage="observe" />
             <StageModelRow stage="analyze" />
+            <CoverStageRow />
           </div>
           <PostCreditEstimate className="mt-3 px-4" />
         </section>
@@ -107,6 +109,12 @@ export function AIModelsPage() {
       </div>
     </main>
   )
+}
+
+/** 표지 그리기 (안3): the image model covers are drawn with, on the same row and picker as the
+ *  catalog's stages; its choice is kept with the covers until the catalog carries the stage. */
+function CoverStageRow() {
+  return <StageModelRow source={useCoverModelSource()} />
 }
 
 /** The owner's latest comparisons, newest first, each the row 지난 비교 draws and opening its

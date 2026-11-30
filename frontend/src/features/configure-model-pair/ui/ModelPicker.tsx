@@ -14,6 +14,8 @@ import {
   useSelections,
   useStageSelection,
   type CatalogModel,
+  type ModelStage,
+  type StageModelSource,
   type StageName,
 } from '@/entities/model-catalog'
 import {
@@ -33,11 +35,11 @@ import {
 type Lens = 'grade' | 'quality' | 'balanced' | 'price'
 const NAMED_LENSES = ['quality', 'balanced', 'price'] as const
 
-function levelRank(model: CatalogModel, stage: StageName): number {
+function levelRank(model: CatalogModel, stage: ModelStage): number {
   const level = levelOf(model, stage)
   return level === undefined ? -1 : LEVELS.indexOf(level)
 }
-function credits(model: CatalogModel, stage: StageName): number {
+function credits(model: CatalogModel, stage: ModelStage): number {
   if (model.access?.[stage]?.grade === 'free') return 0
   return stagePostFigure(model, stage)?.credits ?? Number.POSITIVE_INFINITY
 }
@@ -48,7 +50,7 @@ function credits(model: CatalogModel, stage: StageName): number {
  *  (a stable sort). */
 function orderByLens(
   models: readonly CatalogModel[],
-  stage: StageName,
+  stage: ModelStage,
   lens: Lens,
 ): CatalogModel[] {
   if (lens === 'grade') return orderModelsForStage(models, stage)
@@ -72,33 +74,67 @@ function orderByLens(
   return [...models].sort((a, b) => key(a) - key(b) || tie(a) - tie(b))
 }
 
-/** A failed catalog or selections read is its own answer (MODEL-24): neither one may read as
+/** A catalog stage's models and the server's saved choice, as the row and the picker draw them. A
+ *  failed catalog or selections read is its own answer (MODEL-24): neither one may read as
  *  "nothing chosen", and its retry asks both again. */
-function useCatalogRead() {
+function useCatalogStageSource(stage: StageName): StageModelSource {
+  const active = useStageSelection(stage)
   const models = useModels()
   const selections = useSelections()
+  const save = useSaveSelection()
   return {
+    stage,
+    models: active.models,
+    selected: active.selected,
+    unavailable: active.unavailable,
+    isPending: active.isPending,
     failed: models.isError || selections.isError,
     retry: () => {
       models.refetch()
       selections.refetch()
     },
+    pendingKey:
+      save.isPending && save.variables?.ref
+        ? refKey({
+            providerId: save.variables.ref.providerId ?? '',
+            modelId: save.variables.ref.modelId ?? '',
+          })
+        : '',
+    save: (model, onSaved) => save.save(stage, model.ref, onSaved),
+    failure: save.failure,
   }
 }
+
+type StageBinding =
+  { stage: StageName; source?: never } | { source: StageModelSource; stage?: never }
 
 /** Guide: one stage's AI as a row — the plain name of the stage, the model in use with its grade
  *  and what one post costs — whose 바꾸기 opens the picker as a bottom sheet. The picker is the
  *  shared compact model list under grade headings, opening free first and resorted by what the
  *  owner says matters first (품질 · 균형 · 가격), and a tap saves the choice at once: the same save
- *  the old dropdown made. */
-export function StageModelRow({ stage }: { stage: StageName }) {
+ *  the old dropdown made.
+ *
+ *  A catalog stage reads the server's choice; a stage the catalog does not carry yet (표지 그리기)
+ *  passes its own `source`, and is drawn by the same row and the same picker. */
+export function StageModelRow(binding: StageBinding) {
+  return binding.source ? (
+    <StageModelRowView source={binding.source} />
+  ) : (
+    <CatalogStageModelRow stage={binding.stage} />
+  )
+}
+
+function CatalogStageModelRow({ stage }: { stage: StageName }) {
+  return <StageModelRowView source={useCatalogStageSource(stage)} />
+}
+
+function StageModelRowView({ source }: { source: StageModelSource }) {
   const { t } = useTranslation(['models', 'common'])
-  const active = useStageSelection(stage)
-  const read = useCatalogRead()
+  const { stage } = source
   const [open, setOpen] = useState(false)
-  const reference = active.selected ?? active.unavailable?.ref
+  const reference = source.selected ?? source.unavailable?.ref
   const current = reference
-    ? active.models.find((model) => refKey(model.ref) === refKey(reference))
+    ? source.models.find((model) => refKey(model.ref) === refKey(reference))
     : undefined
   const name = current?.label ?? (reference ? refKey(reference) : t('picker.none'))
   const figure = current ? stagePostFigure(current, stage) : undefined
@@ -108,13 +144,13 @@ export function StageModelRow({ stage }: { stage: StageName }) {
     <div className="flex min-h-16 items-center gap-3 px-4 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={typographyStyles({ variant: 'label' })}>{t(`picker.stage.${stage}`)}</span>
-        {read.failed ? (
+        {source.failed ? (
           <span className={typographyStyles({ variant: 'body', className: 'text-field-error' })}>
             {t('picker.rowFailed')}
           </span>
         ) : (
           <span className={typographyStyles({ variant: 'fieldTitle', className: 'truncate' })}>
-            {active.isPending ? '—' : name}
+            {source.isPending ? '—' : name}
           </span>
         )}
         <span className="flex flex-wrap items-center gap-2">
@@ -122,17 +158,17 @@ export function StageModelRow({ stage }: { stage: StageName }) {
           {figure && (
             <span className={typographyStyles({ variant: 'meta' })}>{postCreditLabel(figure)}</span>
           )}
-          {active.unavailable && (
+          {source.unavailable && (
             <span className={typographyStyles({ variant: 'meta', className: 'text-field-error' })}>
-              {active.unavailable.reason}
+              {source.unavailable.reason}
             </span>
           )}
         </span>
       </div>
-      {read.failed ? (
+      {source.failed ? (
         <Button
           variant="secondary"
-          onClick={read.retry}
+          onClick={source.retry}
           aria-label={`${t('action.retry', { ns: 'common' })} · ${t(`picker.stage.${stage}`)}`}
         >
           {t('action.retry', { ns: 'common' })}
@@ -142,7 +178,7 @@ export function StageModelRow({ stage }: { stage: StageName }) {
           variant="secondary"
           onClick={() => setOpen(true)}
           aria-label={`${t('picker.change')} · ${t(`picker.stage.${stage}`)}`}
-          disabled={active.isPending}
+          disabled={source.isPending}
         >
           {t('picker.change')}
         </Button>
@@ -165,7 +201,7 @@ export function StageModelRow({ stage }: { stage: StageName }) {
           </div>
         }
       >
-        <ModelPicker stage={stage} />
+        <ModelPickerView source={source} />
       </Sheet>
     </div>
   )
@@ -175,26 +211,30 @@ export function StageModelRow({ stage }: { stage: StageName }) {
  *  the stage's models as radio rows under grade headings — none under 가격 먼저, whose order
  *  mixes the grades, so each row names its own. The row being saved shows it; `onSaved` is for a
  *  surface that closes once the server has the choice (홈's 글 쓰는 AI dropdown). */
-export function ModelPicker({ stage, onSaved }: { stage: StageName; onSaved?: () => void }) {
+export function ModelPicker({ onSaved, ...binding }: StageBinding & { onSaved?: () => void }) {
+  return binding.source ? (
+    <ModelPickerView source={binding.source} onSaved={onSaved} />
+  ) : (
+    <CatalogModelPicker stage={binding.stage} onSaved={onSaved} />
+  )
+}
+
+function CatalogModelPicker({ stage, onSaved }: { stage: StageName; onSaved?: () => void }) {
+  return <ModelPickerView source={useCatalogStageSource(stage)} onSaved={onSaved} />
+}
+
+function ModelPickerView({ source, onSaved }: { source: StageModelSource; onSaved?: () => void }) {
   const { t } = useTranslation(['models', 'common'])
-  const active = useStageSelection(stage)
-  const read = useCatalogRead()
-  const save = useSaveSelection()
+  const { stage } = source
   const [lens, setLens] = useState<Lens>('grade')
-  const selectedKey = active.selected ? refKey(active.selected) : ''
-  const pendingKey =
-    save.isPending && save.variables?.ref
-      ? refKey({
-          providerId: save.variables.ref.providerId ?? '',
-          modelId: save.variables.ref.modelId ?? '',
-        })
-      : ''
-  const models = orderByLens(active.models, stage, lens)
-  if (read.failed)
+  const selectedKey = source.selected ? refKey(source.selected) : ''
+  const pendingKey = source.pendingKey
+  const models = orderByLens(source.models, stage, lens)
+  if (source.failed)
     return (
       <Notice tone="danger" role="alert">
         {t('picker.listFailed')}
-        <Button variant="ghost" className="mt-3" onClick={read.retry}>
+        <Button variant="ghost" className="mt-3" onClick={source.retry}>
           {t('action.retry', { ns: 'common' })}
         </Button>
       </Notice>
@@ -221,8 +261,8 @@ export function ModelPicker({ stage, onSaved }: { stage: StageName; onSaved?: ()
           grouped={lens !== 'price'}
           checked={(model) => (pendingKey || selectedKey) === refKey(model.ref)}
           issue={(model) => modelChoiceIssue(model, stage)}
-          onPick={(model) => save.save(stage, model.ref, onSaved)}
-          disabled={save.isPending}
+          onPick={(model) => source.save(model, onSaved)}
+          disabled={!!pendingKey}
           pending={(model) => pendingKey === refKey(model.ref)}
           mark={(model) =>
             (pendingKey || selectedKey) === refKey(model.ref) && (
@@ -231,9 +271,9 @@ export function ModelPicker({ stage, onSaved }: { stage: StageName; onSaved?: ()
           }
         />
       </div>
-      {save.failure && (
+      {source.failure && (
         <Typography variant="body" as="div" role="alert" className="text-field-error">
-          <AppFailureMessage failure={save.failure} />
+          <AppFailureMessage failure={source.failure} />
         </Typography>
       )}
     </div>

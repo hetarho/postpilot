@@ -1,13 +1,13 @@
 import { createRoute, lazyRouteComponent, redirect } from '@tanstack/react-router'
 import { postReviewSearchSchema, testRecordSearchSchema } from '@/pages/model-experiment'
-import { editorSearchSchema } from '@/pages/editor'
+import { coverSearchSchema, editorSearchSchema } from '@/pages/editor'
 import { postsSearchSchema } from '@/pages/posts'
 import { authenticatedRoute } from './tree'
 
 // Both editor routes name the same specifier, so the bundler emits one chunk for the editor
 // and everything it pulls in, fetched when either route is first entered rather than on every
 // page's first load.
-const lazyEditor = <K extends 'NewDraftPage' | 'PostEditorPage'>(name: K) =>
+const lazyEditor = <K extends 'NewDraftPage' | 'PostEditorPage' | 'PostCoverPage'>(name: K) =>
   lazyRouteComponent(() => import('@/pages/editor'), name)
 
 // A static segment outranks '$slug', so this route — not the editor below — is what
@@ -24,6 +24,14 @@ export const postEditorRoute = createRoute({
   path: '/posts/$slug',
   validateSearch: editorSearchSchema,
   component: lazyEditor('PostEditorPage'),
+})
+
+/** 안3 표지: a post's 표지 준비 → 초안 → 마무리, one screen per `step`. */
+export const postCoverRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/posts/$slug/cover',
+  validateSearch: coverSearchSchema,
+  component: lazyEditor('PostCoverPage'),
 })
 
 export const postExperimentRoute = createRoute({
@@ -52,4 +60,4 @@ export const postExperimentRoute = createRoute({
 
 /** The group's routes, in the order the tree adds them: a static path always before the
  *  param that would otherwise swallow it. */
-export const postRoutes = [newDraftRoute, postExperimentRoute, postEditorRoute]
+export const postRoutes = [newDraftRoute, postExperimentRoute, postEditorRoute, postCoverRoute]

@@ -22,7 +22,8 @@ const fact = async (name: string, value: RegExp) =>
 /** Every element of the picture works one way: its icon goes, its name chooses. A piece's ring
  *  opens its screen with 홈 as the way back, by the screen's ← and by history; the name of a piece
  *  with a default is ONE button with its chevron, which opens the dropdown and goes nowhere. 기억
- *  has no default (MEM-29), so its ring and its name are the one way to its screen. */
+ *  has no default (MEM-29), and neither has 썸네일, so their ring and name are the one way to their
+ *  screen. */
 it('opens each screen from its ring only, and each default from its name', async () => {
   const user = userEvent.setup()
   const view = renderAppAt('/', { user: { id: 'alice' } })
@@ -30,12 +31,13 @@ it('opens each screen from its ring only, and each default from its name', async
   for (const [name, href] of [
     ['말투', '/voices'],
     ['템플릿', '/templates'],
+    ['썸네일', '/thumbnails'],
     ['지침', '/guidelines'],
     ['글 쓰는 AI', '/ai-models#ai-in-use'],
     ['기억', '/memories'],
   ])
     expect(kit.getByRole('link', { name: `${name} 화면으로 가기` })).toHaveAttribute('href', href)
-  expect(kit.getAllByRole('link')).toHaveLength(5)
+  expect(kit.getAllByRole('link')).toHaveLength(6)
   // Each name and its chevron are one trigger; 기억 has none.
   const triggers = kit.getAllByRole('button')
   expect(triggers.map((button) => button.getAttribute('aria-label'))).toEqual([
@@ -65,6 +67,7 @@ it('opens each screen from its ring only, and each default from its name', async
   for (const [name, path] of [
     ['말투', '/voices'],
     ['템플릿', '/templates'],
+    ['썸네일', '/thumbnails'],
     ['지침', '/guidelines'],
     ['기억', '/memories'],
   ]) {

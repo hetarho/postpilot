@@ -5,9 +5,10 @@
  *  in-between, its readiness meter (VOICE-9). */
 
 /** Around the picture clockwise from the top. 말투 and 기억 — what makes a post the owner's own —
- *  sit side by side at the top left; 템플릿, 지침 and the AI — what makes it good — fill the
- *  rest of the circle. */
-export const KIT_KEYS = ['voice', 'template', 'guideline', 'ai', 'memory'] as const
+ *  sit side by side at the top left; 템플릿, 썸네일 (the cover styles, 안3 — beside the template,
+ *  a reusable piece of the same order), 지침 and the AI — what makes it good — fill the rest of
+ *  the circle. */
+export const KIT_KEYS = ['voice', 'template', 'thumbnail', 'guideline', 'ai', 'memory'] as const
 export type KitKey = (typeof KIT_KEYS)[number]
 /** `failed`: the piece's data could not be read, so nothing is claimed about it either way. */
 export type KitState = 'loading' | 'failed' | 'empty' | 'partial' | 'ready'
@@ -15,6 +16,7 @@ export type KitState = 'loading' | 'failed' | 'empty' | 'partial' | 'ready'
 export const KIT_HREF: Record<KitKey, string> = {
   voice: '/voices',
   template: '/templates',
+  thumbnail: '/thumbnails',
   guideline: '/guidelines',
   ai: '/ai-models',
   memory: '/memories',
@@ -41,7 +43,10 @@ export function hasKitDefault(key: KitKey): key is KitDefaultKey {
 
 /** Where 홈's 다음 opens when it can go straight to the making: a template has one way to be
  *  made — the conversation — so its next step starts it rather than the list it will join. */
-export const KIT_NEXT_HREF: Partial<Record<KitKey, string>> = { template: '/templates/new' }
+export const KIT_NEXT_HREF: Partial<Record<KitKey, string>> = {
+  template: '/templates/new',
+  thumbnail: '/thumbnails/new',
+}
 
 /** What an element's one fact line names. Never a figure the account does not hold. */
 export type KitFact =
@@ -65,6 +70,9 @@ export interface KitElement {
   /** How much of the ring is drawn, 0–1: a voice's own meter, otherwise all or nothing. */
   fill: number
   fact: KitFact
+  /** A picture of the owner's own drawn in the ring in place of the piece's illustration: the
+   *  thumbnail's latest cover. */
+  picture?: string
 }
 
 const LOADING = (key: KitKey): KitElement => ({
@@ -201,9 +209,42 @@ export function aiElement(
   }
 }
 
+/** 썸네일: ready from the first style, named by the one changed last; its ring shows the cover
+ *  drawn last, as a small round picture, once there is one. */
+export function thumbnailElement(
+  styles: readonly { name: string; updatedAt: string }[],
+  picture: string | undefined,
+): KitElement {
+  if (styles.length === 0)
+    return {
+      key: 'thumbnail',
+      href: KIT_HREF.thumbnail,
+      state: 'empty',
+      fill: 0,
+      fact: { kind: 'none' },
+    }
+  const lead = [...styles].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]!.name
+  return {
+    key: 'thumbnail',
+    href: KIT_HREF.thumbnail,
+    state: 'ready',
+    fill: 1,
+    fact: { kind: 'count', count: styles.length, lead },
+    picture,
+  }
+}
+
 /** Which missing piece to point at first: nothing is written without the AI, then the owner's own
- *  voice, then the shape, the rules and the memories. */
-const NEXT_ORDER: readonly KitKey[] = ['ai', 'voice', 'template', 'guideline', 'memory']
+ *  voice, then the shape, the rules and the memories; a cover is optional, so its style comes
+ *  last. */
+const NEXT_ORDER: readonly KitKey[] = [
+  'ai',
+  'voice',
+  'template',
+  'guideline',
+  'memory',
+  'thumbnail',
+]
 
 export function nextKitStep(elements: readonly KitElement[]): KitElement | undefined {
   for (const key of NEXT_ORDER) {

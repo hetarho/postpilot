@@ -1,14 +1,16 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AppFailure } from '@/shared/api'
+import { CreditApproval } from '@/entities/plan/@x/clip-project'
 import { Button, Typography } from '@/shared/ui'
 import type { ClipQuote } from '../model/types'
 import { ClipFailureNotice } from './ClipFailureNotice'
 
-/** The ONE approval surface a charged clip action gets (CLIP-19, CLIP-81): the
- *  ceiling, the writing calls it pays for, the cancellation rule beside it and
- *  the refusals that stop it. A generation and an owner-written revision are two
- *  different requests but the same promise, so neither writes its own. */
+/** The approval a charged clip action gets (CLIP-19, CLIP-81): the writing calls it pays for and
+ *  the cancellation rule beside them, on the ONE approval every charged AI action shares
+ *  (`CreditApproval`: the ceiling, the balance refusal and the action). A generation and an
+ *  owner-written revision are two different requests but the same promise, so neither writes its
+ *  own. */
 export function ClipQuoteApproval({
   quote,
   quoting,
@@ -42,8 +44,6 @@ export function ClipQuoteApproval({
   // rule sits beside it (CLIP-19, CLIP-81) and every refusal is in plain sight — while the
   // breakdown that repeats what those already say folds away.
   const [open, setOpen] = useState(false)
-  const insufficient =
-    !!quote && !!balance && !balance.unlimited && quote.maxCredits > balance.credits
   /** Server seconds are estimates. Browser work separates reusable ink from
    * word/mask and filter/geometry updates; neither is a universal time bound. */
   const sequenceCaptionLine = (cost: NonNullable<ClipQuote['sequenceCaptions']>) => {
@@ -61,7 +61,16 @@ export function ClipQuoteApproval({
       : t('credits.sequenceNone')
   }
   return (
-    <div className="w-full min-w-0 space-y-2">
+    <CreditApproval
+      ceiling={quote?.maxCredits}
+      balance={balance}
+      approveLabel={approveLabel}
+      approveDisabled={!quote?.cancellationPolicy || approveDisabled}
+      pending={quoting}
+      onApprove={() => {
+        if (quote?.cancellationPolicy) onApprove(quote)
+      }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         {/* One live region whose TEXT changes: a region mounted only when it already holds its
             message announces nothing. */}
@@ -115,35 +124,12 @@ export function ClipQuoteApproval({
         {t(quote?.cancellationPolicy ? 'cancellation.rule' : 'cancellation.policyUnavailable')}
       </Typography>
       {error && <ClipFailureNotice failure={error} />}
-      {insufficient && balance && quote && (
-        <ClipFailureNotice
-          failure={{
-            reason: 'INSUFFICIENT_CREDITS',
-            params: {
-              required: String(quote.maxCredits),
-              balance: String(balance.credits),
-              renews_at: balance.renewsAt,
-            },
-          }}
-        />
-      )}
       {(expired || !!error) && (
         <Button variant="secondary" pending={quoting} onClick={onRefresh}>
           {t('credits.refresh')}
         </Button>
       )}
-      <Button
-        variant="cta"
-        className="w-full whitespace-normal"
-        disabled={!quote?.cancellationPolicy || approveDisabled || insufficient}
-        pending={quoting}
-        onClick={() => {
-          if (quote?.cancellationPolicy && !insufficient) onApprove(quote)
-        }}
-      >
-        {approveLabel}
-      </Button>
-    </div>
+    </CreditApproval>
   )
 }
 

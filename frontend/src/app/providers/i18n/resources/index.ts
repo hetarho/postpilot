@@ -158,6 +158,16 @@ export { defaultNS, RESOURCE_NAMESPACES } from './namespaces'
  *  This list is the one file a new slice with its own strings touches — a one-line import
  *  instead of an edit inside a 1,100-line namespace file (ARCH-16). */
 import { i18n as clipDubbingI18n } from '@/features/regenerate-clip-speech/config/i18n'
+import { i18n as coverEntityI18n } from '@/entities/cover/config/i18n'
+import { i18n as recipeEntityI18n } from '@/entities/recipe/config/i18n'
+import { i18n as drawCoverI18n } from '@/features/draw-cover/config/i18n'
+import { i18n as editCoverStyleI18n } from '@/features/edit-cover-style/config/i18n'
+import { i18n as shareRecipeI18n } from '@/features/share-recipe/config/i18n'
+import { i18n as thumbnailsPageI18n } from '@/pages/thumbnails/config/i18n'
+import { i18n as coverStylePageI18n } from '@/pages/thumbnail-style/config/i18n'
+import { i18n as shareRecipePageI18n } from '@/pages/share-recipe/config/i18n'
+import { i18n as explorePageI18n } from '@/pages/explore/config/i18n'
+import { i18n as recipePageI18n } from '@/pages/recipe/config/i18n'
 
 export const FRAGMENTS: readonly I18nFragment[] = [
   lifecycleStepsI18n,
@@ -291,6 +301,16 @@ export const FRAGMENTS: readonly I18nFragment[] = [
   voiceEntityI18n,
   voicePageI18n,
   voicesI18n,
+  coverEntityI18n,
+  recipeEntityI18n,
+  drawCoverI18n,
+  editCoverStyleI18n,
+  shareRecipeI18n,
+  thumbnailsPageI18n,
+  coverStylePageI18n,
+  shareRecipePageI18n,
+  explorePageI18n,
+  recipePageI18n,
 ]
 
 export const resources = {
@@ -446,6 +466,18 @@ export const resources = {
       ...uploadClipSourcesClipsI18n.ko,
       ...videoTemplatesClipsI18n.ko,
     },
+    covers: {
+      ...coverEntityI18n.ko,
+      ...recipeEntityI18n.ko,
+      ...drawCoverI18n.ko,
+      ...editCoverStyleI18n.ko,
+      ...shareRecipeI18n.ko,
+      ...thumbnailsPageI18n.ko,
+      ...coverStylePageI18n.ko,
+      ...shareRecipePageI18n.ko,
+      ...explorePageI18n.ko,
+      ...recipePageI18n.ko,
+    },
   },
   en: {
     requestInspection: requestInspectionI18n.en,
@@ -598,6 +630,18 @@ export const resources = {
       ...requestClipStorylineClipsI18n.en,
       ...uploadClipSourcesClipsI18n.en,
       ...videoTemplatesClipsI18n.en,
+    },
+    covers: {
+      ...coverEntityI18n.en,
+      ...recipeEntityI18n.en,
+      ...drawCoverI18n.en,
+      ...editCoverStyleI18n.en,
+      ...shareRecipeI18n.en,
+      ...thumbnailsPageI18n.en,
+      ...coverStylePageI18n.en,
+      ...shareRecipePageI18n.en,
+      ...explorePageI18n.en,
+      ...recipePageI18n.en,
     },
   },
 } as const

@@ -1,10 +1,10 @@
 import i18next from 'i18next'
-import type { CatalogModel, PostCreditFigure, StageName } from './types'
+import type { CatalogModel, ModelStage, PostCreditFigure, StageName } from './types'
 
 /** A model's per-post figure for one stage, if the server sent one. */
 export function stagePostFigure(
   model: CatalogModel | undefined,
-  stage: StageName,
+  stage: ModelStage,
 ): PostCreditFigure | undefined {
   return model?.postCredits?.[stage]
 }

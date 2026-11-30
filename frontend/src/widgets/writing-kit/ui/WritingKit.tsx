@@ -10,14 +10,16 @@ import { KitDefaultControl } from './KitDefaultControl'
 import { KitRing } from './KitRing'
 import { useKitText } from './useKitText'
 
-/** Where each piece sits on the orbit, in percent of the square: a pentagon on a circle of 36%
- *  radius around the pen, clockwise from the top (the order of `KIT_KEYS`). */
+/** Where each piece sits on the orbit, in percent of the square: a hexagon on the orbit around
+ *  the pen — 36% across, 33% up and down, so the bottom piece's words stay inside the square —
+ *  clockwise from the top (the order of `KIT_KEYS`). */
 const ORBIT: Record<KitKey, { x: number; y: number }> = {
-  voice: { x: 50, y: 18 },
-  template: { x: 84.24, y: 38.88 },
-  guideline: { x: 71.16, y: 79.12 },
-  ai: { x: 28.84, y: 79.12 },
-  memory: { x: 15.76, y: 38.88 },
+  voice: { x: 50, y: 17 },
+  template: { x: 81.18, y: 33.5 },
+  thumbnail: { x: 81.18, y: 66.5 },
+  guideline: { x: 50, y: 83 },
+  ai: { x: 18.82, y: 66.5 },
+  memory: { x: 18.82, y: 33.5 },
 }
 
 /** Guide: the writing kit as one picture — the pen in the middle, the five things that feed it
@@ -57,10 +59,11 @@ export function WritingKit({
           preserveAspectRatio="none"
           className="absolute inset-0 hidden size-full @xs:block"
         >
-          <circle
+          <ellipse
             cx="50"
             cy="50"
-            r="36"
+            rx="36"
+            ry="33"
             fill="none"
             strokeWidth="1"
             strokeDasharray="2 6"
@@ -153,6 +156,8 @@ function KitPiece({
       kitKey={element.key}
       state={element.state}
       fill={element.fill}
+      illustration={element.picture}
+      picture={!!element.picture}
       // As a row the ring yields its room to the words, which wrap rather
       // than cut when the text is enlarged; on the orbit it is the picture.
       className="size-12 @xs:size-16 @md:size-20"

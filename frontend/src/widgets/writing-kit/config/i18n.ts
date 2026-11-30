@@ -10,6 +10,7 @@ export const i18n = {
       names: {
         voice: '말투',
         template: '템플릿',
+        thumbnail: '썸네일',
         guideline: '지침',
         ai: '글 쓰는 AI',
         memory: '기억',
@@ -40,6 +41,7 @@ export const i18n = {
       open: {
         voice: '말투 화면으로 가기',
         template: '템플릿 화면으로 가기',
+        thumbnail: '썸네일 화면으로 가기',
         guideline: '지침 화면으로 가기',
         ai: '글 쓰는 AI 화면으로 가기',
         memory: '기억 화면으로 가기',
@@ -60,6 +62,7 @@ export const i18n = {
         voicePartial: '말투 마저 만들기',
         voiceAnalyse: '말투 분석하러 가기',
         template: 'AI와 템플릿 만들기',
+        thumbnail: '표지 스타일 만들기',
         guideline: '지침 하나 남기기',
         memory: '기억할 이야기 적기',
       },
@@ -92,6 +95,7 @@ export const i18n = {
       names: {
         voice: 'Writing style',
         template: 'Template',
+        thumbnail: 'Thumbnails',
         guideline: 'Guidelines',
         ai: 'Writing AI',
         memory: 'Memories',
@@ -122,6 +126,7 @@ export const i18n = {
       open: {
         voice: 'Open writing style',
         template: 'Open templates',
+        thumbnail: 'Open thumbnails',
         guideline: 'Open guidelines',
         ai: 'Open writing AI',
         memory: 'Open memories',
@@ -142,6 +147,7 @@ export const i18n = {
         voicePartial: 'Finish your style',
         voiceAnalyse: 'Analyse your style',
         template: 'Make a template with AI',
+        thumbnail: 'Make a cover style',
         guideline: 'Write one guideline',
         memory: 'Note something to remember',
       },

@@ -4,6 +4,19 @@ import type { I18nFragment } from '@/shared/lib'
 export const i18n = {
   namespace: 'plans',
   ko: {
+    creditRun: {
+      line: '{{run}} · 최대 {{ceiling, number}} 크레딧',
+      balance: '현재 {{credits, number}} 크레딧',
+      plans: '크레딧·요금제 확인',
+      title: '이번 작업의 크레딧',
+      used: '{{amount, number}} 크레딧 사용',
+      debit: '확인된 AI 사용 차감 {{amount, number}} 크레딧',
+      returned: '사용하지 않은 예약 {{amount, number}} 크레딧은 원래 만료 시각대로 반환',
+      compensation: '별도 오류 보상 +{{amount, number}} 크레딧 · {{at}}까지',
+      net: '순 크레딧 영향 {{amount, number}} 차감',
+      pendingAmount: '확인 중',
+      settling: '정산 중',
+    },
     benefits: {
       baseline:
         '월 예상치는 매일 지급을 30회 받는다고 가정하고 월 보너스를 더해 계산해요. 크레딧은 한 번에 지급되지 않아요.',
@@ -137,6 +150,19 @@ export const i18n = {
     },
   },
   en: {
+    creditRun: {
+      line: '{{run}} · up to {{ceiling, number}} credits',
+      balance: '{{credits, number}} credits now',
+      plans: 'Check credits and plans',
+      title: 'Credits for this attempt',
+      used: '{{amount, number}} credits used',
+      debit: 'Confirmed AI usage debit: {{amount, number}} credits',
+      returned: '{{amount, number}} unused reserved credits returned under their original expiry',
+      compensation: 'Separate fault compensation: +{{amount, number}} credits · expires {{at}}',
+      net: 'Net credit effect: {{amount, number}} debited',
+      pendingAmount: 'Pending',
+      settling: 'Settling',
+    },
     benefits: {
       baseline:
         'Monthly illustrations assume 30 daily grants plus the monthly bonus. Credits are not granted upfront.',

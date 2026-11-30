@@ -1,12 +1,17 @@
 import { orderModelsForStage, type LevelName } from './level'
 import i18next from 'i18next'
-import type { PostCreditsBasisName } from '@/shared/api'
+import type { AppFailure, PostCreditsBasisName } from '@/shared/api'
 import { MODEL_PURPOSES } from '../config'
 import { type ModelPurpose } from '../config'
 /** The three places a model is chosen ([I3]); the app never fills one in. */
 export type StageName = 'observe' | 'write' | 'analyze'
 
 export const STAGES: readonly StageName[] = ['observe', 'write', 'analyze']
+
+/** A stage a model is shown and picked for: the three the server keeps choices for, and 표지
+ *  그리기 (안3), whose image models and choice the cover drawing keeps until the catalog carries
+ *  them. Every per-stage figure on a model is keyed by it. */
+export type ModelStage = StageName | 'cover'
 
 export function stageLabel(stage: StageName): string {
   return i18next.t(`stage.${stage}`, { ns: 'models' })
@@ -35,12 +40,12 @@ export interface CatalogModel {
   stages: readonly StageName[]
   /** The operator's grade PER STAGE (MODEL-57), for the stages that have one. A stage
    *  absent from this map is ungraded, which is what every registration starts as. */
-  levels: Partial<Record<StageName, LevelName>>
+  levels: Partial<Record<ModelStage, LevelName>>
   /** Server-owned plan and free-route decision for each listed stage. */
-  access?: Partial<Record<StageName, ModelStageAccess>>
+  access?: Partial<Record<ModelStage, ModelStageAccess>>
   /** What one post costs each paid stage, in credits (QUOTA-64). A free stage and a stage the
    *  server has no figure for are absent. */
-  postCredits?: Partial<Record<StageName, PostCreditFigure>>
+  postCredits?: Partial<Record<ModelStage, PostCreditFigure>>
   disabled: boolean
   disabledReason: string
   contextTokens: bigint
@@ -360,4 +365,23 @@ export function filterForStage(models: readonly CatalogModel[], stage: StageName
     ),
     stage,
   )
+}
+
+/** One stage's models and choice as the stage row and its picker draw them, from wherever the
+ *  choice is kept: the server's selections for a catalog stage, or the caller's own for a stage
+ *  the catalog does not carry yet. */
+export interface StageModelSource {
+  stage: ModelStage
+  /** The stage's models, in catalog order. */
+  models: readonly CatalogModel[]
+  selected: ModelRef | null
+  unavailable?: { ref: ModelRef; reason: string }
+  isPending: boolean
+  /** The list or the choice could not be read — never the same as "nothing chosen". */
+  failed: boolean
+  retry: () => void
+  /** The model whose pick is being saved, '' while none is. */
+  pendingKey: string
+  save: (model: CatalogModel, onSaved?: () => void) => void
+  failure?: AppFailure
 }

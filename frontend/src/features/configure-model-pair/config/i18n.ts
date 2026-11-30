@@ -54,7 +54,7 @@ export const i18n = {
       listFailed: 'AI 목록을 불러오지 못했어요.',
       title: '{{stage}} AI 고르기',
       done: '완료',
-      stage: { write: '글 쓰기', observe: '사진 보기', analyze: '말투 분석' },
+      stage: { write: '글 쓰기', observe: '사진 보기', analyze: '말투 분석', cover: '표지 그리기' },
     },
   },
   en: {
@@ -109,7 +109,12 @@ export const i18n = {
       listFailed: 'Could not load the AI list.',
       title: 'Pick the {{stage}} AI',
       done: 'Done',
-      stage: { write: 'Writing', observe: 'Seeing photos', analyze: 'Learning your style' },
+      stage: {
+        write: 'Writing',
+        observe: 'Seeing photos',
+        analyze: 'Learning your style',
+        cover: 'Drawing covers',
+      },
     },
   },
 } as const satisfies I18nFragment

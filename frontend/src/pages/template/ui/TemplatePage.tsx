@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { MessagesSquare, PencilLine } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { MessagesSquare, PencilLine, Share2 } from 'lucide-react'
 import { useSession } from '@/entities/session'
 import { usePost } from '@/entities/post'
 import {
@@ -9,20 +9,22 @@ import {
   useAuthoringSummaries,
   type AuthoringSavedRef,
 } from '@/entities/ai-authoring'
+import { useRecipe, useRecipeWords } from '@/entities/recipe'
 import { TemplatePreview, useTemplates, type Template } from '@/entities/template'
 import { DeleteTemplateButton } from '@/features/delete-template'
 import { TemplateDirectEditor } from '@/features/edit-template'
 import { BlockType } from '@/shared/api'
 import { AIAuthoringStudio } from '@/widgets/ai-authoring-studio'
 import { templateIllustration } from '@/shared/assets'
-import { Button, LoadingState, Notice, Typography, PageFrame } from '@/shared/ui'
+import { Button, LoadingState, Notice, Typography, PageFrame, buttonStyles } from '@/shared/ui'
 
 export function TemplatePage() {
   const { templateId } = useParams({ strict: false }) as { templateId?: string }
-  const { from, session, post } = useSearch({ strict: false }) as {
+  const { from, session, post, recipe } = useSearch({ strict: false }) as {
     from?: string
     session?: string
     post?: string
+    recipe?: string
   }
   const { t } = useTranslation(['templates', 'common'])
   const { user } = useSession()
@@ -65,10 +67,12 @@ export function TemplatePage() {
         stored?.id ?? 'new',
         stored ? '' : session,
         stored ? '' : from,
+        stored ? '' : recipe,
       ])}
       ownerId={ownerId}
       stored={stored}
       sampleSlug={stored ? undefined : from}
+      recipeId={stored || from ? undefined : recipe}
       sessionId={stored ? undefined : session}
       returnPost={stored ? undefined : post}
       onPublished={refetch}
@@ -88,6 +92,7 @@ function TemplateAuthoringPage({
   ownerId,
   stored,
   sampleSlug,
+  recipeId,
   sessionId,
   returnPost,
   onPublished,
@@ -95,6 +100,8 @@ function TemplateAuthoringPage({
   ownerId: string
   stored?: Template
   sampleSlug?: string
+  /** A shared 만드는 법 (안3) whose 구성 메모 the conversation takes as its form reference. */
+  recipeId?: string
   sessionId?: string
   /** The post whose 템플릿 picker opened this, or `new` for an unsaved draft (TMPL-32). */
   returnPost?: string
@@ -134,6 +141,16 @@ function TemplateAuthoringPage({
         .slice(0, AUTHORING_REFERENCE_POST_MAX_CHARS)
         .join('')
     : ''
+  // 참고해서 내 템플릿 만들기 (안3): the shared 구성 메모 — its order, what to write and what to ask,
+  // fixed phrases blank — travels as the same form reference a sample post would.
+  const sharedRecipe = useRecipe(recipeId ?? '')
+  const recipeWords = useRecipeWords()
+  const recipeReference =
+    !stored && sharedRecipe?.memo
+      ? [sharedRecipe.name, recipeWords.memoText(sharedRecipe.memo)]
+          .join('\n')
+          .slice(0, AUTHORING_REFERENCE_POST_MAX_CHARS)
+      : ''
   const publication =
     published ??
     (stored && summary?.lastPublication?.id === stored.id ? summary.lastPublication : undefined)
@@ -206,6 +223,14 @@ function TemplateAuthoringPage({
                 {t('postCount', { ns: 'templates', count: stored.postCount })}
               </Typography>
             </div>
+            <Link
+              to="/templates/$templateId/share"
+              params={{ templateId: stored.id }}
+              className={buttonStyles({ variant: 'secondary' })}
+            >
+              <Share2 aria-hidden="true" className="size-4" />
+              {t('shareRecipe', { ns: 'templates' })}
+            </Link>
             <DeleteTemplateButton
               ownerId={ownerId}
               template={stored}
@@ -272,42 +297,58 @@ function TemplateAuthoringPage({
           <TemplatePreview titleArea={stored.titleArea} body={stored.body} />
         </section>
       ) : (
-        <AIAuthoringStudio
-          layout="conversation"
-          candidateCount={1}
-          draftIllustration={templateIllustration}
-          ownerId={ownerId}
-          kind="post-template"
-          targetId={stored?.id}
-          targetName={stored?.name}
-          sessionId={activeSession}
-          initialMethod={method ?? 'ai'}
-          startFromSaved={!activeSession}
-          referencePost={reference || undefined}
-          renderDirectEditor={(props) => <TemplateDirectEditor {...props} />}
-          onSaved={(saved) => {
-            setPublished(saved)
-            onPublished()
-            if (stored) setMethod(null)
-            // Opened from a post's picker: back to that post with the template assigned.
-            else if (returnPost === 'new')
-              void navigate({ to: '/posts/new', search: { template: saved.id }, replace: true })
-            else if (returnPost)
-              void navigate({
-                to: '/posts/$slug',
-                params: { slug: returnPost },
-                search: { template: saved.id },
-                replace: true,
-              })
-            else
-              void navigate({
-                to: '/templates/$templateId',
-                params: { templateId: saved.id },
-                replace: true,
-              })
-          }}
-          className="mt-4 sm:mt-6"
-        />
+        <>
+          {/* 참고해서 내 템플릿 만들기 (안3): the memo travels with the first request, so the screen
+              says it is attached and lets the owner read what goes. */}
+          {recipeReference && sharedRecipe?.memo && (
+            <Notice tone="info" role="status" className="mt-4">
+              <div className="min-w-0">
+                <p>{t('recipeReference', { ns: 'templates', name: sharedRecipe.name })}</p>
+                <ol className="mt-2 list-decimal pl-5">
+                  {sharedRecipe.memo.map((line, index) => (
+                    <li key={index}>{recipeWords.memoLine(line)}</li>
+                  ))}
+                </ol>
+              </div>
+            </Notice>
+          )}
+          <AIAuthoringStudio
+            layout="conversation"
+            candidateCount={1}
+            draftIllustration={templateIllustration}
+            ownerId={ownerId}
+            kind="post-template"
+            targetId={stored?.id}
+            targetName={stored?.name}
+            sessionId={activeSession}
+            initialMethod={method ?? 'ai'}
+            startFromSaved={!activeSession}
+            referencePost={reference || recipeReference || undefined}
+            renderDirectEditor={(props) => <TemplateDirectEditor {...props} />}
+            onSaved={(saved) => {
+              setPublished(saved)
+              onPublished()
+              if (stored) setMethod(null)
+              // Opened from a post's picker: back to that post with the template assigned.
+              else if (returnPost === 'new')
+                void navigate({ to: '/posts/new', search: { template: saved.id }, replace: true })
+              else if (returnPost)
+                void navigate({
+                  to: '/posts/$slug',
+                  params: { slug: returnPost },
+                  search: { template: saved.id },
+                  replace: true,
+                })
+              else
+                void navigate({
+                  to: '/templates/$templateId',
+                  params: { templateId: saved.id },
+                  replace: true,
+                })
+            }}
+            className="mt-4 sm:mt-6"
+          />
+        </>
       )}
     </PageFrame>
   )

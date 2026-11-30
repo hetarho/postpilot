@@ -44,7 +44,6 @@ export const i18n = {
       resumeRender: '렌더링 이어서 하기',
       restart: '이전 시도에서 이어 쓸 수 있는 작업이 없어 분석부터 다시 해요.',
 
-      title: '이번 작업의 크레딧',
       quoting: '최대 사용 크레딧을 확인하는 중이에요',
       maximumHelp: '예상 사용량이 아닌 청구 상한이에요. 실제 정산액은 더 적을 수 있어요.',
       detailsShow: '요금 자세히',
@@ -54,13 +53,6 @@ export const i18n = {
       approveAnalysis: '최대 {{amount, number}} 크레딧 · 승인하고 관찰하기',
       expired: '승인 가능한 시간이 지났어요. 새 상한을 확인해 주세요.',
       refresh: '최대 크레딧 다시 확인',
-      used: '{{amount, number}} 크레딧 사용',
-      debit: '확인된 AI 사용 차감 {{amount, number}} 크레딧',
-      returned: '사용하지 않은 예약 {{amount, number}} 크레딧은 원래 만료 시각대로 반환',
-      compensation: '별도 오류 보상 +{{amount, number}} 크레딧 · {{at}}까지',
-      net: '순 크레딧 영향 {{amount, number}} 차감',
-      pendingAmount: '확인 중',
-      settling: '정산 중',
       uncertain:
         '요청의 접수 여부를 확인하는 중이에요. 생성 요청을 다시 보내지 않아요. 페이지를 나가도 이미 접수된 작업은 계속돼요.',
       checkAttempt: '접수된 작업 다시 확인',
@@ -184,7 +176,6 @@ export const i18n = {
       restart:
         'Nothing from the previous attempt can be reused, so this starts over from the analysis.',
 
-      title: 'Credits for this attempt',
       quoting: 'Checking the maximum credit charge',
       maximumHelp: 'This is a charge ceiling, not a prediction. The final charge may be lower.',
       detailsShow: 'Charge details',
@@ -194,13 +185,6 @@ export const i18n = {
       approveAnalysis: 'Maximum {{amount, number}} credits · approve and analyze',
       expired: 'This approval window expired. Check a new ceiling.',
       refresh: 'Refresh maximum credits',
-      used: '{{amount, number}} credits used',
-      debit: 'Confirmed AI usage debit: {{amount, number}} credits',
-      returned: '{{amount, number}} unused reserved credits returned under their original expiry',
-      compensation: 'Separate fault compensation: +{{amount, number}} credits · expires {{at}}',
-      net: 'Net credit effect: {{amount, number}} debited',
-      pendingAmount: 'Pending',
-      settling: 'Settling',
       uncertain:
         'Checking whether your request was accepted without submitting it again. Leaving this page does not stop an accepted job.',
       checkAttempt: 'Check accepted work again',

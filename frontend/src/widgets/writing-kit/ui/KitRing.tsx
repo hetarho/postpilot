@@ -9,12 +9,16 @@ import {
   templateIllustration,
   voiceIllustration,
 } from '@/shared/assets'
+import { PLACEHOLDER_ART, coverArtUrl } from '@/entities/cover'
 import type { KitKey, KitState } from '../model/kit'
 
 /** Each piece of the kit is drawn as its own clay object — the same one its screen opens with. */
 const KIT_ILLUSTRATIONS: Record<KitKey, string> = {
   voice: voiceIllustration,
   template: templateIllustration,
+  // No clay object of its own yet: a small drawn cover stands for it, as the ring shows the owner's
+  // own latest one once there is.
+  thumbnail: coverArtUrl(PLACEHOLDER_ART),
   guideline: guidelineIllustration,
   ai: aiIllustration,
   memory: memoryIllustration,
@@ -41,6 +45,7 @@ export function KitRing({
   fill,
   size = 'md',
   illustration,
+  picture = false,
   className,
 }: {
   kitKey: KitKey
@@ -50,6 +55,9 @@ export function KitRing({
   /** Another object drawn in the piece's place — a clip's 영상 템플릿 where its writing kit draws
    *  the post template (CLIP-223). */
   illustration?: string
+  /** The illustration is the owner's own picture (the thumbnail's latest cover): it fills the
+   *  disc as a round crop instead of standing on it as an object. */
+  picture?: boolean
   /** Extra sizing, e.g. a larger ring where its container has room. */
   className?: string
 }) {
@@ -102,7 +110,10 @@ export function KitRing({
           src={illustration ?? KIT_ILLUSTRATIONS[kitKey]}
           alt=""
           className={clsx(
-            'duration-slow ease-standard absolute inset-[17%] size-[66%] object-contain transition-[filter,opacity]',
+            'duration-slow ease-standard absolute transition-[filter,opacity]',
+            picture
+              ? 'inset-[13%] size-[74%] rounded-full object-cover'
+              : 'inset-[17%] size-[66%] object-contain',
             faded && 'opacity-45 grayscale',
           )}
         />

@@ -1,8 +1,8 @@
 import i18next from 'i18next'
-import type { CatalogModel, StageName, StageSelection } from './types'
+import type { CatalogModel, ModelStage, StageSelection } from './types'
 
 /** A model's current refusal for one stage, kept separate from its credit estimate. */
-export function modelChoiceIssue(model: CatalogModel, stage: StageName): string {
+export function modelChoiceIssue(model: CatalogModel, stage: ModelStage): string {
   const access = model.access?.[stage]
   if (model.disabled)
     return access ? i18next.t('access.providerUnavailable', { ns: 'models' }) : model.disabledReason
@@ -50,7 +50,7 @@ export function planLabel(plan: string): string {
   return plan ? plan[0].toUpperCase() + plan.slice(1) : ''
 }
 
-export function freeProviderNote(model: CatalogModel, stage: StageName): string {
+export function freeProviderNote(model: CatalogModel, stage: ModelStage): string {
   return model.access?.[stage]?.grade === 'free'
     ? i18next.t('access.freeProviderLimit', { ns: 'models' })
     : ''

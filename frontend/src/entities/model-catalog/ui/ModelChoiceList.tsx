@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { ChoiceRow, ListGroup } from '@/shared/ui'
 import { levelOf, levelPrefix, type LevelName } from '../model/level'
 import { postCreditLabel, stagePostFigure } from '../model/post-credits'
-import { refKey, type CatalogModel, type StageName } from '../model/types'
+import { refKey, type CatalogModel, type ModelStage } from '../model/types'
 
 export interface ModelChoiceListProps {
-  stage: StageName
+  stage: ModelStage
   /** The rows, already in the order the caller shows them. */
   models: readonly CatalogModel[]
   /** `radio`: a tap picks the one model (the stage picker, MODEL-96). `checkbox`: several are
@@ -37,7 +37,7 @@ interface GradeRun {
 /** Consecutive rows of one grade share a heading; the caller's order is never changed. */
 function gradeRuns(
   models: readonly CatalogModel[],
-  stage: StageName,
+  stage: ModelStage,
   grouped: boolean,
 ): GradeRun[] {
   if (!grouped) return [{ level: undefined, models: [...models] }]

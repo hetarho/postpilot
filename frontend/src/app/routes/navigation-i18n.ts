@@ -3,7 +3,9 @@ import type { I18nFragment } from '@/shared/lib'
 export const navigationI18n = {
   namespace: 'nav',
   ko: {
-    tabs: { home: '홈', posts: '글', videos: '영상', tournament: 'AI 토너먼트' },
+    // 'AI 선택' is AI 토너먼트's short name on the bar, so five tabs fit a 320px phone; the screen
+    // keeps its title.
+    tabs: { home: '홈', posts: '글', videos: '영상', explore: '둘러보기', tournament: 'AI 선택' },
     tests: '비교해 보기',
     history: '작업 내역',
     overflow: '이동 메뉴',
@@ -58,10 +60,24 @@ export const navigationI18n = {
       admin: '관리자',
       setup: '시작 설정',
       gift: '선물 이용권',
+      cover: '표지',
+      explore: '둘러보기',
+      recipe: '만드는 법',
+      thumbnails: '썸네일',
+      style: '스타일 편집',
+      newStyle: '새 스타일',
+      shareRecipe: '올리기 전 확인',
+      showcase: '안 3 둘러보기',
     },
   },
   en: {
-    tabs: { home: 'Home', posts: 'Posts', videos: 'Videos', tournament: 'AI Arena' },
+    tabs: {
+      home: 'Home',
+      posts: 'Posts',
+      videos: 'Videos',
+      explore: 'Explore',
+      tournament: 'AI Pick',
+    },
     tests: 'Try a comparison',
     history: 'Work history',
     overflow: 'Navigation menu',
@@ -121,6 +137,14 @@ export const navigationI18n = {
       admin: 'Administration',
       setup: 'Getting started',
       gift: 'Gift plan',
+      cover: 'Cover',
+      explore: 'Explore',
+      recipe: 'Recipe',
+      thumbnails: 'Thumbnails',
+      style: 'Edit style',
+      newStyle: 'New style',
+      shareRecipe: 'Check before sharing',
+      showcase: 'Variant 3 overview',
     },
   },
 } as const satisfies I18nFragment

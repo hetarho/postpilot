@@ -86,7 +86,14 @@ function KitPiece({ kit }: { kit: KitKey }) {
   const element = useKitElement(kit)
   return (
     <span className="shrink-0">
-      <KitRing kitKey={kit} state={element.state} fill={element.fill} size="lg" />
+      <KitRing
+        kitKey={kit}
+        state={element.state}
+        fill={element.fill}
+        illustration={element.picture}
+        picture={!!element.picture}
+        size="lg"
+      />
     </span>
   )
 }

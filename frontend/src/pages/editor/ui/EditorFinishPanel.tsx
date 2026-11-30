@@ -5,6 +5,7 @@ import type { PostDraft } from '@/entities/post'
 import { isEmptyGuide, type AdvertiserGuide } from '@/entities/advertiser-guide'
 import type { PostContent } from '@/shared/api'
 import { AdvertiserChecklist } from '@/features/check-advertiser-guide'
+import { CoverFinishArea } from '@/features/draw-cover'
 import { ExtractMemoriesButton } from '@/features/extract-memories'
 import { PublishedUrlField } from '@/features/record-published-url'
 import { Notice, Typography, buttonStyles, cardStyles } from '@/shared/ui'
@@ -77,6 +78,13 @@ export function EditorFinishPanel({
           onTicksChange={campaign.onTicksChange}
         />
       )}
+      {/* 안3: the post's drawn cover, saved to the device for Naver's 대표 이미지. */}
+      <CoverFinishArea
+        slug={post.slug}
+        title={(liveContent ?? result).title || post.title}
+        sponsored={Boolean(campaign?.on ?? post.campaign)}
+        className="mt-10"
+      />
       {post.contentLanguage ? (
         <ExportPanel
           videos={post.videos}

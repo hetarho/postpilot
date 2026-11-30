@@ -33,6 +33,8 @@ export type {
   RecommendationSet,
   RecommendationStageSelection,
   SelectionSlotName,
+  ModelStage,
+  StageModelSource,
   StageName,
   StageSelection,
 } from './model/types'

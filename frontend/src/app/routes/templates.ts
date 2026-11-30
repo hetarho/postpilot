@@ -24,6 +24,13 @@ export const templateRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/template'), 'TemplatePage'),
 })
 
+/** 3-6 for a post template: its 구성 메모 shared to 둘러보기. */
+export const shareTemplateRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/templates/$templateId/share',
+  component: lazyRouteComponent(() => import('@/pages/share-recipe'), 'ShareTemplatePage'),
+})
+
 export const guidelinesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/guidelines',
@@ -43,6 +50,7 @@ export const templateRoutes = [
   templatesRoute,
   newTemplateRoute,
   templateRoute,
+  shareTemplateRoute,
   guidelinesRoute,
   memoriesRoute,
 ]

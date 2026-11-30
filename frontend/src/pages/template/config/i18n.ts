@@ -4,6 +4,9 @@ import type { I18nFragment } from '@/shared/lib'
 export const i18n = {
   namespace: 'templates',
   ko: {
+    shareRecipe: '만드는 법 올리기',
+    recipeReference:
+      '둘러보기 ‘{{name}}’의 구성 메모를 참고 자료로 넣었어요. 고정 문구는 비어 있고, 첫 요청과 함께 AI에게 가요.',
     create: {
       name: '템플릿 이름',
       namePlaceholder: '예: 정보성 식당 리뷰',
@@ -80,6 +83,9 @@ export const i18n = {
     },
   },
   en: {
+    shareRecipe: 'Share how it is made',
+    recipeReference:
+      'The structure memo of ‘{{name}}’ from Explore is attached as a reference. Its fixed phrases are blank; it goes to the AI with your first request.',
     create: {
       name: 'Template name',
       namePlaceholder: 'For example: Informational restaurant review',

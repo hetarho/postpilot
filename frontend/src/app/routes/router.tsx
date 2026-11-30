@@ -10,6 +10,7 @@ import { adminRoute, adminRoutes } from './admin'
 import { authRoutes } from './auth'
 import { billingRoutes } from './billing'
 import { clipRoutes } from './clips'
+import { coverRoutes } from './covers'
 import { creationRoutes } from './creation'
 import { channelRoutes } from './channels'
 import { giftRoutes } from './gift'
@@ -39,6 +40,7 @@ export const routeTree = rootRoute.addChildren([
     ...postRoutes,
     ...voiceRoutes,
     ...templateRoutes,
+    ...coverRoutes,
     voiceLayoutRoute.addChildren(voiceTabRoutes),
     ...clipRoutes,
     ...legacyPublishingRoutes,

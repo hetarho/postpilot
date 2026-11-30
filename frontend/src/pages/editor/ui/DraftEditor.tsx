@@ -32,6 +32,7 @@ import {
 } from '@/features/edit-post-content'
 import { DeletePostButton } from '@/features/delete-post'
 import { InspectWritingRequestAction } from '@/features/inspect-writing-request'
+import { CoverEntry } from '@/features/draw-cover'
 import { discardDraftQueue, useAutosave } from '@/features/save-draft'
 import { useBriefMirror, type GenerationMode } from '@/features/generate-post'
 import {
@@ -422,6 +423,16 @@ export function DraftEditor({
     },
   })
 
+  const openCover = async (step: 'prepare' | 'finish') => {
+    try {
+      await autosave.flush()
+      const slug = await autosave.ensureSlug()
+      await navigate({ to: '/posts/$slug/cover', params: { slug }, search: { step } })
+    } catch {
+      // The autosave status retains and explains a save refusal.
+    }
+  }
+
   const openGuidelines = async () => {
     if (guidelineOpening.current !== 'idle') return
     guidelineOpening.current = 'flushing'
@@ -492,6 +503,12 @@ export function DraftEditor({
         <Typography variant="meta" as="p" className="mt-2">
           {t('guide.titleHelp')}
         </Typography>
+        {/* 안3: the cover is drawn from the 가제 just above, or not at all. */}
+        <CoverEntry
+          slug={post?.slug}
+          disabled={published}
+          onOpen={(step) => void openCover(step)}
+        />
         {fields.length > 0 ? (
           <>
             <Typography variant="label" as="p" className="mt-5">

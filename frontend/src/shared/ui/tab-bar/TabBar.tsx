@@ -41,7 +41,9 @@ export function TabBar({ items, ariaLabel }: { items: readonly TabBarItem[]; ari
               href={href}
               aria-current={current ? 'page' : undefined}
               className={clsx(
-                'group duration-fast ease-standard text-meta flex h-18 min-w-0 items-center justify-center px-1 leading-none font-semibold transition-colors',
+                // Five tabs share a phone: below 25rem the link gives up its own gutter so
+                // a four-syllable label (둘러보기) still fits inside the indicator.
+                'group duration-fast ease-standard text-meta flex h-18 min-w-0 items-center justify-center px-1 leading-none font-semibold transition-colors max-[25rem]:px-0',
                 'lg:h-12 lg:rounded-full lg:px-5',
                 current
                   ? 'text-tab-bar-fg-current lg:bg-tab-bar-indicator'
@@ -53,7 +55,7 @@ export function TabBar({ items, ariaLabel }: { items: readonly TabBarItem[]; ari
                   (owner 2026-11-16). On the desk the link itself is the pill. */}
               <span
                 className={clsx(
-                  'flex w-full max-w-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 transition-colors',
+                  'flex w-full max-w-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 transition-colors max-[25rem]:px-1',
                   'lg:max-w-none lg:flex-row lg:gap-2 lg:rounded-none lg:bg-transparent lg:p-0',
                   current && 'bg-tab-bar-indicator',
                 )}
