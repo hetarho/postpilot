@@ -205,6 +205,7 @@
 | T915 | obsstat | gusta-session-start-obsstat-f2c1e340 | 3c05829ba629 | 2026-11-23T14:20Z |
 
 ## log
+- 261130 ab thumbnail-marketplace: adopt a — Square thumbnails an image model overlays on the owner photo from reusable thumbnail templates; a f…
 - 261124 fix authoring: AI template drafts repeated a body ask label in title_area (duplicate_ask_label -> AUTHORING_OUTPUT_INVALID); authoring guide now teaches title area ask rules (be2437cf1)
 - 261123 T915 independent Claude review: no blocking findings. Both regenerated protobuf bindings are present, and SavePostDraft already invalidates list queries after an owner observation edit.
 - 261123 T915 done
@@ -224,4 +225,3 @@
 - 261119 T904 done
 - 261118 T903 integrated
 - 261118 T907 integrated
-- 261118 T911 integrated
