@@ -1,0 +1,40 @@
+# THUMB thumbnails (대표 이미지)
+> r1 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
+
+## decisions
+- THUMB-1 [o] a 대표 이미지 is one square (1:1) image per post — the tile Naver Blog's grid view (앨범형) shows — and every thumbnail template example, preview and result is shown square ← the grid tile is what lists and search show
+- THUMB-2 [o] it is made from one of that post's own photos: an image-generation model receives the photo and the request and draws an overlay onto it — words, decoration or a photographic finish — and the app draws nothing on the image itself ← an app-drawn frame reads as a template, not as the owner's post; measured 261201: 13 of 13 example runs drew the given Hangul exactly
+  - the request tells the model to keep the photo itself unchanged (scene, objects, colours, composition), crop it to a centred square and add only what the template asks for
+  - the photo is never replaced by a generated scene ← a sponsored review must show what the owner actually experienced (→~GEN-16)
+- THUMB-3 [o] words are optional, one of three, and the chosen words reach the model verbatim to be drawn exactly
+  - 제목: the post's current title, prefilled and editable before making
+  - 직접 쓰기: any words the owner types
+  - 글자 없음: the image alone
+- THUMB-4 [o] a thumbnail template (썸네일 템플릿) is an owner-scoped reusable item of the writing kit beside post templates (→THEME-79 →~TMPL-3): a name, the overlay request in the owner's own words, the default word choice (→THUMB-3) and its examples (the photo before → the result after); it never holds a post title, a business name or another account's data
+- THUMB-5 [o] a template's examples are made by the owner with 견본 만들기 on one of their own photos (a model run, →THUMB-8); each can be removed, and a template may have none
+- THUMB-6 [o] ⑤ 완성 carries a 대표 이미지 area (→POST-57): 대표 이미지 만들기 opens `/posts/<slug>/thumbnail`; a confirmed image shows square with 이미지 저장 · 이미지 복사 · 다시 만들기
+  - a post with no photo shows that a photo is needed and opens nothing
+  - the area is optional: an empty one never blocks 확정, 발행 or export
+- THUMB-7 [o] making a 대표 이미지 is one screen, in this order
+  - the post's photos through the writing editor's own photo strip (→!POST-116), one chosen
+  - the owner's templates as square tiles, each showing its example for the chosen photo when it has one
+  - the word choice (→THUMB-3) and the post's 광고주 조건, which are added to the request
+  - 만들기 → making → the square result → 다시 만들기 (a new run) | 이 글에 사용 (confirms it as the post's 대표 이미지 and returns to ⑤) | 내려받기
+- THUMB-8 [o] a model runs only on an explicit action — 만들기, 다시 만들기, 견본 만들기 and the market's 내 사진으로 미리보기 (→MARKET-8) — each charged in credits through the shared approval: the model, the run's maximum credits and the balance before; the actual use and the returned difference after
+  - admission, reservation, settlement and failure compensation follow the AI-job rules (→!QUOTA-13 →!QUOTA-60); there is no automatic retry
+  - opening a screen, choosing a photo or a template, editing words, saving, copying and importing never call a model
+- THUMB-9 [o] the model is the 썸네일 stage's choice under AI 토너먼트 (→MODEL-14); only image models that take an input image are offered ← the result must be the owner's photo, edited
+- THUMB-10 [o] 이미지 저장 and 이미지 복사 hand over the square image; 복사 follows the photo clipboard rules (→!EXPORT-13 →!EXPORT-14); the app never claims the image is set as 대표 in Naver ← the app cannot see Naver
+- THUMB-11 [o] editing or deleting a template never changes a 대표 이미지 already confirmed for a post ← the confirmed image may already be on Naver
+- THUMB-12 [o] the 썸네일 piece, the 마켓 tab and every THUMB and MARKET screen show only in development builds or where the web build sets `VITE_THUMBNAIL_MARKET_PREVIEW=1`; elsewhere the app is the four-tab, five-piece app with no `/thumbnails`, `/market` or `/posts/<slug>/thumbnail` route (→THEME-38 →THEME-79) ← their data has no server yet, and production must never show demo data
+- THUMB-13 [?] where the bundled example images (13 results over 11 photos) are shown once real data exists — the empty 썸네일 screen, the new-template screen, or nowhere
+
+## flow
+- template: 홈 > 썸네일 > 새 템플릿 → 이름 · AI에게 할 요청 · 글자(제목|직접 쓰기|글자 없음) → 견본 만들기(내 사진 · 크레딧) → 저장
+- post: ⑤ 완성 → 대표 이미지 만들기(사진 없음 → 안내) → 사진 · 템플릿 · 글자 · 광고주 조건 → 만들기(크레딧) → 결과 → 다시 만들기 | 이 글에 사용 → ⑤ → 이미지 저장 | 이미지 복사 → 네이버 편집기에서 대표 지정
+
+## constraints
+- the model must accept an input image and return a square image of at least 768 px; a model that only generates from text is never offered
+
+## chg
+- r1 261201 initial

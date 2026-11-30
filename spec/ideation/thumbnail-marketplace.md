@@ -1,5 +1,5 @@
 # IDEATION thumbnail-marketplace
-> st:open@261130 | AI-made post thumbnails (대표 이미지) kept as a reusable kit item beside templates, and a marketplace tab where owners share thumbnail and post templates.
+> st:ready@261201 | AI-made post thumbnails (대표 이미지) kept as a reusable kit item beside templates, and a marketplace tab where owners share thumbnail and post templates.
 
 ## vision
 - problem: a Naver Blog post's 대표 이미지 is what lists and search show, so it decides clicks, yet the owner makes it outside the app; a template lives only in the account that made it, so a good form cannot travel between creators
@@ -24,12 +24,12 @@
 - v1: - / not: - (undecided)
 
 ## domains
-- [?] THUMB: new domain candidate — owner-scoped thumbnail templates and per-post thumbnails; the first user stage of the image-generation purpose, which MODEL-14 keeps admin-only until a stage consumes it
-- [?] MARKET: new domain candidate — public listings, import, author identity, reporting and takedown; the first cross-account surface, while AUTH has no public identity
-- [?] THEME: THEME-38's four tabs become five, THEME-79's five kit pieces gain 썸네일
-- [?] TMPL: TMPL-3 owner scoping and TMPL-16/TMPL-34 no finished templates, against marketplace imports
+- [o] THUMB: new domain candidate — owner-scoped thumbnail templates and per-post thumbnails; the first user stage of the image-generation purpose, which MODEL-14 keeps admin-only until a stage consumes it →THUMB →MODEL
+- [o] MARKET: new domain candidate — public listings, import, author identity, reporting and takedown; the first cross-account surface, while AUTH has no public identity
+- [o] THEME: THEME-38's four tabs become five, THEME-79's five kit pieces gain 썸네일 →THEME
+- [o] TMPL: TMPL-3 owner scoping and TMPL-16/TMPL-34 no finished templates, against marketplace imports →MARKET
 - [?] QUOTA: (with BILL) image-generation reservation and plan gating; any marketplace money
-- [?] GEN: (with MKT, EXPORT) no-invention and own-experience rules applied to images; handing the image to Naver
+- [o] GEN: (with MKT, EXPORT) no-invention and own-experience rules applied to images; handing the image to Naver →THUMB
 - [?] CLIP: a Naver Clip cover as later scope
 
 ## open
