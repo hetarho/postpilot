@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0 0 0 -.07"/></filter>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+<radialGradient id="light" cx="0.15" cy="0" r="1"><stop offset="0" stop-color="#fff3dc" stop-opacity=".42"/><stop offset=".65" stop-color="#fff3dc" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>
+<pattern id="tile" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#dcdcd8"/><rect width="58" height="58" fill="#f3f3f0"/></pattern>
+<pattern id="weave" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#c79a5e"/><path d="M0 10h20M10 0v20" stroke="#a87d45" stroke-width="3"/></pattern>
+<linearGradient id="shelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8d6d2"/></linearGradient>
+</defs>
+<rect width="1200" height="900" fill="url(#tile)"/>
+<rect x="120" y="360" width="960" height="30" fill="url(#shelf)"/><rect x="140" y="390" width="920" height="16" fill="#000" opacity=".1"/>
+<rect x="120" y="700" width="960" height="30" fill="url(#shelf)"/><rect x="140" y="730" width="920" height="16" fill="#000" opacity=".1"/>
+<rect x="170" y="200" width="260" height="160" rx="18" fill="url(#weave)"/><rect x="170" y="200" width="260" height="26" rx="12" fill="#b5864b"/>
+<rect x="470" y="200" width="260" height="160" rx="18" fill="url(#weave)"/><rect x="470" y="200" width="260" height="26" rx="12" fill="#b5864b"/>
+<rect x="800" y="200" width="90" height="160" rx="18" fill="#f2f2ef"/><rect x="826" y="150" width="38" height="56" rx="6" fill="#2d2d2d"/><path d="M860 160h40v14h-40z" fill="#2d2d2d"/>
+<rect x="920" y="240" width="110" height="120" rx="14" fill="#e8f0ec" opacity=".9"/><g fill="#ffffff"><circle cx="950" cy="300" r="18"/><circle cx="990" cy="290" r="18"/><circle cx="970" cy="320" r="18"/></g>
+<rect x="190" y="610" width="280" height="44" rx="18" fill="#f7f6f3"/><rect x="190" y="560" width="280" height="44" rx="18" fill="#9fb3a3"/><rect x="190" y="510" width="280" height="44" rx="18" fill="#f7f6f3"/><rect x="190" y="654" width="280" height="44" rx="18" fill="#c9c4bc"/>
+<rect x="520" y="560" width="260" height="140" rx="18" fill="url(#weave)"/><rect x="520" y="560" width="260" height="24" rx="12" fill="#b5864b"/>
+<rect x="840" y="590" width="80" height="110" rx="12" fill="#efe7dc"/><rect x="940" y="610" width="80" height="90" rx="12" fill="#d9c6ad"/>
+<rect width="1200" height="900" fill="url(#light)"/>
+<rect width="1200" height="900" filter="url(#grain)"/>
+<rect width="1200" height="900" fill="url(#vig)"/>
+</svg>

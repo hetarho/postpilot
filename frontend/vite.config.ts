@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 import type { Plugin } from 'vite'
 import { routeSchemasPastPageIndex } from './build/route-schemas'
 import { NODE_UNIT_TEST_FILES } from './build/vitest-projects'
+import { showcaseMock } from './build/showcase-mock'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -41,6 +42,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       preserveRenderBlockingEntry(),
       routeSchemasPastPageIndex(path.resolve(__dirname, 'src/pages')),
+      showcaseMock(env.VITE_SHOWCASE_MOCK === '1'),
     ],
     resolve: {
       alias: {

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0 0 0 -.07"/></filter>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+<radialGradient id="light" cx="0.85" cy="0.55" r="1"><stop offset="0" stop-color="#ffb36b" stop-opacity=".42"/><stop offset=".65" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34355f"/><stop offset=".5" stop-color="#b8636a"/><stop offset=".8" stop-color="#f0a865"/></linearGradient>
+<radialGradient id="window"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#f3b55a"/></radialGradient>
+<radialGradient id="lamp"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a6" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="900" fill="url(#dusk)"/>
+<path d="M0 470C160 400 300 420 420 380S700 360 820 410S1060 380 1200 430V560H0Z" fill="#3b2d4a" opacity=".8"/>
+<rect x="380" y="380" width="520" height="260" fill="#e9e2e6"/>
+<path d="M350 392L640 230L930 392Z" fill="#3a3a44"/>
+<path d="M350 392L640 230L930 392" fill="none" stroke="#24242c" stroke-width="10"/>
+<rect x="440" y="440" width="120" height="120" fill="url(#window)"/><rect x="600" y="440" width="90" height="200" fill="url(#window)"/><rect x="730" y="440" width="120" height="120" fill="url(#window)"/>
+<g stroke="#5b4a3a" stroke-width="6"><path d="M500 440V560M440 500H560M790 440V560M730 500H850"/></g>
+<rect y="620" width="1200" height="280" fill="#27321f"/>
+<g fill="#36322f" stroke="#57504a" stroke-width="3">
+<path d="M0 640q40-30 90-6 30 34 0 60-50 16-90-6z"/><path d="M95 630q50-26 100 0 20 40-10 66-60 10-96-14z"/><path d="M200 640q40-34 96-8 24 34-4 62-54 14-92-8z"/><path d="M300 632q56-24 104 6 16 36-14 60-56 12-92-14z"/><path d="M410 640q44-30 96-4 22 36-8 62-54 12-90-8z"/><path d="M512 632q52-26 102 4 18 38-12 62-58 10-92-14z"/><path d="M620 640q46-30 98-6 22 36-6 62-56 12-92-8z"/><path d="M724 632q54-24 104 6 16 36-14 60-56 12-92-14z"/><path d="M834 640q42-32 96-6 24 34-6 62-54 14-92-6z"/><path d="M936 632q54-26 104 4 18 38-12 62-58 10-94-12z"/><path d="M1046 640q44-30 98-6 22 36-6 62-56 12-94-8z"/><path d="M1146 634q40-20 70 4v64q-40 10-70-10z"/>
+<path d="M40 708q50-24 100 4 18 36-12 60-56 12-90-12z"/><path d="M146 714q48-28 100-2 20 36-10 62-56 10-92-10z"/><path d="M252 706q56-22 104 6 16 36-14 58-56 12-92-12z"/><path d="M362 714q44-30 96-4 22 34-8 60-54 12-90-8z"/><path d="M464 706q52-24 102 4 18 36-12 60-58 10-92-12z"/><path d="M572 714q46-28 98-4 22 34-6 60-56 12-92-8z"/><path d="M676 706q54-22 104 6 16 36-14 58-56 12-92-12z"/><path d="M786 714q42-30 96-4 24 34-6 60-54 14-92-6z"/><path d="M888 706q54-24 104 4 18 36-12 60-58 10-94-10z"/><path d="M998 714q44-28 98-4 22 34-6 60-56 12-94-8z"/><path d="M1100 706q50-20 100 6v62q-50 12-100-10z"/>
+</g>
+<circle cx="170" cy="470" r="120" fill="#22381d"/><circle cx="90" cy="520" r="90" fill="#1d321a"/><circle cx="250" cy="540" r="80" fill="#26401f"/>
+<g fill="#f08a24"><circle cx="130" cy="440" r="13"/><circle cx="200" cy="420" r="12"/><circle cx="230" cy="500" r="13"/><circle cx="90" cy="500" r="12"/><circle cx="160" cy="520" r="13"/><circle cx="260" cy="560" r="11"/><circle cx="60" cy="560" r="11"/></g>
+<circle cx="350" cy="790" r="60" fill="url(#lamp)"/><circle cx="1000" cy="790" r="60" fill="url(#lamp)"/>
+<g fill="#ffeab3"><circle cx="350" cy="790" r="9"/><circle cx="1000" cy="790" r="9"/></g>
+<rect width="1200" height="900" fill="url(#light)"/>
+<rect width="1200" height="900" filter="url(#grain)"/>
+<rect width="1200" height="900" fill="url(#vig)"/>
+</svg>
