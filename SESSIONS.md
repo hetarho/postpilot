@@ -205,6 +205,7 @@
 | T915 | obsstat | gusta-session-start-obsstat-f2c1e340 | 3c05829ba629 | 2026-11-23T14:20Z |
 
 ## log
+- 261130 gusta-create-ssot THUMB MARKET r1 written
 - 261130 gusta-create-ssot thumbnail-marketplace start
 - 261130 sketch thumbnail-marketplace start
 - 261130 plan thumbnail-marketplace: ideation open, outside-LLM planning prompt made; plan-push failed (ssh publickey)
@@ -224,4 +225,3 @@
 - 261119 T908 done
 - 261119 fix writing-test: derive the open legacy voice record from refreshed owned data; withdrawal regression fails before the fix and passes after it; 14 history/voice checks, ESLint and Prettier pass under Node 24.18.0 (check-381a4504)
 - 261119 T905 done
-- 261119 T904 done
