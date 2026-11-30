@@ -1,6 +1,7 @@
 import { createRouter } from '@tanstack/react-router'
 import type { ClipImportProblem } from '@/features/upload-clip-sources'
 import { transport } from '@/shared/api'
+import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { queryClient } from '../providers/query-client'
 import { RoutePending } from './RoutePending'
 import { scrollRestorationKey } from './scroll-restoration'
@@ -14,10 +15,12 @@ import { creationRoutes } from './creation'
 import { channelRoutes } from './channels'
 import { giftRoutes } from './gift'
 import { marketingRoutes } from './marketing'
+import { marketRoutes } from './market'
 import { modelGroupRoute, modelRoutes } from './models'
 import { postRoutes } from './posts'
 import { legacyPublishingRoutes } from './publishing'
 import { templateRoutes } from './templates'
+import { thumbnailRoutes } from './thumbnails'
 import { authenticatedRoute, indexRoute, rootRoute } from './tree'
 import { legacyVoiceRoutes, voiceLayoutRoute, voiceRoutes, voiceTabRoutes } from './voices'
 
@@ -37,6 +40,8 @@ export const routeTree = rootRoute.addChildren([
     ...writingTestRoutes,
     ...channelRoutes,
     ...postRoutes,
+    // The thumbnail and market prototype: absent from a build that has not switched it on.
+    ...(THUMBNAIL_MARKET_PREVIEW ? [...thumbnailRoutes, ...marketRoutes] : []),
     ...voiceRoutes,
     ...templateRoutes,
     voiceLayoutRoute.addChildren(voiceTabRoutes),

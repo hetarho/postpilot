@@ -75,15 +75,16 @@ function legacyEntry(target: string, path: string, ownerKey = 'alice') {
   )
 }
 
-it('traverses the four tabs as sibling destinations without paid work', async () => {
+it('traverses the five tabs as sibling destinations without paid work', async () => {
   const user = userEvent.setup()
   const view = renderLegacyModelRoute('/posts', { user: { id: 'alice' } })
   await screen.findByRole('heading', { name: '글', level: 1 })
   expectRoot()
-  // Guide: four places; 설정 is reached through the avatar and lights no tab.
+  // Guide: five places; 설정 is reached through the avatar and lights no tab.
   for (const [label, pathname, navLabel, viaAccount] of [
     [/고품질의 글을/, '/', '홈', false],
-    ['AI 토너먼트', '/ai-models', 'AI 토너먼트', false],
+    ['AI 토너먼트', '/ai-models', '토너먼트', false],
+    ['마켓', '/market', '마켓', false],
     ['설정', '/settings', '', true],
     ['영상', '/clips', '영상', false],
     ['글', '/posts', '글', false],

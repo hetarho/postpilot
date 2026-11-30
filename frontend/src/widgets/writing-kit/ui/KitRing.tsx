@@ -7,6 +7,7 @@ import {
   guidelineIllustration,
   memoryIllustration,
   templateIllustration,
+  thumbnailIllustration,
   voiceIllustration,
 } from '@/shared/assets'
 import type { KitKey, KitState } from '../model/kit'
@@ -15,10 +16,16 @@ import type { KitKey, KitState } from '../model/kit'
 const KIT_ILLUSTRATIONS: Record<KitKey, string> = {
   voice: voiceIllustration,
   template: templateIllustration,
+  thumbnail: thumbnailIllustration,
   guideline: guidelineIllustration,
   ai: aiIllustration,
   memory: memoryIllustration,
 }
+
+/** The clay objects fill their squares unevenly: 말투's speech bubble covers about a third of its
+ *  square where the others cover half or more, so on the same disc it reads a size smaller. Drawn
+ *  larger here, every piece stands on its disc at the same visual size. */
+const OPTICAL_SCALE: Partial<Record<KitKey, string>> = { voice: 'scale-125' }
 
 /** Three sizes of the same piece: `sm` beside a line of text, `md` on 홈's orbit, `lg` at the
  *  head of the piece's own screen. The stroke is set per size so the ring reads equally thin at
@@ -103,6 +110,7 @@ export function KitRing({
           alt=""
           className={clsx(
             'duration-slow ease-standard absolute inset-[17%] size-[66%] object-contain transition-[filter,opacity]',
+            !illustration && OPTICAL_SCALE[kitKey],
             faded && 'opacity-45 grayscale',
           )}
         />

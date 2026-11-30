@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { MessagesSquare, PencilLine } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { MessagesSquare, PencilLine, Share2 } from 'lucide-react'
 import { useSession } from '@/entities/session'
 import { usePost } from '@/entities/post'
 import {
@@ -13,9 +13,10 @@ import { TemplatePreview, useTemplates, type Template } from '@/entities/templat
 import { DeleteTemplateButton } from '@/features/delete-template'
 import { TemplateDirectEditor } from '@/features/edit-template'
 import { BlockType } from '@/shared/api'
+import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { AIAuthoringStudio } from '@/widgets/ai-authoring-studio'
 import { templateIllustration } from '@/shared/assets'
-import { Button, LoadingState, Notice, Typography, PageFrame } from '@/shared/ui'
+import { Button, LoadingState, Notice, Typography, PageFrame, buttonStyles } from '@/shared/ui'
 
 export function TemplatePage() {
   const { templateId } = useParams({ strict: false }) as { templateId?: string }
@@ -211,6 +212,18 @@ function TemplateAuthoringPage({
               template={stored}
               onDeleted={() => void navigate({ to: '/templates', replace: true })}
             />
+            {/* A public copy, checked first: the template itself stays the owner's. Only where the
+                market prototype is on. */}
+            {THUMBNAIL_MARKET_PREVIEW && (
+              <Link
+                to="/market/share"
+                search={{ kind: 'structure', id: stored.id, entry: '/templates' }}
+                className={buttonStyles({ variant: 'secondary' })}
+              >
+                <Share2 aria-hidden="true" className="size-4" />
+                {t('screen.shareToMarket', { ns: 'templates' })}
+              </Link>
+            )}
             <Button
               variant="secondary"
               aria-label={t('directNamed', { ns: 'authoring', ...named })}

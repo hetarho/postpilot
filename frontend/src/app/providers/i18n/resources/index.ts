@@ -57,6 +57,18 @@ import {
 } from '@/features/revise-clip/config/i18n'
 import { i18n as uploadClipSourcesClipsI18n } from '@/features/upload-clip-sources/config/i18n'
 import { i18n as videoTemplatesClipsI18n } from '@/pages/video-templates/config/i18n'
+import { i18n as thumbnailTemplateI18n } from '@/entities/thumbnail-template/config/i18n'
+import { i18n as marketItemI18n } from '@/entities/market-item/config/i18n'
+import { i18n as makeThumbnailI18n } from '@/features/make-thumbnail/config/i18n'
+import { i18n as exportThumbnailI18n } from '@/features/export-thumbnail/config/i18n'
+import { i18n as importMarketItemI18n } from '@/features/import-market-item/config/i18n'
+import { i18n as shareToMarketI18n } from '@/features/share-to-market/config/i18n'
+import { i18n as thumbnailsPageI18n } from '@/pages/thumbnails/config/i18n'
+import { i18n as thumbnailTemplatePageI18n } from '@/pages/thumbnail-template/config/i18n'
+import { i18n as postThumbnailPageI18n } from '@/pages/post-thumbnail/config/i18n'
+import { i18n as marketPageI18n } from '@/pages/market/config/i18n'
+import { i18n as marketItemPageI18n } from '@/pages/market-item/config/i18n'
+import { i18n as marketSharePageI18n } from '@/pages/market-share/config/i18n'
 // The fragments are imported as MODULES rather than through their slices' public APIs, and
 // `steiger.config.ts` allows it for this file alone: a fragment is a leaf (its only import is
 // the type above), while a slice barrel drags that slice's whole module graph in. Pulling 60
@@ -291,6 +303,18 @@ export const FRAGMENTS: readonly I18nFragment[] = [
   voiceEntityI18n,
   voicePageI18n,
   voicesI18n,
+  thumbnailTemplateI18n,
+  marketItemI18n,
+  makeThumbnailI18n,
+  exportThumbnailI18n,
+  importMarketItemI18n,
+  shareToMarketI18n,
+  thumbnailsPageI18n,
+  thumbnailTemplatePageI18n,
+  postThumbnailPageI18n,
+  marketPageI18n,
+  marketItemPageI18n,
+  marketSharePageI18n,
 ]
 
 export const resources = {
@@ -446,6 +470,20 @@ export const resources = {
       ...uploadClipSourcesClipsI18n.ko,
       ...videoTemplatesClipsI18n.ko,
     },
+    thumbnails: {
+      ...thumbnailTemplateI18n.ko,
+      ...marketItemI18n.ko,
+      ...makeThumbnailI18n.ko,
+      ...exportThumbnailI18n.ko,
+      ...importMarketItemI18n.ko,
+      ...shareToMarketI18n.ko,
+      ...thumbnailsPageI18n.ko,
+      ...thumbnailTemplatePageI18n.ko,
+      ...postThumbnailPageI18n.ko,
+      ...marketPageI18n.ko,
+      ...marketItemPageI18n.ko,
+      ...marketSharePageI18n.ko,
+    },
   },
   en: {
     requestInspection: requestInspectionI18n.en,
@@ -598,6 +636,20 @@ export const resources = {
       ...requestClipStorylineClipsI18n.en,
       ...uploadClipSourcesClipsI18n.en,
       ...videoTemplatesClipsI18n.en,
+    },
+    thumbnails: {
+      ...thumbnailTemplateI18n.en,
+      ...marketItemI18n.en,
+      ...makeThumbnailI18n.en,
+      ...exportThumbnailI18n.en,
+      ...importMarketItemI18n.en,
+      ...shareToMarketI18n.en,
+      ...thumbnailsPageI18n.en,
+      ...thumbnailTemplatePageI18n.en,
+      ...postThumbnailPageI18n.en,
+      ...marketPageI18n.en,
+      ...marketItemPageI18n.en,
+      ...marketSharePageI18n.en,
     },
   },
 } as const

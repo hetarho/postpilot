@@ -109,21 +109,25 @@ export function WorkRow({
   )
 }
 
-/** The rows of one work group on one card, a hairline apart (THEME-13 / THEME-83). */
+/** The rows of one work group on one card, a hairline apart (THEME-13 / THEME-83). `plain`
+ *  keeps the hairlines and drops the card, for a directory read as one quiet list (마켓). */
 export function WorkRowList({
   label,
   children,
+  plain = false,
   className,
 }: {
   label?: string
   children: ReactNode
+  plain?: boolean
   className?: string
 }) {
   return (
     <ul
       aria-label={label}
       className={clsx(
-        'bg-card-bg divide-divider min-w-0 divide-y overflow-hidden rounded-xl shadow-sm',
+        'divide-divider min-w-0 divide-y',
+        plain ? 'border-divider border-y' : 'bg-card-bg overflow-hidden rounded-xl shadow-sm',
         className,
       )}
     >

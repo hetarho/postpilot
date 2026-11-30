@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7F3F0"/>
+      <stop offset="1" stop-color="#E9E2DD"/>
+    </linearGradient>
+    <linearGradient id="photo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9B8F5"/>
+      <stop offset="1" stop-color="#A88BEE"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7E4FE0"/>
+      <stop offset="1" stop-color="#6A3BD1"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9CCF8"/>
+      <stop offset="1" stop-color="#C6B4F2"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFC08F"/>
+      <stop offset="1" stop-color="#F28A4B"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#5A4A80" flood-opacity="0.18"/>
+    </filter>
+    <filter id="inner" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3D2A7A" flood-opacity="0.18"/>
+    </filter>
+    <clipPath id="window">
+      <rect x="112" y="118" width="252" height="196" rx="26"/>
+    </clipPath>
+  </defs>
+  <g transform="rotate(-6 240 260)" filter="url(#soft)">
+    <rect x="86" y="92" width="304" height="330" rx="44" fill="url(#card)"/>
+    <g clip-path="url(#window)" filter="url(#inner)">
+      <rect x="112" y="118" width="252" height="196" fill="url(#photo)"/>
+      <circle cx="304" cy="170" r="30" fill="url(#sun)"/>
+      <path d="M112 300 L190 214 Q200 204 210 214 L262 268 L292 240 Q302 231 312 240 L364 290 L364 314 L112 314 Z" fill="url(#hill)"/>
+    </g>
+    <rect x="128" y="340" width="220" height="30" rx="15" fill="url(#bar)"/>
+    <rect x="172" y="382" width="132" height="18" rx="9" fill="#E2D8F7"/>
+  </g>
+  <path d="M408 92 Q414 120 440 126 Q414 132 408 160 Q402 132 376 126 Q402 120 408 92 Z" fill="#F4934F"/>
+  <path d="M96 404 Q99 418 112 421 Q99 424 96 438 Q93 424 80 421 Q93 418 96 404 Z" fill="#F7B27F"/>
+</svg>
