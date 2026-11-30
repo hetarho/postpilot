@@ -205,6 +205,7 @@
 | T915 | obsstat | gusta-session-start-obsstat-f2c1e340 | 3c05829ba629 | 2026-11-23T14:20Z |
 
 ## log
+- 261130 gusta-create-ssot THUMB MARKET start (showcase thumbnail-marketplace a)
 - 261130 design thumbnails/market: adopt showcase thumbnail-marketplace a (square AI-overlay thumbnails, free market with own-post/own-photo previews, 홈 from c) behind VITE_THUMBNAIL_MARKET_PREVIEW
 - 261130 ab thumbnail-marketplace: adopt a — Square thumbnails an image model overlays on the owner photo from reusable thumbnail templates; a f…
 - 261124 fix authoring: AI template drafts repeated a body ask label in title_area (duplicate_ask_label -> AUTHORING_OUTPUT_INVALID); authoring guide now teaches title area ask rules (be2437cf1)
@@ -224,4 +225,3 @@
 - 261119 fix writing-test: derive the open legacy voice record from refreshed owned data; withdrawal regression fails before the fix and passes after it; 14 history/voice checks, ESLint and Prettier pass under Node 24.18.0 (check-381a4504)
 - 261119 T905 done
 - 261119 T904 done
-- 261118 T903 integrated
