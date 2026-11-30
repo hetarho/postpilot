@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link, Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
-import { Clapperboard, House, PenLine, Trophy } from 'lucide-react'
+import { Clapperboard, House, PenLine, Store, Trophy } from 'lucide-react'
 import { takePendingGift } from '@/features/redeem-voucher'
 import {
   Button,
@@ -49,6 +49,8 @@ import { preloadWhenIdle } from './idle-preload'
 const TAB_ICONS = {
   '/': House,
   '/posts': PenLine,
+  // A shop under its awning: where frames and templates are received and shared.
+  '/market': Store,
   '/clips': Clapperboard,
   '/ai-models': Trophy,
 } as const
@@ -342,11 +344,12 @@ export function AuthenticatedLayout() {
   // Guide: the tab bar is the thumb's home row on every screen except a focused flow, where the
   // flow's own bottom bar owns the thumb zone.
   const tabBar = !isFocusedFlow(pathname)
-  const tabs = TAB_DESTINATIONS.map(({ to, labelKey }) => ({
-    href: to,
-    label: t(labelKey),
-    icon: TAB_ICONS[to],
-    current: currentDestination(tappedPath) === to,
+  const tabs = TAB_DESTINATIONS.map((destination) => ({
+    href: destination.to,
+    label: t(destination.labelKey),
+    shortLabel: 'shortLabelKey' in destination ? t(destination.shortLabelKey) : undefined,
+    icon: TAB_ICONS[destination.to],
+    current: currentDestination(tappedPath) === destination.to,
   }))
   // Only 영상 has sibling pages: the videos, then what makes one. 글 is one list. Between
   // siblings the row stays where it is, so the tapped chip lights at once, as a tab does (and as

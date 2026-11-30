@@ -384,13 +384,14 @@ describe('About consumes the shared locale and theme runtimes', () => {
   })
 })
 
-// Guide: guidelines are the kit's 지침, beside 템플릿 on the orbit.
+// Guide: guidelines are the kit's 지침, on the orbit after 템플릿 and the 썸네일 beside it.
 describe('the guideline management route', () => {
   it('opens guidelines from the kit on 홈', async () => {
     const { router } = renderAppAt('/', { user: { id: 'alice' } })
     const kit = within(await screen.findByRole('list', { name: '글쓰기 준비' }))
     const hrefs = kit.getAllByRole('link').map((item) => item.getAttribute('href'))
-    expect(hrefs.indexOf('/guidelines')).toBe(hrefs.indexOf('/templates') + 1)
+    expect(hrefs.indexOf('/thumbnails')).toBe(hrefs.indexOf('/templates') + 1)
+    expect(hrefs.indexOf('/guidelines')).toBe(hrefs.indexOf('/thumbnails') + 1)
     await userEvent.click(kit.getByRole('link', { name: /^지침/ }))
     await screen.findByRole('heading', { level: 1, name: '지침' })
     expect(router.state.location.pathname).toBe('/guidelines')
@@ -658,8 +659,8 @@ describe('theme preferences in the real route tree', () => {
     expect(
       within(navigation)
         .getAllByRole('link')
-        .map((link) => link.textContent),
-    ).toEqual(['홈', '글', '영상', 'AI 토너먼트'])
+        .map((link) => link.getAttribute('aria-label') ?? link.textContent),
+    ).toEqual(['홈', '글', '마켓', '영상', 'AI 토너먼트'])
     // The tab bar is the last thing in the shell, after the page.
     expect(
       screen.getByRole('main').compareDocumentPosition(navigation) &
@@ -937,10 +938,10 @@ describe('localized registered-route smoke', () => {
       const shell = main.parentElement
       expect(shell).toHaveClass('flex', 'flex-1', 'flex-col')
       expect(shell?.querySelectorAll('[class~="overflow-y-auto"]')).toHaveLength(0)
-      // Guide: four places — 홈 · 글 · 영상 · AI 토너먼트.
+      // Guide: five places — 홈 · 글 · 마켓 · 영상 · AI 토너먼트.
       expect(
         within(screen.getByRole('navigation', { name: '주요' })).getAllByRole('link'),
-      ).toHaveLength(4)
+      ).toHaveLength(5)
       expect(document.querySelector('aside')).toBeNull()
       expect(screen.queryByRole('button', { name: '이동 메뉴' })).toBeNull()
     },

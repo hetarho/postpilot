@@ -1,7 +1,8 @@
 import { MediaAction } from '@/shared/ui'
 import { useCallback, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftRight, RotateCw, X } from 'lucide-react'
+import { ArrowLeftRight, Check, RotateCw, X } from 'lucide-react'
+import { clsx } from 'clsx'
 import { type PostImage, Thumbnail } from '@/entities/image'
 import { type PostVideo, VideoTile } from '@/entities/video'
 import type { AppFailure } from '@/shared/api'
@@ -39,6 +40,9 @@ interface PhotoStripProps {
   onView?: (filename: string) => void
   /** Puts the photo at `from` at `to` in the post's photo order (POST-116). */
   onMove?: (from: number, to: number) => void
+  /** Selection mode: a press on a saved photo picks it instead of opening it large. */
+  onSelect?: (image: PostImage) => void
+  selectedId?: string
 }
 
 /** The drag payload's type: a photo of this strip, never an arbitrary drop from outside the page. */
@@ -61,6 +65,8 @@ export function PhotoStrip({
   readOnly = false,
   onView,
   onMove,
+  onSelect,
+  selectedId,
 }: PhotoStripProps) {
   const { t } = useTranslation(['posts', 'common'])
   // The photo the confirm sheet is asking about, and whether this sheet has already fired its
@@ -168,7 +174,15 @@ export function PhotoStrip({
               rotation={image.rotation}
               dimmed={deletingId === image.id}
             >
-              {onView && image.viewUrl && <ViewTarget filename={image.filename} onView={onView} />}
+              {onSelect ? (
+                <SelectTarget
+                  filename={image.filename}
+                  selected={selectedId === image.id}
+                  onPress={() => onSelect(image)}
+                />
+              ) : (
+                onView && image.viewUrl && <ViewTarget filename={image.filename} onView={onView} />
+              )}
               {moving && index !== movingIndex && (
                 // Before this photo: moving rightwards, the photo lands just left of it.
                 <MoveTarget
@@ -368,6 +382,38 @@ function ViewTarget({
       onClick={() => onView(filename)}
       className="absolute inset-0 cursor-zoom-in rounded-lg focus-visible:-outline-offset-2"
     />
+  )
+}
+
+/** The whole tile as the press that picks it, in selection mode: the picked tile wears an inset
+ *  ring and a check, so which one is chosen reads without the label. */
+function SelectTarget({
+  filename,
+  selected,
+  onPress,
+}: {
+  filename: string
+  selected: boolean
+  onPress: () => void
+}) {
+  const { t } = useTranslation('posts')
+  return (
+    <MediaAction
+      type="button"
+      aria-label={t('upload.selectAria', { filename })}
+      aria-pressed={selected}
+      onClick={onPress}
+      className={clsx(
+        'absolute inset-0 rounded-lg focus-visible:-outline-offset-2',
+        selected && 'ring-button-cta-bg ring-4 ring-inset',
+      )}
+    >
+      {selected && (
+        <span className="bg-button-cta-bg text-button-cta-fg absolute right-1.5 bottom-1.5 flex size-6 items-center justify-center rounded-full">
+          <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+        </span>
+      )}
+    </MediaAction>
   )
 }
 

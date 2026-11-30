@@ -6,6 +6,7 @@ import { isEmptyGuide, type AdvertiserGuide } from '@/entities/advertiser-guide'
 import type { PostContent } from '@/shared/api'
 import { AdvertiserChecklist } from '@/features/check-advertiser-guide'
 import { ExtractMemoriesButton } from '@/features/extract-memories'
+import { PostCoverCard } from '@/features/make-cover'
 import { PublishedUrlField } from '@/features/record-published-url'
 import { Notice, Typography, buttonStyles, cardStyles } from '@/shared/ui'
 import { ExportPanel } from '@/widgets/export-panel'
@@ -23,7 +24,8 @@ export interface FinishCampaign {
 
 /** ③'s panel — Guide: a 완성 screen about one thing, getting the post out. It opens on a short
  *  celebration, then the 체험단 checklist when there is one (what to check before the copy goes
- *  to the campaign, POST-119), then the per-platform copy and export as the screen's main body.
+ *  to the campaign, POST-119), then the post's 대표 이미지 — the cover the studio made for it, or
+ *  the way to make one — then the per-platform copy and export as the screen's main body.
  *  The things a finished post can ALSO become — 기억, a template, a clip — wait in one card under
  *  it, and the address it was published at closes the screen (POST-54). */
 export function EditorFinishPanel({
@@ -77,6 +79,8 @@ export function EditorFinishPanel({
           onTicksChange={campaign.onTicksChange}
         />
       )}
+      {/* The post's 대표 이미지 goes out with it: made in the cover studio, saved or copied here. */}
+      <PostCoverCard slug={post.slug} title={post.title} />
       {post.contentLanguage ? (
         <ExportPanel
           videos={post.videos}

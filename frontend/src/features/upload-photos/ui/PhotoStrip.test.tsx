@@ -15,6 +15,44 @@ const FAILED_UPLOAD: UploadItem = {
 }
 
 describe('PhotoStrip', () => {
+  // Selection mode (the cover studio's 내 사진): a press picks the photo instead of opening it,
+  // and the picked one says so.
+  it('picks a saved photo in selection mode and marks the picked one', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onView = vi.fn()
+    const photo = (id: string): PostImage => ({
+      id,
+      filename: `${id}.jpg`,
+      width: 4,
+      height: 3,
+      bytes: 1,
+      viewUrl: `https://bucket.test/${id}.jpg`,
+    })
+    render(
+      <PhotoStrip
+        images={[photo('a'), photo('b')]}
+        items={[]}
+        readOnly
+        onDelete={vi.fn()}
+        onRetry={vi.fn()}
+        onDismiss={vi.fn()}
+        onView={onView}
+        onSelect={onSelect}
+        selectedId="a"
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'a.jpg 고르기' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await user.click(screen.getByRole('button', { name: 'b.jpg 고르기' }))
+
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }))
+    expect(onView).not.toHaveBeenCalled()
+  })
+
   it('keeps retry and dismiss as separate named actions', async () => {
     const user = userEvent.setup()
     const onRetry = vi.fn()

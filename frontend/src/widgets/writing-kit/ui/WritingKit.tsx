@@ -10,14 +10,17 @@ import { KitDefaultControl } from './KitDefaultControl'
 import { KitRing } from './KitRing'
 import { useKitText } from './useKitText'
 
-/** Where each piece sits on the orbit, in percent of the square: a pentagon on a circle of 36%
- *  radius around the pen, clockwise from the top (the order of `KIT_KEYS`). */
+/** Where each piece sits on the orbit, in percent of the square: a hexagon on a circle of 34%
+ *  radius around the pen, clockwise from the top (the order of `KIT_KEYS`), drawn in a little at
+ *  the top and the bottom so the words above and below a ring stay in the square. 템플릿 and
+ *  썸네일 stand one above the other on the right. */
 const ORBIT: Record<KitKey, { x: number; y: number }> = {
   voice: { x: 50, y: 18 },
-  template: { x: 84.24, y: 38.88 },
-  guideline: { x: 71.16, y: 79.12 },
-  ai: { x: 28.84, y: 79.12 },
-  memory: { x: 15.76, y: 38.88 },
+  template: { x: 81.5, y: 33 },
+  thumbnail: { x: 81.5, y: 67 },
+  guideline: { x: 50, y: 80 },
+  ai: { x: 18.5, y: 67 },
+  memory: { x: 18.5, y: 33 },
 }
 
 /** Guide: the writing kit as one picture — the pen in the middle, the five things that feed it
@@ -38,9 +41,12 @@ export function WritingKit({
   elements,
   fill,
   complete,
+  paired = false,
   className,
 }: {
   elements: readonly KitElement[]
+  /** A 썸네일 틀 and a 템플릿 kept as a 세트: their two pieces are joined by a double line. */
+  paired?: boolean
   /** The rings' fills, averaged: how strongly the halo glows. */
   fill: number
   complete: boolean
@@ -60,7 +66,7 @@ export function WritingKit({
           <circle
             cx="50"
             cy="50"
-            r="36"
+            r="34"
             fill="none"
             strokeWidth="1"
             strokeDasharray="2 6"
@@ -92,6 +98,21 @@ export function WritingKit({
               />
             )
           })}
+          {paired &&
+            [-1.4, 1.4].map((offset) => (
+              <line
+                key={offset}
+                data-kit-set=""
+                x1={ORBIT.template.x + offset}
+                y1={ORBIT.template.y}
+                x2={ORBIT.thumbnail.x + offset}
+                y2={ORBIT.thumbnail.y}
+                strokeWidth="2"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className="stroke-meter-fill"
+              />
+            ))}
         </svg>
 
         {/* The centre: the screen's one way to start, in a halo that grows with the kit. */}
@@ -112,15 +133,18 @@ export function WritingKit({
                 style={{ '--kit-x': `${point.x}%`, '--kit-y': `${point.y}%` } as CSSProperties}
                 className={clsx(
                   '@xs:pointer-events-auto @xs:absolute @xs:top-(--kit-y) @xs:left-(--kit-x) @xs:-translate-x-1/2',
-                  // Anchor the RING's centre on the orbit point: its words hang below it, or above
-                  // it for the top piece. Half the ring: 2rem, and 2.5rem once it grows. The top
-                  // piece stands alone on the centre line, so its words take a wider line.
-                  point.y < 30
-                    ? '@xs:w-36 @xs:-translate-y-[calc(100%-2rem)] @md:w-44 @md:-translate-y-[calc(100%-2.5rem)]'
-                    : '@xs:w-28 @xs:-translate-y-8 @md:w-36 @md:-translate-y-10',
+                  // Anchor the RING's centre on the orbit point: the upper half's words stand
+                  // above it, the lower half's hang below it, so nothing lies across the space
+                  // between 템플릿 and 썸네일 where a 세트's line runs. Half the ring: 2rem, and
+                  // 2.5rem once it grows. The top piece stands alone on the centre line, so its
+                  // words take a wider line.
+                  point.y < 30 ? '@xs:w-36 @md:w-44' : '@xs:w-28 @md:w-36',
+                  point.y < 50
+                    ? '@xs:-translate-y-[calc(100%-2rem)] @md:-translate-y-[calc(100%-2.5rem)]'
+                    : '@xs:-translate-y-8 @md:-translate-y-10',
                 )}
               >
-                <KitPiece element={element} top={point.y < 30} />
+                <KitPiece element={element} top={point.y < 50} />
               </li>
             )
           })}
@@ -139,7 +163,7 @@ function KitPiece({
   top,
 }: {
   element: KitElement
-  /** The top piece, whose words sit above its ring rather than across its spoke. */
+  /** A piece of the upper half, whose words sit above its ring rather than across its spoke. */
   top: boolean
 }) {
   const { t } = useTranslation('creation')

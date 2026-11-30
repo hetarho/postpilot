@@ -158,8 +158,28 @@ export { defaultNS, RESOURCE_NAMESPACES } from './namespaces'
  *  This list is the one file a new slice with its own strings touches — a one-line import
  *  instead of an edit inside a 1,100-line namespace file (ARCH-16). */
 import { i18n as clipDubbingI18n } from '@/features/regenerate-clip-speech/config/i18n'
+import { i18n as coverEntityI18n } from '@/entities/cover/config/i18n'
+import { i18n as makeCoverI18n } from '@/features/make-cover/config/i18n'
+import { i18n as thumbnailsPageI18n } from '@/pages/thumbnails/config/i18n'
+import { i18n as marketEntityI18n } from '@/entities/market/config/i18n'
+import { i18n as acquireListingI18n } from '@/features/acquire-listing/config/i18n'
+import { i18n as followCreatorI18n } from '@/features/follow-creator/config/i18n'
+import { i18n as curateListingI18n } from '@/features/curate-listing/config/i18n'
+import { i18n as marketShelfI18n } from '@/widgets/market-shelf/config/i18n'
+import { i18n as marketPageI18n } from '@/pages/market/config/i18n'
+import { i18n as showcasePageI18n } from '@/pages/showcase/config/i18n'
 
 export const FRAGMENTS: readonly I18nFragment[] = [
+  coverEntityI18n,
+  makeCoverI18n,
+  thumbnailsPageI18n,
+  marketEntityI18n,
+  acquireListingI18n,
+  followCreatorI18n,
+  curateListingI18n,
+  marketShelfI18n,
+  marketPageI18n,
+  showcasePageI18n,
   lifecycleStepsI18n,
   headingErrors,
   requestInspectionI18n,
@@ -446,6 +466,20 @@ export const resources = {
       ...uploadClipSourcesClipsI18n.ko,
       ...videoTemplatesClipsI18n.ko,
     },
+    covers: {
+      ...coverEntityI18n.ko,
+      ...makeCoverI18n.ko,
+      ...thumbnailsPageI18n.ko,
+    },
+    market: {
+      ...marketEntityI18n.ko,
+      ...acquireListingI18n.ko,
+      ...followCreatorI18n.ko,
+      ...curateListingI18n.ko,
+      ...marketShelfI18n.ko,
+      ...marketPageI18n.ko,
+      ...showcasePageI18n.ko,
+    },
   },
   en: {
     requestInspection: requestInspectionI18n.en,
@@ -598,6 +632,20 @@ export const resources = {
       ...requestClipStorylineClipsI18n.en,
       ...uploadClipSourcesClipsI18n.en,
       ...videoTemplatesClipsI18n.en,
+    },
+    covers: {
+      ...coverEntityI18n.en,
+      ...makeCoverI18n.en,
+      ...thumbnailsPageI18n.en,
+    },
+    market: {
+      ...marketEntityI18n.en,
+      ...acquireListingI18n.en,
+      ...followCreatorI18n.en,
+      ...curateListingI18n.en,
+      ...marketShelfI18n.en,
+      ...marketPageI18n.en,
+      ...showcasePageI18n.en,
     },
   },
 } as const

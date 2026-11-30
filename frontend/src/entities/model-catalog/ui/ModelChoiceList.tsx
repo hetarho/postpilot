@@ -27,6 +27,9 @@ export interface ModelChoiceListProps {
   pending?: (model: CatalogModel) => boolean
   /** The grade headings' level under the caller's own section heading. */
   headingLevel?: 2 | 3 | 4
+  /** What one use costs, for a list whose unit is not a post (a cover's image). Absent, a row
+   *  reads its stage's per-post figure. */
+  costLabel?: (model: CatalogModel) => string
 }
 
 interface GradeRun {
@@ -67,6 +70,7 @@ export function ModelChoiceList({
   mark,
   pending,
   headingLevel = 3,
+  costLabel,
 }: ModelChoiceListProps) {
   const { t } = useTranslation('models')
   const runs = gradeRuns(models, stage, grouped)
@@ -83,8 +87,9 @@ export function ModelChoiceList({
           {run.models.map((model) => {
             const reason = issue(model)
             const figure = stagePostFigure(model, stage)
-            const cost =
-              model.access?.[stage]?.grade === 'free'
+            const cost = costLabel
+              ? costLabel(model)
+              : model.access?.[stage]?.grade === 'free'
                 ? t('choice.free')
                 : figure
                   ? postCreditLabel(figure)

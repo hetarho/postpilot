@@ -8,6 +8,7 @@ import { useSession } from '@/entities/session'
 import { useWritingTests } from '@/entities/writing-test'
 import { ApplyRecommendation } from '@/features/apply-model-recommendation'
 import { OptionalTestPair, StageModelRow } from '@/features/configure-model-pair'
+import { useCoverModels } from '@/features/make-cover'
 import { PostCreditEstimate } from '@/features/select-model'
 import { tournamentIllustration } from '@/shared/assets'
 import {
@@ -38,6 +39,7 @@ const ENTRY = '/ai-models'
 export function AIModelsPage() {
   const { t } = useTranslation('models')
   const [recommending, setRecommending] = useState(false)
+  const coverModels = useCoverModels()
   return (
     // The same width and title row as 글 and 영상, so moving between the tabs never shifts the
     // page under the owner; the content keeps a reading width below it.
@@ -94,6 +96,8 @@ export function AIModelsPage() {
             <StageModelRow stage="write" />
             <StageModelRow stage="observe" />
             <StageModelRow stage="analyze" />
+            {/* The cover studio's decoration run: only models that take a reference image. */}
+            <StageModelRow stage="observe" source={coverModels} />
           </div>
           <PostCreditEstimate className="mt-3 px-4" />
         </section>

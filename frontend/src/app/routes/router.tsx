@@ -14,6 +14,7 @@ import { creationRoutes } from './creation'
 import { channelRoutes } from './channels'
 import { giftRoutes } from './gift'
 import { marketingRoutes } from './marketing'
+import { marketRoutes } from './market'
 import { modelGroupRoute, modelRoutes } from './models'
 import { postRoutes } from './posts'
 import { legacyPublishingRoutes } from './publishing'
@@ -39,6 +40,7 @@ export const routeTree = rootRoute.addChildren([
     ...postRoutes,
     ...voiceRoutes,
     ...templateRoutes,
+    ...marketRoutes,
     voiceLayoutRoute.addChildren(voiceTabRoutes),
     ...clipRoutes,
     ...legacyPublishingRoutes,

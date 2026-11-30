@@ -28,3 +28,9 @@ export { planFromProto, planToProto, toPlanAccount } from './api/plan-mappers'
 export { myPlanQueryKey, useMyPlanQueryKey, useMyPlan } from './api/useMyPlan'
 export { useAccounts, useSetUserPlan } from './api/useAccounts'
 export { useExchangeRate } from './api/useExchangeRate'
+export {
+  recordCredits,
+  useAvailableCredits,
+  useCreditLedger,
+  type CreditLedgerEntry,
+} from './api/credit-ledger'

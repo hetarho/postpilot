@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CircleCheck, CircleDashed } from 'lucide-react'
 import type { AdvertiserGuide } from '@/entities/advertiser-guide'
 import type { PostContent } from '@/shared/api'
-import { Checkbox, Typography, typographyStyles } from '@/shared/ui'
+import { Typography } from '@/shared/ui'
 import {
   clipChecklistCoverage,
   countedItems,
@@ -12,6 +12,7 @@ import {
   type ClipCoverageInput,
   type CountedItem,
 } from '../lib/count'
+import { TickList } from './TickList'
 
 interface TickProps {
   guide: AdvertiserGuide
@@ -76,35 +77,14 @@ function Checklist({
         </ul>
       )}
       {lines.length > 0 && (
-        <fieldset className="mt-4">
-          <legend className={typographyStyles({ variant: 'label' })}>{t('checklist.lines')}</legend>
-          <Typography variant="meta" as="p" className="mt-1">
-            {t(`${copy}.linesHelp`)}
-          </Typography>
-          <ul className="mt-2">
-            {lines.map(({ line, ticked }) => (
-              <li key={line}>
-                <label
-                  className={typographyStyles({
-                    variant: 'body',
-                    className: 'flex min-h-11 items-start gap-3 py-2',
-                  })}
-                >
-                  <span className="mt-1">
-                    <Checkbox
-                      checked={ticked}
-                      disabled={readOnly}
-                      onChange={(event) =>
-                        onTicksChange(toggleTick(guide, ticks, line, event.target.checked))
-                      }
-                    />
-                  </span>
-                  <span className="min-w-0 break-words">{line}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
+        <TickList
+          className="mt-4"
+          legend={t('checklist.lines')}
+          help={t(`${copy}.linesHelp`)}
+          lines={lines}
+          readOnly={readOnly}
+          onToggle={(line, checked) => onTicksChange(toggleTick(guide, ticks, line, checked))}
+        />
       )}
     </section>
   )

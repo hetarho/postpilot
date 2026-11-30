@@ -26,20 +26,29 @@ afterEach(() => {
   sessionStorage.clear()
   initializeI18n('ko')
 })
-// Guide: four places. 홈 holds the writing kit and every screen that makes it ready; 글 and 영상
-// hold the posts and the videos (영상 also what makes a video); AI 토너먼트 the comparisons and the
-// AI in use. Account, plan and settings belong to no tab: they live behind the avatar.
+// Guide: five places. 홈 holds the writing kit and every screen that makes it ready; 글 and 영상
+// hold the posts and the videos (영상 also what makes a video); 마켓, beside 글, what is shared and
+// received; AI 토너먼트 the comparisons and the AI in use. Account, plan and settings belong to no
+// tab: they live behind the avatar.
 it.each([
   ['/', '/'],
   ['/voices', '/'],
   ['/voices/example/materials', '/'],
   ['/templates', '/'],
   ['/templates/new', '/'],
+  ['/thumbnails', '/'],
+  ['/thumbnails/studio', '/'],
+  ['/thumbnails/studio/result', '/'],
   ['/guidelines', '/'],
   ['/memories', '/'],
   ['/posts', '/posts'],
   ['/posts/new', '/posts'],
   ['/posts/example', '/posts'],
+  ['/market', '/market'],
+  ['/market/items/example', '/market'],
+  ['/market/creators/example', '/market'],
+  ['/market/publish', '/market'],
+  ['/showcase', undefined],
   ['/clips', '/clips'],
   ['/clips/new', '/clips'],
   ['/clips/example', '/clips'],
@@ -59,7 +68,7 @@ it.each([
   ['/admin/models', undefined],
 ] as const)('resolves %s to %s', (path, tab) => expect(currentDestination(path)).toBe(tab))
 it('places the kit screens under 홈 and every post and clip under its list', () => {
-  for (const path of ['/voices', '/templates', '/guidelines', '/memories'])
+  for (const path of ['/voices', '/templates', '/thumbnails', '/guidelines', '/memories'])
     expect(routeLocation(path).ancestors.map((x) => x.href)).toEqual(['/'])
   expect(routeLocation('/posts/minted').ancestors.map((x) => x.href)).toEqual(['/posts'])
   expect(routeLocation('/clips/minted').ancestors.map((x) => x.href)).toEqual(['/clips'])
@@ -76,17 +85,25 @@ it('places the kit screens under 홈 and every post and clip under its list', ()
 })
 // Guide: the destinations are a bottom tab bar at every width, a floating pill on the desk. The
 // writing screen is a focused flow: it hides the bar and keeps its own way back.
-it.each([false, true])('keeps the four places one tap away, desktop=%s', async (desktop) => {
+it.each([false, true])('keeps the five places one tap away, desktop=%s', async (desktop) => {
   viewport(desktop)
   const user = userEvent.setup()
   const calls: string[] = []
   const view = renderAppAt('/posts', { user: { id: 'alice', plan: ProtoPlan.FREE }, calls })
   const nav = await screen.findByRole('navigation', { name: '주요' })
   const links = within(nav).getAllByRole('link')
-  expect(links.map((link) => link.textContent)).toEqual(['홈', '글', '영상', 'AI 토너먼트'])
+  // A phone shows AI 토너먼트 as 토너먼트; its name stays whole.
+  expect(links.map((link) => link.getAttribute('aria-label') ?? link.textContent)).toEqual([
+    '홈',
+    '글',
+    '마켓',
+    '영상',
+    'AI 토너먼트',
+  ])
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     '/',
     '/posts',
+    '/market',
     '/clips',
     '/ai-models',
   ])
@@ -98,7 +115,7 @@ it.each([false, true])('keeps the four places one tap away, desktop=%s', async (
   const indicator = posts.querySelector('.bg-tab-bar-indicator')
   expect(indicator).not.toBeNull()
   expect(indicator).toContainElement(posts.querySelector('svg'))
-  for (const name of ['홈', '영상', 'AI 토너먼트']) {
+  for (const name of ['홈', '마켓', '영상', 'AI 토너먼트']) {
     const link = within(nav).getByRole('link', { name })
     expect(link).not.toHaveAttribute('aria-current')
     expect(link.querySelector('.bg-tab-bar-indicator')).toBeNull()

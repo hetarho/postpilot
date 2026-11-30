@@ -10,7 +10,13 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react'
-import { useMyPlan, planLabel, hasServerExportAccess, type MyPlan } from '@/entities/plan'
+import {
+  useCreditLedger,
+  useMyPlan,
+  planLabel,
+  hasServerExportAccess,
+  type MyPlan,
+} from '@/entities/plan'
 import { formatDateTime } from '@/shared/lib'
 import { useLogout, useSession } from '@/entities/session'
 import {
@@ -231,7 +237,10 @@ function CreditSummary({
   isPending: boolean
   isError: boolean
 }) {
-  const { t } = useTranslation('plans')
+  const { t } = useTranslation(['plans', 'billing'])
+  // What this session moved that the plan does not report yet: a cover run, a market purchase, a
+  // sale of the owner's listing.
+  const ledger = useCreditLedger()
 
   if (isPending)
     return (
@@ -261,12 +270,12 @@ function CreditSummary({
           that read 100/50 would be nonsense. */}
       <Meter
         label={t('balance.heading')}
-        value={balance.credits}
+        value={Math.max(0, balance.credits + ledger.delta)}
         max={Math.max(
-          balance.credits,
+          balance.credits + ledger.delta,
           balance.lots.reduce((total, lot) => total + lot.granted, 0),
         )}
-        valueText={t('balance.credits', { count: balance.credits })}
+        valueText={t('balance.credits', { count: Math.max(0, balance.credits + ledger.delta) })}
         note={undefined}
       />
       {myPlan.plan === 'free' && <Typography variant="meta">{t('balance.freeAccess')}</Typography>}
@@ -324,6 +333,14 @@ function CreditSummary({
           that half the balance lapses at the month boundary and half does not, which is the one
           thing a bonus holder needs to know. */}
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
+        {/* The seller's 70% of every sale of their market listings, kept apart from the lots it
+            does not belong to. */}
+        <li className="flex items-baseline justify-between gap-2">
+          <Typography variant="meta">{t('salesCredits.label', { ns: 'billing' })}</Typography>
+          <Typography variant="meta">
+            {t('salesCredits.value', { ns: 'billing', count: ledger.sales })}
+          </Typography>
+        </li>
         {balance.lots.map((lot, index) => (
           <li key={`${lot.kind}-${index}`} className="flex items-baseline justify-between gap-2">
             <Typography variant="meta">

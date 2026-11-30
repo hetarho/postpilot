@@ -14,6 +14,7 @@ import {
   useSelections,
   useStageSelection,
   type CatalogModel,
+  type ModelRef,
   type StageName,
 } from '@/entities/model-catalog'
 import {
@@ -72,6 +73,21 @@ function orderByLens(
   return [...models].sort((a, b) => key(a) - key(b) || tie(a) - tie(b))
 }
 
+/** A stage the server does not choose for yet (the cover studio's 썸네일): its own models, its own
+ *  choice and its own save, drawn by the same row and the same picker as the catalog's stages. The
+ *  rows read their grade from `gradeStage`, and say what one use costs with `costLabel`. */
+export interface StageModelSource {
+  /** The plain name of the stage, as 글 쓰기 is the write stage's. */
+  name: string
+  /** One line under the row about which models are listed. */
+  note?: string
+  models: readonly CatalogModel[]
+  selected: ModelRef | null
+  onPick: (model: CatalogModel) => void
+  gradeStage: StageName
+  costLabel: (model: CatalogModel) => string
+}
+
 /** A failed catalog or selections read is its own answer (MODEL-24): neither one may read as
  *  "nothing chosen", and its retry asks both again. */
 function useCatalogRead() {
@@ -91,36 +107,53 @@ function useCatalogRead() {
  *  shared compact model list under grade headings, opening free first and resorted by what the
  *  owner says matters first (품질 · 균형 · 가격), and a tap saves the choice at once: the same save
  *  the old dropdown made. */
-export function StageModelRow({ stage }: { stage: StageName }) {
+export function StageModelRow({
+  stage,
+  source,
+}: {
+  stage: StageName
+  /** A stage outside the catalog's selections; `stage` is then only where the grades are read. */
+  source?: StageModelSource
+}) {
   const { t } = useTranslation(['models', 'common'])
-  const active = useStageSelection(stage)
-  const read = useCatalogRead()
+  const saved = useStageSelection(stage)
+  const catalogRead = useCatalogRead()
+  const read = source ? { failed: false, retry: () => {} } : catalogRead
+  const active = source
+    ? { ...saved, models: source.models, selected: source.selected, unavailable: undefined }
+    : saved
   const [open, setOpen] = useState(false)
   const reference = active.selected ?? active.unavailable?.ref
   const current = reference
     ? active.models.find((model) => refKey(model.ref) === refKey(reference))
     : undefined
   const name = current?.label ?? (reference ? refKey(reference) : t('picker.none'))
-  const figure = current ? stagePostFigure(current, stage) : undefined
-  const level = current ? levelOf(current, stage) : undefined
+  const figure = current && !source ? stagePostFigure(current, stage) : undefined
+  const level = current ? levelOf(current, source?.gradeStage ?? stage) : undefined
+  const stageName = source?.name ?? t(`picker.stage.${stage}`)
   const headingId = useId()
   return (
     <div className="flex min-h-16 items-center gap-3 px-4 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={typographyStyles({ variant: 'label' })}>{t(`picker.stage.${stage}`)}</span>
+        <span className={typographyStyles({ variant: 'label' })}>{stageName}</span>
         {read.failed ? (
           <span className={typographyStyles({ variant: 'body', className: 'text-field-error' })}>
             {t('picker.rowFailed')}
           </span>
         ) : (
           <span className={typographyStyles({ variant: 'fieldTitle', className: 'truncate' })}>
-            {active.isPending ? '—' : name}
+            {active.isPending && !source ? '—' : name}
           </span>
         )}
         <span className="flex flex-wrap items-center gap-2">
           {level && <Badge tone="accent">{t(`level.${level}`)}</Badge>}
           {figure && (
             <span className={typographyStyles({ variant: 'meta' })}>{postCreditLabel(figure)}</span>
+          )}
+          {source && current && (
+            <span className={typographyStyles({ variant: 'meta' })}>
+              {source.costLabel(current)}
+            </span>
           )}
           {active.unavailable && (
             <span className={typographyStyles({ variant: 'meta', className: 'text-field-error' })}>
@@ -133,7 +166,7 @@ export function StageModelRow({ stage }: { stage: StageName }) {
         <Button
           variant="secondary"
           onClick={read.retry}
-          aria-label={`${t('action.retry', { ns: 'common' })} · ${t(`picker.stage.${stage}`)}`}
+          aria-label={`${t('action.retry', { ns: 'common' })} · ${stageName}`}
         >
           {t('action.retry', { ns: 'common' })}
         </Button>
@@ -141,8 +174,8 @@ export function StageModelRow({ stage }: { stage: StageName }) {
         <Button
           variant="secondary"
           onClick={() => setOpen(true)}
-          aria-label={`${t('picker.change')} · ${t(`picker.stage.${stage}`)}`}
-          disabled={active.isPending}
+          aria-label={`${t('picker.change')} · ${stageName}`}
+          disabled={active.isPending && !source}
         >
           {t('picker.change')}
         </Button>
@@ -153,7 +186,7 @@ export function StageModelRow({ stage }: { stage: StageName }) {
         onClose={() => setOpen(false)}
         header={
           <Typography variant="title" as="h2" id={headingId} className="px-5 pt-5 sm:px-6">
-            {t('picker.title', { stage: t(`picker.stage.${stage}`) })}
+            {t('picker.title', { stage: stageName })}
           </Typography>
         }
         bodyClassName="px-5 pb-4 sm:px-6"
@@ -165,7 +198,12 @@ export function StageModelRow({ stage }: { stage: StageName }) {
           </div>
         }
       >
-        <ModelPicker stage={stage} />
+        {source?.note && (
+          <Typography variant="meta" as="p" className="mb-3">
+            {source.note}
+          </Typography>
+        )}
+        <ModelPicker stage={stage} source={source} />
       </Sheet>
     </div>
   )
@@ -175,21 +213,33 @@ export function StageModelRow({ stage }: { stage: StageName }) {
  *  the stage's models as radio rows under grade headings — none under 가격 먼저, whose order
  *  mixes the grades, so each row names its own. The row being saved shows it; `onSaved` is for a
  *  surface that closes once the server has the choice (홈's 글 쓰는 AI dropdown). */
-export function ModelPicker({ stage, onSaved }: { stage: StageName; onSaved?: () => void }) {
+export function ModelPicker({
+  stage,
+  onSaved,
+  source,
+}: {
+  stage: StageName
+  onSaved?: () => void
+  /** A stage outside the catalog's selections, picked and kept by its owner. */
+  source?: StageModelSource
+}) {
   const { t } = useTranslation(['models', 'common'])
-  const active = useStageSelection(stage)
-  const read = useCatalogRead()
+  const saved = useStageSelection(stage)
+  const catalogRead = useCatalogRead()
+  const read = source ? { failed: false, retry: () => {} } : catalogRead
   const save = useSaveSelection()
   const [lens, setLens] = useState<Lens>('grade')
+  const gradeStage = source?.gradeStage ?? stage
+  const active = source ? { models: source.models, selected: source.selected } : saved
   const selectedKey = active.selected ? refKey(active.selected) : ''
   const pendingKey =
-    save.isPending && save.variables?.ref
+    !source && save.isPending && save.variables?.ref
       ? refKey({
           providerId: save.variables.ref.providerId ?? '',
           modelId: save.variables.ref.modelId ?? '',
         })
       : ''
-  const models = orderByLens(active.models, stage, lens)
+  const models = orderByLens(active.models, gradeStage, lens)
   if (read.failed)
     return (
       <Notice tone="danger" role="alert">
@@ -212,17 +262,18 @@ export function ModelPicker({ stage, onSaved }: { stage: StageName; onSaved?: ()
       />
       <div
         role="radiogroup"
-        aria-label={t('picker.choices', { stage: t(`picker.stage.${stage}`) })}
+        aria-label={t('picker.choices', { stage: source?.name ?? t(`picker.stage.${stage}`) })}
       >
         <ModelChoiceList
-          stage={stage}
+          stage={gradeStage}
           models={models}
           mode="radio"
           grouped={lens !== 'price'}
           checked={(model) => (pendingKey || selectedKey) === refKey(model.ref)}
-          issue={(model) => modelChoiceIssue(model, stage)}
-          onPick={(model) => save.save(stage, model.ref, onSaved)}
-          disabled={save.isPending}
+          issue={(model) => modelChoiceIssue(model, gradeStage)}
+          onPick={(model) => (source ? source.onPick(model) : save.save(stage, model.ref, onSaved))}
+          disabled={!source && save.isPending}
+          costLabel={source?.costLabel}
           pending={(model) => pendingKey === refKey(model.ref)}
           mark={(model) =>
             (pendingKey || selectedKey) === refKey(model.ref) && (
@@ -231,7 +282,7 @@ export function ModelPicker({ stage, onSaved }: { stage: StageName; onSaved?: ()
           }
         />
       </div>
-      {save.failure && (
+      {!source && save.failure && (
         <Typography variant="body" as="div" role="alert" className="text-field-error">
           <AppFailureMessage failure={save.failure} />
         </Typography>

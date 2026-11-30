@@ -46,6 +46,7 @@ export function HomePage() {
         elements={kit.ordered}
         fill={kit.summary.fill}
         complete={kit.summary.complete}
+        paired={kit.paired}
         className="mx-auto w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none"
       />
 
