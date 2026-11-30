@@ -1,11 +1,18 @@
 import type { AnyRouter } from '@tanstack/react-router'
+import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { TAB_DESTINATIONS } from './navigation'
 
 /** The kit screens 홈's rings open (the writing AI's is AI 토너먼트, a tab). Named here rather than
  *  read from the writing-kit widget, whose barrel would pull 홈's whole picture into the shell. */
-const KIT_SCREENS = ['/voices', '/templates', '/guidelines', '/memories'] as const
+const KIT_SCREENS = [
+  '/voices',
+  '/templates',
+  ...(THUMBNAIL_MARKET_PREVIEW ? ['/thumbnails'] : []),
+  '/guidelines',
+  '/memories',
+]
 
-/** The screens one tap away from wherever the owner is: the four tabs and the kit screens. Their
+/** The screens one tap away from wherever the owner is: the tabs and the kit screens. Their
  *  code is fetched while the app is idle, so a first visit to one swaps in as a second one does
  *  instead of waiting on its chunks with the tap seemingly unheard. */
 export const IDLE_PRELOAD_PATHS: readonly string[] = [

@@ -12,6 +12,7 @@ export {
   PhotoAttachments,
   type PhotoAttachmentsProps,
   type PhotoAttachmentsUpload,
+  type PhotoSelection,
 } from './ui/PhotoAttachments'
 export { PhotoStrip } from './ui/PhotoStrip'
 export { SkippedList } from './ui/SkippedList'

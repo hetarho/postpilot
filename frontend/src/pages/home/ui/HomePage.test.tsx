@@ -30,13 +30,14 @@ it('opens each screen from its ring only, and each default from its name', async
   for (const [name, href] of [
     ['말투', '/voices'],
     ['템플릿', '/templates'],
+    ['썸네일', '/thumbnails'],
     ['지침', '/guidelines'],
     ['글 쓰는 AI', '/ai-models#ai-in-use'],
     ['기억', '/memories'],
   ])
     expect(kit.getByRole('link', { name: `${name} 화면으로 가기` })).toHaveAttribute('href', href)
-  expect(kit.getAllByRole('link')).toHaveLength(5)
-  // Each name and its chevron are one trigger; 기억 has none.
+  expect(kit.getAllByRole('link')).toHaveLength(6)
+  // Each name and its chevron are one trigger, clockwise from the top; 썸네일 and 기억 have none.
   const triggers = kit.getAllByRole('button')
   expect(triggers.map((button) => button.getAttribute('aria-label'))).toEqual([
     '말투 기본값 바꾸기',

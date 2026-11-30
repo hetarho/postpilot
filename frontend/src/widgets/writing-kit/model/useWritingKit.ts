@@ -3,14 +3,17 @@ import { useVoices } from '@/entities/voice'
 import { listedLastTemplate, useLastTemplate, useTemplates } from '@/entities/template'
 import { useGuidelines } from '@/entities/guideline'
 import { useMemories } from '@/entities/memory'
+import { useThumbnailTemplates } from '@/entities/thumbnail-template'
 import { sameRef, useModels, useSelections, useStageSelection } from '@/entities/model-catalog'
 import {
+  KIT_KEYS,
   aiElement,
   failedElement,
   guidelineElement,
   kitSummary,
   listElement,
   nextKitStep,
+  thumbnailElement,
   voiceElement,
   type KitElement,
   type KitKey,
@@ -26,6 +29,7 @@ export function useWritingKit(ownerId: string) {
   const chosenTemplate = listedLastTemplate(useLastTemplate(ownerId), templates.templates)
   const guidelines = useGuidelines(ownerId, 'post')
   const memories = useMemories(ownerId)
+  const thumbnails = useThumbnailTemplates()
   const write = useStageSelection('write')
   // The two reads the write stage's choice is judged from, for their failure and their retry.
   const catalog = useModels()
@@ -68,6 +72,7 @@ export function useWritingKit(ownerId: string) {
       ai: aiFailed
         ? failedElement('ai')
         : aiElement(writeLabel, !!write.unavailable, write.isPending),
+      thumbnail: thumbnailElement(thumbnails.templates, !ownerId),
       memory: memoriesFailed
         ? failedElement('memory')
         : listElement(
@@ -96,12 +101,10 @@ export function useWritingKit(ownerId: string) {
       memoriesFailed,
       memories.memories,
       memories.isPending,
+      thumbnails.templates,
     ],
   )
-  const ordered = useMemo(
-    () => [elements.voice, elements.template, elements.guideline, elements.ai, elements.memory],
-    [elements],
-  )
+  const ordered = useMemo(() => KIT_KEYS.map((key) => elements[key]), [elements])
   /** Reads again only what failed. */
   const retry = () => {
     if (voicesFailed) voices.refetch()

@@ -6,6 +6,7 @@ import {
   kitSummary,
   listElement,
   nextKitStep,
+  thumbnailElement,
   voiceElement,
 } from './kit'
 
@@ -108,5 +109,30 @@ describe('the writing kit reads readiness from the account’s own data', () => 
     expect(elements[1]).toMatchObject({ state: 'failed', fill: 0, fact: { kind: 'failed' } })
     expect(nextKitStep(elements)?.key).toBe('memory')
     expect(kitSummary(elements)).toMatchObject({ failed: true, ready: 3, complete: false })
+  })
+
+  it('calls 썸네일 ready from the first template and names the one changed last', () => {
+    expect(thumbnailElement([])).toMatchObject({ state: 'empty', fill: 0 })
+    expect(thumbnailElement([], true)).toMatchObject({ state: 'loading' })
+    expect(
+      thumbnailElement([
+        { name: '필름 톤', updatedAt: '2026-11-20T09:00:00Z' },
+        { name: '손글씨 제목', updatedAt: '2026-11-28T04:00:00Z' },
+      ]),
+    ).toMatchObject({
+      state: 'ready',
+      fill: 1,
+      fact: { kind: 'count', count: 2, lead: '손글씨 제목' },
+    })
+  })
+
+  it('points at the thumbnail template last, as a thumbnail is optional', () => {
+    const elements = [
+      thumbnailElement([]),
+      listElement('memory', [], false),
+      aiElement('AI', false, false),
+    ]
+    expect(nextKitStep(elements)?.key).toBe('memory')
+    expect(nextKitStep(elements.slice(0, 1))?.key).toBe('thumbnail')
   })
 })

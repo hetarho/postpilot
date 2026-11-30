@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
+import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { typographyStyles } from '@/shared/ui'
 import { KIT_HASH, hasKitDefault, type KitElement, type KitKey } from '../model/kit'
 import { CreationCentre } from './CreationCentre'
@@ -10,17 +11,30 @@ import { KitDefaultControl } from './KitDefaultControl'
 import { KitRing } from './KitRing'
 import { useKitText } from './useKitText'
 
-/** Where each piece sits on the orbit, in percent of the square: a pentagon on a circle of 36%
- *  radius around the pen, clockwise from the top (the order of `KIT_KEYS`). */
-const ORBIT: Record<KitKey, { x: number; y: number }> = {
+/** Where each piece sits on the orbit, in percent of the square, clockwise from the top (the
+ *  order of `KIT_KEYS`): five pieces stand as a pentagon on a circle of 36% radius around the pen;
+ *  six (the thumbnail and market prototype's 썸네일 beside 템플릿) as a hexagon on an orbit 36%
+ *  across and 33% up and down, so the bottom piece's words stay inside the square. */
+const PENTAGON: Record<KitKey, { x: number; y: number }> = {
   voice: { x: 50, y: 18 },
   template: { x: 84.24, y: 38.88 },
+  thumbnail: { x: 84.24, y: 38.88 },
   guideline: { x: 71.16, y: 79.12 },
   ai: { x: 28.84, y: 79.12 },
   memory: { x: 15.76, y: 38.88 },
 }
+const HEXAGON: Record<KitKey, { x: number; y: number }> = {
+  voice: { x: 50, y: 17 },
+  template: { x: 81.18, y: 33.5 },
+  thumbnail: { x: 81.18, y: 66.5 },
+  guideline: { x: 50, y: 83 },
+  ai: { x: 18.82, y: 66.5 },
+  memory: { x: 18.82, y: 33.5 },
+}
+const ORBIT = THUMBNAIL_MARKET_PREVIEW ? HEXAGON : PENTAGON
+const ORBIT_RADIUS = THUMBNAIL_MARKET_PREVIEW ? { x: 36, y: 33 } : { x: 36, y: 36 }
 
-/** Guide: the writing kit as one picture — the pen in the middle, the five things that feed it
+/** Guide: the writing kit as one picture — the pen in the middle, the things that feed it
  *  on an orbit around it, each wired to the pen by a spoke. A ready piece is a full ring on a
  *  solid spoke; a piece being made draws as much ring as its own meter; a missing one is a dashed
  *  outline on a dashed spoke. The halo behind the pen glows with how much of the kit is there,
@@ -57,10 +71,11 @@ export function WritingKit({
           preserveAspectRatio="none"
           className="absolute inset-0 hidden size-full @xs:block"
         >
-          <circle
+          <ellipse
             cx="50"
             cy="50"
-            r="36"
+            rx={ORBIT_RADIUS.x}
+            ry={ORBIT_RADIUS.y}
             fill="none"
             strokeWidth="1"
             strokeDasharray="2 6"

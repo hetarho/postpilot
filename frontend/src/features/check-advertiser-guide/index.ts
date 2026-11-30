@@ -1,1 +1,5 @@
-export { AdvertiserChecklist, ClipAdvertiserChecklist } from './ui/AdvertiserChecklist'
+export {
+  AdvertiserChecklist,
+  ClipAdvertiserChecklist,
+  type ChecklistNote,
+} from './ui/AdvertiserChecklist'

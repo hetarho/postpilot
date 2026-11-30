@@ -8,6 +8,8 @@ export { ChoiceButton, type ChoiceButtonProps } from './choice-button/ChoiceButt
 export { ChoiceRow } from './choice-row/ChoiceRow'
 export { buttonStyles } from './button/buttonStyles'
 export { Checkbox } from './checkbox/Checkbox'
+export { CreditApproval } from './credit-approval/CreditApproval'
+export { CreditSettlement } from './credit-settlement/CreditSettlement'
 export { ChipToggle } from './chip-toggle/ChipToggle'
 export { FieldCount } from './field/FieldCount'
 export { FieldLabel } from './field/FieldLabel'

@@ -1,20 +1,30 @@
-/** The owner's writing kit: the five things that make a post high quality AND theirs. Every figure
+import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
+
+/** The owner's writing kit: the things that make a post high quality AND theirs. Every figure
  *  here is read from the account's own data — a voice's own readiness meter, the lists of
  *  templates, guidelines and memories, the write stage's chosen model — and nothing is a made-up
  *  progress number. A list counts as ready from its first entry; only the voice has a real
  *  in-between, its readiness meter (VOICE-9). */
 
-/** Around the picture clockwise from the top. 말투 and 기억 — what makes a post the owner's own —
- *  sit side by side at the top left; 템플릿, 지침 and the AI — what makes it good — fill the
- *  rest of the circle. */
-export const KIT_KEYS = ['voice', 'template', 'guideline', 'ai', 'memory'] as const
-export type KitKey = (typeof KIT_KEYS)[number]
+/** Every piece there may be, 썸네일 among them. */
+const ALL_KIT_KEYS = ['voice', 'template', 'thumbnail', 'guideline', 'ai', 'memory'] as const
+export type KitKey = (typeof ALL_KIT_KEYS)[number]
+
+/** Around the picture clockwise from the top, which is also the order they are read in as a
+ *  column. 말투 and 기억 — what makes a post the owner's own — sit side by side at the top left;
+ *  템플릿, 지침 and the AI — what makes it good — fill the rest of the circle. With the thumbnail
+ *  and market prototype on, 썸네일 (the reusable requests the image AI draws a 대표 이미지 from, a
+ *  kit piece of the same order as the template) stands beside 템플릿: six pieces, not five. */
+export const KIT_KEYS: readonly KitKey[] = THUMBNAIL_MARKET_PREVIEW
+  ? ALL_KIT_KEYS
+  : ['voice', 'template', 'guideline', 'ai', 'memory']
 /** `failed`: the piece's data could not be read, so nothing is claimed about it either way. */
 export type KitState = 'loading' | 'failed' | 'empty' | 'partial' | 'ready'
 
 export const KIT_HREF: Record<KitKey, string> = {
   voice: '/voices',
   template: '/templates',
+  thumbnail: '/thumbnails',
   guideline: '/guidelines',
   ai: '/ai-models',
   memory: '/memories',
@@ -41,7 +51,10 @@ export function hasKitDefault(key: KitKey): key is KitDefaultKey {
 
 /** Where 홈's 다음 opens when it can go straight to the making: a template has one way to be
  *  made — the conversation — so its next step starts it rather than the list it will join. */
-export const KIT_NEXT_HREF: Partial<Record<KitKey, string>> = { template: '/templates/new' }
+export const KIT_NEXT_HREF: Partial<Record<KitKey, string>> = {
+  template: '/templates/new',
+  thumbnail: '/thumbnails/new',
+}
 
 /** What an element's one fact line names. Never a figure the account does not hold. */
 export type KitFact =
@@ -201,9 +214,41 @@ export function aiElement(
   }
 }
 
+/** 썸네일: ready from the first thumbnail template, named by the one changed last. A thumbnail is
+ *  never required: an empty one only leaves its ring open, and a post is written all the same. */
+export function thumbnailElement(
+  templates: readonly { name: string; updatedAt: string }[],
+  pending = false,
+): KitElement {
+  if (pending) return LOADING('thumbnail')
+  if (templates.length === 0)
+    return {
+      key: 'thumbnail',
+      href: KIT_HREF.thumbnail,
+      state: 'empty',
+      fill: 0,
+      fact: { kind: 'none' },
+    }
+  const lead = [...templates].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]!.name
+  return {
+    key: 'thumbnail',
+    href: KIT_HREF.thumbnail,
+    state: 'ready',
+    fill: 1,
+    fact: { kind: 'count', count: templates.length, lead },
+  }
+}
+
 /** Which missing piece to point at first: nothing is written without the AI, then the owner's own
- *  voice, then the shape, the rules and the memories. */
-const NEXT_ORDER: readonly KitKey[] = ['ai', 'voice', 'template', 'guideline', 'memory']
+ *  voice, then the shape, the rules, the memories and, last, the optional thumbnail template. */
+const NEXT_ORDER: readonly KitKey[] = [
+  'ai',
+  'voice',
+  'template',
+  'guideline',
+  'memory',
+  'thumbnail',
+]
 
 export function nextKitStep(elements: readonly KitElement[]): KitElement | undefined {
   for (const key of NEXT_ORDER) {

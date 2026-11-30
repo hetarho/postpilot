@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link, Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
-import { Clapperboard, House, PenLine, Trophy } from 'lucide-react'
+import { Archive, Clapperboard, House, PenLine, Trophy } from 'lucide-react'
 import { takePendingGift } from '@/features/redeem-voucher'
 import {
   Button,
@@ -50,6 +50,7 @@ const TAB_ICONS = {
   '/': House,
   '/posts': PenLine,
   '/clips': Clapperboard,
+  '/market': Archive,
   '/ai-models': Trophy,
 } as const
 
@@ -186,6 +187,7 @@ export function AuthenticatedLayout() {
   // row; every other child route gets exactly one here (THEME-58).
   const ownReturn =
     /^\/(posts|clips)\/[^/]+$/.test(pathname) ||
+    /^\/posts\/[^/]+\/thumbnail$/.test(pathname) ||
     pathname === '/spoken-voices/new' ||
     pathname === '/billing/checkout' ||
     pathname === '/billing/method/success' ||
