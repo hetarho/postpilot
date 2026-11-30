@@ -205,6 +205,7 @@
 | T915 | obsstat | gusta-session-start-obsstat-f2c1e340 | 3c05829ba629 | 2026-11-23T14:20Z |
 
 ## log
+- 261130 sketch thumbnail-marketplace done: THUMB r1 MARKET r1, T916-T938, rest in ideation/thumbnail-marketplace-later
 - 261130 gusta-create-task T916-T938 thumbnails and market (THUMB r1 MARKET r1 THEME r50 AUTH r17 MODEL r47 QUOTA r43 POST r59 TMPL r38)
 - 261130 gusta-create-task THUMB MARKET THEME AUTH MODEL QUOTA POST TMPL start
 - 261130 ideation thumbnail-marketplace converted
@@ -224,4 +225,3 @@
 - 261119 fix advertiser-guide: post guide help copy matches supplied-fact requests (clip keeps its copy)
 - 261119 T914 done
 - 261119 T913 done
-- 261119 T912 done
