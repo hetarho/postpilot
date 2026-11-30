@@ -205,6 +205,7 @@
 | T915 | obsstat | gusta-session-start-obsstat-f2c1e340 | 3c05829ba629 | 2026-11-23T14:20Z |
 
 ## log
+- 261130 gusta-update-ssot THEME r50 AUTH r17 MODEL r47 QUOTA r43 POST r59 TMPL r38 (thumbnail-marketplace)
 - 261130 gusta-update-ssot THEME AUTH MODEL QUOTA POST TMPL start (thumbnail-marketplace)
 - 261130 gusta-create-ssot THUMB MARKET r1 written
 - 261130 gusta-create-ssot thumbnail-marketplace start
@@ -224,4 +225,3 @@
 - 261119 gusta-update-ssot GEN r35 GUIDE r30 POST r57 CLIP r84 (wording) + gusta-create-task T912 T913 T914 for the advertiser-guide request
 - 261119 T909 done
 - 261119 T908 done
-- 261119 fix writing-test: derive the open legacy voice record from refreshed owned data; withdrawal regression fails before the fix and passes after it; 14 history/voice checks, ESLint and Prettier pass under Node 24.18.0 (check-381a4504)
