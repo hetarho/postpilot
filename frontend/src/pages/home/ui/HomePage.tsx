@@ -10,6 +10,9 @@ import {
 } from '@/widgets/writing-kit'
 import { Button, Typography, pageStyles, typographyStyles } from '@/shared/ui'
 
+const NUMBER_KEYS = { '0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6 } as const
+type NumberKey = keyof typeof NUMBER_KEYS
+
 /** Guide: 홈 — "고품질의 글을, 내 언어로." over the owner's writing kit drawn as one picture.
  *  The icon in its middle starts the screen's 글쓰기, or 영상 만들기 once its name has switched it;
  *  each piece's ring opens the screen that makes it ready, and a piece's name changes its default
@@ -24,6 +27,9 @@ export function HomePage() {
   const ownerId = user?.id ?? ''
   const kit = useWritingKit(ownerId)
   const text = useKitText()
+  // 여섯 가지 중 다섯 가지: the pieces are counted in words, as the picture is read aloud.
+  const kitNumber = (value: number) =>
+    String(value) in NUMBER_KEYS ? t(`kit.numbers.${String(value) as NumberKey}`) : String(value)
   return (
     <main
       className={pageStyles({
@@ -44,6 +50,7 @@ export function HomePage() {
 
       <WritingKit
         elements={kit.ordered}
+        links={kit.links}
         fill={kit.summary.fill}
         complete={kit.summary.complete}
         className="mx-auto w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none"
@@ -63,7 +70,10 @@ export function HomePage() {
                 ? t('kit.loadFailed')
                 : kit.summary.complete
                   ? t('kit.allReady')
-                  : t('kit.progress', { count: kit.summary.ready, total: kit.summary.total })}
+                  : t('kit.progress', {
+                      ready: kitNumber(kit.summary.ready),
+                      total: kitNumber(kit.summary.total),
+                    })}
           </Typography>
           {!kit.summary.loading && kit.summary.failed && (
             <Button variant="ghost" onClick={kit.retry} pending={kit.retrying}>

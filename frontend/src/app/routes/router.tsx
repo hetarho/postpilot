@@ -14,10 +14,12 @@ import { creationRoutes } from './creation'
 import { channelRoutes } from './channels'
 import { giftRoutes } from './gift'
 import { marketingRoutes } from './marketing'
+import { marketRoutes } from './market'
 import { modelGroupRoute, modelRoutes } from './models'
 import { postRoutes } from './posts'
 import { legacyPublishingRoutes } from './publishing'
 import { templateRoutes } from './templates'
+import { thumbnailRoutes } from './thumbnails'
 import { authenticatedRoute, indexRoute, rootRoute } from './tree'
 import { legacyVoiceRoutes, voiceLayoutRoute, voiceRoutes, voiceTabRoutes } from './voices'
 
@@ -37,6 +39,8 @@ export const routeTree = rootRoute.addChildren([
     ...writingTestRoutes,
     ...channelRoutes,
     ...postRoutes,
+    ...thumbnailRoutes,
+    ...marketRoutes,
     ...voiceRoutes,
     ...templateRoutes,
     voiceLayoutRoute.addChildren(voiceTabRoutes),

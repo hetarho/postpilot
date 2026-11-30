@@ -10,6 +10,7 @@ export const i18n = {
       names: {
         voice: '말투',
         template: '템플릿',
+        thumbnail: '썸네일',
         guideline: '지침',
         ai: '글 쓰는 AI',
         memory: '기억',
@@ -40,6 +41,7 @@ export const i18n = {
       open: {
         voice: '말투 화면으로 가기',
         template: '템플릿 화면으로 가기',
+        thumbnail: '썸네일 화면으로 가기',
         guideline: '지침 화면으로 가기',
         ai: '글 쓰는 AI 화면으로 가기',
         memory: '기억 화면으로 가기',
@@ -51,7 +53,16 @@ export const i18n = {
         title: '무엇을 만들까요',
         help: '가운데 아이콘을 누르면 고른 것을 바로 시작해요. 다음에도 이걸로 열려요.',
       },
-      progress: '{{total}}가지 중 {{count}}가지 준비됐어요',
+      progress: '{{total}} 가지 중 {{ready}} 가지 준비됐어요',
+      numbers: {
+        '0': '0',
+        '1': '한',
+        '2': '두',
+        '3': '세',
+        '4': '네',
+        '5': '다섯',
+        '6': '여섯',
+      },
       allReady: '모두 준비됐어요. 이제 쓰기만 하면 돼요.',
       loadFailed: '일부를 불러오지 못했어요.',
       next: {
@@ -60,6 +71,7 @@ export const i18n = {
         voicePartial: '말투 마저 만들기',
         voiceAnalyse: '말투 분석하러 가기',
         template: 'AI와 템플릿 만들기',
+        thumbnail: '대표 이미지 틀 만들기',
         guideline: '지침 하나 남기기',
         memory: '기억할 이야기 적기',
       },
@@ -92,6 +104,7 @@ export const i18n = {
       names: {
         voice: 'Writing style',
         template: 'Template',
+        thumbnail: 'Thumbnail',
         guideline: 'Guidelines',
         ai: 'Writing AI',
         memory: 'Memories',
@@ -122,6 +135,7 @@ export const i18n = {
       open: {
         voice: 'Open writing style',
         template: 'Open templates',
+        thumbnail: 'Open thumbnail frames',
         guideline: 'Open guidelines',
         ai: 'Open writing AI',
         memory: 'Open memories',
@@ -133,7 +147,8 @@ export const i18n = {
         title: 'What to make',
         help: 'The icon in the middle starts what you choose. Home opens on it next time too.',
       },
-      progress: '{{count}} of {{total}} ready',
+      progress: '{{ready}} of {{total}} ready',
+      numbers: { '0': '0', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6' },
       allReady: 'Everything is ready. Now just write.',
       loadFailed: 'Some of it could not be loaded.',
       next: {
@@ -142,6 +157,7 @@ export const i18n = {
         voicePartial: 'Finish your style',
         voiceAnalyse: 'Analyse your style',
         template: 'Make a template with AI',
+        thumbnail: 'Make a cover frame',
         guideline: 'Write one guideline',
         memory: 'Note something to remember',
       },

@@ -10,17 +10,30 @@ import { KitDefaultControl } from './KitDefaultControl'
 import { KitRing } from './KitRing'
 import { useKitText } from './useKitText'
 
-/** Where each piece sits on the orbit, in percent of the square: a pentagon on a circle of 36%
- *  radius around the pen, clockwise from the top (the order of `KIT_KEYS`). */
+/** Where each piece sits on the orbit, in percent of the square: a hexagon around the pen with a
+ *  flat top. 말투 and 기억 stand side by side at the top; 템플릿 and 썸네일 stand side by side at
+ *  the bottom, ring level with ring, so the short line that joins a template to the frame it
+ *  starts on runs between the two rings and never through either one's words. The top pair stand
+ *  far enough apart for their words, and the side pieces close enough to the edge to stay in. */
 const ORBIT: Record<KitKey, { x: number; y: number }> = {
-  voice: { x: 50, y: 18 },
-  template: { x: 84.24, y: 38.88 },
-  guideline: { x: 71.16, y: 79.12 },
-  ai: { x: 28.84, y: 79.12 },
-  memory: { x: 15.76, y: 38.88 },
+  voice: { x: 70, y: 20 },
+  guideline: { x: 85, y: 50 },
+  thumbnail: { x: 70, y: 80 },
+  template: { x: 30, y: 80 },
+  ai: { x: 15, y: 50 },
+  memory: { x: 30, y: 20 },
 }
 
-/** Guide: the writing kit as one picture — the pen in the middle, the five things that feed it
+/** A short stroke between two neighbours, the middle part of the line joining them, clear of
+ *  both rings. */
+function linkStroke(from: KitKey, to: KitKey) {
+  const a = ORBIT[from]
+  const b = ORBIT[to]
+  const at = (share: number) => ({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share })
+  return { start: at(0.36), end: at(0.64) }
+}
+
+/** Guide: the writing kit as one picture — the pen in the middle, the six things that feed it
  *  on an orbit around it, each wired to the pen by a spoke. A ready piece is a full ring on a
  *  solid spoke; a piece being made draws as much ring as its own meter; a missing one is a dashed
  *  outline on a dashed spoke. The halo behind the pen glows with how much of the kit is there,
@@ -36,11 +49,14 @@ const ORBIT: Record<KitKey, { x: number; y: number }> = {
  *  the pieces as rows — where nothing can overlap. */
 export function WritingKit({
   elements,
+  links = [],
   fill,
   complete,
   className,
 }: {
   elements: readonly KitElement[]
+  /** Neighbours joined by a short line: a template that starts on a thumbnail frame. */
+  links?: readonly (readonly [KitKey, KitKey])[]
   /** The rings' fills, averaged: how strongly the halo glows. */
   fill: number
   complete: boolean
@@ -92,6 +108,22 @@ export function WritingKit({
               />
             )
           })}
+          {links.map(([from, to]) => {
+            const { start, end } = linkStroke(from, to)
+            return (
+              <line
+                key={`${from}-${to}`}
+                x1={start.x}
+                y1={start.y}
+                x2={end.x}
+                y2={end.y}
+                strokeWidth={3}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className="stroke-meter-fill"
+              />
+            )
+          })}
         </svg>
 
         {/* The centre: the screen's one way to start, in a halo that grows with the kit. */}
@@ -113,10 +145,9 @@ export function WritingKit({
                 className={clsx(
                   '@xs:pointer-events-auto @xs:absolute @xs:top-(--kit-y) @xs:left-(--kit-x) @xs:-translate-x-1/2',
                   // Anchor the RING's centre on the orbit point: its words hang below it, or above
-                  // it for the top piece. Half the ring: 2rem, and 2.5rem once it grows. The top
-                  // piece stands alone on the centre line, so its words take a wider line.
+                  // it for the two top pieces. Half the ring: 2rem, and 2.5rem once it grows.
                   point.y < 30
-                    ? '@xs:w-36 @xs:-translate-y-[calc(100%-2rem)] @md:w-44 @md:-translate-y-[calc(100%-2.5rem)]'
+                    ? '@xs:w-28 @xs:-translate-y-[calc(100%-2rem)] @md:w-36 @md:-translate-y-[calc(100%-2.5rem)]'
                     : '@xs:w-28 @xs:-translate-y-8 @md:w-36 @md:-translate-y-10',
                 )}
               >

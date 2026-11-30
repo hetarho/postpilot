@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { MessagesSquare, PencilLine } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { MessagesSquare, PencilLine, Share2 } from 'lucide-react'
 import { useSession } from '@/entities/session'
 import { usePost } from '@/entities/post'
 import {
@@ -10,12 +10,21 @@ import {
   type AuthoringSavedRef,
 } from '@/entities/ai-authoring'
 import { TemplatePreview, useTemplates, type Template } from '@/entities/template'
+import { useTemplateFrame } from '@/entities/thumbnail-frame'
 import { DeleteTemplateButton } from '@/features/delete-template'
 import { TemplateDirectEditor } from '@/features/edit-template'
 import { BlockType } from '@/shared/api'
 import { AIAuthoringStudio } from '@/widgets/ai-authoring-studio'
 import { templateIllustration } from '@/shared/assets'
-import { Button, LoadingState, Notice, Typography, PageFrame } from '@/shared/ui'
+import {
+  Button,
+  LoadingState,
+  Notice,
+  Typography,
+  PageFrame,
+  buttonStyles,
+  typographyStyles,
+} from '@/shared/ui'
 
 export function TemplatePage() {
   const { templateId } = useParams({ strict: false }) as { templateId?: string }
@@ -211,6 +220,15 @@ function TemplateAuthoringPage({
               template={stored}
               onDeleted={() => void navigate({ to: '/templates', replace: true })}
             />
+            {/* A public copy, checked first: the template itself stays the owner's. */}
+            <Link
+              to="/market/share"
+              search={{ kind: 'structure', id: stored.id, entry: '/templates' }}
+              className={buttonStyles({ variant: 'secondary' })}
+            >
+              <Share2 aria-hidden="true" className="size-4" />
+              {t('screen.shareToMarket', { ns: 'templates' })}
+            </Link>
             <Button
               variant="secondary"
               aria-label={t('directNamed', { ns: 'authoring', ...named })}
@@ -239,6 +257,7 @@ function TemplateAuthoringPage({
               {stored.description}
             </Typography>
           )}
+          <TemplateFrameLine templateId={stored.id} />
           {summaries.isError && (
             <Notice tone="danger" role="alert">
               {t('screen.workLoadFailed', { ns: 'templates' })}
@@ -310,5 +329,37 @@ function TemplateAuthoringPage({
         />
       )}
     </PageFrame>
+  )
+}
+
+/** The thumbnail frame this template's posts start their 대표 이미지 on, or the way to link one. */
+function TemplateFrameLine({ templateId }: { templateId: string }) {
+  const { t } = useTranslation('templates')
+  const frame = useTemplateFrame(templateId)
+  return frame ? (
+    <Link
+      to="/thumbnails/$frameId"
+      params={{ frameId: frame.id }}
+      search={{}}
+      className={typographyStyles({
+        variant: 'label',
+        className:
+          'text-link-fg hover:text-link-fg-hover self-start underline-offset-2 hover:underline',
+      })}
+    >
+      {t('screen.frameLinked', { frame: frame.name })}
+    </Link>
+  ) : (
+    <Link
+      to="/thumbnails/new"
+      search={{ template: templateId }}
+      className={typographyStyles({
+        variant: 'label',
+        className:
+          'text-link-fg hover:text-link-fg-hover self-start underline-offset-2 hover:underline',
+      })}
+    >
+      {t('screen.frameLink')}
+    </Link>
   )
 }

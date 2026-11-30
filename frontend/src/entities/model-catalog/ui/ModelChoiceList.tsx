@@ -27,6 +27,9 @@ export interface ModelChoiceListProps {
   pending?: (model: CatalogModel) => boolean
   /** The grade headings' level under the caller's own section heading. */
   headingLevel?: 2 | 3 | 4
+  /** A model's grade and cost where the stage is not one the catalog prices (썸네일 장식): the
+   *  caller names both instead of the stage's own maps. */
+  describe?: (model: CatalogModel) => { level?: LevelName; cost: string }
 }
 
 interface GradeRun {
@@ -37,13 +40,13 @@ interface GradeRun {
 /** Consecutive rows of one grade share a heading; the caller's order is never changed. */
 function gradeRuns(
   models: readonly CatalogModel[],
-  stage: StageName,
+  levelFor: (model: CatalogModel) => LevelName | undefined,
   grouped: boolean,
 ): GradeRun[] {
   if (!grouped) return [{ level: undefined, models: [...models] }]
   const runs: GradeRun[] = []
   for (const model of models) {
-    const level = levelOf(model, stage)
+    const level = levelFor(model)
     const last = runs.at(-1)
     if (last && last.level === level) last.models.push(model)
     else runs.push({ level, models: [model] })
@@ -67,9 +70,12 @@ export function ModelChoiceList({
   mark,
   pending,
   headingLevel = 3,
+  describe,
 }: ModelChoiceListProps) {
   const { t } = useTranslation('models')
-  const runs = gradeRuns(models, stage, grouped)
+  const levelFor = (model: CatalogModel) =>
+    describe ? describe(model).level : levelOf(model, stage)
+  const runs = gradeRuns(models, levelFor, grouped)
   return (
     <div className="flex flex-col gap-4">
       {runs.map((run, runIndex) => (
@@ -83,12 +89,19 @@ export function ModelChoiceList({
           {run.models.map((model) => {
             const reason = issue(model)
             const figure = stagePostFigure(model, stage)
-            const cost =
-              model.access?.[stage]?.grade === 'free'
+            const described = describe?.(model)
+            const cost = described
+              ? described.cost
+              : model.access?.[stage]?.grade === 'free'
                 ? t('choice.free')
                 : figure
                   ? postCreditLabel(figure)
                   : t('choice.priceUnknown')
+            const prefix = described
+              ? described.level
+                ? `${t(`level.${described.level}`)} · `
+                : ''
+              : levelPrefix(model, stage)
             return (
               <li key={refKey(model.ref)}>
                 <ChoiceRow
@@ -96,7 +109,7 @@ export function ModelChoiceList({
                   checked={checked(model)}
                   name={model.label}
                   mark={mark?.(model)}
-                  meta={reason || `${grouped ? '' : levelPrefix(model, stage)}${cost}`}
+                  meta={reason || `${grouped ? '' : prefix}${cost}`}
                   disabled={!!reason || disabled}
                   pending={pending?.(model)}
                   // The list's hold stops every pick, a checked checkbox row's too: that row stays

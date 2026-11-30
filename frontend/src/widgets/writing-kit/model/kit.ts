@@ -1,13 +1,14 @@
-/** The owner's writing kit: the five things that make a post high quality AND theirs. Every figure
+/** The owner's writing kit: the six things that make a post high quality AND theirs. Every figure
  *  here is read from the account's own data — a voice's own readiness meter, the lists of
  *  templates, guidelines and memories, the write stage's chosen model — and nothing is a made-up
  *  progress number. A list counts as ready from its first entry; only the voice has a real
  *  in-between, its readiness meter (VOICE-9). */
 
-/** Around the picture clockwise from the top. 말투 and 기억 — what makes a post the owner's own —
- *  sit side by side at the top left; 템플릿, 지침 and the AI — what makes it good — fill the
- *  rest of the circle. */
-export const KIT_KEYS = ['voice', 'template', 'guideline', 'ai', 'memory'] as const
+/** Around the picture clockwise from the top right, which is also the order they are read in as a
+ *  column. 말투 and 기억 — what makes a post the owner's own — sit side by side at the top; 지침,
+ *  썸네일 틀, 템플릿 and the AI — what makes it good — fill the rest of the circle, the thumbnail
+ *  frame and the template next to each other because a template may start on one frame. */
+export const KIT_KEYS = ['voice', 'guideline', 'thumbnail', 'template', 'ai', 'memory'] as const
 export type KitKey = (typeof KIT_KEYS)[number]
 /** `failed`: the piece's data could not be read, so nothing is claimed about it either way. */
 export type KitState = 'loading' | 'failed' | 'empty' | 'partial' | 'ready'
@@ -15,6 +16,7 @@ export type KitState = 'loading' | 'failed' | 'empty' | 'partial' | 'ready'
 export const KIT_HREF: Record<KitKey, string> = {
   voice: '/voices',
   template: '/templates',
+  thumbnail: '/thumbnails',
   guideline: '/guidelines',
   ai: '/ai-models',
   memory: '/memories',
@@ -41,7 +43,10 @@ export function hasKitDefault(key: KitKey): key is KitDefaultKey {
 
 /** Where 홈's 다음 opens when it can go straight to the making: a template has one way to be
  *  made — the conversation — so its next step starts it rather than the list it will join. */
-export const KIT_NEXT_HREF: Partial<Record<KitKey, string>> = { template: '/templates/new' }
+export const KIT_NEXT_HREF: Partial<Record<KitKey, string>> = {
+  template: '/templates/new',
+  thumbnail: '/thumbnails/new',
+}
 
 /** What an element's one fact line names. Never a figure the account does not hold. */
 export type KitFact =
@@ -117,12 +122,13 @@ export function voiceElement(active: readonly VoiceLike[], pending: boolean): Ki
   }
 }
 
-/** 템플릿 · 기억: ready from the first one. The template's fact names the one the next new post
+/** 템플릿 · 썸네일 틀 · 기억: ready from the first one. A thumbnail frame is never required: an
+ *  empty one only leaves its ring open, and a post is written all the same. The template's fact names the one the next new post
  *  starts on once the owner has specified one (`chosen`: its id, or '' for 없음, already checked
  *  against the list); until then, the most used template, so the picture says which shape the
  *  owner actually writes in. */
 export function listElement(
-  key: 'template' | 'memory',
+  key: 'template' | 'thumbnail' | 'memory',
   items: readonly { id?: string; name?: string; postCount?: number }[],
   pending: boolean,
   chosen?: string,
@@ -145,7 +151,9 @@ export function listElement(
   const lead =
     key === 'template'
       ? [...items].sort((a, b) => (b.postCount ?? 0) - (a.postCount ?? 0))[0]?.name
-      : undefined
+      : key === 'thumbnail'
+        ? items[0]?.name
+        : undefined
   return {
     key,
     href: KIT_HREF[key],
@@ -202,8 +210,15 @@ export function aiElement(
 }
 
 /** Which missing piece to point at first: nothing is written without the AI, then the owner's own
- *  voice, then the shape, the rules and the memories. */
-const NEXT_ORDER: readonly KitKey[] = ['ai', 'voice', 'template', 'guideline', 'memory']
+ *  voice, then the shape, the rules, the memories and, last, the 대표 이미지 frame. */
+const NEXT_ORDER: readonly KitKey[] = [
+  'ai',
+  'voice',
+  'template',
+  'guideline',
+  'memory',
+  'thumbnail',
+]
 
 export function nextKitStep(elements: readonly KitElement[]): KitElement | undefined {
   for (const key of NEXT_ORDER) {

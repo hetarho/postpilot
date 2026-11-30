@@ -7,6 +7,7 @@ import {
   guidelineIllustration,
   memoryIllustration,
   templateIllustration,
+  thumbnailIllustration,
   voiceIllustration,
 } from '@/shared/assets'
 import type { KitKey, KitState } from '../model/kit'
@@ -15,6 +16,7 @@ import type { KitKey, KitState } from '../model/kit'
 const KIT_ILLUSTRATIONS: Record<KitKey, string> = {
   voice: voiceIllustration,
   template: templateIllustration,
+  thumbnail: thumbnailIllustration,
   guideline: guidelineIllustration,
   ai: aiIllustration,
   memory: memoryIllustration,

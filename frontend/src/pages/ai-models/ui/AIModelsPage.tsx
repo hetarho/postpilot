@@ -7,7 +7,11 @@ import { useRecommendationSets } from '@/entities/model-catalog'
 import { useSession } from '@/entities/session'
 import { useWritingTests } from '@/entities/writing-test'
 import { ApplyRecommendation } from '@/features/apply-model-recommendation'
-import { OptionalTestPair, StageModelRow } from '@/features/configure-model-pair'
+import {
+  OptionalTestPair,
+  StageModelRow,
+  useDecorationModelSource,
+} from '@/features/configure-model-pair'
 import { PostCreditEstimate } from '@/features/select-model'
 import { tournamentIllustration } from '@/shared/assets'
 import {
@@ -34,10 +38,12 @@ const ENTRY = '/ai-models'
  *  the one 새 비교 menu; then 비교, the owner's latest comparisons as the work rows 지난 비교
  *  draws, with 모두 보기 beside their heading; then the AI in use for each stage as plain rows
  *  (글 쓰기 · 사진 보기 · 말투 분석) whose 바꾸기 opens a picker, with 추천으로 적용 beside the
- *  heading; then, apart from them, the default candidates a two-model test starts from. */
+ *  heading, and 썸네일 장식 — the image model that draws a frame's decoration — under them;
+ *  then, apart from them, the default candidates a two-model test starts from. */
 export function AIModelsPage() {
   const { t } = useTranslation('models')
   const [recommending, setRecommending] = useState(false)
+  const decoration = useDecorationModelSource()
   return (
     // The same width and title row as 글 and 영상, so moving between the tabs never shifts the
     // page under the owner; the content keeps a reading width below it.
@@ -94,6 +100,8 @@ export function AIModelsPage() {
             <StageModelRow stage="write" />
             <StageModelRow stage="observe" />
             <StageModelRow stage="analyze" />
+            {/* A frame's decoration: drawn once per frame, with no photo in, by an image model. */}
+            <StageModelRow source={decoration} />
           </div>
           <PostCreditEstimate className="mt-3 px-4" />
         </section>

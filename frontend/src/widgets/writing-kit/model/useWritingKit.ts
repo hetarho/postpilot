@@ -3,6 +3,7 @@ import { useVoices } from '@/entities/voice'
 import { listedLastTemplate, useLastTemplate, useTemplates } from '@/entities/template'
 import { useGuidelines } from '@/entities/guideline'
 import { useMemories } from '@/entities/memory'
+import { useFramesLinked, useThumbnailFrames } from '@/entities/thumbnail-frame'
 import { sameRef, useModels, useSelections, useStageSelection } from '@/entities/model-catalog'
 import {
   aiElement,
@@ -26,6 +27,8 @@ export function useWritingKit(ownerId: string) {
   const chosenTemplate = listedLastTemplate(useLastTemplate(ownerId), templates.templates)
   const guidelines = useGuidelines(ownerId, 'post')
   const memories = useMemories(ownerId)
+  const { frames } = useThumbnailFrames()
+  const linked = useFramesLinked(templates.templates.map((template) => template.id))
   const write = useStageSelection('write')
   // The two reads the write stage's choice is judged from, for their failure and their retry.
   const catalog = useModels()
@@ -68,6 +71,7 @@ export function useWritingKit(ownerId: string) {
       ai: aiFailed
         ? failedElement('ai')
         : aiElement(writeLabel, !!write.unavailable, write.isPending),
+      thumbnail: listElement('thumbnail', frames, !ownerId),
       memory: memoriesFailed
         ? failedElement('memory')
         : listElement(
@@ -96,10 +100,18 @@ export function useWritingKit(ownerId: string) {
       memoriesFailed,
       memories.memories,
       memories.isPending,
+      frames,
     ],
   )
   const ordered = useMemo(
-    () => [elements.voice, elements.template, elements.guideline, elements.ai, elements.memory],
+    () => [
+      elements.voice,
+      elements.guideline,
+      elements.thumbnail,
+      elements.template,
+      elements.ai,
+      elements.memory,
+    ],
     [elements],
   )
   /** Reads again only what failed. */
@@ -116,6 +128,8 @@ export function useWritingKit(ownerId: string) {
   return {
     elements,
     ordered,
+    /** Pieces the picture joins with a short line: a template that starts on a frame. */
+    links: linked ? ([['template', 'thumbnail']] as [KitKey, KitKey][]) : [],
     summary: kitSummary(ordered),
     next: nextKitStep(ordered),
     retry,

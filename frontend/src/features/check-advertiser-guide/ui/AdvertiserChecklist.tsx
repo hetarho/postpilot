@@ -18,6 +18,17 @@ interface TickProps {
   ticks: readonly string[]
   readOnly: boolean
   onTicksChange: (ticks: string[]) => void
+  /** Rows the host adds under the counted ones, read the same way: what the owner wrote down
+   *  elsewhere and ticked there (the 대표 이미지 conditions). */
+  notes?: readonly ChecklistNote[]
+}
+
+/** One host row: its words, its state in words, and whether it is met. */
+export interface ChecklistNote {
+  key: string
+  label: string
+  status: string
+  met: boolean
 }
 
 /** ③'s pre-submission checklist (POST-119): what the guide asks for, counted against the post as
@@ -55,6 +66,7 @@ function Checklist({
   readOnly,
   onTicksChange,
   subject,
+  notes = [],
 }: TickProps & { items: CountedItem[]; subject: Subject }) {
   const { t } = useTranslation('posts')
   const id = useId()
@@ -68,10 +80,13 @@ function Checklist({
       <Typography variant="meta" as="p" className="mt-1">
         {t(`${copy}.help`)}
       </Typography>
-      {items.length > 0 && (
+      {items.length + notes.length > 0 && (
         <ul aria-label={t(`${copy}.counted`)} className="mt-3 space-y-2">
           {items.map((item) => (
             <CountedRow key={itemKey(item)} item={item} subject={subject} />
+          ))}
+          {notes.map((note) => (
+            <MarkRow key={note.key} met={note.met} label={note.label} status={note.status} />
           ))}
         </ul>
       )}
@@ -123,16 +138,23 @@ function itemKey(item: CountedItem): string {
 
 function CountedRow({ item, subject }: { item: CountedItem; subject: Subject }) {
   const { t } = useTranslation('posts')
-  const Icon = item.met ? CircleCheck : CircleDashed
+  return (
+    <MarkRow met={item.met} label={label(item, subject, t)} status={status(item, subject, t)} />
+  )
+}
+
+/** One mark: met or not, its words, its state in words; the icon only repeats the state. */
+function MarkRow({ met, label, status }: { met: boolean; label: string; status: string }) {
+  const Icon = met ? CircleCheck : CircleDashed
   return (
     <Typography variant="body" as="li" className="flex items-start gap-3">
       <Icon
         aria-hidden
-        className={`mt-1 size-4 shrink-0 ${item.met ? 'text-content-primary' : 'text-content-secondary'}`}
+        className={`mt-1 size-4 shrink-0 ${met ? 'text-content-primary' : 'text-content-secondary'}`}
       />
       <span className="min-w-0">
-        <span className="break-words">{label(item, subject, t)}</span>
-        <span className="text-content-secondary">{` · ${status(item, subject, t)}`}</span>
+        <span className="break-words">{label}</span>
+        <span className="text-content-secondary">{` · ${status}`}</span>
       </span>
     </Typography>
   )
