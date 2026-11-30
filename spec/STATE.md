@@ -19,23 +19,23 @@
 | unmeasured-search-exposure | open@261111 |
 | job-content-retention | open@261111 |
 | voice-fidelity | open@261116 |
-| thumbnail-marketplace | open@261130 |
+| thumbnail-marketplace-later | open@261130 |
 
 ## ssot
 | id | rev | tasked | pending | [?] |
 |---|---|---|---|---|
 | ARCH | 29 | 29 | - | 0 |
-| AUTH | 16 | 16 | - | 0 |
-| QUOTA | 42 | 42 | - | 0 |
-| POST | 58 | 58 | - | 0 |
+| AUTH | 17 | 17 | - | 0 |
+| QUOTA | 43 | 43 | - | 0 |
+| POST | 59 | 59 | - | 0 |
 | VOICE | 23 | 23 | - | 0 |
 | GEN | 35 | 35 | - | 0 |
-| MODEL | 46 | 46 | - | 0 |
-| TMPL | 37 | 37 | - | 0 |
+| MODEL | 47 | 47 | - | 0 |
+| TMPL | 38 | 38 | - | 0 |
 | GUIDE | 30 | 30 | - | 0 |
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
-| THEME | 49 | 49 | - | 2 |
+| THEME | 50 | 50 | - | 2 |
 | MKT | 13 | 13 | - | 0 |
 | VIDEO | 9 | 9 | - | 0 |
 | CLIP | 84 | 84 | - | 2 |
@@ -47,6 +47,8 @@
 | DUB | 5 | 5 | - | 0 |
 | EDIT | 8 | 8 | - | 0 |
 | INFRA | 2 | 0 | all | 1 |
+| THUMB | 1 | 1 | - | 0 |
+| MARKET | 1 | 1 | - | 0 |
 
 ## review
 | id | st |
@@ -86,6 +88,29 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T915 | Show the photo observation completion badge in post history | POST ARCH | - | todo |
+| T916 | Store owner-scoped thumbnail templates behind a ThumbnailService | THUMB TMPL ARCH | - | todo |
+| T917 | Add an image-generation call to the LLM boundary | MODEL QUOTA THUMB ARCH | - | todo |
+| T918 | Add the 썸네일 오버레이 stage to model choice | MODEL THUMB QUOTA ARCH | - | todo |
+| T919 | Run the AI overlay job that draws transparent candidates | THUMB QUOTA POST ARCH | T916 T917 T918 | todo |
+| T920 | Store each post's confirmed 대표 이미지 | THUMB POST ARCH | T916 | todo |
+| T921 | Let a post template name its default thumbnail template | THUMB TMPL THEME ARCH | T916 T922 | todo |
+| T922 | Compose 대표 이미지 in the browser from the four layers | THUMB POST EXPORT ARCH | T916 | todo |
+| T923 | Add the 썸네일 kit screen and the template layout editor | THUMB THEME ARCH | T922 | todo |
+| T924 | Draw 썸네일 as the sixth piece of 홈's writing kit | THEME THUMB ARCH | T923 | todo |
+| T925 | Draw the AI overlay inside the thumbnail-template editor | THUMB MODEL POST ARCH | T919 T923 T926 T927 | todo |
+| T926 | Share the credit quote and settlement views and name sale-earnings lots | THUMB QUOTA ARCH | - | todo |
+| T927 | Show the 썸네일 오버레이 stage under AI 토너먼트 | MODEL THUMB QUOTA ARCH | T918 | todo |
+| T928 | Make and hand over the 대표 이미지 from ⑤ 완성 | THUMB POST EXPORT THEME ARCH | T920 T921 T922 | todo |
+| T929 | Store a unique nickname and a profile picture on every account | AUTH POST ARCH | - | todo |
+| T930 | Ask the nickname once right after sign-in and let 설정 change it | AUTH THEME ARCH | T929 | todo |
+| T931 | Add the `<blank/>` empty place to both template grammars | TMPL MARKET ARCH | - | todo |
+| T932 | List, show and withdraw market listings | MARKET TMPL THUMB AUTH ARCH | T916 T929 T931 | todo |
+| T933 | Buy a listing in one transaction that pays the seller and closes it | MARKET QUOTA TMPL THUMB ARCH | T932 | todo |
+| T934 | Report listings and let a master hide, restore or remove them | MARKET ARCH | T932 | todo |
+| T935 | Open the 마켓 tab, its listing detail and the purchase | MARKET THEME QUOTA ARCH | T933 T922 | todo |
+| T936 | List an item through the check screen and manage 내가 올린 것 | MARKET TMPL THUMB ARCH | T932 T935 | todo |
+| T937 | Fill or delete 빈 문구 자리 and show where a bought item came from | TMPL MARKET THUMB ARCH | T931 T933 | todo |
+| T938 | Review market reports from 관리자 | MARKET THEME ARCH | T934 T935 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -96,3 +121,4 @@
 
 ## next
 - gusta-implement-task T915
+- gusta-implement-task T916
