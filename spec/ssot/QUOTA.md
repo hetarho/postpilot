@@ -1,5 +1,5 @@
 # QUOTA plans, credits, metering
-> r42 | Paid plans grant daily AI credits and monthly bonuses with model access; Max alone includes commercial server exports, while browser exports spend no export count. AI work reserves and settles confirmed usage at a job-frozen KRW conversion; BILL owns payments and refunds.
+> r43 | Paid plans grant daily AI credits and monthly bonuses with model access; Max alone includes commercial server exports, while browser exports spend no export count. AI work reserves and settles confirmed usage at a job-frozen KRW conversion; BILL owns payments and refunds.
 
 ## decisions
 - QUOTA-1 [o] every account carries exactly one plan `free | light | basic | pro | max | master`; free is the provisioning default, light/basic/pro/max are paid offers and master is operator-only. Stored plans and wire mappings reject unknown values without renumbering existing enum identities.
@@ -38,6 +38,7 @@
 - QUOTA-14 [o] hold every planned completion call at its worst case: 30 000 prompt tokens (`holdInputTokens`), except clips freeze QUOTA-53's input allowance and a voice analysis (→VOICE-23) holds the larger of 30 000 and one token per Unicode character of the prompt it will send, plus the actual completion budget at the applicable prices; speech uses QUOTA-69's separate unit budgets ← an analysis reads every 학습 글, so a fixed prompt allowance would leave a large corpus's overrun unpaid
   - convert the total once and deduct lots in consumption order in one `BEGIN IMMEDIATE` transaction with admission before the job row, except QUOTA-43's clip preparation
   - the owning context declares every planned call; neither a token fallback nor an implicit retry may price speech
+  - an image-generation call holds its completion budget at the larger of the model's completion price and its image output price, plus every input image it may send at the per-input-image price (→!MODEL-19); an image price the source does not publish adds nothing, and the shown maximum is the hold's own figure ← an image+text model's output image tokens are billed far above its text completion price
 - QUOTA-15 [o] terminal settlement is once-only against the persisted usage ledger; return unused reservation to its original lots and preserve their original expiries (→QUOTA-61)
   - ordinary non-clip, non-speech overruns may spend remaining eligible admission-period funds down to zero without debt, never a new period's grant
   - clips retain QUOTA-44 ceilings and speech retains QUOTA-69 ceilings; unconfirmed cost is absorbed without retroactive debit
@@ -240,6 +241,7 @@
 - frontend reads contracts through `entities/plan`; `/plans`, admin plan management, the account menu and the credits cards on 설정 and the billing screen (→QUOTA-75) share the published offer and balance semantics
 
 ## chg
+- r43 261201 QUOTA-14✎ image-generation calls held at the text completion price→completion budget at the larger of the completion and image output prices plus each input image at the per-input-image price
 - r42 261119 QUOTA-75✎ "each open on a credits card"→one shared credits card with the credits illustration; paid 충전 "leads to the billing screen's fixed packs"→opens the fixed packs in a sheet over the screen it was pressed on, `/billing#billing-charge` opening that sheet on arrival
 - r41 261118 QUOTA-27✎ header credit control linking to /plans→no header credit figure; the account popover reads GetMyPlan on open, shows tier and balance and links to /plans; QUOTA-75✎ 나 (/settings)→설정 (/settings) opened from the account menu
 - r40 261113 QUOTA-13✎ admission list writing/revision, …→observation, writing/revision, …
