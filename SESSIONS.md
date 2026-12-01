@@ -222,6 +222,7 @@
 - 261201 decided THUMB-15 T956: enforcing one kept photo → confirm deletes the account's other ready rows in one transaction + a migration that prunes older rows to the newest per account and adds a partial unique index on ready photos; pruned objects stay in storage (pre-alpha, prod UI never exposed them) (alt: service-only enforcement without an index / also delete pruned objects through a one-off job)
 - 261201 decided THUMB-12 T955: is anything server-side dev-only for production release? → no: serve.go:235-238 registers ThumbnailService/MarketService unconditionally, migrations 0176/0177 run at boot, thumbnail sweepers start in serve.go:87-90; only the web build flag gated, so T954/T955 remove it (alt: add a server-side feature flag for a staged rollout)
 - 261201 decided ARCH-24 T953: repo task command scope → F2's frontend set (changed-file ESLint/Prettier, bounded vitest related, lint:fsd, lint:style) plus changed Go files: gofmt -l and go test of their own packages; reverse deps stay with the batch (alt: frontend only as F2 wrote / also go vet of changed packages)
+- 261201 decided T953: ARCH r31 declares pnpm check:task before the script exists → every task of this request deps on T953 so no vibe check --tier task runs a missing script (alt: no dep and accept failing task checks until T953 lands / declare the command only after T953)
 
 ## unlanded
 | id | tag | branch | commit | at |
