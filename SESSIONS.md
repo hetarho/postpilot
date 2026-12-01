@@ -218,6 +218,7 @@
 - 261201 decided T951 review/voice-adverb-261201: Which bounded improvement in the delegated cycle? → adopt precomputed adverb lookup with exact outputs and a fixed 25% lookup threshold (alt: prefilter TSX lint parses in a later cycle).
 - 261201 parked T951: T951 is reviewed and ready. The existing cxthumb candidate owns the shared gate and awaits its prior browser acceptance. Resume shared finish with the same cxperf01 tag after that gate closes; ARCH-31 and conditional backend checks run on the new fixed candidate.
 - 261201 decided THUMB-15 T956: replacing the one kept sample photo: what happens to examples made from the earlier one? → they keep their own before/after objects (already copied under thumbnails/examples/), only the kept photo row+object is deleted (alt: re-point examples to the new photo / refuse replacing while an example uses it)
+- 261201 decided THUMB-14 T957: where the kept photo appears in the 견본 사진 step → the only tile of the existing PhotoAttachments strip, preselected so 다음 is enabled at once; adding a photo replaces it in place (alt: shown but not preselected / a separate 간직한 사진 tile beside the strip, refused by the UI reuse rule)
 
 ## unlanded
 | id | tag | branch | commit | at |
