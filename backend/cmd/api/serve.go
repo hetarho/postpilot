@@ -34,6 +34,7 @@ import (
 	providerrpc "github.com/postpilot/backend/internal/provider/rpc"
 	qualityrpc "github.com/postpilot/backend/internal/quality/rpc"
 	templaterpc "github.com/postpilot/backend/internal/template/rpc"
+	thumbnailrpc "github.com/postpilot/backend/internal/thumbnail/rpc"
 	"github.com/postpilot/backend/internal/voice"
 	voicerpc "github.com/postpilot/backend/internal/voice/rpc"
 	spokenrpc "github.com/postpilot/backend/internal/voice/spoken/rpc"
@@ -223,6 +224,9 @@ func handlers(c *contexts) []rpcserver.Registrar {
 		},
 		func(opts ...connect.HandlerOption) (string, http.Handler) {
 			return postpilotv1connect.NewMemoryServiceHandler(memoryrpc.NewHandler(c.memory), opts...)
+		},
+		func(opts ...connect.HandlerOption) (string, http.Handler) {
+			return postpilotv1connect.NewThumbnailServiceHandler(thumbnailrpc.NewHandler(c.thumbnail), opts...)
 		},
 		func(opts ...connect.HandlerOption) (string, http.Handler) {
 			return postpilotv1connect.NewQualityServiceHandler(qualityrpc.NewHandler(c.quality), opts...)

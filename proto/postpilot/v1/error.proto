@@ -431,6 +431,14 @@ enum FailureReason {
   // A template request's form reference could not be read. params: refusal (invalid,
   // not_allowed, unreachable, not_html, too_large, empty, missing or too_many).
   AUTHORING_REFERENCE_UNAVAILABLE = 343;
+  // 썸네일 템플릿 (THUMB-4): the field rules and the per-account unique name.
+  THUMBNAIL_TEMPLATE_NOT_FOUND = 344;
+  THUMBNAIL_TEMPLATE_NAME_REQUIRED = 345;
+  THUMBNAIL_TEMPLATE_NAME_TAKEN = 346;
+  THUMBNAIL_REQUEST_REQUIRED = 347;
+  THUMBNAIL_WORDS_INVALID = 348;
+  // params: field (name, request or custom_words), max, actual
+  THUMBNAIL_FIELD_TOO_LONG = 349;
 
 }
 

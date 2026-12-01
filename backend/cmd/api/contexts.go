@@ -41,6 +41,8 @@ import (
 	qualitystore "github.com/postpilot/backend/internal/quality/store"
 	"github.com/postpilot/backend/internal/template"
 	templatestore "github.com/postpilot/backend/internal/template/store"
+	"github.com/postpilot/backend/internal/thumbnail"
+	thumbnailstore "github.com/postpilot/backend/internal/thumbnail/store"
 	"github.com/postpilot/backend/internal/tosspay"
 	"github.com/postpilot/backend/internal/usage"
 	usagestore "github.com/postpilot/backend/internal/usage/store"
@@ -91,6 +93,7 @@ type contexts struct {
 	templateHeadings *template.HeadingSuggestions
 	guideline        *guideline.Service
 	memory           *memory.Service
+	thumbnail        *thumbnail.Service
 	provider         *provider.Service
 	voice            *voice.Service
 	voiceCandidates  *voice.CandidateService
@@ -338,6 +341,10 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 			InjectMax:     cfg.MemoryInjectMax,
 		},
 	)
+
+	// The thumbnail context stands alone: its own tables and the private bucket. Later tasks
+	// hand it the holders of a stored image through WithReferences.
+	c.thumbnail = thumbnail.NewService(thumbnailstore.New(handle.Writer, handle.Reader), p.bucket, thumbnail.DefaultLimits())
 
 	c.provider = provider.NewService(
 		providerstore.New(handle.Writer, handle.Reader), c.metered,

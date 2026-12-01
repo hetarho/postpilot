@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package postpilot.v1;
+
+option go_package = "github.com/postpilot/backend/internal/gen/postpilot/v1;postpilotv1";
+
+// thumbnail.proto is the 썸네일 slice: the owner's thumbnail templates (THUMB-4) and, in
+// later tasks, the runs and the posts' 대표 이미지. A thumbnail template is a reusable item of
+// the writing kit — a name, the overlay request in the owner's own words, the default word
+// choice and its examples (the photo before → the result after).
+//
+// Every procedure is scoped to the acting user from the session: no request carries a user
+// id, and a template id of another account is NotFound like an unknown one (TMPL-3).
+service ThumbnailService {
+  rpc ListThumbnailTemplates(ListThumbnailTemplatesRequest) returns (ListThumbnailTemplatesResponse) {}
+  rpc GetThumbnailTemplate(GetThumbnailTemplateRequest) returns (GetThumbnailTemplateResponse) {}
+  rpc CreateThumbnailTemplate(CreateThumbnailTemplateRequest) returns (CreateThumbnailTemplateResponse) {}
+  // Presence-based: an omitted field is never written (TMPL-8's rule).
+  rpc UpdateThumbnailTemplate(UpdateThumbnailTemplateRequest) returns (UpdateThumbnailTemplateResponse) {}
+  // Removes the template and its examples. A stored image is deleted only when nothing else
+  // holds it, so a 대표 이미지 already confirmed for a post is never changed (THUMB-11).
+  rpc DeleteThumbnailTemplate(DeleteThumbnailTemplateRequest) returns (DeleteThumbnailTemplateResponse) {}
+  rpc RemoveThumbnailExample(RemoveThumbnailExampleRequest) returns (RemoveThumbnailExampleResponse) {}
+}
+
+// The default word choice of a template (THUMB-3).
+enum ThumbnailWords {
+  THUMBNAIL_WORDS_UNSPECIFIED = 0;
+  // 제목: the post's current title, prefilled and editable before making.
+  THUMBNAIL_WORDS_TITLE = 1;
+  // 직접 쓰기: any words the owner types.
+  THUMBNAIL_WORDS_CUSTOM = 2;
+  // 글자 없음: the image alone.
+  THUMBNAIL_WORDS_NONE = 3;
+}
+
+message ThumbnailExample {
+  string id = 1;
+  // Short-lived view URLs of the owner's photo and of the result drawn from it.
+  string before_url = 2;
+  string after_url = 3;
+  // The words the example was made with; empty for 글자 없음.
+  string words = 4;
+}
+
+message ThumbnailTemplate {
+  string id = 1;
+  string name = 2;
+  string request = 3;
+  ThumbnailWords words = 4;
+  string custom_words = 5;
+  // In the order they were made.
+  repeated ThumbnailExample examples = 6;
+  string updated_at = 7;
+}
+
+message ListThumbnailTemplatesRequest {}
+message ListThumbnailTemplatesResponse {
+  repeated ThumbnailTemplate templates = 1;
+}
+
+message GetThumbnailTemplateRequest {
+  string id = 1;
+}
+message GetThumbnailTemplateResponse {
+  ThumbnailTemplate template = 1;
+}
+
+message CreateThumbnailTemplateRequest {
+  string name = 1;
+  string request = 2;
+  ThumbnailWords words = 3;
+  string custom_words = 4;
+}
+message CreateThumbnailTemplateResponse {
+  ThumbnailTemplate template = 1;
+}
+
+message UpdateThumbnailTemplateRequest {
+  string id = 1;
+  optional string name = 2;
+  optional string request = 3;
+  optional ThumbnailWords words = 4;
+  optional string custom_words = 5;
+}
+message UpdateThumbnailTemplateResponse {
+  ThumbnailTemplate template = 1;
+}
+
+message DeleteThumbnailTemplateRequest {
+  string id = 1;
+}
+message DeleteThumbnailTemplateResponse {}
+
+message RemoveThumbnailExampleRequest {
+  string template_id = 1;
+  string example_id = 2;
+}
+message RemoveThumbnailExampleResponse {
+  ThumbnailTemplate template = 1;
+}
