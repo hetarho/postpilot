@@ -205,6 +205,7 @@
 | T915 | obsstat | gusta-session-start-obsstat-f2c1e340 | 3c05829ba629 | 2026-11-23T14:20Z |
 
 ## log
+- 261201 gusta-create-task THUMB start (r1..r2)
 - 261201 gusta-update-ssot THUMB r2 (THUMB-5✎ THUMB-13✎ THUMB-14+ THUMB-15+ [?]) documents design 8d245dd74; pending for T941/T942/T944 sample-photo storage
 - 261201 gusta-update-ssot THUMB start
 - 261201 design thumbnails: three-step template editor (photo, own description, frame); upload a sample photo; demo templates, market thumbnail listings and bundled examples removed; stand-in returns the photo unchanged
@@ -224,4 +225,3 @@
 - 261130 THEME r50 code-first design d2eea8ddd (no task); MODEL r47 tasked
 - 261130 gusta-create-ssot THUMB r1 MARKET r1 (showcase thumbnail-marketplace a)
 - 261130 gusta-create-ssot THUMB MARKET start (showcase thumbnail-marketplace a)
-- 261130 design thumbnails/market: adopt showcase thumbnail-marketplace a (square AI-overlay thumbnails, free market with own-post/own-photo previews, 홈 from c) behind VITE_THUMBNAIL_MARKET_PREVIEW
