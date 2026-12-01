@@ -225,6 +225,7 @@
 - 261201 decided T953: ARCH r31 declares pnpm check:task before the script exists → every task of this request deps on T953 so no vibe check --tier task runs a missing script (alt: no dep and accept failing task checks until T953 lands / declare the command only after T953)
 - 261201 decided review/test-audit-261119 T960: F5 adopted without its deploy-workflow part → split that part out as F9 [?]; T960 deletes only ESLint/lint:style duplicates (moving the tailwind-merge pin to ESLint), keeps step-dock/badge-planes CSS-regex tests (only phone-wrap proxy, like F6) and layout_test.go's RENDER.md wording test (neither linter duplicate nor cross-language) (alt: delete those too under F5)
 - 261201 decided review/test-audit-261119: review status with F3 F6 F7 F9 still [?] → converted@261201 as FORMAT says (every [o] has its arrow); the open ones are parked here for the owner (alt: keep st ready while [?] remain)
+- 261201 parked review/test-audit-261119: F3 F6 F7 F9 left open for the owner: F3 drops the local media gates though Deploy backend deploys on push before CI (local batch = only pre-deploy gate); F6 culls 271 class-name assertions, the only jsdom proxy for wrapping, with no screenshot check; F7 retires 83 migration tests / 8458 lines; F9 (F5's deploy-workflow part) step-order/exact-text asserts guard rollout order. Needs: adopt or reject each via /gusta-plan
 
 ## unlanded
 | id | tag | branch | commit | at |
