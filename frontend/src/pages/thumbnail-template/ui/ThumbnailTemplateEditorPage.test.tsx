@@ -193,7 +193,9 @@ it('opens 견본 사진 with the kept photo already chosen, so 다음 needs no t
 
 it('takes one photo per pick or drop on 견본 사진 (THUMB-15)', async () => {
   stubBrowserImagePipeline()
-  onTestFinished(() => vi.unstubAllGlobals())
+  onTestFinished(() => {
+    vi.unstubAllGlobals()
+  })
   const calls: string[] = []
   renderAppAt('/thumbnails/new', {
     user: { id: 'alice', plan: ProtoPlan.PRO },
