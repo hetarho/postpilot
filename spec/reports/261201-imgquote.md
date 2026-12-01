@@ -1,5 +1,5 @@
 # REPORT 261201-imgquote
-> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-01T14:05:28.532Z | to:- | push:main
+> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-01T14:05:28.532Z | to:2026-12-01T14:22:22.829Z | push:main
 
 ## done
 - planning T962 T963 T964: completed · claude (1683f8adc46a)
@@ -227,6 +227,9 @@ Agent acceptance — review missing or incorrect criteria.
 | T962-unit-1 / unit / unit session (required) | OpenRouter mapping, store round-trip and refresh, and registry lookup all carry the two image prices beside the unchanged input/output pair | go test the changed packages through `vibe check --tier task --task T962 -- pnpm check:task` (internal/llm, modelcatalog, modelcatalog/openrouter, modelcatalog/store)<br>go test -count=1 modelcatalog/..., llm and platform/db/... | Image+text and image-only fixtures map `ImageOutputUSDPerMillion` and `ImageInputUSD` with the pair kept; a zero, absent, negative or unparsable price stores empty; the store upsert and refresh write and read both columns and a later refresh without them clears them; Lookup returns the stored prices. | All listed packages passed. The task-tier check was green, with gofmt clean on the changed files. | vibe check log /Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-552a04b1-501f-42a0-87b9-423229fafe5a.log | pass |
 | T962-integration-1 / integration / capable host / shared integration owner (required) | Full backend suite and generated-code freshness at the shared gate | cd backend && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -timeout 30m ./...<br>pnpm gen:sql && git diff --exit-code -- backend | Both succeed on the fixed integration candidate. | Not run in this unit. `pnpm gen:sql` ran once and regenerated the sqlc output, which is committed; the diff-clean comparison was not run. |  | not-run |
 <!-- gusta:agent-acceptance:end -->
+- time: 17m — planning 7m/1, implementation 9m/3 (model 8m, task checks 1m), gate 0m, CI 0m, host 1m; slowest T962 T963 T964 7m; input 16.5M tokens, cache read 96%
+- task checks: 3 runs, 1m
 
 ## next
-- continue remaining work
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
