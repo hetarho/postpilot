@@ -236,6 +236,7 @@
 - 261201 suggest T964 MODEL-96 QUOTA-64: follow-ups outside this request: the /ai-models 썸네일 row credit figure (post_figures.go thumbnail case) still uses the text pair for image+text models; the admin price column shows only the pair; observe-stage holds do not add a vision model's per-input-image price — each could adopt T963's image bound in its own task
 
 ## log
+- 261201 gusta-update-ssot MODEL THUMB start (imgapi: /api/v1/images image calls)
 - 261201 T964 done
 - 261201 T963 done
 - 261201 T962 done
@@ -255,4 +256,3 @@
 - 261201 gusta-update-ssot THUMB THEME MODEL ARCH start (request 261201)
 - 261201 T951 Codex implementation and Claude approval integrated at c027f56a2; report 9c85cb038. First shared gate owned by cxthumb.
 - 261201 T951 integrated
-- 261201 gusta-create-task review/voice-adverb-261201 start
