@@ -97,6 +97,7 @@ type contexts struct {
 	memory           *memory.Service
 	thumbnail        *thumbnail.Service
 	thumbnailPhotos  *thumbnail.Photos
+	thumbnailRuns    *thumbnail.Runs
 	market           *market.Service
 	provider         *provider.Service
 	voice            *voice.Service
@@ -365,6 +366,11 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 		providerstore.New(handle.Writer, handle.Reader), c.metered,
 		providerCredits{ledger: c.ledger, plans: c.auth, budget: cfg.LLMCompletionBudget},
 	).WithModelGrades().WithPostFigures(c.postFigures)
+	// A thumbnail run (THUMB-8): the 썸네일 stage choice, the owner's post and sample photos and
+	// one admitted image job.
+	c.thumbnailRuns = thumbnail.NewRuns(c.thumbnail, thumbnailRunModels{selections: c.provider, registry: c.metered},
+		templateEstimates{rates: c.ledger}, thumbnailPosts{posts: c.post, bucket: p.bucket}, c.thumbnailPhotos,
+		thumbnailRunJobs{queue: c.jobs}, thumbnailRunObjects{bucket: p.bucket})
 	// The extraction path: the account's analyze selection, the post it reads, and the
 	// durable job it runs as. Everything else the memory context does needs none of them.
 	c.memory.ConfigureExtraction(

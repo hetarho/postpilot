@@ -35,6 +35,7 @@ import (
 	providerrpc "github.com/postpilot/backend/internal/provider/rpc"
 	qualityrpc "github.com/postpilot/backend/internal/quality/rpc"
 	templaterpc "github.com/postpilot/backend/internal/template/rpc"
+	"github.com/postpilot/backend/internal/thumbnail"
 	thumbnailrpc "github.com/postpilot/backend/internal/thumbnail/rpc"
 	"github.com/postpilot/backend/internal/voice"
 	voicerpc "github.com/postpilot/backend/internal/voice/rpc"
@@ -83,6 +84,8 @@ func serve(ctx context.Context, c *contexts) error {
 	go voice.NewPhotoSweeper(voicestore.New(handle.Writer, handle.Reader), voiceObjects{bucket: p.bucket}, cfg.OrphanMinAge).Run(ctx, cfg.OrphanSweepInterval)
 	// The photos uploaded to photo observation tests, on the same interval and rules (MODEL-97).
 	go experiment.NewTestPhotoSweeper(c.experimentStore, experimentObjects{bucket: p.bucket}, cfg.OrphanMinAge).Run(ctx, cfg.OrphanSweepInterval)
+	// Thumbnail run results nothing holds, once they pass THUMB_RUN_TTL.
+	go thumbnail.NewRunSweeper(thumbnailRunListing{bucket: p.bucket}, c.thumbnail, thumbnail.RunTTL).Run(ctx, cfg.OrphanSweepInterval)
 	go c.clipMediaRecovery.Run(ctx)
 	go c.clipAnalysis.Run(ctx)
 	go c.clipAnalysis.RunOrphans(ctx, cfg.OrphanSweepInterval)
@@ -227,7 +230,7 @@ func handlers(c *contexts) []rpcserver.Registrar {
 			return postpilotv1connect.NewMemoryServiceHandler(memoryrpc.NewHandler(c.memory), opts...)
 		},
 		func(opts ...connect.HandlerOption) (string, http.Handler) {
-			return postpilotv1connect.NewThumbnailServiceHandler(thumbnailrpc.NewHandler(c.thumbnail, c.thumbnailPhotos), opts...)
+			return postpilotv1connect.NewThumbnailServiceHandler(thumbnailrpc.NewHandler(c.thumbnail, c.thumbnailPhotos, c.thumbnailRuns), opts...)
 		},
 		func(opts ...connect.HandlerOption) (string, http.Handler) {
 			return postpilotv1connect.NewMarketServiceHandler(marketrpc.NewHandler(c.market), opts...)

@@ -11,8 +11,10 @@ import (
 
 	authactor "github.com/postpilot/backend/internal/auth/rpc/actor"
 	postpilotv1 "github.com/postpilot/backend/internal/gen/postpilot/v1"
+	"github.com/postpilot/backend/internal/plan"
 	"github.com/postpilot/backend/internal/platform/rpcserver"
 	"github.com/postpilot/backend/internal/thumbnail"
+	"github.com/postpilot/backend/internal/usage"
 )
 
 const timeLayout = "2006-01-02T15:04:05.000000000Z07:00"
@@ -20,10 +22,11 @@ const timeLayout = "2006-01-02T15:04:05.000000000Z07:00"
 type Handler struct {
 	service *thumbnail.Service
 	photos  *thumbnail.Photos
+	runs    *thumbnail.Runs
 }
 
-func NewHandler(service *thumbnail.Service, photos *thumbnail.Photos) *Handler {
-	return &Handler{service: service, photos: photos}
+func NewHandler(service *thumbnail.Service, photos *thumbnail.Photos, runs *thumbnail.Runs) *Handler {
+	return &Handler{service: service, photos: photos, runs: runs}
 }
 
 func (h *Handler) ListThumbnailTemplates(ctx context.Context, _ *connect.Request[postpilotv1.ListThumbnailTemplatesRequest]) (*connect.Response[postpilotv1.ListThumbnailTemplatesResponse], error) {
@@ -252,8 +255,25 @@ func fromProtoWords(w postpilotv1.ThumbnailWords) (thumbnail.Words, error) {
 }
 
 func toConnectError(op string, err error) error {
+	// A run's plan and credit refusals come from the job-enqueue hold and translate as every
+	// other admitted job's do.
+	if access, ok := usage.ModelAccessFailure(err); ok {
+		return rpcserver.AppErrorFrom(connect.CodeFailedPrecondition, access)
+	}
+	var credits *plan.InsufficientCreditsError
+	if errors.As(err, &credits) {
+		return rpcserver.AppErrorFrom(connect.CodeResourceExhausted, credits)
+	}
 	var tooLong *thumbnail.FieldTooLongError
 	switch {
+	case errors.Is(err, thumbnail.ErrRunModelUnavailable):
+		return rpcserver.NewAppError(connect.CodeFailedPrecondition, "the thumbnail stage has no usable model", postpilotv1.FailureReason_MODEL_UNAVAILABLE, nil)
+	case errors.Is(err, thumbnail.ErrRunInvalid):
+		return rpcserver.NewAppError(connect.CodeInvalidArgument, "a run needs one photo, a request and the words its choice names", postpilotv1.FailureReason_THUMBNAIL_REQUEST_REQUIRED, nil)
+	case errors.Is(err, thumbnail.ErrRunRunning):
+		return rpcserver.NewAppError(connect.CodeFailedPrecondition, "a thumbnail run is already running", postpilotv1.FailureReason_GENERATION_ALREADY_RUNNING, nil)
+	case errors.Is(err, thumbnail.ErrRunNotReady):
+		return rpcserver.NewAppError(connect.CodeFailedPrecondition, "the thumbnail run has no result", postpilotv1.FailureReason_JOB_NOT_FOUND, nil)
 	case errors.As(err, &tooLong):
 		return rpcserver.NewAppError(connect.CodeInvalidArgument, "thumbnail field is too long", postpilotv1.FailureReason_THUMBNAIL_FIELD_TOO_LONG, map[string]string{
 			"field": tooLong.Field, "max": strconv.Itoa(tooLong.Max), "actual": strconv.Itoa(tooLong.Chars),

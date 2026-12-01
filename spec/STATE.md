@@ -88,7 +88,7 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T915 | Show the photo observation completion badge in post history | POST ARCH | - | todo |
-| T942 | Run the thumbnail model on an owner's photo | THUMB QUOTA POST ARCH | T939 T940 T941 T950 | todo |
+| T942 | Run the thumbnail model on an owner's photo | THUMB QUOTA POST ARCH | T939 T940 T941 T950 | doing@261201.cxthumb |
 | T943 | Keep each post's confirmed 대표 이미지 | THUMB POST ARCH | T941 T942 | todo |
 | T944 | Wire thumbnail templates and runs to the server | THUMB MODEL ARCH | T940 T941 T942 T950 | todo |
 | T945 | Wire the post 대표 이미지 to the server | THUMB EXPORT POST ARCH | T943 T944 | todo |

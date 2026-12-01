@@ -31,6 +31,18 @@ service ThumbnailService {
   rpc ConfirmThumbnailPhotoUpload(ConfirmThumbnailPhotoUploadRequest) returns (ConfirmThumbnailPhotoUploadResponse) {}
   // The caller's ready photos, newest first. A photo still pending is never listed.
   rpc ListThumbnailPhotos(ListThumbnailPhotosRequest) returns (ListThumbnailPhotosResponse) {}
+
+  // A run (THUMB-8): one image edit on one of the owner's photos, started only by an explicit
+  // 만들기, 다시 만들기 or 견본 만들기. The estimate is the run's maximum credits; the start
+  // reserves it through the shared admission and the job is polled through GetGeneration.
+  rpc EstimateThumbnailRun(EstimateThumbnailRunRequest) returns (EstimateThumbnailRunResponse) {}
+  rpc StartThumbnailRun(StartThumbnailRunRequest) returns (StartThumbnailRunResponse) {}
+  // The finished square result; a run that is not done is FailedPrecondition.
+  rpc GetThumbnailRun(GetThumbnailRunRequest) returns (GetThumbnailRunResponse) {}
+  // Cancel follows the existing job rules: confirmed usage only (QUOTA-49).
+  rpc CancelThumbnailRun(CancelThumbnailRunRequest) returns (CancelThumbnailRunResponse) {}
+  // Stores a finished run's photo and result as one of the template's examples (THUMB-5).
+  rpc AddThumbnailExample(AddThumbnailExampleRequest) returns (AddThumbnailExampleResponse) {}
 }
 
 // The default word choice of a template (THUMB-3).
@@ -144,4 +156,59 @@ message ThumbnailPhoto {
 message ListThumbnailPhotosRequest {}
 message ListThumbnailPhotosResponse {
   repeated ThumbnailPhoto photos = 1;
+}
+
+message EstimateThumbnailRunRequest {}
+message EstimateThumbnailRunResponse {
+  // False when the 썸네일 stage has no usable model or no price can be bounded.
+  bool available = 1;
+  bool free = 2;
+  // The run's maximum credits, reserved at start.
+  int32 credits = 3;
+  // The stage's model, so the approval can name it.
+  string model = 4;
+}
+
+message StartThumbnailRunRequest {
+  // One of the owner's photos: a post photo (named with its post) or a sample photo.
+  oneof photo {
+    string post_image_id = 1;
+    string thumbnail_photo_id = 2;
+  }
+  // A saved template, or the owner's description while the template is not saved yet.
+  oneof source {
+    string template_id = 3;
+    string request = 4;
+  }
+  ThumbnailWords words = 5;
+  // The words drawn verbatim for 제목 and 직접 쓰기; ignored for 글자 없음.
+  string custom_words = 6;
+  // The post a post photo belongs to; its 광고주 조건 join the request.
+  string post_slug = 7;
+}
+message StartThumbnailRunResponse {
+  string run_id = 1;
+}
+
+message GetThumbnailRunRequest {
+  string run_id = 1;
+}
+message GetThumbnailRunResponse {
+  string run_id = 1;
+  // Short-lived view URL of the square result.
+  string result_url = 2;
+  int32 edge_px = 3;
+}
+
+message CancelThumbnailRunRequest {
+  string run_id = 1;
+}
+message CancelThumbnailRunResponse {}
+
+message AddThumbnailExampleRequest {
+  string run_id = 1;
+  string template_id = 2;
+}
+message AddThumbnailExampleResponse {
+  ThumbnailTemplate template = 1;
 }
