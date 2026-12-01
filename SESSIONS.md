@@ -229,6 +229,7 @@
 - 261201 suggest THUMB-9 T955: after the production release, check that the production model catalog has an image-generation model that takes an input image (THUMB-9); without one the 썸네일 stage has nothing to run — an admin catalog action, not code
 - 261201 suggest ARCH-24: move task check `pnpm check:task` to the final gate (ARCH batch): it averaged 123s over 5 runs
 - 261201 decided T962 MODEL-19: where do the image prices live? → two new catalog_models columns (image output per million, USD per input image) filled by the refresh and carried into the registry; alternative: read OpenRouter endpoints live at every quote — slower and adds a failure path to every approval
+- 261201 decided T963 QUOTA-14: what does a zero or unpublished image price do? → stored empty and adds nothing to the hold, while the text pair stays the floor; alternative: refuse the quote as unpriced — the source publishes only the charges that apply, so refusing would block every image model that has no per-image fee
 
 ## log
 - 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
