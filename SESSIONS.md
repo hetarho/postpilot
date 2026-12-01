@@ -205,6 +205,7 @@
 - 261123 decided POST-129 T915: 관찰 완료 배지의 색은? → 스토리라인 작성 완료에 쓰는 기존 accent를 재사용한다 (alt: 초안과 같은 neutral). 작성 중의 두 완료 지점이 같은 톤을 쓰고 단계명은 문구로 구분한다.
 - 261123 decided POST-129 T915: 글 목록에 빠진 관찰 정보를 어떻게 전달하나? → 기존 storyline_ready 경로를 따라 ListPosts에 읽을 때 계산한 불리언 하나를 추가하고 첨부 변경 성공 시 목록 키를 무효화한다 (alt: 각 행에서 GetPost 조회). 목록은 기존 호출과 캐시로 갱신되고 관찰 원문을 읽을 필요가 없다.
 - 261201 decided T939: T939 THUMB-9 MODEL-14: what are the image-input flag and the "strict paid path" of an image edit? → image input is the existing Vision flag (no duplicate field), only ImageOutput is added; the paid path uses the strict transport (no redirect, no POST replay, bounded response) with require_parameters, while the free path pins one FreeImageOutput zero-price leaf (alt: a separate ImageInput field mirroring Vision | freezing an endpoint price envelope per image call like clip execution policies, which needs an image-output price model T940 owns)
+- 261201 suggest T942 T939: Review of the T939 image result that T942 persists found a padding boundary in DecodeImageDataURL: DecodedLen(len(payload)) accepts decoded images one or two bytes over the documented 16 MiB cap. Enforce the actual length (or exact padded length) and cover the limit and limit+1 in the thumbnail run work before accepting stored results.
 
 ## unlanded
 | id | tag | branch | commit | at |
