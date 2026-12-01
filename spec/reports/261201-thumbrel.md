@@ -8,6 +8,7 @@
 - task T955: completed · claude/sonnet@medium (f5e4bd44cc6b)
 - task T959: completed · claude/sonnet@medium (2580bc8395a1)
 - task T960: completed · claude/sonnet@medium (4b2a79471335)
+- task T961: completed · claude/sonnet@high (df6d03f3a02a)
 
 ## decided
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -223,6 +224,8 @@ Agent acceptance — review missing or incorrect criteria.
 | --- | --- | --- | --- | --- | --- | --- |
 | T954-prod-render / integration / host (required) | Production-mode build renders the six-piece 홈 hexagon and the thumbnail row on AI 토너먼트 | Run pnpm build:web at the shared gate<br>Open / and /ai-models in the production build | Six-piece hexagon with 썸네일; the thumbnail StageModelRow is shown | not run in this unit |  | not-run |
 | T955-prod-market-tab / post-land / host (required) | After landing, the production Cloudflare deploy shows 마켓 in the tab bar. | Open the production app signed in<br>Look at the primary tab bar | Five tabs: 홈, 글, 영상, 마켓, 토너먼트 | This unit has no browser tool, and the check needs the production deploy, which only exists after landing. |  | not-run |
+| T961-fixture-drift / unit / unit (required) | A changed value on either side of a shared Go/TS contract fails that side's own test | Change Pro monthly KRW in offers.go and in ladder.ts<br>Remove speech_clip from chargedClipKind<br>Drop 'film' from CLIP_BROWSER_STATIC_CAPTIONS<br>Run the matching Go and vitest tests, then revert | Each mutation fails its own test and every test passes once reverted | All four mutations failed their own test: the Go offers test, the Go charged-kinds test, and the AboutPage and browser-composition vitest tests. Everything passed after the revert, and the task check was green on the final tree. | vibe check --task T961 -- pnpm check:task ok (338s)<br>spec/tasks/done/T961.shared-contract-fixtures.md result | pass |
+| T961-full-suites / integration / shared integration owner (capable host) (required) | Full BE and FE suites pass with the fixtures in place | cd backend && go test -timeout 30m ./...<br>pnpm --filter ./frontend test | Both suites are green | Not run in this unit. |  | not-run |
 <!-- gusta:agent-acceptance:end -->
 
 ## next
