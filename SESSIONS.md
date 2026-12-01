@@ -234,8 +234,10 @@
 | T944 | cxthumb | gusta-session-start-cxthumb-82deb303 | e7946da2462b | 2026-12-01T03:17Z |
 | T945 | cxthumb | gusta-session-start-cxthumb-82deb303 | 5207627a08cf | 2026-12-01T03:26Z |
 | T949 | cxthumb | gusta-session-start-cxthumb-82deb303 | 765f7eeb3d65 | 2026-12-01T03:42Z |
+| T951 | work | gusta-session-self-improve-cxperf01-e2a53915 | c027f56a20e5 | 2026-12-01T05:46Z |
 
 ## log
+- 261201 T951 integrated
 - 261201 gusta-create-task review/voice-adverb-261201 start
 - 261201 T939–T950 implemented; shared candidate b47b5829 passed 15/15; AC-POST-129 browser failure corrected and observed on ready fix 4b92577a5; gate waiting for candidate repair and T942-AC4 owner spend authorization.
 - 261201 T949 done
@@ -255,4 +257,3 @@
 - 261201 gusta-create-task THUMB start (r1..r2)
 - 261201 gusta-update-ssot THUMB r2 (THUMB-5✎ THUMB-13✎ THUMB-14+ THUMB-15+ [?]) documents design 8d245dd74; pending for T941/T942/T944 sample-photo storage
 - 261201 gusta-update-ssot THUMB start
-- 261201 design thumbnails: three-step template editor (photo, own description, frame); upload a sample photo; demo templates, market thumbnail listings and bundled examples removed; stand-in returns the photo unchanged
