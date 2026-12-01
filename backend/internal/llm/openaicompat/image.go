@@ -40,13 +40,25 @@ type imageReply struct {
 	} `json:"choices"`
 }
 
-// EditImage sends the instruction, the new photo and any saved frame in that order.
-// Both paths use the strict transport — no redirect is followed and the POST is never
-// replayed — and a free call is pinned to one verified zero-price leaf for image output.
+// EditImage sends the instruction, the new photo and any saved frame in that order, on the
+// endpoint the registry resolved (MODEL-103). Every path uses the strict transport — no
+// redirect is followed and the POST is never replayed. A free chat call is pinned to one
+// verified zero-price leaf for image output; a free images call is unavailable.
 func (c *Client) EditImage(ctx context.Context, call llm.ImageCall) (llm.ImageResponse, error) {
 	if !call.Photo.IsImage() || strings.TrimSpace(call.Instruction) == "" {
 		return llm.ImageResponse{}, llm.ErrUnsupported
 	}
+	switch call.Endpoint {
+	case llm.ImageEndpointChat:
+		return c.editImageOnChat(ctx, call)
+	case llm.ImageEndpointImages:
+		return c.editImageOnImages(ctx, call)
+	}
+	return llm.ImageResponse{}, llm.ErrUnsupported
+}
+
+// editImageOnChat sends the instruction, the photo and any saved frame as one chat message.
+func (c *Client) editImageOnChat(ctx context.Context, call llm.ImageCall) (llm.ImageResponse, error) {
 	parts := []llm.Part{llm.TextPart(call.Instruction), call.Photo}
 	if call.Frame != nil {
 		parts = append(parts, *call.Frame)
@@ -68,13 +80,24 @@ func (c *Client) EditImage(ctx context.Context, call llm.ImageCall) (llm.ImageRe
 	} else if c.reasoningFormat == "openrouter" {
 		wire.Provider = &imageRouting{RequireParameters: true}
 	}
+	raw, err := c.postImage(ctx, "/chat/completions", wire)
+	if err != nil {
+		return llm.ImageResponse{}, err
+	}
+	return c.readImage(raw)
+}
+
+// postImage POSTs one image-edit body under the strict transport — no redirect is followed
+// and the POST is never replayed — and returns the reply bounded by ImageMaxResponseBytes.
+// A non-2xx answer is the same ProviderError a completion's is.
+func (c *Client) postImage(ctx context.Context, path string, wire any) ([]byte, error) {
 	body, err := json.Marshal(wire)
 	if err != nil {
-		return llm.ImageResponse{}, fmt.Errorf("%s: encode request: %w", c.name, err)
+		return nil, fmt.Errorf("%s: encode request: %w", c.name, err)
 	}
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/chat/completions", bytes.NewReader(body))
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+path, bytes.NewReader(body))
 	if err != nil {
-		return llm.ImageResponse{}, fmt.Errorf("%s: build request: %w", c.name, err)
+		return nil, fmt.Errorf("%s: build request: %w", c.name, err)
 	}
 	httpReq.GetBody = nil
 	if c.apiKey != "" {
@@ -84,20 +107,20 @@ func (c *Client) EditImage(ctx context.Context, call llm.ImageCall) (llm.ImageRe
 	httpReq.Header.Set("Accept", "application/json")
 	resp, err := c.strictHTTP().Do(httpReq)
 	if err != nil {
-		return llm.ImageResponse{}, fmt.Errorf("%s: %w", c.name, err)
+		return nil, fmt.Errorf("%s: %w", c.name, err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return llm.ImageResponse{}, c.httpError(resp)
+		return nil, c.httpError(resp)
 	}
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, llm.ImageMaxResponseBytes+1))
 	if err != nil {
-		return llm.ImageResponse{}, fmt.Errorf("%s: read response: %w", c.name, err)
+		return nil, fmt.Errorf("%s: read response: %w", c.name, err)
 	}
 	if len(raw) > llm.ImageMaxResponseBytes {
-		return llm.ImageResponse{}, fmt.Errorf("%w: %s sent a response over %d bytes", llm.ErrBadOutput, c.name, llm.ImageMaxResponseBytes)
+		return nil, fmt.Errorf("%w: %s sent a response over %d bytes", llm.ErrBadOutput, c.name, llm.ImageMaxResponseBytes)
 	}
-	return c.readImage(raw)
+	return raw, nil
 }
 
 // readImage keeps the reported usage beside every failure after the provider answered:

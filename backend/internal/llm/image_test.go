@@ -45,10 +45,10 @@ func imageEdit(model string) llm.ImageEditRequest {
 func TestEditImageRefusesBeforeAnyRequest(t *testing.T) {
 	p := &fakeImageProvider{reply: llm.ImageResponse{Image: llm.EncodedImage{Bytes: []byte("png"), MIME: "image/png"}}}
 	reg := imageRegistry(t, p,
-		llm.SourceModel{ModelID: "editor", Vision: true, ImageOutput: true},
+		llm.SourceModel{ModelID: "editor", Vision: true, ImageOutput: true, ChatEndpoint: true},
 		llm.SourceModel{ModelID: "text-to-image", ImageOutput: true},
 		llm.SourceModel{ModelID: "vision-only", Vision: true},
-		llm.SourceModel{ModelID: "gone", Vision: true, ImageOutput: true, Delisted: true},
+		llm.SourceModel{ModelID: "gone", Vision: true, ImageOutput: true, ChatEndpoint: true, Delisted: true},
 	)
 	noInstruction := imageEdit("editor")
 	noInstruction.Instruction = "  "
@@ -92,7 +92,7 @@ func TestEditImageRefusesBeforeAnyRequest(t *testing.T) {
 // A provider that answers with no image bytes is ErrNoImage, never an empty success.
 func TestEditImageWithAnEmptyImageIsNoImage(t *testing.T) {
 	p := &fakeImageProvider{}
-	reg := imageRegistry(t, p, llm.SourceModel{ModelID: "editor", Vision: true, ImageOutput: true})
+	reg := imageRegistry(t, p, llm.SourceModel{ModelID: "editor", Vision: true, ImageOutput: true, ChatEndpoint: true})
 	if _, err := reg.EditImage(context.Background(), imageEdit("editor")); !errors.Is(err, llm.ErrNoImage) {
 		t.Fatalf("err = %v", err)
 	}
@@ -102,7 +102,7 @@ func TestEditImageWithAnEmptyImageIsNoImage(t *testing.T) {
 // free admission makes the adapter pin its zero-price path.
 func TestEditImageFollowsTheAdmittedGrade(t *testing.T) {
 	p := &fakeImageProvider{reply: llm.ImageResponse{Image: llm.EncodedImage{Bytes: []byte("png"), MIME: "image/png"}}}
-	reg := imageRegistry(t, p, llm.SourceModel{ModelID: "editor", Vision: true, ImageOutput: true}).WithModelGrades()
+	reg := imageRegistry(t, p, llm.SourceModel{ModelID: "editor", Vision: true, ImageOutput: true, ChatEndpoint: true}).WithModelGrades()
 	req := imageEdit("editor")
 	if _, err := reg.EditImage(context.Background(), req); !errors.Is(err, llm.ErrModelUnavailable) || p.imageCalls != 0 {
 		t.Fatalf("unadmitted: err=%v calls=%d", err, p.imageCalls)
@@ -116,7 +116,7 @@ func TestEditImageFollowsTheAdmittedGrade(t *testing.T) {
 // A completion-only provider cannot edit images whatever the catalog says.
 func TestEditImageNeedsAnImageCapableProvider(t *testing.T) {
 	p := &fakeProvider{}
-	reg, err := llm.Parse([]byte(goodYAML), env(map[string]string{"TEST_KEY": "k"}), adaptersWith(p), fakeSource{models: []llm.SourceModel{{ModelID: "editor", Vision: true, ImageOutput: true}}}, opts)
+	reg, err := llm.Parse([]byte(goodYAML), env(map[string]string{"TEST_KEY": "k"}), adaptersWith(p), fakeSource{models: []llm.SourceModel{{ModelID: "editor", Vision: true, ImageOutput: true, ChatEndpoint: true}}}, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,5 +139,60 @@ func TestDecodeImageDataURLSizeLimit(t *testing.T) {
 		if size > llm.ImageMaxResultBytes && !errors.Is(err, llm.ErrBadOutput) {
 			t.Fatalf("over the limit: %v", err)
 		}
+	}
+}
+
+// MODEL-103: the resolved call names the model's own endpoint — chat completions whenever
+// chat is on, the images endpoint only when chat is off — and carries the catalog's input-
+// image limit; a model on neither endpoint is refused before the provider is called.
+func TestEditImageRoutesToTheModelsEndpoint(t *testing.T) {
+	p := &fakeImageProvider{reply: llm.ImageResponse{Image: llm.EncodedImage{Bytes: []byte("png"), MIME: "image/png"}}}
+	reg := imageRegistry(t, p,
+		llm.SourceModel{ModelID: "chat-only", Vision: true, ImageOutput: true, ChatEndpoint: true},
+		llm.SourceModel{ModelID: "both", Vision: true, ImageOutput: true, ChatEndpoint: true, ImagesEndpoint: true, ImageReferenceMax: 4},
+		llm.SourceModel{ModelID: "images-only", Vision: true, ImageOutput: true, ImagesEndpoint: true, ImageReferenceMax: 3},
+		llm.SourceModel{ModelID: "images-unknown", Vision: true, ImageOutput: true, ImagesEndpoint: true},
+		llm.SourceModel{ModelID: "neither", Vision: true, ImageOutput: true},
+	)
+	for model, want := range map[string]struct {
+		endpoint llm.ImageEndpoint
+		limit    int
+	}{
+		"chat-only":      {llm.ImageEndpointChat, 0},
+		"both":           {llm.ImageEndpointChat, 4},
+		"images-only":    {llm.ImageEndpointImages, 3},
+		"images-unknown": {llm.ImageEndpointImages, 0},
+	} {
+		if _, err := reg.EditImage(context.Background(), imageEdit(model)); err != nil {
+			t.Fatalf("%s: %v", model, err)
+		}
+		if p.lastImage.Model != model || p.lastImage.Endpoint != want.endpoint || p.lastImage.ReferenceLimit != want.limit {
+			t.Errorf("%s: call = %+v, want endpoint %d limit %d", model, p.lastImage, want.endpoint, want.limit)
+		}
+	}
+	calls := p.imageCalls
+	if _, err := reg.EditImage(context.Background(), imageEdit("neither")); !errors.Is(err, llm.ErrUnsupported) {
+		t.Fatalf("neither: err = %v", err)
+	}
+	if p.imageCalls != calls || p.calls != 0 {
+		t.Fatalf("a model on neither endpoint reached the provider: %d image, %d completion", p.imageCalls-calls, p.calls)
+	}
+}
+
+// The images route decodes a bare base64 payload under the same bound as a data URL.
+func TestDecodeImageBase64SharesTheBound(t *testing.T) {
+	if _, err := llm.DecodeImageBase64("", ""); !errors.Is(err, llm.ErrNoImage) {
+		t.Fatalf("empty: %v", err)
+	}
+	if _, err := llm.DecodeImageBase64("image/png", "%%%"); !errors.Is(err, llm.ErrBadOutput) {
+		t.Fatalf("malformed: %v", err)
+	}
+	over := base64.StdEncoding.EncodeToString(make([]byte, llm.ImageMaxResultBytes+1))
+	if _, err := llm.DecodeImageBase64("image/png", over); !errors.Is(err, llm.ErrBadOutput) {
+		t.Fatalf("over the limit: %v", err)
+	}
+	img, err := llm.DecodeImageBase64("image/webp", base64.StdEncoding.EncodeToString([]byte("ok")))
+	if err != nil || string(img.Bytes) != "ok" || img.MIME != "image/webp" {
+		t.Fatalf("img = %+v err = %v", img, err)
 	}
 }

@@ -267,14 +267,7 @@ func content(parts []llm.Part, staticProcessing bool) any {
 			continue
 		}
 		if p.IsImage() {
-			mime := p.MIME
-			if mime == "" {
-				mime = "image/jpeg"
-			}
-			out = append(out, contentPart{
-				Type:     "image_url",
-				ImageURL: &imageURL{URL: "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(p.Image)},
-			})
+			out = append(out, imagePart(p))
 			continue
 		}
 		if p.IsVideo() {
@@ -286,6 +279,19 @@ func content(parts []llm.Part, staticProcessing bool) any {
 		out = append(out, contentPart{Type: "text", Text: p.Text})
 	}
 	return out
+}
+
+// imagePart is an image part as an `image_url` data URL, `image/jpeg` when the part names
+// no MIME type. Chat content and the images endpoint's input references share it.
+func imagePart(p llm.Part) contentPart {
+	mime := p.MIME
+	if mime == "" {
+		mime = "image/jpeg"
+	}
+	return contentPart{
+		Type:     "image_url",
+		ImageURL: &imageURL{URL: "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(p.Image)},
+	}
 }
 
 // --- response shape ---

@@ -48,14 +48,29 @@ type ImageResponse struct {
 	FinishReason string
 }
 
-// ImageCall is the adapter-facing form: the registry fills Model and FreeCall after the
-// capability and admission checks, exactly as it does for Request.
+// ImageEndpoint is the API an image edit is sent to (MODEL-103). The zero value is chat
+// completions, the call every image model took before the catalog published endpoints.
+type ImageEndpoint int
+
+const (
+	// ImageEndpointChat is chat completions with an image output modality.
+	ImageEndpointChat ImageEndpoint = iota
+	// ImageEndpointImages is the images endpoint (`POST {base_url}/images`).
+	ImageEndpointImages
+)
+
+// ImageCall is the adapter-facing form: the registry fills Model, FreeCall, Endpoint and
+// ReferenceLimit after the capability and admission checks, exactly as it does for Request.
 type ImageCall struct {
 	Model       string
 	Instruction string
 	Photo       Part
 	Frame       *Part
 	FreeCall    bool
+	Endpoint    ImageEndpoint
+	// ReferenceLimit is the most input images the images endpoint accepts for this model,
+	// 0 when unknown (MODEL-102). The images route sends the frame only when it is 2 or more.
+	ReferenceLimit int
 }
 
 // ImageProvider is the optional adapter capability for image edits. A provider that does
@@ -134,10 +149,21 @@ func (r *Registry) resolveImage(ctx context.Context, req ImageEditRequest) (Imag
 	if !found.ImageOutput {
 		return ImageCall{}, fmt.Errorf("%w: %s does not return images", ErrUnsupported, req.Ref)
 	}
+	// MODEL-103: chat completions first, the images endpoint only when chat is absent.
+	var endpoint ImageEndpoint
+	switch {
+	case found.ChatEndpoint:
+		endpoint = ImageEndpointChat
+	case found.ImagesEndpoint:
+		endpoint = ImageEndpointImages
+	default:
+		return ImageCall{}, fmt.Errorf("%w: %s is served on neither chat completions nor the images endpoint", ErrUnsupported, req.Ref)
+	}
 	if _, ok := r.provider.(ImageProvider); !ok {
 		return ImageCall{}, fmt.Errorf("%w: %s cannot edit images", ErrUnsupported, r.providerID)
 	}
-	return ImageCall{Model: req.Ref.ModelID, Instruction: req.Instruction, Photo: req.Photo, Frame: req.Frame, FreeCall: free}, nil
+	return ImageCall{Model: req.Ref.ModelID, Instruction: req.Instruction, Photo: req.Photo, Frame: req.Frame, FreeCall: free,
+		Endpoint: endpoint, ReferenceLimit: found.ImageReferenceMax}, nil
 }
 
 // DecodeImageDataURL reads a `data:<mime>;base64,<payload>` URL into bytes, bounded by
@@ -151,6 +177,12 @@ func DecodeImageDataURL(url string) (EncodedImage, error) {
 	if encoding != "base64" || !strings.HasPrefix(mime, "image/") {
 		return EncodedImage{}, fmt.Errorf("%w: unsupported image data URL %q", ErrBadOutput, header)
 	}
+	return DecodeImageBase64(mime, payload)
+}
+
+// DecodeImageBase64 reads a standard base64 image payload, bounded by ImageMaxResultBytes
+// before and after decoding; an empty payload is ErrNoImage. Both image-edit routes share it.
+func DecodeImageBase64(mime, payload string) (EncodedImage, error) {
 	if len(payload) > base64.StdEncoding.EncodedLen(ImageMaxResultBytes) {
 		return EncodedImage{}, fmt.Errorf("%w: the image exceeds %d bytes", ErrBadOutput, ImageMaxResultBytes)
 	}
