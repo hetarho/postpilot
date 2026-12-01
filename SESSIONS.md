@@ -243,6 +243,7 @@
 - 261201 parked QUOTA-14 MODEL-102: billing, owner's call: an images-only model whose /models entry publishes no token price (prompt / image_token / image_output) cannot be quoted, so under the existing rule (missing pricing is not a free price, QUOTA-10, QUOTA-14) it stays unusable for 썸네일 even after T967. Pricing its hold from GET /images/models/{author}/{slug}/endpoints (per image / per megapixel / per token billables) would be a new price source for holds — not planned; decide with /gusta-plan if such a model is wanted.
 
 ## log
+- 261201 MODEL r50 (MODEL-14/18 edit, MODEL-102/103 new) THUMB r6 (THUMB-2/9 edit); gusta-create-task T965 T966 T967 T968
 - 261201 gusta-update-ssot MODEL THUMB start (imgapi: /api/v1/images image calls)
 - 261201 T964 done
 - 261201 T963 done
@@ -262,4 +263,3 @@
 - 261201 ARCH r31 ARCH-26✎ no-op (reason wording, no code impact)
 - 261201 gusta-update-ssot THUMB THEME MODEL ARCH start (request 261201)
 - 261201 T951 Codex implementation and Claude approval integrated at c027f56a2; report 9c85cb038. First shared gate owned by cxthumb.
-- 261201 T951 integrated
