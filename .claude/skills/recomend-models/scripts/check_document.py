@@ -9,7 +9,8 @@ judge: this exists so the skill never hands over a document that fails on paste.
   python3 check_document.py proposed.txt --baseline export.txt     # fetches the live catalog
 
 `raw.json` is what `openrouter_models.py --json raw.json` saved. Exit code 1 when any line
-would be rejected; the change list is printed either way. Lines the server accepts but no user
+would be rejected — or, for chat_endpoint_missing, would register a 썸네일 model whose every run
+fails (the server accepts it; this check refuses it); the change list is printed either way. Lines the server accepts but no user
 can pick (an image-generation model without image input never reaches the 썸네일 stage,
 THUMB-9) are printed as warnings and do not fail the check.
 """
@@ -141,6 +142,9 @@ def check(sections, sets, catalog, baseline):
                     "video-generation": ("output_modalities", "video")}.get(purpose)
             if gate and gate[1] not in (arch.get(gate[0]) or []):
                 issues.append((number, model_id, "purpose_ineligible"))
+            elif purpose == "image-generation" and "/api/v1/chat/completions" not in (m.get("endpoints") or []):
+                # The server registers it, but the app's image call is a chat completion: every run fails.
+                issues.append((number, model_id, "chat_endpoint_missing (images 전용 — 앱 호출이 매번 실패한다)"))
             elif purpose == "image-generation" and "image" not in (arch.get("input_modalities") or []):
                 warnings.append((number, model_id, "stage_unoffered (입력 이미지 없음 — 썸네일 단계에 안 보인다, THUMB-9)"))
             p = m.get("pricing") or {}

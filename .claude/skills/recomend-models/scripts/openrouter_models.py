@@ -4,7 +4,9 @@
 Stdlib only. Mirrors what the app does (MODEL-17 / MODEL-50): the same endpoint and
 modality query, `:batch` variants dropped. The text purposes list text-output models; the
 썸네일 purpose (image-generation, MODEL-14 / THUMB-9) lists image-output models that also take
-an input image, every provider, since the stage edits the owner's photo.
+an input image and are served on /api/v1/chat/completions, every provider: the stage edits the
+owner's photo, and the app's image call is a chat completion — a model OpenRouter serves only on
+/api/v1/images fails every run ("cannot be used with the chat/completions endpoint").
 
   python3 openrouter_models.py                       # the four stage purposes, last 180 days + every :free
   python3 openrouter_models.py --purpose writing     # one purpose
@@ -16,8 +18,10 @@ an input image, every provider, since the stage edits the owner's photo.
 Text flags: V vision(image input) · M video input · R reasoning param · S structured_outputs.
 Text prices are USD per million tokens.
 Image rows: prompt and img_out (output image tokens) are USD per million tokens; img_in is a
-separate USD fee per input image when the model charges one; T = also answers in text, so
-모델 관리's price column and the app's credit quote use its text pair, not img_out.
+separate USD fee per input image when the model charges one; hold is the USD one run reserves
+(usage.ImageCallMicrousd: 30 000 prompt tokens + 6 000 completion tokens at the larger of
+completion and img_out + 2 input images); T = also answers in text, so 모델 관리's price column
+and /ai-models still show its text pair.
 """
 import argparse
 import datetime as dt
@@ -33,6 +37,8 @@ FEATURED = ["openai", "anthropic", "google", "x-ai", "deepseek", "qwen", "z-ai",
 PURPOSES = ["photo-analysis", "style-analysis", "writing", "image-generation"]
 ON_REQUEST = ["video-generation"]  # no stage consumes it yet (MODEL-14)
 TEXT_PURPOSES = {"photo-analysis", "style-analysis", "writing"}
+CHAT_ENDPOINT = "/api/v1/chat/completions"  # the only endpoint the app's image call uses
+HOLD_PROMPT, HOLD_COMPLETION, HOLD_IMAGES = 30_000, 6_000, 2  # usage.holdInputTokens, thumbnail.Run*
 
 
 def fetch(timeout=30):
@@ -72,6 +78,7 @@ def row(m):
         "img_out": price(p, "image_output"),
         "img_in": img_in,
         "priced": any(price(p, k) for k in p if k != "web_search"),
+        "chat": CHAT_ENDPOINT in (m.get("endpoints") or []),
         "reasoning": bool(sp & {"reasoning", "include_reasoning"}),
         "structured": "structured_outputs" in sp,
         "ctx": m.get("context_length") or 0,
@@ -85,7 +92,8 @@ def eligible(r, purpose):
     if purpose == "image-generation":
         # Registration needs image output; the 썸네일 stage also needs an input image (THUMB-9).
         # openrouter/* routers publish no price, so the stage could never quote them.
-        return r["image_out"] and r["vision"] and r["provider"] != "openrouter"
+        # openrouter/* routers publish no price; an images-only model cannot take the app's call.
+        return r["image_out"] and r["vision"] and r["chat"] and r["provider"] != "openrouter"
     if purpose == "video-generation":
         return r["video_out"]
     if not r["text_out"]:
@@ -95,12 +103,16 @@ def eligible(r, purpose):
     return True  # the text purposes take any text model (MODEL-15)
 
 
+def hold_usd(r):
+    return (HOLD_PROMPT * r["in"] + HOLD_COMPLETION * max(r["out"], r["img_out"])) / 1e6 + HOLD_IMAGES * r["img_in"]
+
+
 def fmt_image(r):
     flags = "T" if r["text_out"] else "-"
     fee = f" img_in=${r['img_in']:.4g}/장" if r["img_in"] else ""
     exp = f" exp={r['expires']}" if r["expires"] else ""
-    return (f"{r['created']} {r['id']:52s} prompt={r['in']:7.3f} img_out={r['img_out']:8.3f}{fee} {flags}{exp}\n"
-            f"{'':11}{r['desc']}")
+    return (f"{r['created']} {r['id']:52s} prompt={r['in']:7.3f} img_out={r['img_out']:8.3f}{fee} "
+            f"hold=${hold_usd(r):.3f}/장 {flags}{exp}\n{'':11}{r['desc']}")
 
 
 def fmt_video(r):
@@ -155,7 +167,8 @@ def main():
           f"이미지 출력 {count('image_out')} · 영상 출력 {count('video_out')} — {today}")
     print(f"# 유료는 {since} 이후 등록분, :free 는 전부.")
     print("# 텍스트 flags: V=vision M=video-in R=reasoning S=structured_outputs ($/1M 토큰)")
-    print("# 이미지 열: prompt·img_out $/1M 토큰, img_in 입력 사진 장당 $, T=텍스트도 출력(앱 가격은 텍스트 단가)\n")
+    print("# 이미지 열: prompt·img_out $/1M 토큰, img_in 입력 사진 장당 $, hold 한 장 예약 $, T=텍스트도 출력")
+    print(f"# 썸네일 후보는 chat/completions 지원 모델만 (images 전용 {sum(1 for r in rows if r['image_out'] and not r['chat'])}개 제외)\n")
 
     purposes = PURPOSES if args.purpose == "all" else [args.purpose]
     for purpose in purposes:
