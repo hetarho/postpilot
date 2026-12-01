@@ -90,7 +90,6 @@
 | T915 | Show the photo observation completion badge in post history | POST ARCH | - | todo |
 | T944 | Wire thumbnail templates and runs to the server | THUMB MODEL ARCH | T940 T941 T942 T950 | todo |
 | T945 | Wire the post 대표 이미지 to the server | THUMB EXPORT POST ARCH | T943 T944 | todo |
-| T948 | Preview a thumbnail listing on the viewer's photo | MARKET THUMB ARCH | T942 T946 | todo |
 | T949 | Wire the market to the server | MARKET THUMB ARCH | T944 T947 T948 | todo |
 
 ## work
@@ -101,7 +100,6 @@
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 
 ## next
-- gusta-implement-task T948
 - gusta-implement-task T944
 - gusta-implement-task T915
 - gusta-implement-task T939 (then T940 T941 → T950 → T942 → T943 T944 T946 → T945 T947 T948 → T949)
