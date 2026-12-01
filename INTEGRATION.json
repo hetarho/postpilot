@@ -1356,8 +1356,8 @@
       "branch": "chore/gusta-01714-cx1201",
       "head": "920a67ffcc58e37845aed17d02858bf662e43e9e",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-01T07:53:40.336Z",
+      "status": "ready",
+      "at": "2026-12-01T07:53:48.075Z",
       "agentChecks": [],
       "verificationCommands": []
     }
