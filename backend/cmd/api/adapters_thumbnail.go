@@ -9,6 +9,7 @@ import (
 
 	"github.com/postpilot/backend/internal/job"
 	"github.com/postpilot/backend/internal/llm"
+	"github.com/postpilot/backend/internal/market"
 	"github.com/postpilot/backend/internal/post"
 	"github.com/postpilot/backend/internal/provider"
 	"github.com/postpilot/backend/internal/storage"
@@ -207,4 +208,22 @@ func (a thumbnailRunListing) ListRuns(ctx context.Context, prefix string) ([]thu
 
 func (a thumbnailRunListing) Delete(ctx context.Context, key string) error {
 	return a.bucket.Delete(ctx, key)
+}
+
+// thumbnailRunListings reads a market listing's snapshot for a run on the viewer's own photo
+// (MARKET-8). GetListing answers a hidden listing too, so visibility comes from the viewer's
+// own browse list: a listing the viewer hid or reported is not in it and reads as gone.
+type thumbnailRunListings struct{ market *market.Service }
+
+func (a thumbnailRunListings) ListingRun(ctx context.Context, viewerID, listingID string) (thumbnail.ListingRun, error) {
+	visible, err := a.market.ListListings(ctx, viewerID, market.Filter{Kind: market.KindThumbnail})
+	if err != nil {
+		return thumbnail.ListingRun{}, err
+	}
+	for _, l := range visible {
+		if l.ID == listingID {
+			return thumbnail.ListingRun{Request: l.Request, Words: thumbnail.Words(l.Words), CustomWords: l.CustomWords}, nil
+		}
+	}
+	return thumbnail.ListingRun{}, thumbnail.ErrNotFound
 }

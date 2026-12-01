@@ -371,7 +371,7 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 	// one admitted image job.
 	c.thumbnailRuns = thumbnail.NewRuns(c.thumbnail, thumbnailRunModels{selections: c.provider, registry: c.metered},
 		templateEstimates{rates: c.ledger}, thumbnailPosts{posts: c.post, bucket: p.bucket}, c.thumbnailPhotos,
-		thumbnailRunJobs{queue: c.jobs}, thumbnailRunObjects{bucket: p.bucket})
+		thumbnailRunListings{market: c.market}, thumbnailRunJobs{queue: c.jobs}, thumbnailRunObjects{bucket: p.bucket})
 	// A post's confirmed 대표 이미지 (THUMB-6) holds its object through References, so a template
 	// edit or delete and the run sweep never remove it (THUMB-11).
 	c.thumbnailPosts = thumbnail.NewPostThumbnails(thumbnailStore, thumbnailPosts{posts: c.post, bucket: p.bucket},

@@ -68,6 +68,15 @@ func (s runSamples) PhotoBytes(_ context.Context, userID, id string) ([]byte, er
 	return s.photo, nil
 }
 
+type runListings struct{}
+
+func (runListings) ListingRun(_ context.Context, viewerID, id string) (thumbnail.ListingRun, error) {
+	if viewerID != "alice" || id != "listing-1" {
+		return thumbnail.ListingRun{}, thumbnail.ErrNotFound
+	}
+	return thumbnail.ListingRun{Request: "분홍 네온 글씨", Words: thumbnail.WordsCustom, CustomWords: "오늘의 한 끼"}, nil
+}
+
 type runJobs struct {
 	enqueued []thumbnail.RunJob
 	refuse   error
@@ -145,7 +154,7 @@ func newRuns(t *testing.T) runHarness {
 	templates, _ := newService(t)
 	photo := encoded(t, 8, 6, false)
 	h := runHarness{templates: templates, models: &runModels{usable: true}, jobs: &runJobs{results: map[string][]byte{}}, objects: &runObjects{stored: map[string][]byte{}}}
-	h.runs = thumbnail.NewRuns(templates, h.models, runEstimator{}, runPosts{photo: photo}, runSamples{photo: photo}, h.jobs, h.objects)
+	h.runs = thumbnail.NewRuns(templates, h.models, runEstimator{}, runPosts{photo: photo}, runSamples{photo: photo}, runListings{}, h.jobs, h.objects)
 	return h
 }
 
@@ -265,7 +274,7 @@ func TestRunFailureStoresNothingAndIsNotRetried(t *testing.T) {
 	} {
 		h := newRuns(t)
 		h.models = models
-		h.runs = thumbnail.NewRuns(h.templates, models, runEstimator{}, runPosts{}, runSamples{photo: encoded(t, 4, 4, false)}, h.jobs, h.objects)
+		h.runs = thumbnail.NewRuns(h.templates, models, runEstimator{}, runPosts{}, runSamples{photo: encoded(t, 4, 4, false)}, runListings{}, h.jobs, h.objects)
 		if _, err := h.runs.Start(ctx, "alice", thumbnail.RunStart{PhotoID: "photo-1", Request: "네온", Words: thumbnail.WordsNone}); err != nil {
 			t.Fatal(err)
 		}
@@ -353,5 +362,31 @@ func TestRunSweepRemovesOnlyExpiredUnheldResults(t *testing.T) {
 	listing.err, listing.deleted = errors.New("listing failed"), nil
 	if removed := sweeper.SweepOnce(ctx); removed != 0 || len(listing.deleted) != 0 {
 		t.Fatalf("a failed listing deleted %v", listing.deleted)
+	}
+}
+
+func TestRunFromListingUsesTheSnapshotAndSavesNothing(t *testing.T) {
+	ctx := context.Background()
+	h := newRuns(t)
+	if _, err := h.runs.Start(ctx, "alice", thumbnail.RunStart{PhotoID: "photo-1", ListingID: "listing-1", Words: thumbnail.WordsNone}); err != nil {
+		t.Fatal(err)
+	}
+	got := instruction(t, h.jobs.enqueued[0])
+	for _, want := range []string{"분홍 네온 글씨", "오늘의 한 끼"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("instruction lacks %q:\n%s", want, got)
+		}
+	}
+	if list, _ := h.templates.List(ctx, "alice"); len(list) != 0 {
+		t.Errorf("a listing run made %d templates", len(list))
+	}
+	for name, start := range map[string]thumbnail.RunStart{
+		"gone or hidden listing": {PhotoID: "photo-1", ListingID: "nope", Words: thumbnail.WordsNone},
+		"listing and request":    {PhotoID: "photo-1", ListingID: "listing-1", Request: "네온", Words: thumbnail.WordsNone},
+	} {
+		h2 := newRuns(t)
+		if _, err := h2.runs.Start(ctx, "alice", start); err == nil || len(h2.jobs.enqueued) != 0 {
+			t.Errorf("%s: err=%v enqueued=%d", name, err, len(h2.jobs.enqueued))
+		}
 	}
 }
