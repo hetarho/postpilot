@@ -230,13 +230,6 @@
 - 261201 decided T964 THUMB-8: how many input images does a thumbnail run quote and hold? → always the most a run sends (the photo and the saved example, RunInputImages=2), even without a saved example; alternative: the run's actual count — the maximum is shown before a template is chosen and must equal the hold
 - 261201 suggest T964 MODEL-96 QUOTA-64: follow-ups outside this request: the /ai-models 썸네일 row credit figure (post_figures.go thumbnail case) still uses the text pair for image+text models; the admin price column shows only the pair; observe-stage holds do not add a vision model's per-input-image price — each could adopt T963's image bound in its own task
 
-## unlanded
-| id | tag | branch | commit | at |
-|---|---|---|---|---|
-| T962 | imgquote | gusta-session-start-imgquote-ed397b07 | 8cb59a0c5274 | 2026-12-01T14:17Z |
-| T963 | imgquote | gusta-session-start-imgquote-ed397b07 | 5ad5a7b30f55 | 2026-12-01T14:20Z |
-| T964 | imgquote | gusta-session-start-imgquote-ed397b07 | 0a737fc1221c | 2026-12-01T14:22Z |
-
 ## log
 - 261201 T964 done
 - 261201 T963 done
