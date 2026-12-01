@@ -1595,8 +1595,8 @@
       "branch": "gusta-session-start-imgquote-ed397b07",
       "head": "54ca352e2978b0b23368bf81d66b0b7ff0a6be96",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-01T14:22:26.480Z",
+      "status": "ready",
+      "at": "2026-12-01T14:22:32.254Z",
       "agentChecks": [
         {
           "id": "T962-unit-1",
