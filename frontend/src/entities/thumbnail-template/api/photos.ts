@@ -82,7 +82,7 @@ export function createThumbnailPhotoHandshake(
 }
 
 /** The sample photo handshake bound to the transport the app is mounted on. A confirmed photo
- *  joins the front of the cached list at once, so the strip shows it before the next read. */
+ *  replaces the kept one in the cached list at once, so the strip shows it before the next read. */
 export function useThumbnailPhotoHandshake(): ReturnType<typeof createThumbnailPhotoHandshake> {
   const transport = useTransport()
   const queryClient = useQueryClient()
@@ -91,8 +91,7 @@ export function useThumbnailPhotoHandshake(): ReturnType<typeof createThumbnailP
       createThumbnailPhotoHandshake(transport, (photo) => {
         queryClient.setQueryData<ListThumbnailPhotosResponse>(
           thumbnailPhotosQueryKey(transport),
-          (old) => {
-            const previous = old?.photos
+          () => {
             const next = create(ThumbnailPhotoSchema, {
               id: photo.key,
               filename: photo.filename,
@@ -100,9 +99,8 @@ export function useThumbnailPhotoHandshake(): ReturnType<typeof createThumbnailP
               height: photo.height,
               viewUrl: photo.url,
             })
-            return create(ListThumbnailPhotosResponseSchema, {
-              photos: [next, ...(previous ?? []).filter((each) => each.id !== photo.key)],
-            })
+            // One photo is kept per account: the confirmed one replaces the earlier one.
+            return create(ListThumbnailPhotosResponseSchema, { photos: [next] })
           },
         )
       }),

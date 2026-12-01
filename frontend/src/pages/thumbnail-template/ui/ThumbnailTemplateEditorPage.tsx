@@ -95,18 +95,23 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
   const [removed, setRemoved] = useState<readonly string[]>([])
   // The result of the 견본 만들기 on the chosen photo, kept as an example only by 저장.
   const [made, setMade] = useState<ThumbnailResult>()
-  const [photoKey, setPhotoKey] = useState('')
+  const [pickedKey, setPhotoKey] = useState('')
   const [sample, setSample] = useState(template?.customWords ?? '')
   const { photos } = useThumbnailPhotos()
   const images = useMemo(() => photos.map(asImage), [photos])
+  // The kept sample photo is the strip's first, already-chosen tile until the owner picks another.
+  const photoKey = photos.some((each) => each.key === pickedKey)
+    ? pickedKey
+    : (photos[0]?.key ?? '')
   const photo = photos.find((each) => each.key === photoKey)
   // A photo added here is the owner's own, tied to no post, and is the one chosen.
   const onConfirmed = useCallback((image: PostImage) => setPhotoKey(image.id), [])
   const upload = useKeyedPhotoUploads({
     batchKey: 'thumbnail-photos',
     handshake: useThumbnailPhotoHandshake(),
-    taken: photos.map((each) => each.filename),
-    held: photos.length,
+    // The one kept photo is replaced, never counted against a ceiling or a filename.
+    taken: [],
+    held: 0,
     onConfirmed,
   })
   const saveTemplate = useSaveThumbnailTemplate()

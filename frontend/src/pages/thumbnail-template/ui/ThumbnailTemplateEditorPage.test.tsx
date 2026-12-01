@@ -178,3 +178,24 @@ it('uses the saved frame for a new photo and removes a kept example only on save
   expect(calls).toContain('UpdateThumbnailTemplate')
   expect(starts).toHaveLength(1)
 })
+
+it('opens 견본 사진 with the kept photo already chosen, so 다음 needs no tap', async () => {
+  renderAppAt('/thumbnails/new', {
+    user: { id: 'alice', plan: ProtoPlan.PRO },
+    plans: { plan: ProtoPlan.PRO, balance: { credits: 100, unlimited: false } },
+    thumbnails: { photos: [PHOTO] },
+  })
+  const tile = await screen.findByRole('button', { name: /cafe\.jpg/ })
+  expect(tile).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: '다음' })).toBeEnabled()
+})
+
+it('waits for a photo on 견본 사진 when none is kept', async () => {
+  renderAppAt('/thumbnails/new', {
+    user: { id: 'alice', plan: ProtoPlan.PRO },
+    plans: { plan: ProtoPlan.PRO, balance: { credits: 100, unlimited: false } },
+    thumbnails: { photos: [] },
+  })
+  await waitFor(() => expect(screen.queryByRole('button', { name: /cafe\.jpg/ })).toBeNull())
+  expect(await screen.findByRole('button', { name: '다음' })).toBeDisabled()
+})
