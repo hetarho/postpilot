@@ -1076,6 +1076,254 @@
         }
       ],
       "verificationCommands": []
+    },
+    "1756627522b8d0a372d8147a": {
+      "id": "1756627522b8d0a372d8147a",
+      "owner": "20e1d1bd-df2c-4321-a18e-54413e963889",
+      "tag": "cxthumb",
+      "kind": "implementation",
+      "publication": "merge",
+      "host": "DESKTOP-VKPLS8P",
+      "device": "DESKTOP-VKPLS8P",
+      "branch": "fix/cxthumb-post-129",
+      "head": "4b92577a5d31805c8f59dd7c5adbf4d82e7b40d1",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-01T05:11:27.866Z",
+      "agentChecks": [
+        {
+          "id": "AC-POST-129",
+          "scenario": "글 목록에서 관찰 진행, 관찰 완료, 첨부 변경, 스토리라인 완료를 구분한다.",
+          "steps": [
+            "사진을 첨부한 초안에서 관찰을 시작하고 작업 중에 글 목록을 연다.",
+            "관찰 결과가 저장되면 글 목록으로 돌아가 초안 필터를 선택한다.",
+            "관찰하지 않은 첨부를 추가하고 목록으로 돌아온 뒤, 그 첨부를 제거하고 목록을 다시 연다.",
+            "스토리라인을 생성하고 같은 글의 목록 배지를 확인한다."
+          ],
+          "expected": "같은 행의 배지가 AI 생성 중, AI 사진 관찰 완료, 초안, AI 사진 관찰 완료, 스토리라인 작성 완료 순서로 바뀐다. 관찰을 완료한 글은 초안 필터에 남는다.",
+          "observed": "Chromium 153의 실제 글 목록과 편집기에서 새로고침 없이 AI 생성 중 → 초안 필터의 AI 사진 관찰 완료 → 첨부 추가 후 초안 → 해당 첨부 제거 후 AI 사진 관찰 완료 → 스토리라인 작성 완료로 전환됨을 확인했습니다. 로컬 API·SQLite·작업 큐를 사용했고 모델은 테스트 제공자입니다.",
+          "evidence": [
+            "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-129-repair/observations.jsonl",
+            "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-129-repair/post-warm-running.png",
+            "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-129-repair/post-observed-filtered.png",
+            "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-129-repair/post-unobserved-added.png",
+            "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-129-repair/post-observed-restored.png",
+            "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-129-repair/post-storyline.png"
+          ],
+          "status": "pass",
+          "reason": "",
+          "replaces": [
+            "E2E-POST-129"
+          ],
+          "stage": "integration",
+          "required": true,
+          "owner": "host",
+          "candidate": "4b92577a5d31805c8f59dd7c5adbf4d82e7b40d1",
+          "duplicationReason": ""
+        },
+        {
+          "id": "T939-AC3-batch",
+          "scenario": "Shared batch gate for the LLM image-edit port: generated-code diff and full suites",
+          "steps": [
+            "pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen",
+            "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./..."
+          ],
+          "expected": "no generated-code diff (no proto changed) and full backend suite passes",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "새 통합 후보가 고정되면 해당 SHA에서 검증합니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "host",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T940-shared-gate",
+          "scenario": "Shared integration gate for the thumbnail stage: real SQLite boot with migration 0172, generated proto/sqlc code diffs and the full BE/FE suites",
+          "steps": [
+            "pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen",
+            "pnpm gen:sql && git diff --exit-code -- backend",
+            "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./...",
+            "pnpm --filter ./frontend test"
+          ],
+          "expected": "Generated code matches the committed files, migration 0172 boots fresh and upgraded databases, and every suite passes",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "새 통합 후보가 고정되면 해당 SHA에서 검증합니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host (shared integration owner)",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T941-integration-gate",
+          "scenario": "생성 코드 diff, 실제 SQLite 부팅, 전체 스위트를 공동 게이트에서 확인합니다.",
+          "steps": [
+            "`pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen`을 실행합니다.",
+            "`pnpm gen:sql && git diff --exit-code -- backend`를 실행합니다.",
+            "`cd backend && go test -timeout 30m ./...`와 `pnpm build:web`, `pnpm --filter ./frontend test`를 실행합니다."
+          ],
+          "expected": "생성 코드가 커밋된 결과와 일치하고, 마이그레이션 0173이 부팅 때 적용되며, 전체 스위트가 통과합니다.",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "새 통합 후보가 고정되면 해당 SHA에서 검증합니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host (shared final gate)",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T946-integration-gate",
+          "scenario": "Shared batch gate for MarketService: real SQLite boot with migration 0174, generated-code diffs and full suites",
+          "steps": [
+            "pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen",
+            "pnpm gen:sql && git diff --exit-code -- backend",
+            "cd backend && go vet ./... && go build ./... && go test -timeout 30m ./...",
+            "pnpm --filter ./frontend test",
+            "pnpm build:web"
+          ],
+          "expected": "API boots with 0174 applied, MarketService mounted, generated code matches, all suites pass",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "새 통합 후보가 고정되면 해당 SHA에서 검증합니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "host",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T947-shared-gate",
+          "scenario": "실제 SQLite 부팅, 생성 코드 diff, 전체 스위트는 공동 최종 관문에서 확인합니다.",
+          "steps": [
+            "pnpm gen:proto 와 pnpm gen:sql 후 git diff --exit-code 로 생성 코드 일치를 확인합니다.",
+            "전체 Go 스위트, pnpm --filter ./frontend test, pnpm build:web 을 실행합니다."
+          ],
+          "expected": "생성 코드 diff가 없고 전체 스위트와 웹 빌드가 통과합니다.",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "새 통합 후보가 고정되면 해당 SHA에서 검증합니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host (shared integration owner)",
+          "candidate": null,
+          "duplicationReason": "단위 검사와 겹치지 않는 통합 범위입니다."
+        },
+        {
+          "id": "T950-shared-gate-handoff",
+          "scenario": "공유 관문이 맡는 생성 코드와 전체 스위트",
+          "steps": [
+            "pnpm gen:proto 후 git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen",
+            "pnpm gen:sql 후 git diff --exit-code -- backend",
+            "마이그레이션 0176을 포함한 실제 SQLite 부팅과 go test -timeout 30m ./...",
+            "pnpm --filter ./frontend test"
+          ],
+          "expected": "재생성 diff가 없고 전체 스위트가 통과한다.",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "새 통합 후보가 고정되면 해당 SHA에서 검증합니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host (shared final gate)",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T942-AC4",
+          "scenario": "One real thumbnail run on a seed photo with a paid image-edit model returns a square image with the given Hangul drawn exactly",
+          "steps": [
+            "On a host with a paid provider key and the owner's explicit approval of the spend, choose an image model for the 썸네일 stage",
+            "Start a run with StartThumbnailRun on a seed photo with 직접 쓰기 words in Hangul",
+            "Poll the job until done and open GetThumbnailRun's result_url"
+          ],
+          "expected": "A 1024x1024 PNG that keeps the photo and shows the given Hangul words drawn exactly",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "실제 모델 호출 비용에 대한 소유자의 명시적 승인 대기.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T944-AC3-integration",
+          "scenario": "전체 프런트엔드 스위트와 웹 빌드가 공동 최종 관문에서 통과하는지 확인합니다.",
+          "steps": [
+            "pnpm --filter ./frontend test",
+            "pnpm build:web",
+            "pnpm lint"
+          ],
+          "expected": "전체 스위트, 웹 빌드, lint가 통과합니다.",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "새 통합 후보가 고정되면 해당 SHA에서 검증합니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host (shared integration owner)",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T945-integration-real-browser",
+          "scenario": "Clipboard copy and file download of the square 대표 이미지 in a real browser against real storage.",
+          "steps": [
+            "Open ⑤ of a post with a confirmed 대표 이미지 in desktop Chrome and iOS Safari.",
+            "Press 이미지 복사 and paste into the Naver SmartEditor.",
+            "Press 이미지 저장 and open the saved file."
+          ],
+          "expected": "The copy writes exactly one image/png ClipboardItem and the paste shows the square. The saved file opens as the square PNG. The app never claims the image is set in Naver.",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "선택 검증에 필요한 실제 iOS Safari, Naver SmartEditor, 운영 스토리지 환경이 없습니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": false,
+          "owner": "capable host (shared integration owner)",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T949-integration-gate",
+          "scenario": "The full frontend suite and the web build over the wired market",
+          "steps": [
+            "Run pnpm --filter ./frontend test",
+            "Run pnpm build:web"
+          ],
+          "expected": "Both pass on the fixed shared candidate",
+          "observed": "",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "새 통합 후보가 고정되면 해당 SHA에서 검증합니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host",
+          "candidate": null,
+          "duplicationReason": ""
+        }
+      ],
+      "verificationCommands": []
     }
   },
   "gate": {
