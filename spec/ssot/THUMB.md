@@ -1,5 +1,5 @@
 # THUMB thumbnails (대표 이미지)
-> r3 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
+> r4 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
 
 ## decisions
 - THUMB-1 [o] a 대표 이미지 is one square (1:1) image per post — the tile Naver Blog's grid view (앨범형) shows — and every thumbnail template example, preview and result is shown square ← the grid tile is what lists and search show
@@ -13,7 +13,7 @@
   - 글자 없음: the image alone
 - THUMB-4 [o] a thumbnail template (썸네일 템플릿) is an owner-scoped reusable item of the writing kit beside post templates (→THEME-79 →~TMPL-3): a name, the overlay request in the owner's own words, the default word choice (→THUMB-3) and its examples (the photo before → the result after); it never holds a post title, a business name or another account's data
 - THUMB-5 [o] a template's examples are made by the owner with 견본 만들기 on one of their own photos (a model run, →THUMB-8); each can be removed, and a template may have none
-  - the photo may be one the owner adds on the template screen: it is the owner's own, belongs to no post and is never shown to another account
+  - the photo may be one the owner adds on the template screen (→THUMB-15): it is the owner's own, belongs to no post and is never shown to another account
 - THUMB-6 [o] ⑤ 완성 carries a 대표 이미지 area (→POST-57): 대표 이미지 만들기 opens `/posts/<slug>/thumbnail`; a confirmed image shows square with 이미지 저장 · 이미지 복사 · 다시 만들기
   - a post with no photo shows that a photo is needed and opens nothing
   - the area is optional: an empty one never blocks 확정, 발행 or export
@@ -28,23 +28,27 @@
 - THUMB-9 [o] the model is the 썸네일 stage's choice under AI 토너먼트 (→MODEL-14); only image models that take an input image are offered ← the result must be the owner's photo, edited
 - THUMB-10 [o] 이미지 저장 and 이미지 복사 hand over the square image; 복사 follows the photo clipboard rules (→!EXPORT-13 →!EXPORT-14); the app never claims the image is set as 대표 in Naver ← the app cannot see Naver
 - THUMB-11 [o] editing or deleting a template never changes a 대표 이미지 already confirmed for a post ← the confirmed image may already be on Naver
-- THUMB-12 [o] the 썸네일 piece, the 마켓 tab and every THUMB and MARKET screen show only in development builds or where the web build sets `VITE_THUMBNAIL_MARKET_PREVIEW=1`; elsewhere the app is the four-tab, five-piece app with no `/thumbnails`, `/market` or `/posts/<slug>/thumbnail` route (→THEME-38 →THEME-79) ← their data has no server yet, and production must never show demo data
+- THUMB-12 [o] the 썸네일 piece, the 마켓 tab and every THUMB and MARKET screen and route (`/thumbnails`, `/market`, `/posts/<slug>/thumbnail`) ship in every build, production included; no build flag hides them (→THEME-38 →THEME-79), and what they show is the account's server data, never demo data
 - THUMB-13 [o] no ready-made picture is shown anywhere: every example and preview is the result of a run on an owner's own photo, and a template, listing or screen without one shows none ← a picture the owner's request did not make misleads what the request will do
 - THUMB-14 [o] making or editing a template is one guided flow of three screens (→THEME-52), in this order
-  - 견본 사진: one photo through the writing editor's own photo strip (→!POST-116), which also takes a new photo from the device (→THUMB-5)
+  - 견본 사진: one photo through the writing editor's own photo strip (→!POST-116), which also takes a new photo from the device (→THUMB-5); the kept sample photo (→THUMB-15) is the strip's first choice
   - 느낌 설명: the request in the owner's own words, the word choice (→THUMB-3) and the words to try
   - 틀: 견본 만들기 (→THUMB-8) → the result beside its photo, before → after → a name → 저장
   - there is no ready-made request, template or market listing to start from ← a request written for someone else's look is not the owner's
-- THUMB-15 [?] how long a photo added on the template screen is kept when no example shows it
+- THUMB-15 [o] an account keeps at most ONE photo added on the template screen (its 견본 사진), with no expiry and never swept, and it is offered in the 견본 사진 step of every template the owner makes or edits ← the owner reuses one sample photo every time instead of adding it again
+  - adding another photo on the template screen replaces it: the earlier one is deleted, so one is kept at a time
+  - replacing it never changes an existing template's examples, which keep their own before and after images (→~THUMB-11)
+  - it stays the owner's own (→THUMB-5); deleting the account deletes it with the rest of the account's data
 
 ## flow
-- template: 홈 > 썸네일 > 새 템플릿 → ① 견본 사진(고르기 | 올리기) → ② 느낌 설명 · 글자(제목|직접 쓰기|글자 없음) · 견본 글자 → ③ 견본 만들기(크레딧) → 전·후 결과 → 이름 → 저장
+- template: 홈 > 썸네일 > 새 템플릿 | 템플릿 편집 → ① 견본 사진(간직한 사진 | 올리기 → 간직한 사진 교체) → ② 느낌 설명 · 글자(제목|직접 쓰기|글자 없음) · 견본 글자 → ③ 견본 만들기(크레딧) → 전·후 결과 → 이름 → 저장
 - post: ⑤ 완성 → 대표 이미지 만들기(사진 없음 → 안내) → 사진 · 템플릿 · 글자 · 광고주 조건 → 만들기(크레딧) → 결과 → 다시 만들기 | 이 글에 사용 → ⑤ → 이미지 저장 | 이미지 복사 → 네이버 편집기에서 대표 지정
 
 ## constraints
 - the model must accept an input image and return a square image of at least 768 px; a model that only generates from text is never offered
 
 ## chg
+- r4 261201 THUMB-12✎ shown only in development or with `VITE_THUMBNAIL_MARKET_PREVIEW=1` (four-tab, five-piece app elsewhere)→shipped in every build, production included, no flag; THUMB-15✎ [?] retention of added photos→[o] one kept 견본 사진 per account, no expiry, replaced by the next upload, offered in every template's 견본 사진 step; THUMB-14✎ 견본 사진 step +the kept photo first
 - r3 261201 THUMB-2✎ request alone → request with the saved frame on subsequent photos
 - r1 261201 initial
 - r2 261201 template editor: 이름 · 요청 · 글자 · 견본 on one screen → three guided screens with the owner's own description only (THUMB-14); sample photo may be added on the template screen (THUMB-5); bundled examples → no ready-made picture anywhere (THUMB-13); retention of added photos open (THUMB-15)
