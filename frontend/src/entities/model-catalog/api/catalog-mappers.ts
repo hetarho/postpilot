@@ -25,24 +25,32 @@ import type {
   ModelRef,
   RecommendationSet,
   LabSelectionSlotName,
+  ModelStageName,
   StageName,
   StageSelection,
 } from '../model/types'
 import { isModelPurpose, isReasoningEffort } from '../model/types'
 import { isLevelName } from '../model/level'
 
-const STAGE_TO_PROTO: Record<StageName, Stage> = {
+const STAGE_TO_PROTO: Record<ModelStageName, Stage> = {
   observe: Stage.OBSERVE,
   write: Stage.WRITE,
   analyze: Stage.ANALYZE,
+  thumbnail: Stage.THUMBNAIL,
 }
 
-export function stageToProto(stage: StageName): Stage {
+export function stageToProto(stage: ModelStageName): Stage {
   return STAGE_TO_PROTO[stage]
 }
 
-export function stageFromProto(stage: Stage): StageName | undefined {
-  for (const [name, wire] of Object.entries(STAGE_TO_PROTO) as [StageName, Stage][]) {
+/** The three stages of [I3]: sets and comparison pairs hold no 썸네일 slot. */
+function textStageFromProto(stage: Stage): StageName | undefined {
+  const name = stageFromProto(stage)
+  return name === 'thumbnail' ? undefined : name
+}
+
+export function stageFromProto(stage: Stage): ModelStageName | undefined {
+  for (const [name, wire] of Object.entries(STAGE_TO_PROTO) as [ModelStageName, Stage][]) {
     if (wire === stage) return name
   }
   return undefined
@@ -205,7 +213,7 @@ function slotFromProto(slot: SelectionSlot): LabSelectionSlotName {
 }
 
 export function toComparisonPair(value: ProtoComparisonPair): ComparisonPair | undefined {
-  const stage = stageFromProto(value.stage)
+  const stage = textStageFromProto(value.stage)
   if (!stage) return undefined
   return {
     stage,
@@ -222,7 +230,7 @@ export function toRecommendationSet(value: ProtoRecommendationSet): Recommendati
     id: value.id,
     label: value.label,
     selections: value.selections.flatMap((selection) => {
-      const stage = stageFromProto(selection.stage)
+      const stage = textStageFromProto(selection.stage)
       return stage
         ? [
             {

@@ -1,5 +1,5 @@
 import i18next from 'i18next'
-import type { CatalogModel, StageName } from './types'
+import type { CatalogModel, ModelStageName } from './types'
 
 /** The operator's stage grade. The server decides access; this vocabulary orders and labels it. */
 export type LevelName = 'free' | 'value' | 'balanced' | 'premium' | 'top'
@@ -16,7 +16,7 @@ export function isLevelName(value: string): value is LevelName {
 }
 
 /** The grade this model carries for this stage, or undefined when it has none. */
-export function levelOf(model: CatalogModel, stage: StageName): LevelName | undefined {
+export function levelOf(model: CatalogModel, stage: ModelStageName): LevelName | undefined {
   return model.levels[stage]
 }
 
@@ -31,12 +31,12 @@ export function levelOf(model: CatalogModel, stage: StageName): LevelName | unde
  *  a bug in the catalog. */
 export function orderModelsForStage(
   models: readonly CatalogModel[],
-  stage: StageName,
+  stage: ModelStageName,
 ): CatalogModel[] {
   return [...models].sort((a, b) => rank(a, stage) - rank(b, stage))
 }
 
-function rank(model: CatalogModel, stage: StageName): number {
+function rank(model: CatalogModel, stage: ModelStageName): number {
   const level = model.levels[stage]
   // An absent grade sorts after every present one — LEVELS.length is past the last rank.
   return level === undefined ? LEVELS.length : LEVELS.indexOf(level)
@@ -52,7 +52,7 @@ function rank(model: CatalogModel, stage: StageName): number {
  *
  *  One place rather than three: the two pair fields and the stage selector build their
  *  labels separately, and the copy decision belongs to the domain, not to each of them. */
-export function levelPrefix(model: CatalogModel, stage: StageName): string {
+export function levelPrefix(model: CatalogModel, stage: ModelStageName): string {
   const level = model.levels[stage]
   return level ? `${i18next.t(`level.${level}`, { ns: 'models' })} · ` : ''
 }

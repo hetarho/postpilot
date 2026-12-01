@@ -98,6 +98,13 @@ export interface StageModelSource {
   /** The same, in words: `장당 최대 8 크레딧`. */
   cost: (model: CatalogModel) => string
   pick: (ref: ModelRef) => void
+  /** A saved choice that cannot be used, with the reason to show beside the row. */
+  unavailable?: { ref: ModelRef; reason: string }
+  /** The stage's reads are still arriving. */
+  isPending?: boolean
+  /** The stage's reads failed: the row says so and offers `retry`, never an empty choice. */
+  failed?: boolean
+  retry?: () => void
 }
 
 /** A failed catalog or selections read is its own answer (MODEL-24): neither one may read as
@@ -129,12 +136,14 @@ export function StageModelRow({
   const active = source
     ? {
         selected: source.selected,
-        unavailable: undefined,
+        unavailable: source.unavailable,
         models: source.models,
-        isPending: false,
+        isPending: source.isPending ?? false,
       }
     : catalog
-  const read = source ? { failed: false, retry: () => {} } : catalogRead
+  const read = source
+    ? { failed: source.failed ?? false, retry: source.retry ?? (() => {}) }
+    : catalogRead
   const stageName = source ? source.name : t(`picker.stage.${stage}`)
   const [open, setOpen] = useState(false)
   const reference = active.selected ?? active.unavailable?.ref

@@ -368,14 +368,15 @@ it('shows a failed catalog read as a failure with a retry', async () => {
     },
   })
   const main = within(await screen.findByRole('main'))
-  expect(await main.findAllByText('쓰는 AI를 못 불러왔어요.')).toHaveLength(3)
+  // Four rows, 썸네일 beside the three stages: each reads its own stage from the same catalog.
+  await waitFor(() => expect(main.getAllByText('쓰는 AI를 못 불러왔어요.')).toHaveLength(4))
   expect(main.queryByText('고르지 않음')).not.toBeInTheDocument()
   expect(main.queryByRole('button', { name: '바꾸기 · 글 쓰기' })).not.toBeInTheDocument()
   const reads = () => calls.filter((call) => call === 'ListModels').length
   const before = reads()
   await user.click(main.getByRole('button', { name: '다시 시도 · 글 쓰기' }))
   await waitFor(() => expect(reads()).toBeGreaterThan(before))
-  expect(main.getAllByText('쓰는 AI를 못 불러왔어요.')).toHaveLength(3)
+  expect(main.getAllByText('쓰는 AI를 못 불러왔어요.')).toHaveLength(4)
   expect(calls).not.toContain('SaveSelection')
 })
 
@@ -717,4 +718,46 @@ it('reports a failed recommendations read as a failure', async () => {
   const sheet = await openRecommendations(user)
   expect(await sheet.findByText('추천 조합을 불러오지 못했어요.')).toBeInTheDocument()
   expect(sheet.queryByText('아직 추천 조합이 없어요.')).not.toBeInTheDocument()
+})
+
+// THUMB-9, MODEL-96: the 썸네일 row is the thumbnail stage's own — its models, its grade and its
+// per-image credits come from the catalog, and a tap saves the choice to that stage.
+it('reads the thumbnail row from the thumbnail stage and saves a pick there', async () => {
+  const user = userEvent.setup()
+  const calls: string[] = []
+  renderAppAt('/ai-models', {
+    user: { id: 'alice' },
+    providers: {
+      calls,
+      models: [
+        {
+          providerId: 'openrouter',
+          modelId: 'banana',
+          label: 'Nano Banana',
+          stages: [Stage.THUMBNAIL],
+          levels: { [Stage.THUMBNAIL]: 'value' },
+          postCredits: [{ stage: Stage.THUMBNAIL, credits: 8, basis: PostCreditsBasis.ESTIMATE }],
+        },
+        {
+          providerId: 'openrouter',
+          modelId: 'flux',
+          label: 'FLUX Kontext',
+          stages: [Stage.THUMBNAIL],
+          levels: { [Stage.THUMBNAIL]: 'balanced' },
+          postCredits: [{ stage: Stage.THUMBNAIL, credits: 12, basis: PostCreditsBasis.ESTIMATE }],
+        },
+        { providerId: 'openrouter', modelId: 'pen', label: 'Pen' },
+      ],
+      selections: [{ stage: Stage.THUMBNAIL, providerId: 'openrouter', modelId: 'banana' }],
+    },
+  })
+  const main = within(await screen.findByRole('main'))
+  expect(await main.findByText('Nano Banana')).toBeVisible()
+  expect(main.getByText('장당 최대 8 크레딧')).toBeVisible()
+
+  const sheet = await pick(user, '썸네일', /FLUX Kontext/)
+  // Only the stage's own models are offered: a text model is not.
+  expect(sheet.queryByRole('radio', { name: /Pen/ })).toBeNull()
+  await waitFor(() => expect(calls).toContain('SaveSelection'))
+  expect(await main.findByText('장당 최대 12 크레딧')).toBeVisible()
 })

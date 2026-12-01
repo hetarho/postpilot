@@ -5,7 +5,7 @@ import { ProviderService } from '@/shared/api'
 import {
   type CatalogModel,
   type ModelRef,
-  type StageName,
+  type ModelStageName,
   type StageSelection,
   filterForStage,
   sameRef,
@@ -14,7 +14,7 @@ import { toStageSelection } from './catalog-mappers'
 import { modelChoiceIssue, savedChoiceIssue } from '../model/access'
 import { useModels } from './useModels'
 
-export type SelectionsByStage = Partial<Record<StageName, StageSelection>>
+export type SelectionsByStage = Partial<Record<ModelStageName, StageSelection>>
 
 /** The acting user's saved choice per stage, as the server reports it. What one post costs is
  *  each model's per-stage figure on the model list (QUOTA-64). */
@@ -71,7 +71,7 @@ export interface StageSelectionState {
  *  While the catalog is still loading or failed to load, nothing is judged: a valid
  *  choice must not be called "vanished" because the list it would be found in is not
  *  here. */
-export function useStageSelection(stage: StageName): StageSelectionState {
+export function useStageSelection(stage: ModelStageName): StageSelectionState {
   const { t } = useTranslation('models')
   const { models: catalog, isPending: catalogPending, isError } = useModels()
   const { selections, isPending: selectionsPending } = useSelections()

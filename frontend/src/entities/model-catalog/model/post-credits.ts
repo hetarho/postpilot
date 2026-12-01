@@ -1,10 +1,10 @@
 import i18next from 'i18next'
-import type { CatalogModel, PostCreditFigure, StageName } from './types'
+import type { CatalogModel, ModelStageName, PostCreditFigure } from './types'
 
 /** A model's per-post figure for one stage, if the server sent one. */
 export function stagePostFigure(
   model: CatalogModel | undefined,
-  stage: StageName,
+  stage: ModelStageName,
 ): PostCreditFigure | undefined {
   return model?.postCredits?.[stage]
 }
@@ -28,7 +28,7 @@ export function pairPostFigure({
   withPhotos: boolean
 }): PostCreditFigure | undefined {
   const parts: PostCreditFigure[] = []
-  const add = (model: CatalogModel | undefined, stage: StageName): boolean => {
+  const add = (model: CatalogModel | undefined, stage: ModelStageName): boolean => {
     if (!model) return false
     if (model.access?.[stage]?.grade === 'free') return true
     const figure = stagePostFigure(model, stage)

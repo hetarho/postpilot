@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { Download } from 'lucide-react'
 import { blankCount, marketStore, structureParts, type MarketItem } from '@/entities/market-item'
 import { useCreateTemplate, useUpdateTemplate } from '@/entities/template'
-import { newTemplateId, thumbnailStore } from '@/entities/thumbnail-template'
+import { useSaveThumbnailTemplate } from '@/entities/thumbnail-template'
 import {
   Button,
   FieldLabel,
@@ -26,24 +26,27 @@ type Imported = { kind: 'structure'; id: string } | { kind: 'thumbnail'; id: str
 export function ImportMarketItem({ item, ownerId }: { item: MarketItem; ownerId: string }) {
   const { t } = useTranslation('thumbnails')
   const create = useCreateTemplate(ownerId)
+  const saveThumbnail = useSaveThumbnailTemplate()
   const [imported, setImported] = useState<Imported>()
   const [failed, setFailed] = useState(false)
 
   const take = async () => {
     setFailed(false)
     if (item.kind === 'thumbnail') {
-      const id = newTemplateId()
-      thumbnailStore.saveTemplate({
-        id,
-        name: item.name,
-        request: item.thumbnail?.request ?? '',
-        text: item.thumbnail?.text ?? 'title',
-        examples: item.thumbnail?.examples ?? [],
-        origin: 'market',
-        updatedAt: new Date().toISOString(),
-      })
-      marketStore.recordImport(item.id)
-      setImported({ kind: 'thumbnail', id })
+      // The copy carries the request and the word choice; the listing's examples are not the
+      // importer's own runs, so the copy starts with none (THUMB-13).
+      try {
+        const saved = await saveThumbnail.save(undefined, {
+          name: item.name,
+          request: item.thumbnail?.request ?? '',
+          text: item.thumbnail?.text ?? 'title',
+          customWords: '',
+        })
+        marketStore.recordImport(item.id)
+        setImported({ kind: 'thumbnail', id: saved.id })
+      } catch {
+        setFailed(true)
+      }
       return
     }
     try {
@@ -92,7 +95,7 @@ export function ImportMarketItem({ item, ownerId }: { item: MarketItem; ownerId:
         variant="cta"
         size="hero"
         className="w-full"
-        pending={create.isPending}
+        pending={create.isPending || saveThumbnail.isPending}
         onClick={() => void take()}
       >
         <Download aria-hidden="true" className="size-5" />

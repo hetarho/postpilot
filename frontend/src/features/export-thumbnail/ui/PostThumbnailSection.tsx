@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ClipboardCopy, Download, ImagePlus, RefreshCw } from 'lucide-react'
-import { ThumbnailImage, thumbnailStore, usePostThumbnail } from '@/entities/thumbnail-template'
+import { ThumbnailImage, postThumbnailStore, usePostThumbnail } from '@/entities/thumbnail-template'
 import { copyImage, type CopyImageResult } from '@/shared/lib'
 import { Button, Typography, buttonStyles } from '@/shared/ui'
 
@@ -35,7 +35,7 @@ export function PostThumbnailSection({
     link.href = thumbnail.image
     link.download = t('finish.fileName', { slug })
     link.click()
-    thumbnailStore.savePostThumbnail({ ...thumbnail, savedAt: new Date().toISOString() })
+    postThumbnailStore.savePostThumbnail({ ...thumbnail, savedAt: new Date().toISOString() })
     setOutcome({ kind: 'saved' })
   }
   const copy = async () => {

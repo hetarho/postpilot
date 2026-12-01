@@ -61,6 +61,8 @@ export const i18n = {
         thumbnail: '썸네일',
       },
       perImage: '장당 최대 {{credits}} 크레딧',
+      perImageUnknown: '크레딧 정보 없음',
+      free: '무료',
     },
   },
   en: {
@@ -122,6 +124,8 @@ export const i18n = {
         thumbnail: 'Thumbnail',
       },
       perImage: 'Up to {{credits}} credits per image',
+      perImageUnknown: 'Credits unknown',
+      free: 'Free',
     },
   },
 } as const satisfies I18nFragment

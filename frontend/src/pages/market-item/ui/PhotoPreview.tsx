@@ -121,7 +121,9 @@ function PhotoTry({
       )}
       <ThumbnailRun
         request={thumbnail.request}
+        runPhoto={photo && { kind: 'post', imageId: photo.id, postSlug: post.slug }}
         photo={photo && { key: photoKeyOf(photo.viewUrl), url: photo.viewUrl }}
+        choice={thumbnail.text}
         text={text}
         result={result}
         onResult={(run) => setResult({ image: run.image })}
