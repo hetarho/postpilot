@@ -73,8 +73,12 @@ type ModelInfo struct {
 	// source publishes none. The pair keeps feeding text-stage estimates.
 	ImageOutputUSDPerMillion string
 	ImageInputUSD            string
-	PricingCheckedAt         string
-	ReasoningNativeEffort    bool
+	// ChatEndpoint / ImagesEndpoint: the model is served on chat completions / on the images
+	// endpoint (MODEL-18). The call routing that reads them is MODEL-103.
+	ChatEndpoint          bool
+	ImagesEndpoint        bool
+	PricingCheckedAt      string
+	ReasoningNativeEffort bool
 	// Reasons: the source publishes a reasoning object for this model, so its thinking may
 	// share an observation's completion cap (MODEL-100).
 	Reasons bool
@@ -109,7 +113,10 @@ type SourceModel struct {
 	// The two image prices of MODEL-19, passed through to ModelInfo.
 	ImageOutputUSDPerMillion string
 	ImageInputUSD            string
-	PricingCheckedAt         string
+	// The call endpoints of MODEL-18, passed through to ModelInfo.
+	ChatEndpoint     bool
+	ImagesEndpoint   bool
+	PricingCheckedAt string
 	// Reasoning is the strict operator override PER STAGE, keyed by the stable stage names
 	// StageNameObserve/Write/Analyze. A stage absent from the map, or present as
 	// Unspecified, defers to the stage policy the caller set; Unset deliberately omits the
@@ -417,6 +424,8 @@ func (r *Registry) describe(m SourceModel) ModelInfo {
 		OutputUSDPerMillion:      m.OutputUSDPerMillion,
 		ImageOutputUSDPerMillion: m.ImageOutputUSDPerMillion,
 		ImageInputUSD:            m.ImageInputUSD,
+		ChatEndpoint:             m.ChatEndpoint,
+		ImagesEndpoint:           m.ImagesEndpoint,
 		PricingCheckedAt:         m.PricingCheckedAt,
 		ReasoningNativeEffort:    m.ReasoningNativeEffort,
 		Reasons:                  m.Reasons,

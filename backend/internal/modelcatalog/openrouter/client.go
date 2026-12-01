@@ -116,6 +116,9 @@ type modelDocument struct {
 		Image string `json:"image"`
 	} `json:"pricing"`
 	SupportedParameters []string `json:"supported_parameters"`
+	// Endpoints is a POINTER so an absent key (an entry from before the source published its
+	// endpoints: chat-only) differs from an empty array (served on neither), MODEL-18.
+	Endpoints *[]string `json:"endpoints"`
 	// A POINTER so "the object is absent" and "the object is present with everything false"
 	// stay distinguishable: absent means the model does not reason at all, while present
 	// with `mandatory: false` means it reasons and can be turned off. Only ~300 of 427
@@ -203,6 +206,7 @@ func toCandidate(item modelDocument) (modelcatalog.Candidate, bool) {
 	}
 	imageOutput := contains(item.Architecture.OutputModalities, "image")
 	input, output := tokenPrices(item, contains(item.Architecture.OutputModalities, "text"), imageOutput)
+	chatEndpoint, imagesEndpoint := callEndpoints(item.Endpoints)
 	return modelcatalog.Candidate{
 		ModelID:      id,
 		ProviderSlug: modelcatalog.ProviderSlugOf(id),
@@ -225,7 +229,25 @@ func toCandidate(item modelDocument) (modelcatalog.Candidate, bool) {
 		ImageInputUSD:            perUnit(item.Pricing.Image),
 		ReasoningCapability:      reasoningCapability(item),
 		SourceCreatedAt:          item.Created,
+		ChatEndpoint:             chatEndpoint,
+		ImagesEndpoint:           imagesEndpoint,
 	}, true
+}
+
+// Exact endpoint strings of the source's `endpoints` array (MODEL-18); any other entry
+// (`/api/v1/responses`, `/api/v1/messages`, ...) is ignored.
+const (
+	chatEndpointPath   = "/api/v1/chat/completions"
+	imagesEndpointPath = "/api/v1/images"
+)
+
+// callEndpoints maps the `endpoints` array. An entry without the key is chat-only, the call
+// every model took before the source published its endpoints; an empty array is neither.
+func callEndpoints(endpoints *[]string) (chat, images bool) {
+	if endpoints == nil {
+		return true, false
+	}
+	return contains(*endpoints, chatEndpointPath), contains(*endpoints, imagesEndpointPath)
 }
 
 // reasoningCapability reads the source's top-level `reasoning` object. An entry without one

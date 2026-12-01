@@ -23,7 +23,8 @@ SELECT model_id, provider_slug, label, vision, structured_output, image_output, 
        video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
        reasoning_native_effort, reasoning_max_tokens,
        context_tokens, input_usd_per_million, output_usd_per_million,
-       image_output_usd_per_million, image_input_usd, pricing_checked_at,
+       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+       pricing_checked_at,
        listed, last_seen_at, created_at, updated_at
 FROM catalog_models
 ORDER BY provider_slug, model_id;
@@ -33,7 +34,8 @@ SELECT model_id, provider_slug, label, vision, structured_output, image_output, 
        video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
        reasoning_native_effort, reasoning_max_tokens,
        context_tokens, input_usd_per_million, output_usd_per_million,
-       image_output_usd_per_million, image_input_usd, pricing_checked_at,
+       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+       pricing_checked_at,
        listed, last_seen_at, created_at, updated_at
 FROM catalog_models
 WHERE model_id = ?;
@@ -55,9 +57,10 @@ INSERT INTO catalog_models (
     video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
     reasoning_native_effort, reasoning_max_tokens,
     context_tokens, input_usd_per_million, output_usd_per_million,
-    image_output_usd_per_million, image_input_usd, pricing_checked_at,
+    image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+    pricing_checked_at,
     listed, last_seen_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(model_id) DO UPDATE SET
     provider_slug = excluded.provider_slug,
     label = excluded.label,
@@ -77,6 +80,8 @@ ON CONFLICT(model_id) DO UPDATE SET
     output_usd_per_million = excluded.output_usd_per_million,
     image_output_usd_per_million = excluded.image_output_usd_per_million,
     image_input_usd = excluded.image_input_usd,
+    chat_endpoint = excluded.chat_endpoint,
+    images_endpoint = excluded.images_endpoint,
     pricing_checked_at = excluded.pricing_checked_at,
     listed = excluded.listed,
     last_seen_at = excluded.last_seen_at,
@@ -144,6 +149,7 @@ SET provider_slug = ?, label = ?, vision = ?, structured_output = ?,
     reasoning_mandatory = ?, reasoning_native_effort = ?, reasoning_max_tokens = ?,
     context_tokens = ?, input_usd_per_million = ?, output_usd_per_million = ?,
     image_output_usd_per_million = ?, image_input_usd = ?,
+    chat_endpoint = ?, images_endpoint = ?,
     pricing_checked_at = ?, listed = 1, last_seen_at = ?
 WHERE model_id = ?;
 

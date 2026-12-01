@@ -795,3 +795,47 @@ func TestRefreshAvailability_ClearsImagePricesWhenNoLongerPublished(t *testing.T
 		t.Errorf("pair = %q / %q", got.InputUSDPerMillion, got.OutputUSDPerMillion)
 	}
 }
+
+// MODEL-18/MODEL-20: an upsert and a refresh write both endpoint columns, a read returns them,
+// and a later read with other values overwrites them.
+func TestCallEndpoints_RoundTripAndRefreshOverwrite(t *testing.T) {
+	s := newStore(t)
+	ctx := context.Background()
+	model := modelcatalog.Model{
+		ModelID: "acme/img", ProviderSlug: "acme", Label: "Img", Listed: true,
+		ChatEndpoint: false, ImagesEndpoint: true,
+		LastSeenAt: testNow, CreatedAt: testNow, UpdatedAt: testNow,
+	}
+	if err := s.Upsert(ctx, model); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Get(ctx, model.ModelID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ChatEndpoint || !got.ImagesEndpoint {
+		t.Fatalf("endpoints after upsert = %v / %v, want false / true", got.ChatEndpoint, got.ImagesEndpoint)
+	}
+	seen := modelcatalog.Candidate{
+		ModelID: model.ModelID, ProviderSlug: "acme", Label: "Img",
+		ChatEndpoint: true, ImagesEndpoint: false,
+	}
+	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{seen}, testNow.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	got, err = s.Get(ctx, model.ModelID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.ChatEndpoint || got.ImagesEndpoint {
+		t.Errorf("endpoints after refresh = %v / %v, want true / false", got.ChatEndpoint, got.ImagesEndpoint)
+	}
+	// A re-upsert overwrites them as well.
+	model.ChatEndpoint, model.ImagesEndpoint = true, true
+	if err := s.Upsert(ctx, model); err != nil {
+		t.Fatal(err)
+	}
+	if got, err = s.Get(ctx, model.ModelID); err != nil || !got.ChatEndpoint || !got.ImagesEndpoint {
+		t.Errorf("endpoints after re-upsert = %+v (%v)", got, err)
+	}
+}

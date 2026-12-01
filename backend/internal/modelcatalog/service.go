@@ -109,6 +109,8 @@ func (s *Service) setCache(rows []Model) {
 			OutputUSDPerMillion:      row.OutputUSDPerMillion,
 			ImageOutputUSDPerMillion: row.ImageOutputUSDPerMillion,
 			ImageInputUSD:            row.ImageInputUSD,
+			ChatEndpoint:             row.ChatEndpoint,
+			ImagesEndpoint:           row.ImagesEndpoint,
 			PricingCheckedAt:         row.PricingCheckedAt,
 			Reasoning:                stageReasoningOf(row),
 			ReasoningEfforts:         efforts,
@@ -388,7 +390,7 @@ func stagesOf(row Model) []string {
 	stages := make([]string, 0, len(row.Purposes))
 	for _, purpose := range row.Purposes {
 		stage := purpose.Stage()
-		if stage != "" && purpose.EligibleFor(row) && (!purpose.RequiresImageInput() || row.Vision) && !slices.Contains(stages, stage) {
+		if stage != "" && purpose.EligibleFor(row) && (!purpose.RequiresImageInput() || (row.Vision && (row.ChatEndpoint || row.ImagesEndpoint))) && !slices.Contains(stages, stage) {
 			stages = append(stages, stage)
 		}
 	}
@@ -1091,6 +1093,8 @@ func rowFromCandidate(existing Model, hasRow bool, candidate Candidate, now time
 	row.OutputUSDPerMillion = candidate.OutputUSDPerMillion
 	row.ImageOutputUSDPerMillion = candidate.ImageOutputUSDPerMillion
 	row.ImageInputUSD = candidate.ImageInputUSD
+	row.ChatEndpoint = candidate.ChatEndpoint
+	row.ImagesEndpoint = candidate.ImagesEndpoint
 	row.ReasoningCapability = candidate.ReasoningCapability
 	row.PricingCheckedAt = now.UTC().Format(time.DateOnly)
 	row.Listed = true

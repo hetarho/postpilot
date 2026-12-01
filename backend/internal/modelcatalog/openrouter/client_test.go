@@ -376,3 +376,55 @@ func TestFetch_MapsTheImagePricesBesideThePair(t *testing.T) {
 		}
 	}
 }
+
+// MODEL-18: the `endpoints` array decides the two call flags by exact membership; an absent key
+// is chat-only and an empty array is neither.
+const endpointsDocument = `{"data":[
+  {"id":"acme/images-only","name":"Images Only","created":1,
+   "architecture":{"input_modalities":["text","image"],"output_modalities":["image"]},
+   "endpoints":["/api/v1/images"]},
+  {"id":"acme/all","name":"All","created":2,
+   "architecture":{"input_modalities":["text","image"],"output_modalities":["text","image"]},
+   "endpoints":["/api/v1/chat/completions","/api/v1/responses","/api/v1/images"]},
+  {"id":"acme/absent","name":"Absent","created":3,
+   "architecture":{"input_modalities":["text"],"output_modalities":["text"]}},
+  {"id":"acme/empty","name":"Empty","created":4,
+   "architecture":{"input_modalities":["text"],"output_modalities":["text"]},
+   "endpoints":[]},
+  {"id":"acme/other","name":"Other","created":5,
+   "architecture":{"input_modalities":["text"],"output_modalities":["text"]},
+   "endpoints":["/api/v1/responses","/api/v1/messages"]}
+]}`
+
+func TestFetch_MapsTheCallEndpoints(t *testing.T) {
+	server, _ := serve(t, endpointsDocument, http.StatusOK)
+	client := openrouter.New(server.URL+"/v1", time.Second, time.Minute)
+	snapshot, err := client.Fetch(context.Background(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]modelcatalog.Candidate{}
+	for _, candidate := range snapshot.Candidates {
+		byID[candidate.ModelID] = candidate
+	}
+	cases := []struct {
+		id           string
+		chat, images bool
+	}{
+		{"acme/images-only", false, true},
+		{"acme/all", true, true},
+		{"acme/absent", true, false},
+		{"acme/empty", false, false},
+		{"acme/other", false, false},
+	}
+	for _, c := range cases {
+		got, ok := byID[c.id]
+		if !ok {
+			t.Errorf("%s was not mapped", c.id)
+			continue
+		}
+		if got.ChatEndpoint != c.chat || got.ImagesEndpoint != c.images {
+			t.Errorf("%s endpoints = %v / %v, want %v / %v", c.id, got.ChatEndpoint, got.ImagesEndpoint, c.chat, c.images)
+		}
+	}
+}

@@ -243,7 +243,7 @@ func (u *fakeUpstream) Fetch(context.Context, bool) (modelcatalog.Snapshot, erro
 func curated(id string, purposes ...modelcatalog.Purpose) modelcatalog.Model {
 	return modelcatalog.Model{
 		ModelID: id, ProviderSlug: modelcatalog.ProviderSlugOf(id), Label: id,
-		Vision: true, Purposes: purposes, Listed: true,
+		Vision: true, Purposes: purposes, Listed: true, ChatEndpoint: true,
 		CreatedAt: testNow, UpdatedAt: testNow,
 	}
 }
@@ -269,6 +269,7 @@ func candidate(id string, created int64) modelcatalog.Candidate {
 	return modelcatalog.Candidate{
 		ModelID: id, ProviderSlug: modelcatalog.ProviderSlugOf(id), Label: id + " label",
 		Vision: true, StructuredOutput: true, SourceCreatedAt: created,
+		ChatEndpoint: true,
 	}
 }
 
@@ -1404,5 +1405,61 @@ func TestSetPurpose_SnapshotsTheImagePrices(t *testing.T) {
 	}
 	if model.ImageOutputUSDPerMillion != "60" || model.ImageInputUSD != "0.001" {
 		t.Errorf("snapshot image prices = %q / %q", model.ImageOutputUSDPerMillion, model.ImageInputUSD)
+	}
+}
+
+// MODEL-14/THUMB-9: the thumbnail stage offers an input-image model only when chat completions
+// or the images endpoint serves it; the registration row stays either way (MODEL-15).
+func TestStagesOf_ThumbnailNeedsAChatOrImagesEndpoint(t *testing.T) {
+	cases := []struct {
+		name         string
+		chat, images bool
+		want         []string
+	}{
+		{"chat only", true, false, []string{llm.StageNameThumbnail}},
+		{"images only", false, true, []string{llm.StageNameThumbnail}},
+		{"both", true, true, []string{llm.StageNameThumbnail}},
+		{"neither", false, false, nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			row := curated("openai/image-edit", modelcatalog.PurposeImageGeneration)
+			row.ImageOutput = true
+			row.ChatEndpoint, row.ImagesEndpoint = c.chat, c.images
+			store := newFakeStore(row)
+			svc := newService(t, store, nil)
+			source, ok := svc.Lookup("openai/image-edit")
+			if !ok {
+				t.Fatal("registered row missing from the catalog")
+			}
+			if !slices.Equal(source.Stages, c.want) {
+				t.Errorf("stages = %v, want %v", source.Stages, c.want)
+			}
+			if source.ChatEndpoint != c.chat || source.ImagesEndpoint != c.images {
+				t.Errorf("endpoints = %v / %v, want %v / %v", source.ChatEndpoint, source.ImagesEndpoint, c.chat, c.images)
+			}
+			kept, err := store.Get(context.Background(), "openai/image-edit")
+			if err != nil || !slices.Equal(kept.Purposes, []modelcatalog.Purpose{modelcatalog.PurposeImageGeneration}) {
+				t.Errorf("registration row = %+v (%v), want it kept", kept, err)
+			}
+		})
+	}
+}
+
+// MODEL-18: registering snapshots the live entry's endpoints with the rest of its capability.
+func TestSetPurpose_SnapshotsTheCallEndpoints(t *testing.T) {
+	entry := candidate("openai/image-edit", 10)
+	entry.ImageOutput = true
+	entry.ChatEndpoint, entry.ImagesEndpoint = false, true
+	svc := newService(t, newFakeStore(), &fakeUpstream{candidates: []modelcatalog.Candidate{entry}})
+	model, err := svc.SetPurpose(context.Background(), "openai/image-edit", modelcatalog.PurposeImageGeneration, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if model.ChatEndpoint || !model.ImagesEndpoint {
+		t.Errorf("snapshot endpoints = %v / %v", model.ChatEndpoint, model.ImagesEndpoint)
+	}
+	if source, ok := svc.Lookup("openai/image-edit"); !ok || !slices.Equal(source.Stages, []string{llm.StageNameThumbnail}) {
+		t.Errorf("an images-only editor stages = %v, want the thumbnail stage", source.Stages)
 	}
 }

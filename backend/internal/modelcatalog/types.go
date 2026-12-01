@@ -99,7 +99,8 @@ func (p Purpose) Stage() string {
 
 // RequiresImageInput is the stage-side filter on top of the registration gate: the 썸네일
 // stage edits the owner's photo, so an image-generation registration serves it only when the
-// model also takes an input image (THUMB-9). Registration itself stays gated by image output
+// model also takes an input image and is served on chat completions or the images endpoint
+// (THUMB-9, MODEL-103). Registration itself stays gated by image output
 // alone, so a text-to-image model remains curatable without ever reaching the stage.
 func (p Purpose) RequiresImageInput() bool { return p == PurposeImageGeneration }
 
@@ -182,6 +183,10 @@ type Model struct {
 	ImageOutputUSDPerMillion string
 	ImageInputUSD            string
 	PricingCheckedAt         string
+	// ChatEndpoint / ImagesEndpoint: whether the model is served on chat completions and on the
+	// images endpoint (MODEL-18). Written only by a successful live read (MODEL-20).
+	ChatEndpoint   bool
+	ImagesEndpoint bool
 	ReasoningCapability
 	// Purposes this model is registered to. Zero purposes is the kept-but-served-to-nobody
 	// state the old `enabled = 0` used to be: the row survives, users see nothing.
@@ -235,6 +240,10 @@ type Candidate struct {
 	// The two image prices of MODEL-19, beside the pair (see Model).
 	ImageOutputUSDPerMillion string
 	ImageInputUSD            string
+	// ChatEndpoint / ImagesEndpoint as on Model; an entry without an endpoints array is
+	// chat-only.
+	ChatEndpoint   bool
+	ImagesEndpoint bool
 	ReasoningCapability
 	// SourceCreatedAt is the upstream publication time in epoch seconds. It is what orders
 	// a provider's models newest-first.
@@ -402,6 +411,7 @@ func EntryOf(m Model, purpose Purpose) Entry {
 			ContextTokens:      m.ContextTokens,
 			InputUSDPerMillion: m.InputUSDPerMillion, OutputUSDPerMillion: m.OutputUSDPerMillion,
 			ImageOutputUSDPerMillion: m.ImageOutputUSDPerMillion, ImageInputUSD: m.ImageInputUSD,
+			ChatEndpoint: m.ChatEndpoint, ImagesEndpoint: m.ImagesEndpoint,
 			ReasoningCapability: m.ReasoningCapability,
 		},
 		Curated: true, Purposes: m.Purposes,

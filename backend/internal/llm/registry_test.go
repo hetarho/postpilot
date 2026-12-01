@@ -520,3 +520,24 @@ func TestLookup_CarriesTheImagePricesBesideThePair(t *testing.T) {
 		t.Errorf("pair = %q / %q, want it untouched", info.InputUSDPerMillion, info.OutputUSDPerMillion)
 	}
 }
+
+// MODEL-18: the call endpoints ride the source model into the registry's view.
+func TestLookup_CarriesTheCallEndpoints(t *testing.T) {
+	source := fakeSource{models: []llm.SourceModel{
+		{ModelID: "img/images-only", Label: "A", ImagesEndpoint: true},
+		{ModelID: "img/both", Label: "B", ChatEndpoint: true, ImagesEndpoint: true},
+	}}
+	reg, err := llm.Parse([]byte(goodYAML), env(map[string]string{"TEST_KEY": "k"}), adaptersWith(&fakeProvider{}), source, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string][2]bool{"img/images-only": {false, true}, "img/both": {true, true}} {
+		info, ok := reg.Lookup(llm.ModelRef{ProviderID: "openrouter", ModelID: id})
+		if !ok {
+			t.Fatalf("%s not found", id)
+		}
+		if info.ChatEndpoint != want[0] || info.ImagesEndpoint != want[1] {
+			t.Errorf("%s endpoints = %v / %v, want %v", id, info.ChatEndpoint, info.ImagesEndpoint, want)
+		}
+	}
+}
