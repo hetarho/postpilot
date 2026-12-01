@@ -1,7 +1,5 @@
-import { pickExample } from '../model/example'
 import { thumbnailPrompt } from '../model/request'
-import type { ThumbnailExample, ThumbnailResult } from '../model/types'
-import { EXAMPLE_LIBRARY } from './assets'
+import type { ThumbnailResult } from '../model/types'
 import { thumbnailStore, type ThumbnailModel } from './template-store'
 
 /** What one run asked, returned and settled at. */
@@ -15,34 +13,32 @@ export interface ThumbnailRun extends ThumbnailResult {
 
 export const THUMBNAIL_DELAY_MS = 1600
 
-/** The image AI, faked: after a moment it returns the template's example made from the chosen
- *  photo — else the template's first example — and settles below the ceiling it was approved
- *  at, as a real run that used less would. The words asked for are recorded, not drawn. */
+/** The image AI, faked until the server runs a real model: after a moment it hands the chosen
+ *  photo back as it is — nothing drawn, no ready-made picture standing in for a result — and
+ *  settles below the ceiling it was approved at, as a real run that used less would. The request
+ *  and the words asked for are recorded in `prompt`, not drawn. */
 export async function runThumbnail({
   request,
-  examples,
   photo,
   text,
   conditions,
   model,
 }: {
   request: string
-  examples: readonly ThumbnailExample[]
-  /** The chosen photo's key. */
-  photo: string
+  /** The chosen photo: its key and where its pixels are. */
+  photo: { key: string; url: string }
   text: string
   conditions?: readonly string[]
   model: ThumbnailModel
 }): Promise<ThumbnailRun> {
   await new Promise((resolve) => setTimeout(resolve, THUMBNAIL_DELAY_MS))
-  const example = pickExample(examples, photo, EXAMPLE_LIBRARY, text !== '')
   const maxCredits = model.creditsPerImage
   const returnedCredits = Math.min(maxCredits, 2)
   const usedCredits = maxCredits - returnedCredits
   thumbnailStore.spend(usedCredits)
   return {
-    image: example?.after ?? '',
-    photo,
+    image: photo.url,
+    photo: photo.key,
     text,
     modelLabel: model.label,
     prompt: thumbnailPrompt({ request, text, conditions }),

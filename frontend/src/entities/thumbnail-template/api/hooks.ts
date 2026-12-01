@@ -1,5 +1,10 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import type { ImageCondition, PostThumbnail, ThumbnailTemplate } from '../model/types'
+import type {
+  ImageCondition,
+  PostThumbnail,
+  ThumbnailPhoto,
+  ThumbnailTemplate,
+} from '../model/types'
 import { THUMBNAIL_MODELS, thumbnailStore } from './template-store'
 
 function useThumbnailState() {
@@ -13,6 +18,11 @@ function useThumbnailState() {
 /** The owner's thumbnail templates, newest first. */
 export function useThumbnailTemplates(): { templates: readonly ThumbnailTemplate[] } {
   return { templates: useThumbnailState().templates }
+}
+
+/** The photos the owner added on a thumbnail screen to try a template on, newest first. */
+export function useThumbnailPhotos(): readonly ThumbnailPhoto[] {
+  return useThumbnailState().photos
 }
 
 export function useThumbnailTemplate(id: string | undefined): ThumbnailTemplate | undefined {

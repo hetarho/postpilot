@@ -11,7 +11,6 @@ export type {
 export { TEXT_CHOICES } from './model/types'
 export { photoKeyOf, pickExample } from './model/example'
 export { overlayText, thumbnailPrompt } from './model/request'
-export { THUMBNAIL_PHOTOS, thumbnailPhoto } from './api/assets'
 export {
   THUMBNAIL_MODELS,
   newTemplateId,
@@ -24,6 +23,7 @@ export {
   usePostThumbnail,
   useStartingTemplateId,
   useThumbnailModels,
+  useThumbnailPhotos,
   useThumbnailSpent,
   useThumbnailTemplate,
   useThumbnailTemplates,

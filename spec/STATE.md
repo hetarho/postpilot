@@ -36,7 +36,7 @@
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
 | THEME | 50 | 50 | - | 2 |
-| THUMB | 1 | 1 | - | 1 |
+| THUMB | 2 | 2 | - | 1 |
 | MARKET | 1 | 1 | - | 1 |
 | MKT | 13 | 13 | - | 0 |
 | VIDEO | 9 | 9 | - | 0 |
@@ -91,14 +91,15 @@
 | T939 | Add an image-edit call to the LLM boundary | MODEL THUMB ARCH | - | todo |
 | T940 | Add the 썸네일 model stage | MODEL THUMB QUOTA ARCH | - | todo |
 | T941 | Store owner-scoped thumbnail templates | THUMB TMPL ARCH | - | todo |
-| T942 | Run the thumbnail model on an owner's photo | THUMB QUOTA POST ARCH | T939 T940 T941 | todo |
+| T942 | Run the thumbnail model on an owner's photo | THUMB QUOTA POST ARCH | T939 T940 T941 T950 | todo |
 | T943 | Keep each post's confirmed 대표 이미지 | THUMB POST ARCH | T941 T942 | todo |
-| T944 | Wire thumbnail templates and runs to the server | THUMB MODEL ARCH | T940 T941 T942 | todo |
+| T944 | Wire thumbnail templates and runs to the server | THUMB MODEL ARCH | T940 T941 T942 T950 | todo |
 | T945 | Wire the post 대표 이미지 to the server | THUMB EXPORT POST ARCH | T943 T944 | todo |
 | T946 | Share and browse market listings | MARKET TMPL THUMB ARCH | T941 | todo |
 | T947 | Import, keep, hide and report listings | MARKET TMPL THUMB ARCH | T946 | todo |
 | T948 | Preview a thumbnail listing on the viewer's photo | MARKET THUMB ARCH | T942 T946 | todo |
 | T949 | Wire the market to the server | MARKET THUMB ARCH | T944 T947 T948 | todo |
+| T950 | Upload owner sample photos for thumbnail templates | THUMB POST ARCH | T941 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -109,6 +110,6 @@
 
 ## next
 - gusta-implement-task T915
-- gusta-implement-task T939 (then T940 T941 → T942 → T943 T944 T946 → T945 T947 T948 → T949)
+- gusta-implement-task T939 (then T940 T941 → T950 → T942 → T943 T944 T946 → T945 T947 T948 → T949)
 - gusta-update-ssot THUMB-12 after T949: retire the preview gate once every THUMB and MARKET surface reads real data
-- gusta-update-ssot THUMB-13 MARKET-13 and ideation thumbnail-marketplace: the open questions left (bundled example use, sharer identity, report handling, free-plan image models, Clip covers)
+- gusta-update-ssot THUMB-15 MARKET-13 and ideation thumbnail-marketplace: the open questions left (retention of added sample photos, sharer identity, report handling, free-plan image models, Clip covers)

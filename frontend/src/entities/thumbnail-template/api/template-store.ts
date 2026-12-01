@@ -1,5 +1,9 @@
-import type { ImageCondition, PostThumbnail, ThumbnailTemplate } from '../model/types'
-import { thumbnailExample } from './assets'
+import type {
+  ImageCondition,
+  PostThumbnail,
+  ThumbnailPhoto,
+  ThumbnailTemplate,
+} from '../model/types'
 
 /** The showcase's stand-in for the server: the owner's thumbnail templates, each post's 대표
  *  이미지, the owner's image conditions and the image model in use live in this tab's memory and
@@ -43,6 +47,8 @@ export const THUMBNAIL_MODELS: readonly ThumbnailModel[] = [
 ]
 
 interface State {
+  /** Photos the owner added from this device on a thumbnail screen, newest first. */
+  photos: ThumbnailPhoto[]
   templates: ThumbnailTemplate[]
   lastUsedTemplateId?: string
   thumbnails: Record<string, PostThumbnail>
@@ -54,50 +60,10 @@ interface State {
 
 function seed(): State {
   return {
-    templates: [
-      {
-        id: 'handwritten-title',
-        name: '손글씨 제목',
-        request:
-          '사진은 그대로 두고 아래쪽에 흰 손글씨 느낌으로 제목을 크게 써 주세요. 글자 뒤에 옅은 그림자를 넣어 잘 읽히게.',
-        text: 'title',
-        examples: [
-          thumbnailExample('handwritten-title', 'cafe-latte'),
-          thumbnailExample('handwritten-title', 'cafe-exterior'),
-        ],
-        origin: 'own',
-        updatedAt: '2026-11-28T04:00:00Z',
-      },
-      {
-        id: 'white-band',
-        name: '아래 흰 띠',
-        request: '사진 아래쪽에 흰 띠를 깔고 굵은 검은 고딕체로 제목을 한 줄로 써 주세요.',
-        text: 'title',
-        examples: [
-          thumbnailExample('white-band', 'stay-exterior'),
-          thumbnailExample('white-band', 'cafe-exterior'),
-        ],
-        origin: 'own',
-        updatedAt: '2026-11-24T09:00:00Z',
-      },
-      {
-        id: 'film-tone',
-        name: '필름 톤',
-        request:
-          '글자는 넣지 말고 따뜻한 필름 카메라 색감과 옅은 입자, 가장자리 빛 번짐만 더해 주세요.',
-        text: 'none',
-        examples: [
-          thumbnailExample('film-tone', 'cafe-window'),
-          thumbnailExample('film-tone', 'cafe-exterior'),
-        ],
-        origin: 'own',
-        updatedAt: '2026-11-20T09:00:00Z',
-      },
-    ],
+    photos: [],
+    templates: [],
     thumbnails: {},
-    conditions: {
-      'seongsu-latte': [{ id: 'condition-drink', text: '음료가 크게 보이게', checked: false }],
-    },
+    conditions: {},
     modelId: THUMBNAIL_MODELS[0]!.modelId,
     spent: 0,
   }
@@ -145,6 +111,52 @@ export const thumbnailStore = {
   spend(credits: number) {
     commit({ ...state, spent: state.spent + credits })
   },
+  /** Takes the picked images as this tab's own object URLs — nothing is sent anywhere — and puts
+   *  them first among the owner's photos; a file the browser cannot draw is left out. */
+  async addPhotos(files: readonly File[]): Promise<ThumbnailPhoto[]> {
+    const read = await Promise.all(files.map(readPhoto))
+    const taken = new Set(state.photos.map((photo) => photo.filename))
+    const added = read.flatMap((photo) => {
+      if (!photo) return []
+      const filename = uniqueName(photo.filename, taken)
+      taken.add(filename)
+      return [{ ...photo, filename }]
+    })
+    if (added.length) commit({ ...state, photos: [...added, ...state.photos] })
+    return added
+  },
+}
+
+let uploads = 0
+
+async function readPhoto(file: File): Promise<ThumbnailPhoto | undefined> {
+  if (!file.type.startsWith('image/')) return undefined
+  const url = URL.createObjectURL(file)
+  try {
+    const size = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight })
+      image.onerror = reject
+      image.src = url
+    })
+    uploads += 1
+    return { key: `upload-${uploads}`, filename: file.name, url, ...size }
+  } catch {
+    URL.revokeObjectURL(url)
+    return undefined
+  }
+}
+
+/** The strip tells photos apart by file name, so a second `IMG_0001.jpg` becomes `IMG_0001 (2).jpg`. */
+function uniqueName(filename: string, taken: ReadonlySet<string>): string {
+  if (!taken.has(filename)) return filename
+  const dot = filename.lastIndexOf('.')
+  const base = dot > 0 ? filename.slice(0, dot) : filename
+  const extension = dot > 0 ? filename.slice(dot) : ''
+  for (let n = 2; ; n += 1) {
+    const next = `${base} (${n})${extension}`
+    if (!taken.has(next)) return next
+  }
 }
 
 /** A new template's id: the store's own, never a server's. */

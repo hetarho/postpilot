@@ -1,4 +1,3 @@
-import { thumbnailExample } from '@/entities/thumbnail-template/@x/market-item'
 import { BLANK_TEXT, type MarketItem, type MarketMarks } from '../model/types'
 
 /** The showcase's stand-in for 마켓's server: what others shared, this account's marks and what it
@@ -35,35 +34,6 @@ function seed(): MarketItem[] {
       ].join('\n'),
       targetLength: 2000,
       tagCount: 10,
-    },
-    {
-      id: 'market-center-title',
-      kind: 'thumbnail',
-      name: '가운데 큰 제목',
-      category: 'stay',
-      sharer: '공유자 031',
-      receivers: 8,
-      sharedAt: daysAgo(2),
-      thumbnail: {
-        request: '사진을 살짝 어둡게 하고 가운데에 굵고 큰 흰 제목을 두 줄로 써 주세요.',
-        text: 'title',
-        examples: [thumbnailExample('center-title', 'house-sea')],
-      },
-    },
-    {
-      id: 'market-sticker-labels',
-      kind: 'thumbnail',
-      name: '스티커 라벨',
-      category: 'cafe',
-      sharer: '공유자 024',
-      receivers: 15,
-      sharedAt: daysAgo(2, 5),
-      thumbnail: {
-        request:
-          '동그란 스티커 두세 개를 사진 모서리에 붙인 것처럼, 스티커 안에 짧은 글을 써 주세요.',
-        text: 'custom',
-        examples: [thumbnailExample('sticker-labels', 'cafe-dessert')],
-      },
     },
     {
       id: 'market-stay',
@@ -110,34 +80,6 @@ function seed(): MarketItem[] {
       tagCount: 10,
     },
     {
-      id: 'market-speech-bubble',
-      kind: 'thumbnail',
-      name: '말풍선 한 줄',
-      category: 'food',
-      sharer: '공유자 052',
-      receivers: 5,
-      sharedAt: daysAgo(4),
-      thumbnail: {
-        request: '사진 위쪽에 흰 말풍선 하나를 두고 그 안에 짧은 한마디를 써 주세요.',
-        text: 'custom',
-        examples: [thumbnailExample('speech-bubble', 'stay-breakfast')],
-      },
-    },
-    {
-      id: 'market-polaroid',
-      kind: 'thumbnail',
-      name: '폴라로이드',
-      category: 'life',
-      sharer: '공유자 063',
-      receivers: 22,
-      sharedAt: daysAgo(4, 8),
-      thumbnail: {
-        request: '사진을 폴라로이드처럼 흰 테두리 안에 넣고 아래 여백에 손글씨로 짧게 써 주세요.',
-        text: 'custom',
-        examples: [thumbnailExample('polaroid', 'house-yard')],
-      },
-    },
-    {
       id: 'market-beauty',
       kind: 'structure',
       name: '화장품 한 달 사용기',
@@ -173,48 +115,6 @@ function seed(): MarketItem[] {
       ].join('\n'),
       targetLength: 1200,
       tagCount: 6,
-    },
-    {
-      id: 'market-masking-tape',
-      kind: 'thumbnail',
-      name: '마스킹 테이프',
-      category: 'beauty',
-      sharer: '공유자 078',
-      receivers: 9,
-      sharedAt: daysAgo(6, 3),
-      thumbnail: {
-        request: '글자 없이 네 모서리에 마스킹 테이프를 붙인 듯한 장식과 작은 낙서만 더해 주세요.',
-        text: 'none',
-        examples: [thumbnailExample('masking-tape', 'tidy-vanity')],
-      },
-    },
-    {
-      id: 'market-corner-label',
-      kind: 'thumbnail',
-      name: '모서리 이름표',
-      category: 'cafe',
-      sharer: '공유자 009',
-      receivers: 11,
-      sharedAt: daysAgo(7),
-      thumbnail: {
-        request: '왼쪽 위에 작은 둥근 이름표를 두고 그 안에 장소 이름을 써 주세요.',
-        text: 'custom',
-        examples: [thumbnailExample('corner-label', 'cafe-counter')],
-      },
-    },
-    {
-      id: 'market-rating-card',
-      kind: 'thumbnail',
-      name: '별점 카드',
-      category: 'stay',
-      sharer: '공유자 140',
-      receivers: 6,
-      sharedAt: daysAgo(8),
-      thumbnail: {
-        request: '아래쪽에 반투명한 흰 카드를 두고 한 줄 평과 별 다섯 개를 넣어 주세요.',
-        text: 'custom',
-        examples: [thumbnailExample('rating-card', 'stay-living')],
-      },
     },
   ]
 }

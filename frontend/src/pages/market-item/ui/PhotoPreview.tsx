@@ -121,7 +121,6 @@ function PhotoTry({
       )}
       <ThumbnailRun
         request={thumbnail.request}
-        examples={thumbnail.examples}
         photo={photo && { key: photoKeyOf(photo.viewUrl), url: photo.viewUrl }}
         text={text}
         result={result}
