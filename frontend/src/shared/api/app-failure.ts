@@ -222,6 +222,15 @@ export const appFailureSpecs = {
   GUIDELINE_DEFAULT_NOT_FOUND: {},
   // 기억 (MEM r1). The cap and the two ceilings name their numbers, because the copy the
   // user reads has to say them and the client owns no copy of the bound.
+  THUMBNAIL_TEMPLATE_NOT_FOUND: {},
+  THUMBNAIL_TEMPLATE_NAME_REQUIRED: {},
+  THUMBNAIL_TEMPLATE_NAME_TAKEN: {},
+  THUMBNAIL_REQUEST_REQUIRED: {},
+  THUMBNAIL_WORDS_INVALID: {},
+  THUMBNAIL_FIELD_TOO_LONG: { required: ['actual', 'max'], optional: ['field'] },
+  MARKET_LISTING_NOT_FOUND: {},
+  MARKET_SOURCE_NOT_FOUND: {},
+  MARKET_SHARE_INVALID: { optional: ['field'] },
   MEMORY_NOT_FOUND: {},
   MEMORY_TEXT_REQUIRED: {},
   MEMORY_TEXT_TOO_LONG: { required: ['actual', 'max'] },

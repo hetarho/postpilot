@@ -102,6 +102,7 @@ func (s *Service) setCache(rows []Model) {
 			Label:                 row.Label,
 			Vision:                row.Vision,
 			VideoInput:            row.VideoInput,
+			ImageOutput:           row.ImageOutput,
 			StructuredOutput:      row.StructuredOutput,
 			ContextTokens:         row.ContextTokens,
 			InputUSDPerMillion:    row.InputUSDPerMillion,
@@ -385,7 +386,7 @@ func stagesOf(row Model) []string {
 	stages := make([]string, 0, len(row.Purposes))
 	for _, purpose := range row.Purposes {
 		stage := purpose.Stage()
-		if stage != "" && purpose.EligibleFor(row) && !slices.Contains(stages, stage) {
+		if stage != "" && purpose.EligibleFor(row) && (!purpose.RequiresImageInput() || row.Vision) && !slices.Contains(stages, stage) {
 			stages = append(stages, stage)
 		}
 	}

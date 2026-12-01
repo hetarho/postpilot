@@ -312,9 +312,10 @@ func toConnectError(op string, err error) error {
 }
 
 var stageToProto = map[provider.Stage]postpilotv1.Stage{
-	provider.StageObserve: postpilotv1.Stage_STAGE_OBSERVE,
-	provider.StageWrite:   postpilotv1.Stage_STAGE_WRITE,
-	provider.StageAnalyze: postpilotv1.Stage_STAGE_ANALYZE,
+	provider.StageObserve:   postpilotv1.Stage_STAGE_OBSERVE,
+	provider.StageWrite:     postpilotv1.Stage_STAGE_WRITE,
+	provider.StageAnalyze:   postpilotv1.Stage_STAGE_ANALYZE,
+	provider.StageThumbnail: postpilotv1.Stage_STAGE_THUMBNAIL,
 }
 
 func fromProtoStage(s postpilotv1.Stage) (provider.Stage, bool) {

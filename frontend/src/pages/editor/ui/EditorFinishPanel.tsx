@@ -7,7 +7,7 @@ import type { PostContent } from '@/shared/api'
 import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { AdvertiserChecklist } from '@/features/check-advertiser-guide'
 import { ExtractMemoriesButton } from '@/features/extract-memories'
-import { PostThumbnailSection, useThumbnailChecklistNotes } from '@/features/export-thumbnail'
+import { PostThumbnailSection } from '@/features/export-thumbnail'
 import { PublishedUrlField } from '@/features/record-published-url'
 import { Notice, Typography, buttonStyles, cardStyles } from '@/shared/ui'
 import { ExportPanel } from '@/widgets/export-panel'
@@ -25,7 +25,7 @@ export interface FinishCampaign {
 
 /** ③'s panel — Guide: a 완성 screen about one thing, getting the post out. It opens on a short
  *  celebration, then the 체험단 checklist when there is one (what to check before the copy goes
- *  to the campaign, POST-119, with the 대표 이미지 conditions the owner wrote down), then the
+ *  to the campaign, POST-119), then the
  *  optional 대표 이미지, then the per-platform copy and export as the screen's main body.
  *  The things a finished post can ALSO become — 기억, a template, a clip — wait in one card under
  *  it, and the address it was published at closes the screen (POST-54). */
@@ -53,10 +53,6 @@ export function EditorFinishPanel({
   onGoGenerate: () => void
 }) {
   const { t } = useTranslation('posts')
-  // The 대표 이미지 conditions belong to the thumbnail prototype: without it the checklist is the
-  // guide's alone.
-  const thumbnailNotes = useThumbnailChecklistNotes(post.slug)
-  const notes = THUMBNAIL_MARKET_PREVIEW ? thumbnailNotes : []
   if (!result)
     return (
       <EmptyStep goTo={onGoGenerate} goToLabel={t('editor.goGenerate')}>
@@ -75,14 +71,13 @@ export function EditorFinishPanel({
         <Typography variant="stepTitle">{t('guide.finishTitle')}</Typography>
       </div>
       {/* Above the export: what to check before the copy goes to the campaign (POST-119). */}
-      {campaign?.on && (!isEmptyGuide(campaign.guide) || notes.length > 0) && (
+      {campaign?.on && !isEmptyGuide(campaign.guide) && (
         <AdvertiserChecklist
           content={liveContent ?? result}
           guide={campaign.guide}
           ticks={campaign.ticks}
           readOnly={campaign.readOnly}
           onTicksChange={campaign.onTicksChange}
-          notes={notes}
         />
       )}
       {/* The post's 대표 이미지: optional, the image AI's square made from its own photo, saved or

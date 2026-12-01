@@ -5,11 +5,18 @@ export {
   type MarketCategory,
   type MarketItem,
   type MarketKind,
-  type MarketMarks,
+  type MarketFilter,
   type SharedThumbnail,
 } from './model/types'
-export { OWN_SHARER, marketStore } from './api/market-store'
-export { useMarketItem, useMarketItems } from './api/hooks'
+export {
+  useImportListing,
+  useMarkListing,
+  useMarketItem,
+  useMarketItems,
+  useShareListing,
+  type ImportedListing,
+  type ShareInput,
+} from './api/listings'
 export { blankCount, placeCount, structureParts, type StructurePart } from './lib/structure'
 export { structureSummary } from './lib/summary'
 export {

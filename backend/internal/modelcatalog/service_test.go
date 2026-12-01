@@ -480,24 +480,39 @@ func TestSetPurpose_PurposesAreIndependent(t *testing.T) {
 	}
 }
 
-// A4: a generation purpose registers and persists, but projects onto no stage, so the
-// registry serves the model to no picker.
-func TestSetPurpose_GenerationPurposesFeedNoStage(t *testing.T) {
+// A4: an image-generation registration feeds the thumbnail stage only when the model also
+// takes an input image (THUMB-9); a text-to-image model and video generation register and
+// persist but project onto no stage, so no picker offers them.
+func TestSetPurpose_ImageGenerationFeedsTheThumbnailStageWithImageInput(t *testing.T) {
 	store := newFakeStore()
-	imageModel := candidate("openai/image-gen", 5)
-	imageModel.ImageOutput = true
-	svc := newService(t, store, &fakeUpstream{candidates: []modelcatalog.Candidate{imageModel}})
+	editor := candidate("openai/image-edit", 5)
+	editor.ImageOutput, editor.Vision = true, true
+	textToImage := candidate("openai/image-gen", 5)
+	textToImage.ImageOutput, textToImage.Vision = true, false
+	video := candidate("openai/video-gen", 5)
+	video.VideoOutput = true
+	svc := newService(t, store, &fakeUpstream{candidates: []modelcatalog.Candidate{editor, textToImage, video}})
 
-	model, err := svc.SetPurpose(context.Background(), "openai/image-gen", modelcatalog.PurposeImageGeneration, true)
-	if err != nil {
-		t.Fatal(err)
+	for id, purpose := range map[string]modelcatalog.Purpose{
+		"openai/image-edit": modelcatalog.PurposeImageGeneration,
+		"openai/image-gen":  modelcatalog.PurposeImageGeneration,
+		"openai/video-gen":  modelcatalog.PurposeVideoGeneration,
+	} {
+		model, err := svc.SetPurpose(context.Background(), id, purpose, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(model.Purposes, []modelcatalog.Purpose{purpose}) {
+			t.Fatalf("registered model = %+v", model)
+		}
 	}
-	if !model.ImageOutput || !slices.Equal(model.Purposes, []modelcatalog.Purpose{modelcatalog.PurposeImageGeneration}) {
-		t.Fatalf("registered model = %+v", model)
+	if source, ok := svc.Lookup("openai/image-edit"); !ok || !slices.Equal(source.Stages, []string{llm.StageNameThumbnail}) {
+		t.Fatalf("image editor stages = %v, want the thumbnail stage", source.Stages)
 	}
-	source, ok := svc.Lookup("openai/image-gen")
-	if !ok || len(source.Stages) != 0 {
-		t.Fatalf("stages = %v, want none for a generation-only registration", source.Stages)
+	for _, id := range []string{"openai/image-gen", "openai/video-gen"} {
+		if source, ok := svc.Lookup(id); ok && len(source.Stages) != 0 {
+			t.Fatalf("%s stages = %v, want none", id, source.Stages)
+		}
 	}
 }
 

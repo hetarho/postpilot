@@ -11,6 +11,7 @@ export const i18n = {
       findInMarket: '마켓에서 찾기',
       saved: '내 썸네일 템플릿',
       empty: '아직 썸네일 템플릿이 없어요.',
+      loadFailed: '썸네일 템플릿을 불러오지 못했어요.',
     },
   },
   en: {
@@ -21,6 +22,7 @@ export const i18n = {
       findInMarket: 'Find in the market',
       saved: 'My thumbnail templates',
       empty: 'No thumbnail template yet.',
+      loadFailed: 'Could not load your thumbnail templates.',
     },
   },
 } as const satisfies I18nFragment

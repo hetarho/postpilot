@@ -2,11 +2,16 @@ import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ClipboardCopy, Download, ImagePlus, RefreshCw } from 'lucide-react'
-import { ThumbnailImage, thumbnailStore, usePostThumbnail } from '@/entities/thumbnail-template'
+import { ThumbnailImage, usePostThumbnail } from '@/entities/thumbnail-template'
 import { copyImage, type CopyImageResult } from '@/shared/lib'
 import { Button, Typography, buttonStyles } from '@/shared/ui'
+import { downloadImage } from '../model/download-image'
 
-type Outcome = { kind: 'saved' } | { kind: 'copied' } | Exclude<CopyImageResult, { kind: 'copied' }>
+type Outcome =
+  | { kind: 'saved' }
+  | { kind: 'saveFailed' }
+  | { kind: 'copied' }
+  | Exclude<CopyImageResult, { kind: 'copied' }>
 
 /** Guide: ⑤ 완성's 대표 이미지 — optional, under the 체험단 checklist and above the copy for Naver.
  *  Until one is made it is only the way to make one (or, with no photo, what to do first). Once
@@ -25,18 +30,14 @@ export function PostThumbnailSection({
 }) {
   const { t } = useTranslation(['thumbnails', 'posts'])
   const id = useId()
-  const thumbnail = usePostThumbnail(slug)
+  const { thumbnail, isPending, isError } = usePostThumbnail(slug)
   const image = useRef<HTMLImageElement>(null)
   const [outcome, setOutcome] = useState<Outcome>()
 
-  const save = () => {
+  const save = async () => {
     if (!thumbnail) return
-    const link = document.createElement('a')
-    link.href = thumbnail.image
-    link.download = t('finish.fileName', { slug })
-    link.click()
-    thumbnailStore.savePostThumbnail({ ...thumbnail, savedAt: new Date().toISOString() })
-    setOutcome({ kind: 'saved' })
+    const saved = await downloadImage(thumbnail.image, t('finish.fileName', { slug }))
+    setOutcome({ kind: saved ? 'saved' : 'saveFailed' })
   }
   const copy = async () => {
     if (!image.current) return
@@ -44,27 +45,29 @@ export function PostThumbnailSection({
     setOutcome(result.kind === 'copied' ? { kind: 'copied' } : result)
   }
   const message = !outcome
-    ? thumbnail?.savedAt
-      ? t('finish.saved')
+    ? isError
+      ? t('finish.loadFailed')
       : ''
     : outcome.kind === 'saved'
       ? t('finish.saved')
-      : outcome.kind === 'copied'
-        ? t('finish.copied')
-        : outcome.kind === 'unsupported'
-          ? t('export.photoUnsupported', { ns: 'posts' })
-          : outcome.kind === 'refused'
-            ? t('export.photoRefused', { ns: 'posts' })
-            : outcome.kind === 'blocked'
-              ? t('export.photoBlocked', { ns: 'posts' })
-              : t('export.photoUnreadable', { ns: 'posts' })
+      : outcome.kind === 'saveFailed'
+        ? t('finish.saveFailed')
+        : outcome.kind === 'copied'
+          ? t('finish.copied')
+          : outcome.kind === 'unsupported'
+            ? t('export.photoUnsupported', { ns: 'posts' })
+            : outcome.kind === 'refused'
+              ? t('export.photoRefused', { ns: 'posts' })
+              : outcome.kind === 'blocked'
+                ? t('export.photoBlocked', { ns: 'posts' })
+                : t('export.photoUnreadable', { ns: 'posts' })
 
   return (
     <section aria-labelledby={`${id}-heading`} className="mt-10 flex flex-col gap-3">
       <Typography variant="fieldTitle" as="h3" id={`${id}-heading`}>
         {t('finish.heading')}
       </Typography>
-      {!thumbnail ? (
+      {isPending ? null : !thumbnail ? (
         hasPhotos ? (
           <Link
             to="/posts/$slug/thumbnail"
@@ -92,11 +95,12 @@ export function PostThumbnailSection({
               ref={image}
               src={thumbnail.image}
               alt={t('finish.alt', { title })}
+              crossOrigin="anonymous"
               className="shadow-sm"
             />
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={save}>
+            <Button variant="secondary" onClick={() => void save()}>
               <Download aria-hidden="true" className="size-4" />
               {t('finish.save')}
             </Button>

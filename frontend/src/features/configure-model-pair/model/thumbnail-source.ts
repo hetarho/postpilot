@@ -1,47 +1,49 @@
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CatalogModel } from '@/entities/model-catalog'
 import {
-  thumbnailStore,
-  useThumbnailModels,
-  type ThumbnailModel,
-} from '@/entities/thumbnail-template'
+  type CatalogModel,
+  stagePostFigure,
+  useModels,
+  useSaveSelection,
+  useSelections,
+  useStageSelection,
+} from '@/entities/model-catalog'
 import type { StageModelSource } from '../ui/ModelPicker'
 
-function asCatalogModel(model: ThumbnailModel): CatalogModel {
-  return {
-    ref: { providerId: model.providerId, modelId: model.modelId },
-    label: model.label,
-    vision: true,
-    videoInput: false,
-    structuredOutput: false,
-    stages: [],
-    levels: {},
-    disabled: false,
-    disabledReason: '',
-    contextTokens: 0n,
-    requiredCredits: model.creditsPerImage,
-    affordable: true,
-  }
+/** What one image costs at most on this model, from the catalog's figure for the stage. */
+function creditsPerImage(model: CatalogModel): number {
+  if (model.access?.thumbnail?.grade === 'free') return 0
+  return stagePostFigure(model, 'thumbnail')?.credits ?? Number.POSITIVE_INFINITY
 }
 
-/** 썸네일 as a stage of the shared row and picker: the image-generation models registered for
- *  drawing a 대표 이미지's overlay onto the owner's photo, and the one in use. Picking one keeps it
- *  at once, as the other stages' picks do. */
+/** 썸네일 as a stage of the shared row and picker: the image-generation models the operator
+ *  registered for drawing a 대표 이미지's overlay onto the owner's photo (THUMB-9), and the one in
+ *  use, both read from the thumbnail stage's own selection. Picking one keeps it at once, as the
+ *  other stages' picks do. */
 export function useThumbnailModelSource(): StageModelSource {
   const { t } = useTranslation('models')
-  const { models, selected } = useThumbnailModels()
-  return useMemo(() => {
-    const byId = new Map(models.map((model) => [model.modelId, model]))
-    const of = (model: CatalogModel) => byId.get(model.ref.modelId)
-    return {
-      name: t('picker.stage.thumbnail'),
-      models: models.map(asCatalogModel),
-      selected: { providerId: selected.providerId, modelId: selected.modelId },
-      level: (model) => of(model)?.level,
-      credits: (model) => of(model)?.creditsPerImage ?? Number.POSITIVE_INFINITY,
-      cost: (model) => t('picker.perImage', { credits: of(model)?.creditsPerImage ?? 0 }),
-      pick: (ref) => thumbnailStore.selectModel(ref.modelId),
-    }
-  }, [models, selected, t])
+  const { models, selected, unavailable, isPending, isError } = useStageSelection('thumbnail')
+  const catalog = useModels()
+  const selections = useSelections()
+  const { save } = useSaveSelection()
+  return {
+    name: t('picker.stage.thumbnail'),
+    models,
+    selected: selected ?? undefined,
+    unavailable,
+    isPending,
+    failed: isError || selections.isError,
+    retry: () => {
+      catalog.refetch()
+      selections.refetch()
+    },
+    level: (model) => model.levels.thumbnail,
+    credits: creditsPerImage,
+    cost: (model) =>
+      creditsPerImage(model) === 0
+        ? t('picker.free')
+        : Number.isFinite(creditsPerImage(model))
+          ? t('picker.perImage', { credits: creditsPerImage(model) })
+          : t('picker.perImageUnknown'),
+    pick: (ref) => save('thumbnail', ref),
+  }
 }

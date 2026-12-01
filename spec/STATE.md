@@ -87,18 +87,6 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
-| T939 | Add an image-edit call to the LLM boundary | MODEL THUMB ARCH | - | todo |
-| T940 | Add the 썸네일 model stage | MODEL THUMB QUOTA ARCH | - | todo |
-| T941 | Store owner-scoped thumbnail templates | THUMB TMPL ARCH | - | todo |
-| T942 | Run the thumbnail model on an owner's photo | THUMB QUOTA POST ARCH | T939 T940 T941 T950 | todo |
-| T943 | Keep each post's confirmed 대표 이미지 | THUMB POST ARCH | T941 T942 | todo |
-| T944 | Wire thumbnail templates and runs to the server | THUMB MODEL ARCH | T940 T941 T942 T950 | todo |
-| T945 | Wire the post 대표 이미지 to the server | THUMB EXPORT POST ARCH | T943 T944 | todo |
-| T946 | Share and browse market listings | MARKET TMPL THUMB ARCH | T941 | todo |
-| T947 | Import, keep, hide and report listings | MARKET TMPL THUMB ARCH | T946 | todo |
-| T948 | Preview a thumbnail listing on the viewer's photo | MARKET THUMB ARCH | T942 T946 | todo |
-| T949 | Wire the market to the server | MARKET THUMB ARCH | T944 T947 T948 | todo |
-| T950 | Upload owner sample photos for thumbnail templates | THUMB POST ARCH | T941 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |

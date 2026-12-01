@@ -18,8 +18,9 @@ export interface MarketItem {
   kind: MarketKind
   name: string
   category: MarketCategory
-  /** How the sharer is shown: a number, never their account. */
-  sharer: string
+  /** How the sharer is shown: an anonymous handle number, never their account (MARKET-10). */
+  handle: number
+  /** How many accounts took a copy; what the server counted, never invented (MARKET-12). */
   receivers: number
   sharedAt: string
   /** A structure's public copy in the template grammar, blank places as `BLANK_TEXT` lines. */
@@ -29,8 +30,8 @@ export interface MarketItem {
   tagCount?: number
   /** A thumbnail template's request, its text choice and the examples kept in the copy. */
   thumbnail?: SharedThumbnail
-  /** This account shared it. */
-  mine?: boolean
+  /** This account kept it in its 담아 둠 list. */
+  kept: boolean
 }
 
 export interface SharedThumbnail {
@@ -39,9 +40,11 @@ export interface SharedThumbnail {
   examples: ThumbnailExample[]
 }
 
-/** One account's own marks on the market: kept for later, hidden from the list, reported. */
-export interface MarketMarks {
-  saved: readonly string[]
-  hidden: readonly string[]
-  reported: readonly string[]
+/** What 마켓's list is narrowed by; every part is optional and reaches the server (MARKET-9). */
+export interface MarketFilter {
+  kind?: MarketKind
+  category?: MarketCategory
+  query?: string
+  /** Only the listings this account kept. */
+  keptOnly?: boolean
 }

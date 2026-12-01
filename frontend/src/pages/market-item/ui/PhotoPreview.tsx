@@ -15,11 +15,14 @@ import { Button, FieldLabel, LoadingState, Notice, Textarea, Typography } from '
  *  photo, before → after. Nothing is kept; 가져오기 is the way to keep the template. */
 export function PhotoPreview({
   slug,
+  listingId,
   name,
   thumbnail,
   onClose,
 }: {
   slug: string
+  /** The listing the run takes its request and word choice from (MARKET-8). */
+  listingId: string
   /** The listing's name, describing the result. */
   name: string
   thumbnail: SharedThumbnail
@@ -39,7 +42,16 @@ export function PhotoPreview({
         </Button>
       </Notice>
     )
-  else shown = <PhotoTry key={post.slug} post={post} name={name} thumbnail={thumbnail} />
+  else
+    shown = (
+      <PhotoTry
+        key={post.slug}
+        post={post}
+        listingId={listingId}
+        name={name}
+        thumbnail={thumbnail}
+      />
+    )
   return (
     <section aria-label={t('item.previewPhoto')} className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
@@ -57,10 +69,12 @@ export function PhotoPreview({
 
 function PhotoTry({
   post,
+  listingId,
   name,
   thumbnail,
 }: {
   post: PostDraft
+  listingId: string
   name: string
   thumbnail: SharedThumbnail
 }) {
@@ -121,7 +135,10 @@ function PhotoTry({
       )}
       <ThumbnailRun
         request={thumbnail.request}
+        listingId={listingId}
+        runPhoto={photo && { kind: 'post', imageId: photo.id, postSlug: post.slug }}
         photo={photo && { key: photoKeyOf(photo.viewUrl), url: photo.viewUrl }}
+        choice={thumbnail.text}
         text={text}
         result={result}
         onResult={(run) => setResult({ image: run.image })}

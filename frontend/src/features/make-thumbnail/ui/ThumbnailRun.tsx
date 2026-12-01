@@ -1,31 +1,35 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { clsx } from 'clsx'
+import { FailureNotice } from '@/entities/generation-job'
 import { useMyPlan } from '@/entities/plan'
 import {
   ThumbnailExampleView,
   ThumbnailImage,
-  runThumbnail,
-  useThumbnailModels,
-  useThumbnailSpent,
-  type ThumbnailRun as Run,
+  type TextChoice,
+  type ThumbnailResult,
+  type ThumbnailRunPhoto,
 } from '@/entities/thumbnail-template'
 import { CreditApproval, CreditSettlement, Notice, Typography, buttonStyles } from '@/shared/ui'
+import { useThumbnailRun } from '../model/useThumbnailRun'
 
 /** Guide: one run of the image AI, wherever a thumbnail is made — a post's 대표 이미지 and a
- *  template's 견본 alike. The 썸네일 stage's model row, then the shared credit approval: the most
- *  it may cost and the balance now, a balance short of that ceiling stopping it before it
- *  starts. Under the action the square: while the AI works, the photo it was given, faded; once
- *  done, the result with the caller's own actions under it and the settlement saying what was
- *  used and what came back. 다시 만들기 asks again at the same ceiling. A caller that keeps each
- *  result elsewhere (a template's examples) passes no `result`, and the square stands only while
- *  the AI works. */
+ *  template's 견본 alike. The 썸네일 stage's model row, then the shared credit approval: the model
+ *  and the most it may cost, with the balance now, a balance short of that ceiling stopping it
+ *  before it starts. Under the action the square: while the AI works, the photo it was given,
+ *  faded; once done, the result with the caller's own actions under it and the settlement saying
+ *  what was used and what came back. A run that fails shows the shared failure and leaves nothing
+ *  behind. 다시 만들기 asks again at the same ceiling. A caller that keeps each result elsewhere (a
+ *  template's examples) passes no `result`, and the square stands only while the AI works. */
 export function ThumbnailRun({
   request,
+  templateId,
+  listingId,
+  runPhoto,
   photo,
+  choice,
   text,
-  conditions,
   result,
   onResult,
   makeLabel,
@@ -36,15 +40,24 @@ export function ThumbnailRun({
   beforeAfter,
   children,
 }: {
+  /** The owner's description, run as it stands while no saved template is named. */
   request: string
-  /** The chosen photo: its key and where its pixels are. */
+  /** The saved template to run; its request and word choice are the server's own. */
+  templateId?: string
+  /** A market listing to try instead: its snapshot request and word choice are the server's own
+   *  and nothing but the run is saved (MARKET-8). */
+  listingId?: string
+  /** Which of the owner's photos the AI draws on. */
+  runPhoto?: ThumbnailRunPhoto
+  /** The chosen photo as the screen shows it: its key and where its pixels are. */
   photo?: { key: string; url: string }
-  /** The words to write, `''` for none. */
+  choice: TextChoice
+  /** The words to write; ignored for 글자 없음. */
   text: string
-  conditions?: readonly string[]
   /** The square that stands now — just made, or the one saved before. */
   result?: { image: string }
-  onResult: (run: Run) => void
+  /** A run finished: its square result, to keep or confirm. Reported once per run. */
+  onResult: (run: ThumbnailResult) => void
   makeLabel: string
   resultAlt: string
   /** Why it cannot start yet, said beside the action. */
@@ -62,37 +75,61 @@ export function ThumbnailRun({
 }) {
   const { t } = useTranslation('thumbnails')
   const { myPlan } = useMyPlan()
-  const spent = useThumbnailSpent()
-  const { selected: model } = useThumbnailModels()
-  const [running, setRunning] = useState(false)
-  const [last, setLast] = useState<Run>()
-  const max = model.creditsPerImage
+  const run = useThumbnailRun()
+  const { estimate } = run
+  const max = estimate?.credits ?? 0
   const balance = myPlan?.balance
-  const available = balance ? Math.max(0, balance.credits - spent) : undefined
-  const insufficient = !!balance && !balance.unlimited && max > (available ?? 0)
-  const quote = !balance
-    ? t('make.balanceLoading', { max })
-    : balance.unlimited
-      ? t('make.quoteUnlimited', { max })
-      : t('make.quote', { max, balance: available ?? 0 })
+  const available = balance?.credits
+  const insufficient =
+    !!estimate && !!balance && !balance.unlimited && max > (available ?? 0) && !estimate.free
+  const quote = !estimate
+    ? t('make.estimateLoading')
+    : estimate.free
+      ? t('make.quoteFree', { model: estimate.model })
+      : !balance
+        ? t('make.balanceLoading', { max, model: estimate.model })
+        : balance.unlimited
+          ? t('make.quoteUnlimited', { max, model: estimate.model })
+          : t('make.quote', { max, balance: available ?? 0, model: estimate.model })
+  // A paid run starts only once the estimate and the balance are both on screen (THUMB-8).
+  const approvable =
+    !!estimate?.available &&
+    !insufficient &&
+    (estimate.free || !!balance) &&
+    !blocked &&
+    !!runPhoto &&
+    !run.running
+  const unavailable = run.estimateFailed
+    ? t('make.estimateFailed')
+    : estimate && !estimate.available
+      ? t('make.unavailable')
+      : undefined
 
-  const make = async () => {
-    if (!photo) return
-    setRunning(true)
-    try {
-      const run = await runThumbnail({
-        request,
-        photo,
-        text,
-        conditions,
-        model,
+  const reported = useRef('')
+  useEffect(() => {
+    if (!run.runId || !run.image || reported.current === run.runId) return
+    reported.current = run.runId
+    onResult({
+      runId: run.runId,
+      image: run.image,
+      photo: photo?.key ?? '',
+      text: choice === 'none' ? '' : text,
+      modelLabel: estimate?.model ?? '',
+    })
+  }, [run.runId, run.image, onResult, photo?.key, choice, text, estimate?.model])
+
+  const make = () => {
+    if (!runPhoto || !approvable) return
+    void run
+      .start({
+        photo: runPhoto,
+        source: templateId ? { templateId } : listingId ? { listingId } : { request },
+        choice,
+        words: text,
       })
-      setLast(run)
-      onResult(run)
-    } finally {
-      setRunning(false)
-    }
+      .catch(() => undefined)
   }
+  const shown = run.running ? undefined : (result ?? (run.image ? { image: run.image } : undefined))
 
   return (
     <div className="flex flex-col gap-4">
@@ -102,12 +139,12 @@ export function ThumbnailRun({
         </div>
       )}
       <CreditApproval
-        status={running ? t('make.running') : ''}
-        approveVariant={primary && !result ? 'cta' : 'secondary'}
-        approveLabel={result ? t('make.again') : makeLabel}
-        approveDisabled={insufficient || !balance || !!blocked || !photo || running}
-        pending={running}
-        onApprove={() => void make()}
+        status={run.running ? t('make.running') : ''}
+        approveVariant={primary && !shown ? 'cta' : 'secondary'}
+        approveLabel={shown ? t('make.again') : makeLabel}
+        approveDisabled={!approvable}
+        pending={run.running}
+        onApprove={make}
         refusal={
           insufficient ? (
             <Notice tone="danger" role="alert">
@@ -119,9 +156,9 @@ export function ThumbnailRun({
               </Link>
             </Notice>
           ) : (
-            blocked && (
+            (blocked ?? unavailable) && (
               <Typography variant="meta" as="p">
-                {blocked}
+                {blocked ?? unavailable}
               </Typography>
             )
           )
@@ -131,40 +168,50 @@ export function ThumbnailRun({
           {quote}
         </Typography>
       </CreditApproval>
-      {(running || result) && (
+      {run.failed && !run.running && (
+        <FailureNotice
+          failure={run.failure}
+          message={t('make.failed')}
+          onRetry={runPhoto && !blocked && approvable ? make : undefined}
+        />
+      )}
+      {(run.running || shown) && (
         <div
           className={clsx(
             'flex w-full flex-col gap-3',
-            !(beforeAfter && result && !running) && 'max-w-sm',
+            !(beforeAfter && shown && !run.running) && 'max-w-sm',
           )}
         >
-          {beforeAfter && result && photo && !running ? (
+          {beforeAfter && shown && photo && !run.running ? (
             <ThumbnailExampleView
-              example={{ photo: photo.key, before: photo.url, after: result.image }}
+              example={{ photo: photo.key, before: photo.url, after: shown.image }}
               name={beforeAfter.name}
             />
           ) : (
             <ThumbnailImage
-              src={running ? photo?.url : result?.image}
+              src={run.running ? photo?.url : shown?.image}
               alt={resultAlt}
-              pending={running}
+              pending={run.running}
               className="shadow-sm"
             />
           )}
-          {result && !running && children}
+          {shown && !run.running && children}
         </div>
       )}
-      {last && !running && (
+      {run.settlement && !run.running && (
         <CreditSettlement
           headingLevel={3}
           title={t('make.settlementTitle')}
-          value={t('make.used', { amount: last.usedCredits })}
+          value={t('make.used', { amount: run.settlement.usedCredits })}
           lines={[
-            t('make.usedOfMax', { amount: last.usedCredits, max: last.maxCredits }),
-            ...(last.returnedCredits > 0
-              ? [t('make.returned', { amount: last.returnedCredits })]
+            t('make.usedOfMax', {
+              amount: run.settlement.usedCredits,
+              max: run.settlement.maxCredits,
+            }),
+            ...(run.settlement.returnedCredits > 0
+              ? [t('make.returned', { amount: run.settlement.returnedCredits })]
               : []),
-            t('make.model', { model: last.modelLabel }),
+            t('make.model', { model: estimate?.model ?? '' }),
           ]}
           className="mt-0"
         />

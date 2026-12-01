@@ -80,8 +80,8 @@ func ParsePurpose(s string) (Purpose, error) {
 }
 
 // Stage is the user-facing stage this purpose feeds, in the stable string form the llm
-// boundary already carries ("observe"/"write"/"analyze"), or "" for the generation
-// purposes, which no stage consumes yet.
+// boundary already carries ("observe"/"write"/"analyze"/"thumbnail"), or "" for video
+// generation, which no stage consumes yet.
 func (p Purpose) Stage() string {
 	switch p {
 	case PurposePhotoAnalysis:
@@ -90,10 +90,18 @@ func (p Purpose) Stage() string {
 		return llm.StageNameAnalyze
 	case PurposeWriting:
 		return llm.StageNameWrite
+	case PurposeImageGeneration:
+		return llm.StageNameThumbnail
 	default:
 		return ""
 	}
 }
+
+// RequiresImageInput is the stage-side filter on top of the registration gate: the 썸네일
+// stage edits the owner's photo, so an image-generation registration serves it only when the
+// model also takes an input image (THUMB-9). Registration itself stays gated by image output
+// alone, so a text-to-image model remains curatable without ever reaching the stage.
+func (p Purpose) RequiresImageInput() bool { return p == PurposeImageGeneration }
 
 // EligibleFor is the capability gate: whether this model can serve the purpose at all. It
 // is enforced at REGISTRATION, which is what lets the stage-side check stay a pure

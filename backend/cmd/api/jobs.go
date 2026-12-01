@@ -16,6 +16,7 @@ import (
 	"github.com/postpilot/backend/internal/memory"
 	"github.com/postpilot/backend/internal/post"
 	"github.com/postpilot/backend/internal/template"
+	"github.com/postpilot/backend/internal/thumbnail"
 	"github.com/postpilot/backend/internal/usage"
 	"github.com/postpilot/backend/internal/voice"
 	"github.com/postpilot/backend/internal/voice/spoken"
@@ -125,6 +126,10 @@ func registerJobs(c *contexts) {
 	}))
 	q.Register(template.HeadingSuggestionJobKind, metered(func(ctx context.Context, found job.Job, progress job.Progress) error {
 		return c.templateHeadings.Run(ctx, template.RequestRun{ID: found.ID, UserID: found.UserID, WriteModel: found.WriteModel, Payload: found.Payload}, progress)
+	}))
+	// A thumbnail run writes its square result under its own key and onto its own row (THUMB-8).
+	q.Register(thumbnail.RunJobKind, metered(func(ctx context.Context, found job.Job, progress job.Progress) error {
+		return c.thumbnailRuns.Run(ctx, thumbnail.RunJobInput{ID: found.ID, UserID: found.UserID, Model: found.WriteModel, Payload: found.Payload}, func(stage string, done, total int) { progress(stage, done, total) })
 	}))
 	q.Register(authoring.JobKind, metered(func(ctx context.Context, found job.Job, progress job.Progress) error {
 		return c.authoring.Run(ctx, authoring.Run{ID: found.ID, UserID: found.UserID, WriteModel: found.WriteModel, Payload: found.Payload}, func(stage string, done, total int) { progress(stage, done, total) })

@@ -2,9 +2,10 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { PencilLine } from 'lucide-react'
-import { ThumbnailExampleView, useThumbnailTemplate } from '@/entities/thumbnail-template'
+import { ThumbnailExampleView, useThumbnailTemplateRead } from '@/entities/thumbnail-template'
 import {
   ActionMenu,
+  LoadingState,
   Notice,
   PageFrame,
   Typography,
@@ -21,7 +22,13 @@ export function ThumbnailTemplatePage() {
   const id = useId()
   const navigate = useNavigate()
   const { templateId } = useParams({ strict: false }) as { templateId?: string }
-  const template = useThumbnailTemplate(templateId)
+  const { template, isPending } = useThumbnailTemplateRead(templateId)
+  if (isPending)
+    return (
+      <PageFrame width="prose" className="py-4 sm:py-8">
+        <LoadingState variant="detail" label={t('state.loading', { ns: 'common' })} />
+      </PageFrame>
+    )
   if (!template)
     return (
       <PageFrame width="prose" className="py-4 sm:py-8">
@@ -96,7 +103,7 @@ export function ThumbnailTemplatePage() {
         ) : (
           <ul className="flex flex-col gap-4">
             {template.examples.map((example) => (
-              <li key={example.photo}>
+              <li key={example.id ?? example.photo}>
                 <ThumbnailExampleView example={example} name={template.name} />
               </li>
             ))}

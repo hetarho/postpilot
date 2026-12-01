@@ -542,6 +542,10 @@ export {
 
 // Frozen writing-test transport contracts. Domain UI imports these only through entity adapters.
 export * from './gen/postpilot/v1/writing_test_pb'
+// The thumbnail slice's transport contracts; domain UI imports them only through its entity.
+export * from './gen/postpilot/v1/thumbnail_pb'
+// The market slice's transport contracts; domain UI imports them only through its entity.
+export * from './gen/postpilot/v1/market_pb'
 export {
   AuthoringDraftState as ProtoAuthoringDraftState,
   PatchAuthoringDraftRequestSchema,
