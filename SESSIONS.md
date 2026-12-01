@@ -233,6 +233,7 @@
 | T949 | cxthumb | gusta-session-start-cxthumb-82deb303 | 765f7eeb3d65 | 2026-12-01T03:42Z |
 
 ## log
+- 261201 T939–T950 implemented; shared candidate b47b5829 passed 15/15; AC-POST-129 browser failure corrected and observed on ready fix 4b92577a5; gate waiting for candidate repair and T942-AC4 owner spend authorization.
 - 261201 T949 done
 - 261201 T945 done
 - 261201 T944 done
@@ -252,4 +253,3 @@
 - 261201 gusta-update-ssot THUMB start
 - 261201 design thumbnails: three-step template editor (photo, own description, frame); upload a sample photo; demo templates, market thumbnail listings and bundled examples removed; stand-in returns the photo unchanged
 - 261130 reverted 69b463c27: thumbnail/market direction not chosen; showcase of five drafts next
-- 261130 sketch thumbnail-marketplace done: THUMB r1 MARKET r1, T916-T938, rest in ideation/thumbnail-marketplace-later
