@@ -88,7 +88,6 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
-| T958 | Stop deploying production on deploy-test-only edits | ARCH | T953 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -99,7 +98,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- gusta-implement-task T958
+- no runnable task: resolve blocked, parked or deps
 - gusta-implement-task T953 (then T954 → T955, T956 → T957, T958 T959 T960 T961)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
 - gusta-update-ssot MARKET-13 and ideation thumbnail-marketplace: the open questions left (sharer identity, report handling, free-plan image models, Clip covers)

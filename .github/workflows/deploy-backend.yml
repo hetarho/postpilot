@@ -26,8 +26,6 @@ on:
       - 'deploy/latest-rollout.sh'
       - 'deploy/media_rollout.py'
       - 'deploy/media/**'
-      - 'deploy/*_test.py'
-      - 'deploy/requirements-test.txt'
       - 'deploy/media_preflight.py'
       - 'scripts/media-release.py'
       - '.github/workflows/deploy-backend.yml'
