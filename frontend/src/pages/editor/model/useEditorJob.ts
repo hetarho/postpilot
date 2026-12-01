@@ -62,7 +62,11 @@ export function useEditorJob(post: PostDraft | undefined): EditorJobView {
     // A resumed job has no recorded step, so its kind says which one owns it.
     jobStep: started?.id === jobId ? started.step : resumedJobStep(job?.kind),
     startedStep: started?.id === jobId ? started.step : undefined,
-    onStarted: (id, step) => setStarted({ id, step }),
+    onStarted: (id, step) => {
+      setStarted({ id, step })
+      // The history list starts polling only after it sees a running job.
+      void queryClient.invalidateQueries({ queryKey: postsKey })
+    },
   }
 }
 
