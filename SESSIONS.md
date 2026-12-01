@@ -208,6 +208,7 @@
 - 261201 suggest T942 T939: Review of the T939 image result that T942 persists found a padding boundary in DecodeImageDataURL: DecodedLen(len(payload)) accepts decoded images one or two bytes over the documented 16 MiB cap. Enforce the actual length (or exact padded length) and cover the limit and limit+1 in the thumbnail run work before accepting stored results.
 - 261201 suggest T944 T941: T941 handed off the requested ARCH-21 settings. When wiring template editing and limits in T944, connect THUMB_NAME_MAX_CHARS and THUMB_REQUEST_MAX_CHARS to backend config, document overrides per the project pattern, and match the frontend input limits so accepted input agrees with the server.
 - 261201 suggest ARCH-5: ARCH-5 context list lacks thumbnail (T941) and market (T946); add both in the next ARCH rev
+- 261201 decided T942 THUMB-3: How do the words, the 광고주 조건 and the run refusals map? → 제목 sends the edited words or falls back to the post's title, the guide's keywords and text join the instruction only for a 체험단 글 and are cut at 400 characters, and run refusals reuse existing reasons (MODEL_UNAVAILABLE, THUMBNAIL_REQUEST_REQUIRED, GENERATION_ALREADY_RUNNING, JOB_NOT_FOUND) with no new FE catalog entries (alt: send the guide whole, which can overflow the 4000-byte instruction ceiling; or add THUMBNAIL_RUN_* reasons now). The FE run tasks can add dedicated reasons when they render them.
 
 ## unlanded
 | id | tag | branch | commit | at |
