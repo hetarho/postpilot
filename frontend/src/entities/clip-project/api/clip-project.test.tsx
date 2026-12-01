@@ -53,15 +53,18 @@ function project(kind: string, status: string, accounting?: Partial<ClipAccounti
 }
 
 describe('the detail poll', () => {
-  it('mirrors chargedClipKind in backend/internal/clip/app/accounting.go', () => {
-    const source = readFileSync(
-      resolve(import.meta.dirname, '../../../../../backend/internal/clip/app/accounting.go'),
-      'utf8',
+  it('mirrors chargedClipKind through the shared fixture', () => {
+    const server: string[] = JSON.parse(
+      readFileSync(
+        resolve(
+          import.meta.dirname,
+          '../../../../../backend/internal/clip/testdata/charged-kinds.json',
+        ),
+        'utf8',
+      ),
     )
-    const body = source.split('func chargedClipKind(kind string) bool {')[1]!.split('\n}')[0]!
-    const server = [...body.matchAll(/"([a-z_]+)"/g)].map((match) => match[1]!)
     expect(server.length).toBeGreaterThan(0)
-    expect([...CHARGED_CLIP_KINDS].sort()).toEqual(server.sort())
+    expect([...CHARGED_CLIP_KINDS].sort()).toEqual([...server].sort())
   })
 
   it.each(['storyline_clip', 'revise_storyline_clip'])(

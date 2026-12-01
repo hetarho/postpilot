@@ -1,0 +1,7 @@
+[
+  { "plan": "free", "monthlyKrw": 0, "annualKrw": 0, "dailyCredits": 0, "monthlyBonus": 0, "modelCeiling": "none", "monthlyServerExports": 0 },
+  { "plan": "light", "monthlyKrw": 1900, "annualKrw": 19000, "dailyCredits": 15, "monthlyBonus": 290, "modelCeiling": "value", "monthlyServerExports": 0 },
+  { "plan": "basic", "monthlyKrw": 4900, "annualKrw": 49000, "dailyCredits": 45, "monthlyBonus": 510, "modelCeiling": "balanced", "monthlyServerExports": 0 },
+  { "plan": "pro", "monthlyKrw": 9900, "annualKrw": 99000, "dailyCredits": 85, "monthlyBonus": 1070, "modelCeiling": "premium", "monthlyServerExports": 0 },
+  { "plan": "max", "monthlyKrw": 29900, "annualKrw": 299000, "dailyCredits": 235, "monthlyBonus": 3170, "modelCeiling": "top", "monthlyServerExports": 60 }
+]

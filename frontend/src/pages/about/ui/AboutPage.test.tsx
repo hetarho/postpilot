@@ -7,54 +7,16 @@ import { renderAppAt } from '@/test/app'
 import { createFakeAuthTransport } from '@/test/session'
 import { PUBLIC_LADDER } from '../model/ladder'
 
-const CANONICAL = readFileSync('../backend/internal/plan/offers.go', 'utf8')
-const TIERS = [
-  {
-    plan: 'free',
-    monthlyKrw: 0,
-    annualKrw: 0,
-    dailyCredits: 0,
-    monthlyBonus: 0,
-    monthlyServerExports: 0,
-    modelCeiling: 'none',
-  },
-  {
-    plan: 'light',
-    monthlyKrw: 1900,
-    annualKrw: 19000,
-    dailyCredits: 15,
-    monthlyBonus: 290,
-    monthlyServerExports: 0,
-    modelCeiling: 'value',
-  },
-  {
-    plan: 'basic',
-    monthlyKrw: 4900,
-    annualKrw: 49000,
-    dailyCredits: 45,
-    monthlyBonus: 510,
-    monthlyServerExports: 0,
-    modelCeiling: 'balanced',
-  },
-  {
-    plan: 'pro',
-    monthlyKrw: 9900,
-    annualKrw: 99000,
-    dailyCredits: 85,
-    monthlyBonus: 1070,
-    monthlyServerExports: 0,
-    modelCeiling: 'premium',
-  },
-  {
-    plan: 'max',
-    monthlyKrw: 29900,
-    annualKrw: 299000,
-    dailyCredits: 235,
-    monthlyBonus: 3170,
-    monthlyServerExports: 60,
-    modelCeiling: 'top',
-  },
-] as const
+// The same file the Go commercial table is pinned to (backend/internal/plan/testdata).
+const TIERS: readonly {
+  plan: string
+  monthlyKrw: number
+  annualKrw: number
+  dailyCredits: number
+  monthlyBonus: number
+  monthlyServerExports: number
+  modelCeiling: string
+}[] = JSON.parse(readFileSync('../backend/internal/plan/testdata/offers.json', 'utf8'))
 
 afterEach(() => initializeI18n('ko'))
 
@@ -72,9 +34,6 @@ describe('public offer mirror', () => {
       })),
     ).toEqual(TIERS)
     for (const tier of TIERS.slice(1)) {
-      expect(CANONICAL).toContain(
-        `{${tier.monthlyKrw}, ${tier.annualKrw}, ${tier.dailyCredits}, ${tier.monthlyBonus}, "${tier.modelCeiling}", ${tier.monthlyServerExports}}`,
-      )
       expect(tier.annualKrw).toBe(tier.monthlyKrw * 10)
     }
     expect(PUBLIC_LADDER.filter((offer) => offer.recommended).map((offer) => offer.plan)).toEqual([

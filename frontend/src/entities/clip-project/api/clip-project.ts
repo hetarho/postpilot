@@ -284,7 +284,8 @@ export function useClipProject(ownerId: string, id: string | undefined) {
 }
 /** The clip work whose accounting the server projects, and so whose settlement the detail keeps
  *  polling for after it ends: a hand-kept mirror of `chargedClipKind` in
- *  `backend/internal/clip/app/accounting.go`, pinned by a test that reads that file. A storyline
+ *  `backend/internal/clip/app/accounting.go`, pinned by a test that reads
+ *  `backend/internal/clip/testdata/charged-kinds.json`, the list the Go side is pinned to as well. A storyline
  *  call settles with its job's finish and is projected no accounting, so waiting on one would
  *  poll the detail for as long as the tab stays open. */
 export const CHARGED_CLIP_KINDS: ReadonlySet<string> = new Set([

@@ -1,8 +1,10 @@
 package clip_test
 
 import (
+	"encoding/json"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -42,22 +44,37 @@ func TestBrowserAuthoritativeIdentityBindsOwnerPlanSourcesSoundAndSpeech(t *test
 	}
 }
 
+// TestBrowserKnownResourceVersionsMatchTheFrontendContract checks the Go side against
+// testdata/browser-composition.json; a frontend test beside config/browser-composition.ts checks
+// the TypeScript side against the same file.
 func TestBrowserKnownResourceVersionsMatchTheFrontendContract(t *testing.T) {
-	data, err := os.ReadFile("../../../frontend/src/entities/clip-design/config/browser-composition.ts")
+	data, err := os.ReadFile("testdata/browser-composition.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{clip.BrowserCompositionVersion, clip.BrowserComponentVersion, clip.BrowserFontVersion, clip.BrowserAssetVersion} {
-		if !strings.Contains(string(data), "'"+id+"'") {
-			t.Fatal("frontend/backend version mismatch", id)
+	var want struct {
+		CompositionVersion string   `json:"compositionVersion"`
+		ComponentVersion   string   `json:"componentVersion"`
+		FontVersion        string   `json:"fontVersion"`
+		AssetVersion       string   `json:"assetVersion"`
+		StaticCaptions     []string `json:"staticCaptions"`
+		FontSHA256         []string `json:"fontSha256"`
+	}
+	if err := json.Unmarshal(data, &want); err != nil {
+		t.Fatal(err)
+	}
+	for _, pair := range [][2]string{
+		{clip.BrowserCompositionVersion, want.CompositionVersion},
+		{clip.BrowserComponentVersion, want.ComponentVersion},
+		{clip.BrowserFontVersion, want.FontVersion},
+		{clip.BrowserAssetVersion, want.AssetVersion},
+	} {
+		if pair[0] != pair[1] {
+			t.Fatal("frontend/backend version mismatch", pair[0], pair[1])
 		}
 	}
-	static := regexp.MustCompile(`CLIP_BROWSER_STATIC_CAPTIONS = \[([^]]*)\]`).FindSubmatch(data)
-	if len(static) != 2 {
-		t.Fatal("missing static caption contract")
-	}
 	for _, style := range design.CaptionStyles() {
-		if strings.Contains(string(static[1]), "'"+style.ID+"'") != style.Static() {
+		if slices.Contains(want.StaticCaptions, style.ID) != style.Static() {
 			t.Fatal("static/sequence interval mismatch", style.ID)
 		}
 	}
@@ -69,9 +86,11 @@ func TestBrowserKnownResourceVersionsMatchTheFrontendContract(t *testing.T) {
 	if len(fonts) != 5 {
 		t.Fatal("unrecognized font authority inventory")
 	}
+	var got []string
 	for _, font := range fonts {
-		if !strings.Contains(string(data), string(font[1])) {
-			t.Fatal("font provenance mismatch", string(font[1]))
-		}
+		got = append(got, string(font[1]))
+	}
+	if !slices.Equal(got, want.FontSHA256) {
+		t.Fatal("font provenance mismatch", got, want.FontSHA256)
 	}
 }
