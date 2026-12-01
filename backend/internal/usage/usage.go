@@ -34,7 +34,13 @@ type PlannedCall struct {
 	PromptTokens     int64
 	// Units discriminates a non-token call; it must match the approved quote.
 	Units *UnitBudget
+	// Image declares an image-generation call (QUOTA-14); nil is a text call priced at the
+	// model's pair.
+	Image *ImageBudget
 }
+
+// ImageBudget is what an image-generation call may send besides its prompt.
+type ImageBudget struct{ InputImages int }
 
 // Start is one request to begin LLM work.
 type Start struct {

@@ -262,10 +262,14 @@ func (a jobAdmission) actingPlan(ctx context.Context, userID, kind string) (plan
 func plannedCalls(planned []job.PlannedCall) []usage.PlannedCall {
 	calls := make([]usage.PlannedCall, 0, len(planned))
 	for _, call := range planned {
-		calls = append(calls, usage.PlannedCall{
+		planned := usage.PlannedCall{
 			Ref: parseRegistryRef(call.Ref), Stage: call.Stage, Count: call.Count, CompletionTokens: int64(call.CompletionTokens),
 			PromptTokens: int64(call.PromptTokens),
-		})
+		}
+		if call.ImageCall {
+			planned.Image = &usage.ImageBudget{InputImages: call.InputImages}
+		}
+		calls = append(calls, planned)
 	}
 	return calls
 }

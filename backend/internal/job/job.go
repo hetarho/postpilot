@@ -171,6 +171,8 @@ func normalizePlannedCalls(input []PlannedCall) []PlannedCall {
 		stage  string
 		budget int
 		prompt int
+		image  bool
+		images int
 	}]int, len(input))
 	for _, call := range input {
 		if call.Ref == "" || call.Count <= 0 {
@@ -181,7 +183,9 @@ func normalizePlannedCalls(input []PlannedCall) []PlannedCall {
 			stage  string
 			budget int
 			prompt int
-		}{ref: call.Ref, stage: call.Stage, budget: call.CompletionTokens, prompt: call.PromptTokens}
+			image  bool
+			images int
+		}{ref: call.Ref, stage: call.Stage, budget: call.CompletionTokens, prompt: call.PromptTokens, image: call.ImageCall, images: call.InputImages}
 		if index, ok := seen[key]; ok {
 			calls[index].Count += call.Count
 			continue

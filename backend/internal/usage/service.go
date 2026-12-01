@@ -809,6 +809,13 @@ func (s *Service) worstCaseMicrousd(calls []PlannedCall) (int64, error) {
 			InputUSDPerMillion:  info.InputUSDPerMillion,
 			OutputUSDPerMillion: info.OutputUSDPerMillion,
 		})
+		if call.Image != nil {
+			microusd, ok := ImageCallMicrousd(info, call.PromptTokens, completionTokens, call.Image.InputImages)
+			if !ok {
+				return 0, ErrPricingUnavailable
+			}
+			cost = llm.Cost{Microusd: microusd, Source: llm.CostEstimated}
+		}
 		if cost.Microusd < 0 || cost.Microusd > (math.MaxInt64-total)/int64(count) {
 			return 0, ErrPricingUnavailable
 		}

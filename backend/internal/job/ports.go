@@ -47,6 +47,10 @@ type PlannedCall struct {
 	Count            int
 	CompletionTokens int
 	PromptTokens     int
+	// ImageCall declares an image-generation call, and InputImages the images it may send
+	// (QUOTA-14). The owning context declares it; a model's image output never implies it.
+	ImageCall   bool
+	InputImages int
 }
 
 // Store is the persistence behavior the queue needs. SQL rows stop in store/.

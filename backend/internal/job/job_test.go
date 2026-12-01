@@ -808,6 +808,29 @@ func TestExplicitPricingCallsCollapseOnlyWhenRefAndBudgetAgree(t *testing.T) {
 	}
 }
 
+// An image call and a text call on the same ref, stage and budget are two entries, and image
+// calls differing in their input images stay apart (QUOTA-14).
+func TestImageAndTextCallsOnOneRefStaySeparate(t *testing.T) {
+	h := newHarness(t)
+	admitter := &recordingAdmitter{}
+	h.queue.Admit(admitter)
+
+	if _, err := h.queue.Enqueue(context.Background(), attach(job.NewJob{
+		Kind: job.KindGenerate, UserID: "alice",
+		TargetLanguage: "ko",
+		PricingCalls: []job.PlannedCall{
+			{Ref: "openrouter/img", Stage: "thumbnail", Count: 1, CompletionTokens: 4096},
+			{Ref: "openrouter/img", Stage: "thumbnail", Count: 1, CompletionTokens: 4096, ImageCall: true, InputImages: 2},
+			{Ref: "openrouter/img", Stage: "thumbnail", Count: 1, CompletionTokens: 4096, ImageCall: true, InputImages: 2},
+		}}, "post-a", "voice-alice")); err != nil {
+		t.Fatalf("enqueue: %v", err)
+	}
+	calls := admitter.starts[0].Calls
+	if len(calls) != 2 || calls[0].ImageCall || !calls[1].ImageCall || calls[1].InputImages != 2 || calls[1].Count != 2 {
+		t.Errorf("calls = %+v, want one text entry and one image entry x2 with 2 input images", calls)
+	}
+}
+
 // One model chosen for both stages is one priced entry, not two. Pricing it per slot would
 // hold twice what the work will spend, which the account never gets back as a refusal it
 // did not deserve.
