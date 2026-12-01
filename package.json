@@ -14,6 +14,7 @@
     "build:api": "cd backend && go build -o bin/api ./cmd/api",
     "lint": "pnpm --filter ./frontend lint && pnpm run format:check",
     "format:check": "pnpm --filter ./frontend format:check",
+    "check:task": "node scripts/check-task.mjs",
     "lint:fsd": "pnpm --filter ./frontend lint:fsd",
     "lint:retirement": "node --test scripts/check-publishing-retirement.test.mjs && node scripts/check-publishing-retirement.mjs",
     "lint:style": "node scripts/lint-style-escapes.mjs",
