@@ -1374,6 +1374,22 @@
         "reason": "main-landed-at-owner-request",
         "verified": false
       }
+    },
+    "1ad0a646fffbca6c42863aaa": {
+      "id": "1ad0a646fffbca6c42863aaa",
+      "owner": "8c70deee-92c2-4495-b840-efefeff83787",
+      "tag": "thumbrel",
+      "kind": "start",
+      "publication": "merge",
+      "host": "ihaelam-ui-MacBookPro",
+      "device": "ihaelam-ui-MacBookPro",
+      "branch": "gusta-session-start-thumbrel-3564c6e1",
+      "head": "cebff748eac801c8ff7d066419deac4ca11c34e1",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-01T12:10:31.201Z",
+      "agentChecks": [],
+      "verificationCommands": []
     }
   },
   "gate": {
