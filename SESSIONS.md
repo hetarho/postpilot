@@ -225,6 +225,7 @@
 - 261201 suggest ARCH-24: move task check `pnpm check:task` to the final gate (ARCH batch): it averaged 123s over 5 runs
 
 ## log
+- 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
 - 261201 T958 done
 - 261201 T957 done
 - 261201 T956 done
@@ -244,4 +245,3 @@
 - 261201 T949 done
 - 261201 T945 done
 - 261201 T944 done
-- 261201 T948 done
