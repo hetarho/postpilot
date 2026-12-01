@@ -237,14 +237,6 @@
 - 261201 decided MODEL-14 THUMB-9 T965 T968: what does the 썸네일 stage and the recomend-models tool do with a model on neither endpoint? → the stage does not offer it (stagesOf adds chat_endpoint or images_endpoint beside vision) while its registration row stays for the operator (MODEL-14, MODEL-15, THUMB-9; T965); the tool lists chat or images models as 썸네일 candidates again and its checker refuses only image_endpoint_missing, replacing chat_endpoint_missing (T968, runs after T967 so it never proposes a model the app cannot call yet).
 - 261201 parked QUOTA-14 MODEL-102: billing, owner's call: an images-only model whose /models entry publishes no token price (prompt / image_token / image_output) cannot be quoted, so under the existing rule (missing pricing is not a free price, QUOTA-10, QUOTA-14) it stays unusable for 썸네일 even after T967. Pricing its hold from GET /images/models/{author}/{slug}/endpoints (per image / per megapixel / per token billables) would be a new price source for holds — not planned; decide with /gusta-plan if such a model is wanted.
 
-## unlanded
-| id | tag | branch | commit | at |
-|---|---|---|---|---|
-| T965 | imgapi | gusta-session-start-imgapi-6b42b535 | 2570e9de0c90 | 2026-12-01T15:36Z |
-| T966 | imgapi | gusta-session-start-imgapi-6b42b535 | 1f8590aad8ea | 2026-12-01T15:47Z |
-| T967 | imgapi | gusta-session-start-imgapi-6b42b535 | 0735f11e6423 | 2026-12-01T15:51Z |
-| T968 | imgapi | gusta-session-start-imgapi-6b42b535 | baba5ff81c97 | 2026-12-01T15:52Z |
-
 ## log
 - 261201 T968 done
 - 261201 T967 done
