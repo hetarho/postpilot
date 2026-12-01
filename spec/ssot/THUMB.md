@@ -1,11 +1,12 @@
 # THUMB thumbnails (대표 이미지)
-> r5 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
+> r6 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
 
 ## decisions
 - THUMB-1 [o] a 대표 이미지 is one square (1:1) image per post — the tile Naver Blog's grid view (앨범형) shows — and every thumbnail template example, preview and result is shown square ← the grid tile is what lists and search show
 - THUMB-2 [o] it is made from one of that post's own photos: an image-generation model receives the photo and the request and draws an overlay onto it — words, decoration or a photographic finish — and the app draws nothing on the image itself ← an app-drawn frame reads as a template, not as the owner's post; measured 261201: 13 of 13 example runs drew the given Hangul exactly
   - the request tells the model to keep the photo itself unchanged (scene, objects, colours, composition), crop it to a centred square and add only what the template asks for
   - a style request shapes the overlay, including its frame, stickers and layout. The latest kept example is the template cover and visual reference. A market preview or import uses the listing’s own cover. Reuse its foreground design and placement on the newly selected photo with the current words. Without an example, design the overlay from the request
+  - a model that takes only one input image gets the photo alone, so its overlay follows the request without the example (→MODEL-103)
   - the photo is never replaced by a generated scene ← a sponsored review must show what the owner actually experienced (→~GEN-16)
 - THUMB-3 [o] words are optional, one of three, and the chosen words reach the model verbatim to be drawn exactly
   - 제목: the post's current title, prefilled and editable before making
@@ -26,7 +27,7 @@
   - admission, reservation, settlement and failure compensation follow the AI-job rules (→!QUOTA-13 →!QUOTA-60); there is no automatic retry
   - the run's maximum credits are its reservation: one image call with both input images a run may send — the chosen photo and the template's saved example — priced as QUOTA-14's image-generation call (→!QUOTA-14)
   - opening a screen, choosing a photo or a template, editing words, saving, copying and importing never call a model
-- THUMB-9 [o] the model is the 썸네일 stage's choice under AI 토너먼트 (→MODEL-14); only image models that take an input image are offered ← the result must be the owner's photo, edited
+- THUMB-9 [o] the model is the 썸네일 stage's choice under AI 토너먼트 (→MODEL-14); only image models that take an input image are offered, whether served on chat completions or the images endpoint (→MODEL-103) ← the result must be the owner's photo, edited
 - THUMB-10 [o] 이미지 저장 and 이미지 복사 hand over the square image; 복사 follows the photo clipboard rules (→!EXPORT-13 →!EXPORT-14); the app never claims the image is set as 대표 in Naver ← the app cannot see Naver
 - THUMB-11 [o] editing or deleting a template never changes a 대표 이미지 already confirmed for a post ← the confirmed image may already be on Naver
 - THUMB-12 [o] the 썸네일 piece, the 마켓 tab and every THUMB and MARKET screen and route (`/thumbnails`, `/market`, `/posts/<slug>/thumbnail`) ship in every build, production included; no build flag hides them (→THEME-38 →THEME-79), and what they show is the account's server data, never demo data
@@ -46,9 +47,10 @@
 - post: ⑤ 완성 → 대표 이미지 만들기(사진 없음 → 안내) → 사진 · 템플릿 · 글자 · 광고주 조건 → 만들기(크레딧) → 결과 → 다시 만들기 | 이 글에 사용 → ⑤ → 이미지 저장 | 이미지 복사 → 네이버 편집기에서 대표 지정
 
 ## constraints
-- the model must accept an input image and return a square image of at least 768 px; a model that only generates from text is never offered
+- the model must accept an input image and return a square image of at least 768 px; a model that only generates from text, or is served on neither chat completions nor the images endpoint, is never offered
 
 ## chg
+- r6 261202 THUMB-9✎ input-image models→input-image models on chat completions or the images endpoint; THUMB-2✎ +a one-input-image model gets the photo alone; constraints✎ +a model on neither endpoint is never offered
 - r5 261201 THUMB-8✎ maximum credits at the catalog's text completion price→the reservation itself: one image call with the photo and the saved example, priced as QUOTA-14's image-generation call
 - r4 261201 THUMB-12✎ shown only in development or with `VITE_THUMBNAIL_MARKET_PREVIEW=1` (four-tab, five-piece app elsewhere)→shipped in every build, production included, no flag; THUMB-15✎ [?] retention of added photos→[o] one kept 견본 사진 per account, no expiry, replaced by the next upload, offered in every template's 견본 사진 step; THUMB-14✎ 견본 사진 step +the kept photo first
 - r3 261201 THUMB-2✎ request alone → request with the saved frame on subsequent photos
