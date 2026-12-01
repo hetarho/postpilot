@@ -1,5 +1,5 @@
 # REPORT 261201-cxthumb
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-01T02:02:25.953Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-01T02:02:25.953Z | to:2026-12-01T03:42:55.991Z | push:main
 
 ## done
 - task T939: completed · claude/opus@medium (acf237734b33)
@@ -233,6 +233,9 @@ Agent acceptance — review missing or incorrect criteria.
 | T949-unit-market-wiring / unit / unit (required) | 마켓's list, item page, share check, 가져오기, the three marks and both previews use the real MarketService and thumbnail runs, with no seeded listings | Render /market against the fake MarketService with no listings, then with two, and narrow by kind, category, search and 담아 둔 것<br>Open /market/<id>, keep, hide and report with a reason, and 가져오기 a structure with a blank text and a thumbnail template<br>Open /market/share for a structure and a thumbnail template and press 공개하기<br>Open 내 글로 미리보기 and 내 사진으로 미리보기 on the viewer's own post | Filters and search reach ListListings, the item reads GetListing, the share check sends the emptied copy and kept examples to ShareListing, 가져오기 calls ImportListing and links to the copy, the marks call their RPCs, an empty market shows the shared empty state with no rows, 내 글로 미리보기 makes no model call, and 내 사진으로 미리보기 starts one run with the listing as its source after the shared approval | vibe check --tier task passed: changed-file eslint, prettier --check, steiger and vitest over the market, thumbnail and i18n paths, 14 files and 52 tests; tsc -b --noEmit passed once before the tests were added | frontend/src/entities/market-item/api/listings.test.tsx<br>frontend/src/pages/market/ui/MarketPage.test.tsx<br>frontend/src/pages/market-item/ui/MarketItemPage.test.tsx<br>frontend/src/features/share-to-market/ui/ShareCheck.test.tsx | pass |
 | T949-integration-gate / integration / capable host (required) | The full frontend suite and the web build over the wired market | Run pnpm --filter ./frontend test<br>Run pnpm build:web | Both pass on the fixed shared candidate | not run in this unit |  | not-run |
 <!-- gusta:agent-acceptance:end -->
+- time: 1h41m — implementation 1h38m/12 (model 1h34m, task checks 3m), gate 0m, CI 0m, host 3m; slowest T944 18m; input 130.5M tokens, cache read 98%
+- task checks: 12 runs, 3m
 
 ## next
-- continue remaining work
+- loop stopped: needs-sketch — /gusta-plan으로 태스크까지 만든 뒤 다시 실행하세요
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
