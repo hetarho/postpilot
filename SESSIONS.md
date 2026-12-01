@@ -232,6 +232,7 @@
 - 261201 decided T963 QUOTA-14: what does a zero or unpublished image price do? → stored empty and adds nothing to the hold, while the text pair stays the floor; alternative: refuse the quote as unpriced — the source publishes only the charges that apply, so refusing would block every image model that has no per-image fee
 - 261201 decided T963 QUOTA-14: an image+text call's completion mixes prose and image tokens — which price bounds it? → the whole completion budget at the larger of completion and image_output (worst case); alternative: split the budget into text and image shares — the provider reports no split in advance, so any split could under-hold
 - 261201 decided T963 QUOTA-14: how does the hold know a call is an image call? → the owning context declares it on the planned call (ImageCall + InputImages), never inferred from the model's image_output flag — an image+text model registered for a text stage must keep the text pair
+- 261201 decided T964 THUMB-8: how many input images does a thumbnail run quote and hold? → always the most a run sends (the photo and the saved example, RunInputImages=2), even without a saved example; alternative: the run's actual count — the maximum is shown before a template is chosen and must equal the hold
 
 ## log
 - 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
