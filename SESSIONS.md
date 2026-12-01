@@ -212,6 +212,7 @@
 - 261201 suggest T942 QUOTA-19: usage.Service.CheckModelAccess qualifies a free thumbnail-stage model on the text free path; it should use llm.FreeImageOutput for the thumbnail stage (outside T942's touches), or a free 썸네일 model may be admitted or refused on the wrong path.
 - 261201 suggest T944 T942: Thumbnail wiring must start the same eligible free models its picker offers. usage.Service.CheckModelAccess currently selects FreeText for StageNameThumbnail; choose FreeImageOutput for thumbnail holds and add a regression to the existing model_grades_test that asserts the actual qualification path. This closes the T942 handoff before the screen uses it.
 - 261201 suggest T945 T944: While binding the shared ThumbnailRun on the post page, ensure a paid run is disabled until the balance has been shown with the estimate (THUMB-8). The current approveDisabled allows a click when myPlan.balance is still loading, and the failure retry calls make directly even when a refreshed estimate/balance is unavailable. Share one eligibility guard across both actions and cover pending balance before paid approval.
+- 261201 decided T945: what happens to the client-only 광고주 조건 list on the 대표 이미지 screen? → removed with its ⑤ checklist rows: the server already joins the post own advertiser guide to the run (POST-118, THUMB-7), so the screen now shows that guide read-only and says it is added (alt: keep a second device-only list that never reached the AI request)
 
 ## unlanded
 | id | tag | branch | commit | at |
