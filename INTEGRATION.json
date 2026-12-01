@@ -1650,7 +1650,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 97952
     },
-    "phase": "waiting-agent",
+    "phase": "verified",
     "land": "main",
     "base": "92e3782b55bd7c4ce03a62c54012ce6383be7a71",
     "cohort": [
@@ -2166,15 +2166,19 @@
           "pnpm gen:sql && git diff --exit-code -- backend"
         ],
         "expected": "Both succeed on the fixed integration candidate.",
-        "observed": "Not run in this unit. `pnpm gen:sql` ran once and regenerated the sqlc output, which is committed; the diff-clean comparison was not run.",
-        "evidence": [],
-        "status": "not-run",
-        "reason": "Task-tier scope only; batch checks belong to the shared final gate (ARCH-24, ARCH-31).",
+        "observed": "Both steps ran on the exact candidate at the shared batch gate: `cd backend && gofmt/vet/build/go test -timeout 30m ./...` exited 0 (98 packages ok, no FAIL; cmd/api, job, modelcatalog/*, thumbnail, usage all ok) and `pnpm gen:sql && git diff --exit-code -- backend` exited 0 (sqlc output fresh).",
+        "evidence": [
+          "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-32bf4b30-1c6e-42ef-a3e5-699e9ebaa4a3.log",
+          "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-8b99c253-5945-4945-8821-afd769ec19c5.log",
+          "commit 86340638f888cf52a8722dc939e22a05d902f6a2 tree 93d5ead9e9603dfdec157d6339621eb8aa75083c"
+        ],
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable host / shared integration owner",
-        "candidate": null,
+        "candidate": "86340638f888cf52a8722dc939e22a05d902f6a2",
         "duplicationReason": ""
       }
     ],
