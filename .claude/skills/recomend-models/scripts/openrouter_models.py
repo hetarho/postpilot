@@ -4,9 +4,9 @@
 Stdlib only. Mirrors what the app does (MODEL-17 / MODEL-50): the same endpoint and
 modality query, `:batch` variants dropped. The text purposes list text-output models; the
 썸네일 purpose (image-generation, MODEL-14 / THUMB-9) lists image-output models that also take
-an input image and are served on /api/v1/chat/completions, every provider: the stage edits the
-owner's photo, and the app's image call is a chat completion — a model OpenRouter serves only on
-/api/v1/images fails every run ("cannot be used with the chat/completions endpoint").
+an input image and are served on /api/v1/chat/completions or /api/v1/images (MODEL-103), every
+provider: the app calls chat completions when the model has it and the images endpoint otherwise;
+a model on neither is not listed.
 
   python3 openrouter_models.py                       # the four stage purposes, last 180 days + every :free
   python3 openrouter_models.py --purpose writing     # one purpose
@@ -37,7 +37,8 @@ FEATURED = ["openai", "anthropic", "google", "x-ai", "deepseek", "qwen", "z-ai",
 PURPOSES = ["photo-analysis", "style-analysis", "writing", "image-generation"]
 ON_REQUEST = ["video-generation"]  # no stage consumes it yet (MODEL-14)
 TEXT_PURPOSES = {"photo-analysis", "style-analysis", "writing"}
-CHAT_ENDPOINT = "/api/v1/chat/completions"  # the only endpoint the app's image call uses
+CHAT_ENDPOINT = "/api/v1/chat/completions"
+IMAGES_ENDPOINT = "/api/v1/images"
 HOLD_PROMPT, HOLD_COMPLETION, HOLD_IMAGES = 30_000, 6_000, 2  # usage.holdInputTokens, thumbnail.Run*
 
 
@@ -52,6 +53,16 @@ def price(p, key):
         return float(p.get(key) or 0) * 1e6
     except (TypeError, ValueError):
         return 0.0
+
+
+def route(m):
+    """MODEL-18: no `endpoints` = chat-only; chat first, images otherwise, None = neither."""
+    if "endpoints" not in m:
+        return "chat"
+    eps = m.get("endpoints") or []
+    if CHAT_ENDPOINT in eps:
+        return "chat"
+    return "images" if IMAGES_ENDPOINT in eps else None
 
 
 def row(m):
@@ -78,7 +89,7 @@ def row(m):
         "img_out": price(p, "image_output"),
         "img_in": img_in,
         "priced": any(price(p, k) for k in p if k != "web_search"),
-        "chat": CHAT_ENDPOINT in (m.get("endpoints") or []),
+        "route": route(m),
         "reasoning": bool(sp & {"reasoning", "include_reasoning"}),
         "structured": "structured_outputs" in sp,
         "ctx": m.get("context_length") or 0,
@@ -92,8 +103,7 @@ def eligible(r, purpose):
     if purpose == "image-generation":
         # Registration needs image output; the 썸네일 stage also needs an input image (THUMB-9).
         # openrouter/* routers publish no price, so the stage could never quote them.
-        # openrouter/* routers publish no price; an images-only model cannot take the app's call.
-        return r["image_out"] and r["vision"] and r["chat"] and r["provider"] != "openrouter"
+                return r["image_out"] and r["vision"] and r["route"] is not None and r["provider"] != "openrouter"
     if purpose == "video-generation":
         return r["video_out"]
     if not r["text_out"]:
@@ -112,7 +122,7 @@ def fmt_image(r):
     fee = f" img_in=${r['img_in']:.4g}/장" if r["img_in"] else ""
     exp = f" exp={r['expires']}" if r["expires"] else ""
     return (f"{r['created']} {r['id']:52s} prompt={r['in']:7.3f} img_out={r['img_out']:8.3f}{fee} "
-            f"hold=${hold_usd(r):.3f}/장 {flags}{exp}\n{'':11}{r['desc']}")
+            f"hold=${hold_usd(r):.3f}/장 {r['route']} {flags}{exp}\n{'':11}{r['desc']}")
 
 
 def fmt_video(r):
@@ -167,8 +177,8 @@ def main():
           f"이미지 출력 {count('image_out')} · 영상 출력 {count('video_out')} — {today}")
     print(f"# 유료는 {since} 이후 등록분, :free 는 전부.")
     print("# 텍스트 flags: V=vision M=video-in R=reasoning S=structured_outputs ($/1M 토큰)")
-    print("# 이미지 열: prompt·img_out $/1M 토큰, img_in 입력 사진 장당 $, hold 한 장 예약 $, T=텍스트도 출력")
-    print(f"# 썸네일 후보는 chat/completions 지원 모델만 (images 전용 {sum(1 for r in rows if r['image_out'] and not r['chat'])}개 제외)\n")
+    print("# 이미지 열: prompt·img_out $/1M 토큰, img_in 입력 사진 장당 $, hold 한 장 예약 $, chat|images 앱이 부를 엔드포인트, T=텍스트도 출력")
+    print(f"# 썸네일 후보는 chat/completions 또는 images 엔드포인트 모델 (둘 다 없는 {sum(1 for r in rows if r['image_out'] and r['route'] is None)}개 제외)\n")
 
     purposes = PURPOSES if args.purpose == "all" else [args.purpose]
     for purpose in purposes:

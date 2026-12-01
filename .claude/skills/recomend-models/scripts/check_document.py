@@ -9,8 +9,8 @@ judge: this exists so the skill never hands over a document that fails on paste.
   python3 check_document.py proposed.txt --baseline export.txt     # fetches the live catalog
 
 `raw.json` is what `openrouter_models.py --json raw.json` saved. Exit code 1 when any line
-would be rejected — or, for chat_endpoint_missing, would register a 썸네일 model whose every run
-fails (the server accepts it; this check refuses it); the change list is printed either way. Lines the server accepts but no user
+would be rejected — or, for image_endpoint_missing, would register a 썸네일 model served on neither
+chat completions nor the images endpoint (the server accepts it; this check refuses it); the change list is printed either way. Lines the server accepts but no user
 can pick (an image-generation model without image input never reaches the 썸네일 stage,
 THUMB-9) are printed as warnings and do not fail the check.
 """
@@ -128,6 +128,13 @@ def parse(text):
     return sections, sets, issues
 
 
+def served(m):
+    """MODEL-18: no `endpoints` key = chat-only (served); else chat completions or images."""
+    if "endpoints" not in m:
+        return True
+    return bool({"/api/v1/chat/completions", "/api/v1/images"} & set(m.get("endpoints") or []))
+
+
 def check(sections, sets, catalog, baseline):
     issues, warnings = [], []
     for purpose, entries in sections.items():
@@ -142,9 +149,9 @@ def check(sections, sets, catalog, baseline):
                     "video-generation": ("output_modalities", "video")}.get(purpose)
             if gate and gate[1] not in (arch.get(gate[0]) or []):
                 issues.append((number, model_id, "purpose_ineligible"))
-            elif purpose == "image-generation" and "/api/v1/chat/completions" not in (m.get("endpoints") or []):
-                # The server registers it, but the app's image call is a chat completion: every run fails.
-                issues.append((number, model_id, "chat_endpoint_missing (images 전용 — 앱 호출이 매번 실패한다)"))
+            elif purpose == "image-generation" and not served(m):
+                # The server registers it, but the app can call neither endpoint (MODEL-103).
+                issues.append((number, model_id, "image_endpoint_missing (chat·images 둘 다 없음 — 앱이 호출할 수 없다)"))
             elif purpose == "image-generation" and "image" not in (arch.get("input_modalities") or []):
                 warnings.append((number, model_id, "stage_unoffered (입력 이미지 없음 — 썸네일 단계에 안 보인다, THUMB-9)"))
             p = m.get("pricing") or {}

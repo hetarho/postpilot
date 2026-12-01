@@ -69,10 +69,9 @@ python3 .claude/skills/recomend-models/scripts/openrouter_models.py --purpose vi
 - 등록 게이트는 이미지 출력뿐이라 입력 이미지가 없는 모델도 등록은 된다. 하지만 썸네일 단계는 `V`가
   없는 모델을 사용자에게 보여 주지 않는다(THUMB-9). 새로 넣는 모델은 스크립트 출력에서만 고른다(둘 다
   걸러져 있다).
-- **앱의 이미지 호출은 `/api/v1/chat/completions` 하나뿐이다.** 카탈로그 `endpoints`에 그것이 없는 모델(images
-  전용: FLUX·Seedream·Qwen Image·MiniMax·MAI·gpt-image 등)은 등록은 되지만 견본 만들기마다
-  "cannot be used with the chat/completions endpoint" 또는 "No endpoints found that support the requested output
-  modalities: image, text"로 실패한다(2026-12-02 실측). 스크립트가 거르고, 검사기는 `chat_endpoint_missing`으로 거절한다.
+- 앱은 모델에 chat completions가 있으면 그것을, 없으면 images 엔드포인트(`/api/v1/images`)를 부른다(MODEL-103).
+  카탈로그 `endpoints`가 없는 항목은 chat 전용으로 본다(MODEL-18). 입력 사진을 한 장만 받는 모델은 사진만 받는다(THUMB-2).
+  둘 다 없는 모델의 썸네일 등록은 확인되지 않는다: 스크립트가 거르고, 검사기는 `image_endpoint_missing`으로 거절한다.
 - 그 밖의 파라미터는 요구하지 않는다(`modalities: image, text`만 보낸다). `supported_parameters`로 거르지 않는다.
 - 한 장의 비용은 출력 이미지 토큰 × `img_out`, 그리고 `img_in`이 있으면 입력 사진 장당 요금이 붙는다.
   이미지 한 장의 토큰 수는 제공사마다 달라서 `img_out` 비교는 같은 제공사 안에서만 정확하다.
@@ -100,7 +99,7 @@ python3 .claude/skills/recomend-models/scripts/openrouter_models.py --purpose vi
 
 ### 3-1. 썸네일 탭 등급
 위 표의 출력 단가는 텍스트 기준이다. 이 문서에는 달러 기호 바로 뒤에 숫자를 쓰지 않는다(스킬 인자 자리표시로 바뀐다).
-쓸 수 있는 썸네일 모델(chat/completions 지원)은 거의 다 `img_out`이 30 USD/M 안팎이라 `img_out`으로는 갈리지 않는다.
+쓸 수 있는 썸네일 모델은 거의 다 `img_out`이 30 USD/M 안팎이라 `img_out`으로는 갈리지 않는다.
 스크립트의 `hold`(한 장 예약 USD = 입력 30 000 토큰 × prompt + 출력 6 000 토큰 × 큰 쪽 단가 + 입력 사진 2장 × `img_in`,
 QUOTA-14·THUMB-8)로 나눈다.
 
@@ -122,7 +121,7 @@ QUOTA-14·THUMB-8)로 나눈다.
 바꾸는 이유는 다음 다섯 가지뿐이고, 위에서부터 본다.
 1. **카탈로그에 없는 id**: 해제한다. 남겨 두면 `unknown_model`·`unlisted_model`로 문서 전체가 거절된다.
 2. **게이트 위반**(사진 분석에 `V` 없음, 생성 탭에 출력 모달리티 없음): 해제한다(MODEL-15·53).
-   썸네일 탭에서 `endpoints`에 `/api/v1/chat/completions`가 없는 모델도 해제한다(실행마다 실패, 2-1절).
+   썸네일 탭에서 `endpoints`에 chat completions도 images도 없는 모델도 해제한다(앱이 호출할 수 없음, 2-1절).
    썸네일 탭에서 `V`만 없는 모델은 서버가 받아 주니 해제하지 않는다. 다만 사용자에게 보이지 않으므로
    (THUMB-9) 바뀌는 점에 "썸네일 단계에 안 보임"으로 적고, 5번의 개수에서 뺀다.
 3. **등급이 비었거나 3절과 어긋남**: 등급을 바꾼다. `:free` 변형이 유료 등급이면 `free`로, 유료 모델은 가격대에 맞는 등급으로(썸네일 탭은 3-1절).
