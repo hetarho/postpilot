@@ -45,6 +45,6 @@
 - the model must accept an input image and return a square image of at least 768 px; a model that only generates from text is never offered
 
 ## chg
-- r3 261201 THUMB-2✎ use the saved example as the frame for subsequent photos
+- r3 261201 THUMB-2✎ request alone → request with the saved frame on subsequent photos
 - r1 261201 initial
 - r2 261201 template editor: 이름 · 요청 · 글자 · 견본 on one screen → three guided screens with the owner's own description only (THUMB-14); sample photo may be added on the template screen (THUMB-5); bundled examples → no ready-made picture anywhere (THUMB-13); retention of added photos open (THUMB-15)
