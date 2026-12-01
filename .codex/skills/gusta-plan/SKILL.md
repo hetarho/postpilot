@@ -15,7 +15,7 @@ description: >-
 4. 질문·보고는 cfg.lang·cfg.level대로, 산출 문서 언어는 FORMAT 언어 규칙대로. 선택지형 질문 도구가 있으면 쓴다. 맡김(gusta-start·loop 단위)에서는 묻지 않는다 — 추천안으로 진행해 `vibe inbox add`로 남기고, 되돌리기 어렵거나 프로젝트 밖에 영향을 주는 일과 권한 창이 뜰 만한 명령은 주차한다. 사용자가 직접 부른 스킬은 묻는다.
 5. **읽기**: `vibe brief <ID> --summary`로 범위를 찾고 필요한 블록만 원문째 읽는다 — 출력의 complete·`next`가 덜 읽은 곳을 알려 준다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 요약·tail만 보고 전체는 파일로 남긴다.
 
-기획 쓰기·채번 전 `vibe plan-sync`, spec/만 담은 기획 커밋 직후 `vibe plan-push`. CLI는 `npx @haeram/gusta` 뒤에 붙인다.
+기획 쓰기·채번 전 `vibe plan-sync`, spec/만 담은 커밋 직후 `vibe plan-push`. CLI는 `npx @haeram/gusta` 뒤에 붙인다.
 
 ## 1. 시작
 - spec/이 없거나 스택·구조·검증 명령·제품 단계를 정하거나 바꿔야 하면 gusta-create-architecture부터 한다.
@@ -39,7 +39,7 @@ description: >-
 
 ## 4. 문서·태스크·push
 정한 해석표를 이 세션에서 이어서 문서로 옮긴다.
-- 새 도메인은 gusta-create-ssot, 기존 도메인은 gusta-update-ssot — 해석표에서 못 정한 공백만 묻는다. ideation 채택 범위를 옮겼으면 [전환 마감 절차](../gusta-create-ssot/references/ideation.md)로 닫는다.
+- 새 도메인은 gusta-create-ssot, 기존 도메인은 gusta-update-ssot — 해석표에서 못 정한 공백만 묻는다. ideation 채택 범위를 옮겼거나 사용자가 전부 버렸으면 [전환 마감 절차](../gusta-create-ssot/references/ideation.md)로 닫는다.
 - 이어서 gusta-create-task로 실행할 태스크까지 만든다(채택된 review는 SSOT 없이). 개발 질문도 여기서 받는다.
 - `vibe plan-push` 실패는 보고에 그대로 남긴다 — 올라가지 않은 것을 올렸다고 보고하지 않는다. 코드 반영(`vibe push`)은 하지 않는다.
 
