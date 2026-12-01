@@ -78,6 +78,7 @@
 | perf-quality-261109 | converted@261109 |
 | perf-quality-si4-261109 | converted@261109 |
 | perf-quality-sil5-261110 | converted@261110 |
+| voice-adverb-261201 | converted@261201 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -87,6 +88,7 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
+| T951 | Index Korean adverb forms for voice analysis | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -96,6 +98,7 @@
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 
 ## next
+- gusta-implement-task T951
 - gusta-implement-task T939 (then T940 T941 → T950 → T942 → T943 T944 T946 → T945 T947 T948 → T949)
 - gusta-update-ssot THUMB-12 after T949: retire the preview gate once every THUMB and MARKET surface reads real data
 - gusta-update-ssot THUMB-15 MARKET-13 and ideation thumbnail-marketplace: the open questions left (retention of added sample photos, sharer identity, report handling, free-plan image models, Clip covers)
