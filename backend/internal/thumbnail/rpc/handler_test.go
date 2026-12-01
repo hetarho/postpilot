@@ -22,6 +22,9 @@ func TestConnectCodesAndStableReasons(t *testing.T) {
 		"name taken":    {thumbnail.ErrNameTaken, connect.CodeAlreadyExists, "THUMBNAIL_TEMPLATE_NAME_TAKEN"},
 		"blank request": {thumbnail.ErrRequestRequired, connect.CodeInvalidArgument, "THUMBNAIL_REQUEST_REQUIRED"},
 		"bad words":     {thumbnail.ErrWordsInvalid, connect.CodeInvalidArgument, "THUMBNAIL_WORDS_INVALID"},
+		"photo unknown": {thumbnail.ErrPhotoNotFound, connect.CodeNotFound, "UPLOAD_NOT_FOUND"},
+		"photo invalid": {thumbnail.ErrPhotoInvalid, connect.CodeInvalidArgument, "UPLOAD_INVALID"},
+		"not landed":    {thumbnail.ErrPhotoNotLanded, connect.CodeFailedPrecondition, "UPLOAD_OBJECT_MISSING"},
 		"too long":      {&thumbnail.FieldTooLongError{Field: "request", Chars: 501, Max: 500}, connect.CodeInvalidArgument, "THUMBNAIL_FIELD_TOO_LONG"},
 	} {
 		t.Run(name, func(t *testing.T) {

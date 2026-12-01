@@ -21,6 +21,16 @@ service ThumbnailService {
   // holds it, so a 대표 이미지 already confirmed for a post is never changed (THUMB-11).
   rpc DeleteThumbnailTemplate(DeleteThumbnailTemplateRequest) returns (DeleteThumbnailTemplateResponse) {}
   rpc RemoveThumbnailExample(RemoveThumbnailExampleRequest) returns (RemoveThumbnailExampleResponse) {}
+
+  // The owner's own sample photos (THUMB-5): a photo added on the template screen is PUT
+  // straight to storage and belongs to no post. The handshake has the shape of a post photo
+  // upload (POST-34), so the upload pipeline drives it unchanged.
+  rpc CreateThumbnailPhotoUpload(CreateThumbnailPhotoUploadRequest) returns (CreateThumbnailPhotoUploadResponse) {}
+  // HEADs the landed object, records it ready with its measured size and answers with a view
+  // URL. Repeating a confirm that already succeeded returns the same photo.
+  rpc ConfirmThumbnailPhotoUpload(ConfirmThumbnailPhotoUploadRequest) returns (ConfirmThumbnailPhotoUploadResponse) {}
+  // The caller's ready photos, newest first. A photo still pending is never listed.
+  rpc ListThumbnailPhotos(ListThumbnailPhotosRequest) returns (ListThumbnailPhotosResponse) {}
 }
 
 // The default word choice of a template (THUMB-3).
@@ -98,4 +108,40 @@ message RemoveThumbnailExampleRequest {
 }
 message RemoveThumbnailExampleResponse {
   ThumbnailTemplate template = 1;
+}
+
+message CreateThumbnailPhotoUploadRequest {
+  string filename = 1;
+}
+message CreateThumbnailPhotoUploadResponse {
+  string upload_id = 1;
+  string put_url = 2;
+  // Signed into the URL: the browser must send exactly this Content-Type.
+  string content_type = 3;
+  string expires_at = 4;
+}
+
+message ConfirmThumbnailPhotoUploadRequest {
+  string upload_id = 1;
+  // The browser decoded the file, so it reports the dimensions (POST-34).
+  int32 width = 2;
+  int32 height = 3;
+}
+message ConfirmThumbnailPhotoUploadResponse {
+  ThumbnailPhoto photo = 1;
+}
+
+// One sample photo of the owner, tied to no post.
+message ThumbnailPhoto {
+  string id = 1;
+  string filename = 2;
+  int32 width = 3;
+  int32 height = 4;
+  string view_url = 5;
+  string view_expires_at = 6;
+}
+
+message ListThumbnailPhotosRequest {}
+message ListThumbnailPhotosResponse {
+  repeated ThumbnailPhoto photos = 1;
 }

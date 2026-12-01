@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file postpilot/v1/thumbnail.proto.
  */
 export const file_postpilot_v1_thumbnail: GenFile = /*@__PURE__*/
-  fileDesc("Chxwb3N0cGlsb3QvdjEvdGh1bWJuYWlsLnByb3RvEgxwb3N0cGlsb3QudjEiVAoQVGh1bWJuYWlsRXhhbXBsZRIKCgJpZBgBIAEoCRISCgpiZWZvcmVfdXJsGAIgASgJEhEKCWFmdGVyX3VybBgDIAEoCRINCgV3b3JkcxgEIAEoCSLHAQoRVGh1bWJuYWlsVGVtcGxhdGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdyZXF1ZXN0GAMgASgJEisKBXdvcmRzGAQgASgOMhwucG9zdHBpbG90LnYxLlRodW1ibmFpbFdvcmRzEhQKDGN1c3RvbV93b3JkcxgFIAEoCRIwCghleGFtcGxlcxgGIAMoCzIeLnBvc3RwaWxvdC52MS5UaHVtYm5haWxFeGFtcGxlEhIKCnVwZGF0ZWRfYXQYByABKAkiHwodTGlzdFRodW1ibmFpbFRlbXBsYXRlc1JlcXVlc3QiVAoeTGlzdFRodW1ibmFpbFRlbXBsYXRlc1Jlc3BvbnNlEjIKCXRlbXBsYXRlcxgBIAMoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSIpChtHZXRUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QSCgoCaWQYASABKAkiUQocR2V0VGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSKCAQoeQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHcmVxdWVzdBgCIAEoCRIrCgV3b3JkcxgDIAEoDjIcLnBvc3RwaWxvdC52MS5UaHVtYm5haWxXb3JkcxIUCgxjdXN0b21fd29yZHMYBCABKAkiVAofQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSLSAQoeVXBkYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0EgoKAmlkGAEgASgJEhEKBG5hbWUYAiABKAlIAIgBARIUCgdyZXF1ZXN0GAMgASgJSAGIAQESMAoFd29yZHMYBCABKA4yHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsV29yZHNIAogBARIZCgxjdXN0b21fd29yZHMYBSABKAlIA4gBAUIHCgVfbmFtZUIKCghfcmVxdWVzdEIICgZfd29yZHNCDwoNX2N1c3RvbV93b3JkcyJUCh9VcGRhdGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlEjEKCHRlbXBsYXRlGAEgASgLMh8ucG9zdHBpbG90LnYxLlRodW1ibmFpbFRlbXBsYXRlIiwKHkRlbGV0ZVRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBIKCgJpZBgBIAEoCSIhCh9EZWxldGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIkgKHVJlbW92ZVRodW1ibmFpbEV4YW1wbGVSZXF1ZXN0EhMKC3RlbXBsYXRlX2lkGAEgASgJEhIKCmV4YW1wbGVfaWQYAiABKAkiUwoeUmVtb3ZlVGh1bWJuYWlsRXhhbXBsZVJlc3BvbnNlEjEKCHRlbXBsYXRlGAEgASgLMh8ucG9zdHBpbG90LnYxLlRodW1ibmFpbFRlbXBsYXRlKoIBCg5UaHVtYm5haWxXb3JkcxIfChtUSFVNQk5BSUxfV09SRFNfVU5TUEVDSUZJRUQQABIZChVUSFVNQk5BSUxfV09SRFNfVElUTEUQARIaChZUSFVNQk5BSUxfV09SRFNfQ1VTVE9NEAISGAoUVEhVTUJOQUlMX1dPUkRTX05PTkUQAzLfBQoQVGh1bWJuYWlsU2VydmljZRJ1ChZMaXN0VGh1bWJuYWlsVGVtcGxhdGVzEisucG9zdHBpbG90LnYxLkxpc3RUaHVtYm5haWxUZW1wbGF0ZXNSZXF1ZXN0GiwucG9zdHBpbG90LnYxLkxpc3RUaHVtYm5haWxUZW1wbGF0ZXNSZXNwb25zZSIAEm8KFEdldFRodW1ibmFpbFRlbXBsYXRlEikucG9zdHBpbG90LnYxLkdldFRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBoqLnBvc3RwaWxvdC52MS5HZXRUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIgASeAoXQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGUSLC5wb3N0cGlsb3QudjEuQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0Gi0ucG9zdHBpbG90LnYxLkNyZWF0ZVRodW1ibmFpbFRlbXBsYXRlUmVzcG9uc2UiABJ4ChdVcGRhdGVUaHVtYm5haWxUZW1wbGF0ZRIsLnBvc3RwaWxvdC52MS5VcGRhdGVUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QaLS5wb3N0cGlsb3QudjEuVXBkYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZSIAEngKF0RlbGV0ZVRodW1ibmFpbFRlbXBsYXRlEiwucG9zdHBpbG90LnYxLkRlbGV0ZVRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBotLnBvc3RwaWxvdC52MS5EZWxldGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIgASdQoWUmVtb3ZlVGh1bWJuYWlsRXhhbXBsZRIrLnBvc3RwaWxvdC52MS5SZW1vdmVUaHVtYm5haWxFeGFtcGxlUmVxdWVzdBosLnBvc3RwaWxvdC52MS5SZW1vdmVUaHVtYm5haWxFeGFtcGxlUmVzcG9uc2UiAEJEWkJnaXRodWIuY29tL3Bvc3RwaWxvdC9iYWNrZW5kL2ludGVybmFsL2dlbi9wb3N0cGlsb3QvdjE7cG9zdHBpbG90djFiBnByb3RvMw");
+  fileDesc("Chxwb3N0cGlsb3QvdjEvdGh1bWJuYWlsLnByb3RvEgxwb3N0cGlsb3QudjEiVAoQVGh1bWJuYWlsRXhhbXBsZRIKCgJpZBgBIAEoCRISCgpiZWZvcmVfdXJsGAIgASgJEhEKCWFmdGVyX3VybBgDIAEoCRINCgV3b3JkcxgEIAEoCSLHAQoRVGh1bWJuYWlsVGVtcGxhdGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdyZXF1ZXN0GAMgASgJEisKBXdvcmRzGAQgASgOMhwucG9zdHBpbG90LnYxLlRodW1ibmFpbFdvcmRzEhQKDGN1c3RvbV93b3JkcxgFIAEoCRIwCghleGFtcGxlcxgGIAMoCzIeLnBvc3RwaWxvdC52MS5UaHVtYm5haWxFeGFtcGxlEhIKCnVwZGF0ZWRfYXQYByABKAkiHwodTGlzdFRodW1ibmFpbFRlbXBsYXRlc1JlcXVlc3QiVAoeTGlzdFRodW1ibmFpbFRlbXBsYXRlc1Jlc3BvbnNlEjIKCXRlbXBsYXRlcxgBIAMoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSIpChtHZXRUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QSCgoCaWQYASABKAkiUQocR2V0VGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSKCAQoeQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHcmVxdWVzdBgCIAEoCRIrCgV3b3JkcxgDIAEoDjIcLnBvc3RwaWxvdC52MS5UaHVtYm5haWxXb3JkcxIUCgxjdXN0b21fd29yZHMYBCABKAkiVAofQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSLSAQoeVXBkYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0EgoKAmlkGAEgASgJEhEKBG5hbWUYAiABKAlIAIgBARIUCgdyZXF1ZXN0GAMgASgJSAGIAQESMAoFd29yZHMYBCABKA4yHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsV29yZHNIAogBARIZCgxjdXN0b21fd29yZHMYBSABKAlIA4gBAUIHCgVfbmFtZUIKCghfcmVxdWVzdEIICgZfd29yZHNCDwoNX2N1c3RvbV93b3JkcyJUCh9VcGRhdGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlEjEKCHRlbXBsYXRlGAEgASgLMh8ucG9zdHBpbG90LnYxLlRodW1ibmFpbFRlbXBsYXRlIiwKHkRlbGV0ZVRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBIKCgJpZBgBIAEoCSIhCh9EZWxldGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIkgKHVJlbW92ZVRodW1ibmFpbEV4YW1wbGVSZXF1ZXN0EhMKC3RlbXBsYXRlX2lkGAEgASgJEhIKCmV4YW1wbGVfaWQYAiABKAkiUwoeUmVtb3ZlVGh1bWJuYWlsRXhhbXBsZVJlc3BvbnNlEjEKCHRlbXBsYXRlGAEgASgLMh8ucG9zdHBpbG90LnYxLlRodW1ibmFpbFRlbXBsYXRlIjUKIUNyZWF0ZVRodW1ibmFpbFBob3RvVXBsb2FkUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCSJyCiJDcmVhdGVUaHVtYm5haWxQaG90b1VwbG9hZFJlc3BvbnNlEhEKCXVwbG9hZF9pZBgBIAEoCRIPCgdwdXRfdXJsGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRISCgpleHBpcmVzX2F0GAQgASgJIlYKIkNvbmZpcm1UaHVtYm5haWxQaG90b1VwbG9hZFJlcXVlc3QSEQoJdXBsb2FkX2lkGAEgASgJEg0KBXdpZHRoGAIgASgFEg4KBmhlaWdodBgDIAEoBSJSCiNDb25maXJtVGh1bWJuYWlsUGhvdG9VcGxvYWRSZXNwb25zZRIrCgVwaG90bxgBIAEoCzIcLnBvc3RwaWxvdC52MS5UaHVtYm5haWxQaG90byJ4Cg5UaHVtYm5haWxQaG90bxIKCgJpZBgBIAEoCRIQCghmaWxlbmFtZRgCIAEoCRINCgV3aWR0aBgDIAEoBRIOCgZoZWlnaHQYBCABKAUSEAoIdmlld191cmwYBSABKAkSFwoPdmlld19leHBpcmVzX2F0GAYgASgJIhwKGkxpc3RUaHVtYm5haWxQaG90b3NSZXF1ZXN0IksKG0xpc3RUaHVtYm5haWxQaG90b3NSZXNwb25zZRIsCgZwaG90b3MYASADKAsyHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsUGhvdG8qggEKDlRodW1ibmFpbFdvcmRzEh8KG1RIVU1CTkFJTF9XT1JEU19VTlNQRUNJRklFRBAAEhkKFVRIVU1CTkFJTF9XT1JEU19USVRMRRABEhoKFlRIVU1CTkFJTF9XT1JEU19DVVNUT00QAhIYChRUSFVNQk5BSUxfV09SRFNfTk9ORRADMtgIChBUaHVtYm5haWxTZXJ2aWNlEnUKFkxpc3RUaHVtYm5haWxUZW1wbGF0ZXMSKy5wb3N0cGlsb3QudjEuTGlzdFRodW1ibmFpbFRlbXBsYXRlc1JlcXVlc3QaLC5wb3N0cGlsb3QudjEuTGlzdFRodW1ibmFpbFRlbXBsYXRlc1Jlc3BvbnNlIgASbwoUR2V0VGh1bWJuYWlsVGVtcGxhdGUSKS5wb3N0cGlsb3QudjEuR2V0VGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0GioucG9zdHBpbG90LnYxLkdldFRodW1ibmFpbFRlbXBsYXRlUmVzcG9uc2UiABJ4ChdDcmVhdGVUaHVtYm5haWxUZW1wbGF0ZRIsLnBvc3RwaWxvdC52MS5DcmVhdGVUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QaLS5wb3N0cGlsb3QudjEuQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZSIAEngKF1VwZGF0ZVRodW1ibmFpbFRlbXBsYXRlEiwucG9zdHBpbG90LnYxLlVwZGF0ZVRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBotLnBvc3RwaWxvdC52MS5VcGRhdGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIgASeAoXRGVsZXRlVGh1bWJuYWlsVGVtcGxhdGUSLC5wb3N0cGlsb3QudjEuRGVsZXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0Gi0ucG9zdHBpbG90LnYxLkRlbGV0ZVRodW1ibmFpbFRlbXBsYXRlUmVzcG9uc2UiABJ1ChZSZW1vdmVUaHVtYm5haWxFeGFtcGxlEisucG9zdHBpbG90LnYxLlJlbW92ZVRodW1ibmFpbEV4YW1wbGVSZXF1ZXN0GiwucG9zdHBpbG90LnYxLlJlbW92ZVRodW1ibmFpbEV4YW1wbGVSZXNwb25zZSIAEoEBChpDcmVhdGVUaHVtYm5haWxQaG90b1VwbG9hZBIvLnBvc3RwaWxvdC52MS5DcmVhdGVUaHVtYm5haWxQaG90b1VwbG9hZFJlcXVlc3QaMC5wb3N0cGlsb3QudjEuQ3JlYXRlVGh1bWJuYWlsUGhvdG9VcGxvYWRSZXNwb25zZSIAEoQBChtDb25maXJtVGh1bWJuYWlsUGhvdG9VcGxvYWQSMC5wb3N0cGlsb3QudjEuQ29uZmlybVRodW1ibmFpbFBob3RvVXBsb2FkUmVxdWVzdBoxLnBvc3RwaWxvdC52MS5Db25maXJtVGh1bWJuYWlsUGhvdG9VcGxvYWRSZXNwb25zZSIAEmwKE0xpc3RUaHVtYm5haWxQaG90b3MSKC5wb3N0cGlsb3QudjEuTGlzdFRodW1ibmFpbFBob3Rvc1JlcXVlc3QaKS5wb3N0cGlsb3QudjEuTGlzdFRodW1ibmFpbFBob3Rvc1Jlc3BvbnNlIgBCRFpCZ2l0aHViLmNvbS9wb3N0cGlsb3QvYmFja2VuZC9pbnRlcm5hbC9nZW4vcG9zdHBpbG90L3YxO3Bvc3RwaWxvdHYxYgZwcm90bzM");
 
 /**
  * @generated from message postpilot.v1.ThumbnailExample
@@ -334,6 +334,177 @@ export const RemoveThumbnailExampleResponseSchema: GenMessage<RemoveThumbnailExa
   messageDesc(file_postpilot_v1_thumbnail, 13);
 
 /**
+ * @generated from message postpilot.v1.CreateThumbnailPhotoUploadRequest
+ */
+export type CreateThumbnailPhotoUploadRequest = Message<"postpilot.v1.CreateThumbnailPhotoUploadRequest"> & {
+  /**
+   * @generated from field: string filename = 1;
+   */
+  filename: string;
+};
+
+/**
+ * Describes the message postpilot.v1.CreateThumbnailPhotoUploadRequest.
+ * Use `create(CreateThumbnailPhotoUploadRequestSchema)` to create a new message.
+ */
+export const CreateThumbnailPhotoUploadRequestSchema: GenMessage<CreateThumbnailPhotoUploadRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 14);
+
+/**
+ * @generated from message postpilot.v1.CreateThumbnailPhotoUploadResponse
+ */
+export type CreateThumbnailPhotoUploadResponse = Message<"postpilot.v1.CreateThumbnailPhotoUploadResponse"> & {
+  /**
+   * @generated from field: string upload_id = 1;
+   */
+  uploadId: string;
+
+  /**
+   * @generated from field: string put_url = 2;
+   */
+  putUrl: string;
+
+  /**
+   * Signed into the URL: the browser must send exactly this Content-Type.
+   *
+   * @generated from field: string content_type = 3;
+   */
+  contentType: string;
+
+  /**
+   * @generated from field: string expires_at = 4;
+   */
+  expiresAt: string;
+};
+
+/**
+ * Describes the message postpilot.v1.CreateThumbnailPhotoUploadResponse.
+ * Use `create(CreateThumbnailPhotoUploadResponseSchema)` to create a new message.
+ */
+export const CreateThumbnailPhotoUploadResponseSchema: GenMessage<CreateThumbnailPhotoUploadResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 15);
+
+/**
+ * @generated from message postpilot.v1.ConfirmThumbnailPhotoUploadRequest
+ */
+export type ConfirmThumbnailPhotoUploadRequest = Message<"postpilot.v1.ConfirmThumbnailPhotoUploadRequest"> & {
+  /**
+   * @generated from field: string upload_id = 1;
+   */
+  uploadId: string;
+
+  /**
+   * The browser decoded the file, so it reports the dimensions (POST-34).
+   *
+   * @generated from field: int32 width = 2;
+   */
+  width: number;
+
+  /**
+   * @generated from field: int32 height = 3;
+   */
+  height: number;
+};
+
+/**
+ * Describes the message postpilot.v1.ConfirmThumbnailPhotoUploadRequest.
+ * Use `create(ConfirmThumbnailPhotoUploadRequestSchema)` to create a new message.
+ */
+export const ConfirmThumbnailPhotoUploadRequestSchema: GenMessage<ConfirmThumbnailPhotoUploadRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 16);
+
+/**
+ * @generated from message postpilot.v1.ConfirmThumbnailPhotoUploadResponse
+ */
+export type ConfirmThumbnailPhotoUploadResponse = Message<"postpilot.v1.ConfirmThumbnailPhotoUploadResponse"> & {
+  /**
+   * @generated from field: postpilot.v1.ThumbnailPhoto photo = 1;
+   */
+  photo?: ThumbnailPhoto | undefined;
+};
+
+/**
+ * Describes the message postpilot.v1.ConfirmThumbnailPhotoUploadResponse.
+ * Use `create(ConfirmThumbnailPhotoUploadResponseSchema)` to create a new message.
+ */
+export const ConfirmThumbnailPhotoUploadResponseSchema: GenMessage<ConfirmThumbnailPhotoUploadResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 17);
+
+/**
+ * One sample photo of the owner, tied to no post.
+ *
+ * @generated from message postpilot.v1.ThumbnailPhoto
+ */
+export type ThumbnailPhoto = Message<"postpilot.v1.ThumbnailPhoto"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string filename = 2;
+   */
+  filename: string;
+
+  /**
+   * @generated from field: int32 width = 3;
+   */
+  width: number;
+
+  /**
+   * @generated from field: int32 height = 4;
+   */
+  height: number;
+
+  /**
+   * @generated from field: string view_url = 5;
+   */
+  viewUrl: string;
+
+  /**
+   * @generated from field: string view_expires_at = 6;
+   */
+  viewExpiresAt: string;
+};
+
+/**
+ * Describes the message postpilot.v1.ThumbnailPhoto.
+ * Use `create(ThumbnailPhotoSchema)` to create a new message.
+ */
+export const ThumbnailPhotoSchema: GenMessage<ThumbnailPhoto> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 18);
+
+/**
+ * @generated from message postpilot.v1.ListThumbnailPhotosRequest
+ */
+export type ListThumbnailPhotosRequest = Message<"postpilot.v1.ListThumbnailPhotosRequest"> & {
+};
+
+/**
+ * Describes the message postpilot.v1.ListThumbnailPhotosRequest.
+ * Use `create(ListThumbnailPhotosRequestSchema)` to create a new message.
+ */
+export const ListThumbnailPhotosRequestSchema: GenMessage<ListThumbnailPhotosRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 19);
+
+/**
+ * @generated from message postpilot.v1.ListThumbnailPhotosResponse
+ */
+export type ListThumbnailPhotosResponse = Message<"postpilot.v1.ListThumbnailPhotosResponse"> & {
+  /**
+   * @generated from field: repeated postpilot.v1.ThumbnailPhoto photos = 1;
+   */
+  photos: ThumbnailPhoto[];
+};
+
+/**
+ * Describes the message postpilot.v1.ListThumbnailPhotosResponse.
+ * Use `create(ListThumbnailPhotosResponseSchema)` to create a new message.
+ */
+export const ListThumbnailPhotosResponseSchema: GenMessage<ListThumbnailPhotosResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 20);
+
+/**
  * The default word choice of a template (THUMB-3).
  *
  * @generated from enum postpilot.v1.ThumbnailWords
@@ -436,6 +607,39 @@ export const ThumbnailService: GenService<{
     methodKind: "unary";
     input: typeof RemoveThumbnailExampleRequestSchema;
     output: typeof RemoveThumbnailExampleResponseSchema;
+  },
+  /**
+   * The owner's own sample photos (THUMB-5): a photo added on the template screen is PUT
+   * straight to storage and belongs to no post. The handshake has the shape of a post photo
+   * upload (POST-34), so the upload pipeline drives it unchanged.
+   *
+   * @generated from rpc postpilot.v1.ThumbnailService.CreateThumbnailPhotoUpload
+   */
+  createThumbnailPhotoUpload: {
+    methodKind: "unary";
+    input: typeof CreateThumbnailPhotoUploadRequestSchema;
+    output: typeof CreateThumbnailPhotoUploadResponseSchema;
+  },
+  /**
+   * HEADs the landed object, records it ready with its measured size and answers with a view
+   * URL. Repeating a confirm that already succeeded returns the same photo.
+   *
+   * @generated from rpc postpilot.v1.ThumbnailService.ConfirmThumbnailPhotoUpload
+   */
+  confirmThumbnailPhotoUpload: {
+    methodKind: "unary";
+    input: typeof ConfirmThumbnailPhotoUploadRequestSchema;
+    output: typeof ConfirmThumbnailPhotoUploadResponseSchema;
+  },
+  /**
+   * The caller's ready photos, newest first. A photo still pending is never listed.
+   *
+   * @generated from rpc postpilot.v1.ThumbnailService.ListThumbnailPhotos
+   */
+  listThumbnailPhotos: {
+    methodKind: "unary";
+    input: typeof ListThumbnailPhotosRequestSchema;
+    output: typeof ListThumbnailPhotosResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_postpilot_v1_thumbnail, 0);

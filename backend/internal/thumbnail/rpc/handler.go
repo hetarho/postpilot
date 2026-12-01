@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"strconv"
+	"time"
 
 	"connectrpc.com/connect"
 
@@ -16,9 +17,14 @@ import (
 
 const timeLayout = "2006-01-02T15:04:05.000000000Z07:00"
 
-type Handler struct{ service *thumbnail.Service }
+type Handler struct {
+	service *thumbnail.Service
+	photos  *thumbnail.Photos
+}
 
-func NewHandler(service *thumbnail.Service) *Handler { return &Handler{service: service} }
+func NewHandler(service *thumbnail.Service, photos *thumbnail.Photos) *Handler {
+	return &Handler{service: service, photos: photos}
+}
 
 func (h *Handler) ListThumbnailTemplates(ctx context.Context, _ *connect.Request[postpilotv1.ListThumbnailTemplatesRequest]) (*connect.Response[postpilotv1.ListThumbnailTemplatesResponse], error) {
 	userID, err := authactor.ActingUser(ctx)
@@ -130,6 +136,74 @@ func (h *Handler) RemoveThumbnailExample(ctx context.Context, req *connect.Reque
 	return connect.NewResponse(&postpilotv1.RemoveThumbnailExampleResponse{Template: view}), nil
 }
 
+// CreateThumbnailPhotoUpload presigns one PUT for the acting owner and records it pending.
+func (h *Handler) CreateThumbnailPhotoUpload(ctx context.Context, req *connect.Request[postpilotv1.CreateThumbnailPhotoUploadRequest]) (*connect.Response[postpilotv1.CreateThumbnailPhotoUploadResponse], error) {
+	userID, err := authactor.ActingUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	upload, err := h.photos.Create(ctx, userID, req.Msg.GetFilename())
+	if err != nil {
+		return nil, toConnectError("create thumbnail photo upload", err)
+	}
+	return connect.NewResponse(&postpilotv1.CreateThumbnailPhotoUploadResponse{
+		UploadId: upload.Photo.ID, PutUrl: upload.PutURL, ContentType: upload.ContentType, ExpiresAt: formatTime(upload.PutExpires),
+	}), nil
+}
+
+// ConfirmThumbnailPhotoUpload records the landed object as a ready photo and answers with a
+// view URL, so the owner sees what was uploaded without listing again.
+func (h *Handler) ConfirmThumbnailPhotoUpload(ctx context.Context, req *connect.Request[postpilotv1.ConfirmThumbnailPhotoUploadRequest]) (*connect.Response[postpilotv1.ConfirmThumbnailPhotoUploadResponse], error) {
+	userID, err := authactor.ActingUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	photo, err := h.photos.Confirm(ctx, userID, req.Msg.GetUploadId(), int64(req.Msg.GetWidth()), int64(req.Msg.GetHeight()))
+	if err != nil {
+		return nil, toConnectError("confirm thumbnail photo upload", err)
+	}
+	view, err := h.photoToProto(ctx, photo)
+	if err != nil {
+		return nil, toConnectError("confirm thumbnail photo upload", err)
+	}
+	return connect.NewResponse(&postpilotv1.ConfirmThumbnailPhotoUploadResponse{Photo: view}), nil
+}
+
+// ListThumbnailPhotos lists the caller's ready photos, newest first.
+func (h *Handler) ListThumbnailPhotos(ctx context.Context, _ *connect.Request[postpilotv1.ListThumbnailPhotosRequest]) (*connect.Response[postpilotv1.ListThumbnailPhotosResponse], error) {
+	userID, err := authactor.ActingUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	photos, err := h.photos.List(ctx, userID)
+	if err != nil {
+		return nil, toConnectError("list thumbnail photos", err)
+	}
+	out := make([]*postpilotv1.ThumbnailPhoto, 0, len(photos))
+	for _, photo := range photos {
+		view, err := h.photoToProto(ctx, photo)
+		if err != nil {
+			return nil, toConnectError("list thumbnail photos", err)
+		}
+		out = append(out, view)
+	}
+	return connect.NewResponse(&postpilotv1.ListThumbnailPhotosResponse{Photos: out}), nil
+}
+
+// photoToProto signs the photo's key into a short-lived view URL; the key never crosses the wire.
+func (h *Handler) photoToProto(ctx context.Context, photo thumbnail.Photo) (*postpilotv1.ThumbnailPhoto, error) {
+	url, expires, err := h.photos.ViewURL(ctx, photo.Key)
+	if err != nil {
+		return nil, err
+	}
+	return &postpilotv1.ThumbnailPhoto{
+		Id: photo.ID, Filename: photo.Filename, Width: int32(photo.Width), Height: int32(photo.Height),
+		ViewUrl: url, ViewExpiresAt: formatTime(expires),
+	}, nil
+}
+
+func formatTime(t time.Time) string { return t.UTC().Format(timeLayout) }
+
 // toProto is the one place a template becomes a message: each example's two keys are signed
 // into short-lived view URLs here, so a key never crosses the wire.
 func (h *Handler) toProto(ctx context.Context, t thumbnail.Template) (*postpilotv1.ThumbnailTemplate, error) {
@@ -147,7 +221,7 @@ func (h *Handler) toProto(ctx context.Context, t thumbnail.Template) (*postpilot
 	}
 	return &postpilotv1.ThumbnailTemplate{
 		Id: t.ID, Name: t.Name, Request: t.Request, Words: toProtoWords(t.Words), CustomWords: t.CustomWords,
-		Examples: examples, UpdatedAt: t.UpdatedAt.UTC().Format(timeLayout),
+		Examples: examples, UpdatedAt: formatTime(t.UpdatedAt),
 	}, nil
 }
 
@@ -192,6 +266,12 @@ func toConnectError(op string, err error) error {
 		return rpcserver.NewAppError(connect.CodeInvalidArgument, "thumbnail word choice is invalid", postpilotv1.FailureReason_THUMBNAIL_WORDS_INVALID, nil)
 	case errors.Is(err, thumbnail.ErrNameTaken):
 		return rpcserver.NewAppError(connect.CodeAlreadyExists, "thumbnail template name already exists", postpilotv1.FailureReason_THUMBNAIL_TEMPLATE_NAME_TAKEN, nil)
+	case errors.Is(err, thumbnail.ErrPhotoNotFound):
+		return rpcserver.NewAppError(connect.CodeNotFound, "upload not found", postpilotv1.FailureReason_UPLOAD_NOT_FOUND, nil)
+	case errors.Is(err, thumbnail.ErrPhotoInvalid):
+		return rpcserver.NewAppError(connect.CodeInvalidArgument, "invalid uploaded image", postpilotv1.FailureReason_UPLOAD_INVALID, nil)
+	case errors.Is(err, thumbnail.ErrPhotoNotLanded):
+		return rpcserver.NewAppError(connect.CodeFailedPrecondition, "the uploaded object is not in storage", postpilotv1.FailureReason_UPLOAD_OBJECT_MISSING, nil)
 	case errors.Is(err, thumbnail.ErrNotFound):
 		return rpcserver.NewAppError(connect.CodeNotFound, "thumbnail template not found", postpilotv1.FailureReason_THUMBNAIL_TEMPLATE_NOT_FOUND, nil)
 	default:

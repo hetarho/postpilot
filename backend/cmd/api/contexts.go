@@ -96,6 +96,7 @@ type contexts struct {
 	guideline        *guideline.Service
 	memory           *memory.Service
 	thumbnail        *thumbnail.Service
+	thumbnailPhotos  *thumbnail.Photos
 	market           *market.Service
 	provider         *provider.Service
 	voice            *voice.Service
@@ -347,7 +348,10 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 
 	// The thumbnail context stands alone: its own tables and the private bucket. Later tasks
 	// hand it the holders of a stored image through WithReferences.
-	c.thumbnail = thumbnail.NewService(thumbnailstore.New(handle.Writer, handle.Reader), p.bucket, thumbnail.DefaultLimits())
+	thumbnailStore := thumbnailstore.New(handle.Writer, handle.Reader)
+	c.thumbnail = thumbnail.NewService(thumbnailStore, p.bucket, thumbnail.DefaultLimits())
+	c.thumbnailPhotos = thumbnail.NewPhotos(thumbnailStore, thumbnailPhotoObjects{bucket: p.bucket},
+		thumbnail.PhotoLimits{PutTTL: cfg.PresignPutTTL, GetTTL: cfg.PresignGetTTL, MaxBytes: cfg.MaxImageBytes})
 
 	// The market reads the sharer's own items only while a share is taken; every read after
 	// that is the snapshot in its own tables (MARKET-3). An import creates the importer's own

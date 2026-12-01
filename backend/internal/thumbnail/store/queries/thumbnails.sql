@@ -68,3 +68,27 @@ DELETE FROM thumbnail_examples WHERE id = ? AND template_id = ? AND user_id = ?;
 
 -- name: TouchThumbnailTemplate :execrows
 UPDATE thumbnail_templates SET updated_at = ? WHERE id = ? AND user_id = ?;
+
+-- The owner's own sample photos (THUMB-5). A pending row is a handshake not yet confirmed.
+
+-- name: InsertThumbnailPhoto :exec
+INSERT INTO thumbnail_photos (id, user_id, filename, object_key, content_type, status, put_expires_at, created_at)
+VALUES (?, ?, ?, ?, ?, 'pending', ?, ?);
+
+-- name: GetThumbnailPhoto :one
+SELECT id, user_id, filename, object_key, content_type, bytes, width, height, status, put_expires_at, created_at, confirmed_at
+FROM thumbnail_photos
+WHERE id = ? AND user_id = ?;
+
+-- Only a pending row changes, so a repeated confirm leaves the first measurement standing.
+
+-- name: ConfirmThumbnailPhoto :execrows
+UPDATE thumbnail_photos
+SET status = 'ready', bytes = ?, width = ?, height = ?, confirmed_at = ?
+WHERE id = ? AND user_id = ? AND status = 'pending';
+
+-- name: ListReadyThumbnailPhotos :many
+SELECT id, user_id, filename, object_key, content_type, bytes, width, height, status, put_expires_at, created_at, confirmed_at
+FROM thumbnail_photos
+WHERE user_id = ? AND status = 'ready'
+ORDER BY created_at DESC, id DESC;

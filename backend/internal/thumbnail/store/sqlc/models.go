@@ -4,6 +4,10 @@
 
 package sqlc
 
+import (
+	"database/sql"
+)
+
 type ThumbnailExample struct {
 	ID         string
 	TemplateID string
@@ -13,6 +17,21 @@ type ThumbnailExample struct {
 	Words      string
 	Position   int64
 	CreatedAt  string
+}
+
+type ThumbnailPhoto struct {
+	ID           string
+	UserID       string
+	Filename     string
+	ObjectKey    string
+	ContentType  string
+	Bytes        int64
+	Width        int64
+	Height       int64
+	Status       string
+	PutExpiresAt string
+	CreatedAt    string
+	ConfirmedAt  sql.NullString
 }
 
 type ThumbnailTemplate struct {

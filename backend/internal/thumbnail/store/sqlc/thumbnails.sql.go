@@ -7,7 +7,40 @@ package sqlc
 
 import (
 	"context"
+	"database/sql"
 )
+
+const confirmThumbnailPhoto = `-- name: ConfirmThumbnailPhoto :execrows
+
+UPDATE thumbnail_photos
+SET status = 'ready', bytes = ?, width = ?, height = ?, confirmed_at = ?
+WHERE id = ? AND user_id = ? AND status = 'pending'
+`
+
+type ConfirmThumbnailPhotoParams struct {
+	Bytes       int64
+	Width       int64
+	Height      int64
+	ConfirmedAt sql.NullString
+	ID          string
+	UserID      string
+}
+
+// Only a pending row changes, so a repeated confirm leaves the first measurement standing.
+func (q *Queries) ConfirmThumbnailPhoto(ctx context.Context, arg ConfirmThumbnailPhotoParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, confirmThumbnailPhoto,
+		arg.Bytes,
+		arg.Width,
+		arg.Height,
+		arg.ConfirmedAt,
+		arg.ID,
+		arg.UserID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
 
 const deleteThumbnailExample = `-- name: DeleteThumbnailExample :execrows
 DELETE FROM thumbnail_examples WHERE id = ? AND template_id = ? AND user_id = ?
@@ -72,6 +105,37 @@ func (q *Queries) GetThumbnailExample(ctx context.Context, arg GetThumbnailExamp
 	return i, err
 }
 
+const getThumbnailPhoto = `-- name: GetThumbnailPhoto :one
+SELECT id, user_id, filename, object_key, content_type, bytes, width, height, status, put_expires_at, created_at, confirmed_at
+FROM thumbnail_photos
+WHERE id = ? AND user_id = ?
+`
+
+type GetThumbnailPhotoParams struct {
+	ID     string
+	UserID string
+}
+
+func (q *Queries) GetThumbnailPhoto(ctx context.Context, arg GetThumbnailPhotoParams) (ThumbnailPhoto, error) {
+	row := q.db.QueryRowContext(ctx, getThumbnailPhoto, arg.ID, arg.UserID)
+	var i ThumbnailPhoto
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Filename,
+		&i.ObjectKey,
+		&i.ContentType,
+		&i.Bytes,
+		&i.Width,
+		&i.Height,
+		&i.Status,
+		&i.PutExpiresAt,
+		&i.CreatedAt,
+		&i.ConfirmedAt,
+	)
+	return i, err
+}
+
 const getThumbnailTemplate = `-- name: GetThumbnailTemplate :one
 SELECT id, user_id, name, request, words, custom_words, created_at, updated_at
 FROM thumbnail_templates
@@ -129,6 +193,36 @@ func (q *Queries) InsertThumbnailExample(ctx context.Context, arg InsertThumbnai
 	return err
 }
 
+const insertThumbnailPhoto = `-- name: InsertThumbnailPhoto :exec
+
+INSERT INTO thumbnail_photos (id, user_id, filename, object_key, content_type, status, put_expires_at, created_at)
+VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)
+`
+
+type InsertThumbnailPhotoParams struct {
+	ID           string
+	UserID       string
+	Filename     string
+	ObjectKey    string
+	ContentType  string
+	PutExpiresAt string
+	CreatedAt    string
+}
+
+// The owner's own sample photos (THUMB-5). A pending row is a handshake not yet confirmed.
+func (q *Queries) InsertThumbnailPhoto(ctx context.Context, arg InsertThumbnailPhotoParams) error {
+	_, err := q.db.ExecContext(ctx, insertThumbnailPhoto,
+		arg.ID,
+		arg.UserID,
+		arg.Filename,
+		arg.ObjectKey,
+		arg.ContentType,
+		arg.PutExpiresAt,
+		arg.CreatedAt,
+	)
+	return err
+}
+
 const insertThumbnailTemplate = `-- name: InsertThumbnailTemplate :exec
 
 INSERT INTO thumbnail_templates (id, user_id, name, request, words, custom_words, created_at, updated_at)
@@ -164,6 +258,49 @@ func (q *Queries) InsertThumbnailTemplate(ctx context.Context, arg InsertThumbna
 		arg.UpdatedAt,
 	)
 	return err
+}
+
+const listReadyThumbnailPhotos = `-- name: ListReadyThumbnailPhotos :many
+SELECT id, user_id, filename, object_key, content_type, bytes, width, height, status, put_expires_at, created_at, confirmed_at
+FROM thumbnail_photos
+WHERE user_id = ? AND status = 'ready'
+ORDER BY created_at DESC, id DESC
+`
+
+func (q *Queries) ListReadyThumbnailPhotos(ctx context.Context, userID string) ([]ThumbnailPhoto, error) {
+	rows, err := q.db.QueryContext(ctx, listReadyThumbnailPhotos, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ThumbnailPhoto
+	for rows.Next() {
+		var i ThumbnailPhoto
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Filename,
+			&i.ObjectKey,
+			&i.ContentType,
+			&i.Bytes,
+			&i.Width,
+			&i.Height,
+			&i.Status,
+			&i.PutExpiresAt,
+			&i.CreatedAt,
+			&i.ConfirmedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listThumbnailExamples = `-- name: ListThumbnailExamples :many

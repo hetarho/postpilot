@@ -51,6 +51,15 @@ const (
 	// ThumbnailServiceRemoveThumbnailExampleProcedure is the fully-qualified name of the
 	// ThumbnailService's RemoveThumbnailExample RPC.
 	ThumbnailServiceRemoveThumbnailExampleProcedure = "/postpilot.v1.ThumbnailService/RemoveThumbnailExample"
+	// ThumbnailServiceCreateThumbnailPhotoUploadProcedure is the fully-qualified name of the
+	// ThumbnailService's CreateThumbnailPhotoUpload RPC.
+	ThumbnailServiceCreateThumbnailPhotoUploadProcedure = "/postpilot.v1.ThumbnailService/CreateThumbnailPhotoUpload"
+	// ThumbnailServiceConfirmThumbnailPhotoUploadProcedure is the fully-qualified name of the
+	// ThumbnailService's ConfirmThumbnailPhotoUpload RPC.
+	ThumbnailServiceConfirmThumbnailPhotoUploadProcedure = "/postpilot.v1.ThumbnailService/ConfirmThumbnailPhotoUpload"
+	// ThumbnailServiceListThumbnailPhotosProcedure is the fully-qualified name of the
+	// ThumbnailService's ListThumbnailPhotos RPC.
+	ThumbnailServiceListThumbnailPhotosProcedure = "/postpilot.v1.ThumbnailService/ListThumbnailPhotos"
 )
 
 // ThumbnailServiceClient is a client for the postpilot.v1.ThumbnailService service.
@@ -64,6 +73,15 @@ type ThumbnailServiceClient interface {
 	// holds it, so a 대표 이미지 already confirmed for a post is never changed (THUMB-11).
 	DeleteThumbnailTemplate(context.Context, *connect.Request[v1.DeleteThumbnailTemplateRequest]) (*connect.Response[v1.DeleteThumbnailTemplateResponse], error)
 	RemoveThumbnailExample(context.Context, *connect.Request[v1.RemoveThumbnailExampleRequest]) (*connect.Response[v1.RemoveThumbnailExampleResponse], error)
+	// The owner's own sample photos (THUMB-5): a photo added on the template screen is PUT
+	// straight to storage and belongs to no post. The handshake has the shape of a post photo
+	// upload (POST-34), so the upload pipeline drives it unchanged.
+	CreateThumbnailPhotoUpload(context.Context, *connect.Request[v1.CreateThumbnailPhotoUploadRequest]) (*connect.Response[v1.CreateThumbnailPhotoUploadResponse], error)
+	// HEADs the landed object, records it ready with its measured size and answers with a view
+	// URL. Repeating a confirm that already succeeded returns the same photo.
+	ConfirmThumbnailPhotoUpload(context.Context, *connect.Request[v1.ConfirmThumbnailPhotoUploadRequest]) (*connect.Response[v1.ConfirmThumbnailPhotoUploadResponse], error)
+	// The caller's ready photos, newest first. A photo still pending is never listed.
+	ListThumbnailPhotos(context.Context, *connect.Request[v1.ListThumbnailPhotosRequest]) (*connect.Response[v1.ListThumbnailPhotosResponse], error)
 }
 
 // NewThumbnailServiceClient constructs a client for the postpilot.v1.ThumbnailService service. By
@@ -113,17 +131,38 @@ func NewThumbnailServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(thumbnailServiceMethods.ByName("RemoveThumbnailExample")),
 			connect.WithClientOptions(opts...),
 		),
+		createThumbnailPhotoUpload: connect.NewClient[v1.CreateThumbnailPhotoUploadRequest, v1.CreateThumbnailPhotoUploadResponse](
+			httpClient,
+			baseURL+ThumbnailServiceCreateThumbnailPhotoUploadProcedure,
+			connect.WithSchema(thumbnailServiceMethods.ByName("CreateThumbnailPhotoUpload")),
+			connect.WithClientOptions(opts...),
+		),
+		confirmThumbnailPhotoUpload: connect.NewClient[v1.ConfirmThumbnailPhotoUploadRequest, v1.ConfirmThumbnailPhotoUploadResponse](
+			httpClient,
+			baseURL+ThumbnailServiceConfirmThumbnailPhotoUploadProcedure,
+			connect.WithSchema(thumbnailServiceMethods.ByName("ConfirmThumbnailPhotoUpload")),
+			connect.WithClientOptions(opts...),
+		),
+		listThumbnailPhotos: connect.NewClient[v1.ListThumbnailPhotosRequest, v1.ListThumbnailPhotosResponse](
+			httpClient,
+			baseURL+ThumbnailServiceListThumbnailPhotosProcedure,
+			connect.WithSchema(thumbnailServiceMethods.ByName("ListThumbnailPhotos")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // thumbnailServiceClient implements ThumbnailServiceClient.
 type thumbnailServiceClient struct {
-	listThumbnailTemplates  *connect.Client[v1.ListThumbnailTemplatesRequest, v1.ListThumbnailTemplatesResponse]
-	getThumbnailTemplate    *connect.Client[v1.GetThumbnailTemplateRequest, v1.GetThumbnailTemplateResponse]
-	createThumbnailTemplate *connect.Client[v1.CreateThumbnailTemplateRequest, v1.CreateThumbnailTemplateResponse]
-	updateThumbnailTemplate *connect.Client[v1.UpdateThumbnailTemplateRequest, v1.UpdateThumbnailTemplateResponse]
-	deleteThumbnailTemplate *connect.Client[v1.DeleteThumbnailTemplateRequest, v1.DeleteThumbnailTemplateResponse]
-	removeThumbnailExample  *connect.Client[v1.RemoveThumbnailExampleRequest, v1.RemoveThumbnailExampleResponse]
+	listThumbnailTemplates      *connect.Client[v1.ListThumbnailTemplatesRequest, v1.ListThumbnailTemplatesResponse]
+	getThumbnailTemplate        *connect.Client[v1.GetThumbnailTemplateRequest, v1.GetThumbnailTemplateResponse]
+	createThumbnailTemplate     *connect.Client[v1.CreateThumbnailTemplateRequest, v1.CreateThumbnailTemplateResponse]
+	updateThumbnailTemplate     *connect.Client[v1.UpdateThumbnailTemplateRequest, v1.UpdateThumbnailTemplateResponse]
+	deleteThumbnailTemplate     *connect.Client[v1.DeleteThumbnailTemplateRequest, v1.DeleteThumbnailTemplateResponse]
+	removeThumbnailExample      *connect.Client[v1.RemoveThumbnailExampleRequest, v1.RemoveThumbnailExampleResponse]
+	createThumbnailPhotoUpload  *connect.Client[v1.CreateThumbnailPhotoUploadRequest, v1.CreateThumbnailPhotoUploadResponse]
+	confirmThumbnailPhotoUpload *connect.Client[v1.ConfirmThumbnailPhotoUploadRequest, v1.ConfirmThumbnailPhotoUploadResponse]
+	listThumbnailPhotos         *connect.Client[v1.ListThumbnailPhotosRequest, v1.ListThumbnailPhotosResponse]
 }
 
 // ListThumbnailTemplates calls postpilot.v1.ThumbnailService.ListThumbnailTemplates.
@@ -156,6 +195,21 @@ func (c *thumbnailServiceClient) RemoveThumbnailExample(ctx context.Context, req
 	return c.removeThumbnailExample.CallUnary(ctx, req)
 }
 
+// CreateThumbnailPhotoUpload calls postpilot.v1.ThumbnailService.CreateThumbnailPhotoUpload.
+func (c *thumbnailServiceClient) CreateThumbnailPhotoUpload(ctx context.Context, req *connect.Request[v1.CreateThumbnailPhotoUploadRequest]) (*connect.Response[v1.CreateThumbnailPhotoUploadResponse], error) {
+	return c.createThumbnailPhotoUpload.CallUnary(ctx, req)
+}
+
+// ConfirmThumbnailPhotoUpload calls postpilot.v1.ThumbnailService.ConfirmThumbnailPhotoUpload.
+func (c *thumbnailServiceClient) ConfirmThumbnailPhotoUpload(ctx context.Context, req *connect.Request[v1.ConfirmThumbnailPhotoUploadRequest]) (*connect.Response[v1.ConfirmThumbnailPhotoUploadResponse], error) {
+	return c.confirmThumbnailPhotoUpload.CallUnary(ctx, req)
+}
+
+// ListThumbnailPhotos calls postpilot.v1.ThumbnailService.ListThumbnailPhotos.
+func (c *thumbnailServiceClient) ListThumbnailPhotos(ctx context.Context, req *connect.Request[v1.ListThumbnailPhotosRequest]) (*connect.Response[v1.ListThumbnailPhotosResponse], error) {
+	return c.listThumbnailPhotos.CallUnary(ctx, req)
+}
+
 // ThumbnailServiceHandler is an implementation of the postpilot.v1.ThumbnailService service.
 type ThumbnailServiceHandler interface {
 	ListThumbnailTemplates(context.Context, *connect.Request[v1.ListThumbnailTemplatesRequest]) (*connect.Response[v1.ListThumbnailTemplatesResponse], error)
@@ -167,6 +221,15 @@ type ThumbnailServiceHandler interface {
 	// holds it, so a 대표 이미지 already confirmed for a post is never changed (THUMB-11).
 	DeleteThumbnailTemplate(context.Context, *connect.Request[v1.DeleteThumbnailTemplateRequest]) (*connect.Response[v1.DeleteThumbnailTemplateResponse], error)
 	RemoveThumbnailExample(context.Context, *connect.Request[v1.RemoveThumbnailExampleRequest]) (*connect.Response[v1.RemoveThumbnailExampleResponse], error)
+	// The owner's own sample photos (THUMB-5): a photo added on the template screen is PUT
+	// straight to storage and belongs to no post. The handshake has the shape of a post photo
+	// upload (POST-34), so the upload pipeline drives it unchanged.
+	CreateThumbnailPhotoUpload(context.Context, *connect.Request[v1.CreateThumbnailPhotoUploadRequest]) (*connect.Response[v1.CreateThumbnailPhotoUploadResponse], error)
+	// HEADs the landed object, records it ready with its measured size and answers with a view
+	// URL. Repeating a confirm that already succeeded returns the same photo.
+	ConfirmThumbnailPhotoUpload(context.Context, *connect.Request[v1.ConfirmThumbnailPhotoUploadRequest]) (*connect.Response[v1.ConfirmThumbnailPhotoUploadResponse], error)
+	// The caller's ready photos, newest first. A photo still pending is never listed.
+	ListThumbnailPhotos(context.Context, *connect.Request[v1.ListThumbnailPhotosRequest]) (*connect.Response[v1.ListThumbnailPhotosResponse], error)
 }
 
 // NewThumbnailServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -212,6 +275,24 @@ func NewThumbnailServiceHandler(svc ThumbnailServiceHandler, opts ...connect.Han
 		connect.WithSchema(thumbnailServiceMethods.ByName("RemoveThumbnailExample")),
 		connect.WithHandlerOptions(opts...),
 	)
+	thumbnailServiceCreateThumbnailPhotoUploadHandler := connect.NewUnaryHandler(
+		ThumbnailServiceCreateThumbnailPhotoUploadProcedure,
+		svc.CreateThumbnailPhotoUpload,
+		connect.WithSchema(thumbnailServiceMethods.ByName("CreateThumbnailPhotoUpload")),
+		connect.WithHandlerOptions(opts...),
+	)
+	thumbnailServiceConfirmThumbnailPhotoUploadHandler := connect.NewUnaryHandler(
+		ThumbnailServiceConfirmThumbnailPhotoUploadProcedure,
+		svc.ConfirmThumbnailPhotoUpload,
+		connect.WithSchema(thumbnailServiceMethods.ByName("ConfirmThumbnailPhotoUpload")),
+		connect.WithHandlerOptions(opts...),
+	)
+	thumbnailServiceListThumbnailPhotosHandler := connect.NewUnaryHandler(
+		ThumbnailServiceListThumbnailPhotosProcedure,
+		svc.ListThumbnailPhotos,
+		connect.WithSchema(thumbnailServiceMethods.ByName("ListThumbnailPhotos")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/postpilot.v1.ThumbnailService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ThumbnailServiceListThumbnailTemplatesProcedure:
@@ -226,6 +307,12 @@ func NewThumbnailServiceHandler(svc ThumbnailServiceHandler, opts ...connect.Han
 			thumbnailServiceDeleteThumbnailTemplateHandler.ServeHTTP(w, r)
 		case ThumbnailServiceRemoveThumbnailExampleProcedure:
 			thumbnailServiceRemoveThumbnailExampleHandler.ServeHTTP(w, r)
+		case ThumbnailServiceCreateThumbnailPhotoUploadProcedure:
+			thumbnailServiceCreateThumbnailPhotoUploadHandler.ServeHTTP(w, r)
+		case ThumbnailServiceConfirmThumbnailPhotoUploadProcedure:
+			thumbnailServiceConfirmThumbnailPhotoUploadHandler.ServeHTTP(w, r)
+		case ThumbnailServiceListThumbnailPhotosProcedure:
+			thumbnailServiceListThumbnailPhotosHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -257,4 +344,16 @@ func (UnimplementedThumbnailServiceHandler) DeleteThumbnailTemplate(context.Cont
 
 func (UnimplementedThumbnailServiceHandler) RemoveThumbnailExample(context.Context, *connect.Request[v1.RemoveThumbnailExampleRequest]) (*connect.Response[v1.RemoveThumbnailExampleResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.ThumbnailService.RemoveThumbnailExample is not implemented"))
+}
+
+func (UnimplementedThumbnailServiceHandler) CreateThumbnailPhotoUpload(context.Context, *connect.Request[v1.CreateThumbnailPhotoUploadRequest]) (*connect.Response[v1.CreateThumbnailPhotoUploadResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.ThumbnailService.CreateThumbnailPhotoUpload is not implemented"))
+}
+
+func (UnimplementedThumbnailServiceHandler) ConfirmThumbnailPhotoUpload(context.Context, *connect.Request[v1.ConfirmThumbnailPhotoUploadRequest]) (*connect.Response[v1.ConfirmThumbnailPhotoUploadResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.ThumbnailService.ConfirmThumbnailPhotoUpload is not implemented"))
+}
+
+func (UnimplementedThumbnailServiceHandler) ListThumbnailPhotos(context.Context, *connect.Request[v1.ListThumbnailPhotosRequest]) (*connect.Response[v1.ListThumbnailPhotosResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.ThumbnailService.ListThumbnailPhotos is not implemented"))
 }
