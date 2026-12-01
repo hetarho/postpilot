@@ -10,6 +10,7 @@
 - task T960: completed · claude/sonnet@medium (4b2a79471335)
 - task T961: completed · claude/sonnet@high (df6d03f3a02a)
 - task T956: completed · claude/sonnet@high (71977325822f)
+- task T957: completed · claude/sonnet@medium (19a2af390d05)
 
 ## decided
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -218,6 +219,7 @@
 - 261201 parked review/test-audit-261119: F3 F6 F7 F9 left open for the owner: F3 drops the local media gates though Deploy backend deploys on push before CI (local batch = only pre-deploy gate); F6 culls 271 class-name assertions, the only jsdom proxy for wrapping, with no screenshot check; F7 retires 83 migration tests / 8458 lines; F9 (F5's deploy-workflow part) step-order/exact-text asserts guard rollout order. Needs: adopt or reject each via /gusta-plan
 
 ## checks
+- phase gate 1 2f1b0a05: pass (-)
 <!-- gusta:agent-acceptance -->
 Agent acceptance — review missing or incorrect criteria.
 
@@ -227,6 +229,7 @@ Agent acceptance — review missing or incorrect criteria.
 | T955-prod-market-tab / post-land / host (required) | After landing, the production Cloudflare deploy shows 마켓 in the tab bar. | Open the production app signed in<br>Look at the primary tab bar | Five tabs: 홈, 글, 영상, 마켓, 토너먼트 | This unit has no browser tool, and the check needs the production deploy, which only exists after landing. |  | not-run |
 | T961-fixture-drift / unit / unit (required) | A changed value on either side of a shared Go/TS contract fails that side's own test | Change Pro monthly KRW in offers.go and in ladder.ts<br>Remove speech_clip from chargedClipKind<br>Drop 'film' from CLIP_BROWSER_STATIC_CAPTIONS<br>Run the matching Go and vitest tests, then revert | Each mutation fails its own test and every test passes once reverted | All four mutations failed their own test: the Go offers test, the Go charged-kinds test, and the AboutPage and browser-composition vitest tests. Everything passed after the revert, and the task check was green on the final tree. | vibe check --task T961 -- pnpm check:task ok (338s)<br>spec/tasks/done/T961.shared-contract-fixtures.md result | pass |
 | T961-full-suites / integration / shared integration owner (capable host) (required) | Full BE and FE suites pass with the fixtures in place | cd backend && go test -timeout 30m ./...<br>pnpm --filter ./frontend test | Both suites are green | Not run in this unit. |  | not-run |
+| T957-roundtrip / integration / integration host (required) | Real upload, confirm and list round trip for the kept sample photo | Open 새 템플릿 on a running stack<br>Add a photo in 견본 사진<br>Reopen the step and check the strip | The strip shows only the new photo, already chosen | Not run: this unit has no running stack |  | not-run |
 <!-- gusta:agent-acceptance:end -->
 
 ## next
