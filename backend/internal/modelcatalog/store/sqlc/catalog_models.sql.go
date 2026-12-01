@@ -68,35 +68,38 @@ const getCatalogModel = `-- name: GetCatalogModel :one
 SELECT model_id, provider_slug, label, vision, structured_output, image_output, video_output,
        video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
        reasoning_native_effort, reasoning_max_tokens,
-       context_tokens, input_usd_per_million, output_usd_per_million, pricing_checked_at,
+       context_tokens, input_usd_per_million, output_usd_per_million,
+       image_output_usd_per_million, image_input_usd, pricing_checked_at,
        listed, last_seen_at, created_at, updated_at
 FROM catalog_models
 WHERE model_id = ?
 `
 
 type GetCatalogModelRow struct {
-	ModelID                string
-	ProviderSlug           string
-	Label                  string
-	Vision                 int64
-	StructuredOutput       int64
-	ImageOutput            int64
-	VideoOutput            int64
-	VideoInput             int64
-	Reasons                int64
-	ReasoningEfforts       string
-	ReasoningDefaultEffort string
-	ReasoningMandatory     int64
-	ReasoningNativeEffort  int64
-	ReasoningMaxTokens     int64
-	ContextTokens          sql.NullInt64
-	InputUsdPerMillion     sql.NullString
-	OutputUsdPerMillion    sql.NullString
-	PricingCheckedAt       sql.NullString
-	Listed                 int64
-	LastSeenAt             sql.NullString
-	CreatedAt              string
-	UpdatedAt              string
+	ModelID                  string
+	ProviderSlug             string
+	Label                    string
+	Vision                   int64
+	StructuredOutput         int64
+	ImageOutput              int64
+	VideoOutput              int64
+	VideoInput               int64
+	Reasons                  int64
+	ReasoningEfforts         string
+	ReasoningDefaultEffort   string
+	ReasoningMandatory       int64
+	ReasoningNativeEffort    int64
+	ReasoningMaxTokens       int64
+	ContextTokens            sql.NullInt64
+	InputUsdPerMillion       sql.NullString
+	OutputUsdPerMillion      sql.NullString
+	ImageOutputUsdPerMillion sql.NullString
+	ImageInputUsd            sql.NullString
+	PricingCheckedAt         sql.NullString
+	Listed                   int64
+	LastSeenAt               sql.NullString
+	CreatedAt                string
+	UpdatedAt                string
 }
 
 func (q *Queries) GetCatalogModel(ctx context.Context, modelID string) (GetCatalogModelRow, error) {
@@ -120,6 +123,8 @@ func (q *Queries) GetCatalogModel(ctx context.Context, modelID string) (GetCatal
 		&i.ContextTokens,
 		&i.InputUsdPerMillion,
 		&i.OutputUsdPerMillion,
+		&i.ImageOutputUsdPerMillion,
+		&i.ImageInputUsd,
 		&i.PricingCheckedAt,
 		&i.Listed,
 		&i.LastSeenAt,
@@ -211,35 +216,38 @@ const listCatalogModels = `-- name: ListCatalogModels :many
 SELECT model_id, provider_slug, label, vision, structured_output, image_output, video_output,
        video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
        reasoning_native_effort, reasoning_max_tokens,
-       context_tokens, input_usd_per_million, output_usd_per_million, pricing_checked_at,
+       context_tokens, input_usd_per_million, output_usd_per_million,
+       image_output_usd_per_million, image_input_usd, pricing_checked_at,
        listed, last_seen_at, created_at, updated_at
 FROM catalog_models
 ORDER BY provider_slug, model_id
 `
 
 type ListCatalogModelsRow struct {
-	ModelID                string
-	ProviderSlug           string
-	Label                  string
-	Vision                 int64
-	StructuredOutput       int64
-	ImageOutput            int64
-	VideoOutput            int64
-	VideoInput             int64
-	Reasons                int64
-	ReasoningEfforts       string
-	ReasoningDefaultEffort string
-	ReasoningMandatory     int64
-	ReasoningNativeEffort  int64
-	ReasoningMaxTokens     int64
-	ContextTokens          sql.NullInt64
-	InputUsdPerMillion     sql.NullString
-	OutputUsdPerMillion    sql.NullString
-	PricingCheckedAt       sql.NullString
-	Listed                 int64
-	LastSeenAt             sql.NullString
-	CreatedAt              string
-	UpdatedAt              string
+	ModelID                  string
+	ProviderSlug             string
+	Label                    string
+	Vision                   int64
+	StructuredOutput         int64
+	ImageOutput              int64
+	VideoOutput              int64
+	VideoInput               int64
+	Reasons                  int64
+	ReasoningEfforts         string
+	ReasoningDefaultEffort   string
+	ReasoningMandatory       int64
+	ReasoningNativeEffort    int64
+	ReasoningMaxTokens       int64
+	ContextTokens            sql.NullInt64
+	InputUsdPerMillion       sql.NullString
+	OutputUsdPerMillion      sql.NullString
+	ImageOutputUsdPerMillion sql.NullString
+	ImageInputUsd            sql.NullString
+	PricingCheckedAt         sql.NullString
+	Listed                   int64
+	LastSeenAt               sql.NullString
+	CreatedAt                string
+	UpdatedAt                string
 }
 
 // ASCII only: sqlc slices these statements by byte offset but counts in runes, so a
@@ -288,6 +296,8 @@ func (q *Queries) ListCatalogModels(ctx context.Context) ([]ListCatalogModelsRow
 			&i.ContextTokens,
 			&i.InputUsdPerMillion,
 			&i.OutputUsdPerMillion,
+			&i.ImageOutputUsdPerMillion,
+			&i.ImageInputUsd,
 			&i.PricingCheckedAt,
 			&i.Listed,
 			&i.LastSeenAt,
@@ -352,30 +362,33 @@ SET provider_slug = ?, label = ?, vision = ?, structured_output = ?,
     reasons = ?, reasoning_efforts = ?, reasoning_default_effort = ?,
     reasoning_mandatory = ?, reasoning_native_effort = ?, reasoning_max_tokens = ?,
     context_tokens = ?, input_usd_per_million = ?, output_usd_per_million = ?,
+    image_output_usd_per_million = ?, image_input_usd = ?,
     pricing_checked_at = ?, listed = 1, last_seen_at = ?
 WHERE model_id = ?
 `
 
 type MarkCatalogModelSeenParams struct {
-	ProviderSlug           string
-	Label                  string
-	Vision                 int64
-	StructuredOutput       int64
-	ImageOutput            int64
-	VideoOutput            int64
-	VideoInput             int64
-	Reasons                int64
-	ReasoningEfforts       string
-	ReasoningDefaultEffort string
-	ReasoningMandatory     int64
-	ReasoningNativeEffort  int64
-	ReasoningMaxTokens     int64
-	ContextTokens          sql.NullInt64
-	InputUsdPerMillion     sql.NullString
-	OutputUsdPerMillion    sql.NullString
-	PricingCheckedAt       sql.NullString
-	LastSeenAt             sql.NullString
-	ModelID                string
+	ProviderSlug             string
+	Label                    string
+	Vision                   int64
+	StructuredOutput         int64
+	ImageOutput              int64
+	VideoOutput              int64
+	VideoInput               int64
+	Reasons                  int64
+	ReasoningEfforts         string
+	ReasoningDefaultEffort   string
+	ReasoningMandatory       int64
+	ReasoningNativeEffort    int64
+	ReasoningMaxTokens       int64
+	ContextTokens            sql.NullInt64
+	InputUsdPerMillion       sql.NullString
+	OutputUsdPerMillion      sql.NullString
+	ImageOutputUsdPerMillion sql.NullString
+	ImageInputUsd            sql.NullString
+	PricingCheckedAt         sql.NullString
+	LastSeenAt               sql.NullString
+	ModelID                  string
 }
 
 func (q *Queries) MarkCatalogModelSeen(ctx context.Context, arg MarkCatalogModelSeenParams) error {
@@ -396,6 +409,8 @@ func (q *Queries) MarkCatalogModelSeen(ctx context.Context, arg MarkCatalogModel
 		arg.ContextTokens,
 		arg.InputUsdPerMillion,
 		arg.OutputUsdPerMillion,
+		arg.ImageOutputUsdPerMillion,
+		arg.ImageInputUsd,
 		arg.PricingCheckedAt,
 		arg.LastSeenAt,
 		arg.ModelID,
@@ -517,9 +532,10 @@ INSERT INTO catalog_models (
     model_id, provider_slug, label, vision, structured_output, image_output, video_output,
     video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
     reasoning_native_effort, reasoning_max_tokens,
-    context_tokens, input_usd_per_million, output_usd_per_million, pricing_checked_at,
+    context_tokens, input_usd_per_million, output_usd_per_million,
+    image_output_usd_per_million, image_input_usd, pricing_checked_at,
     listed, last_seen_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(model_id) DO UPDATE SET
     provider_slug = excluded.provider_slug,
     label = excluded.label,
@@ -537,6 +553,8 @@ ON CONFLICT(model_id) DO UPDATE SET
     context_tokens = excluded.context_tokens,
     input_usd_per_million = excluded.input_usd_per_million,
     output_usd_per_million = excluded.output_usd_per_million,
+    image_output_usd_per_million = excluded.image_output_usd_per_million,
+    image_input_usd = excluded.image_input_usd,
     pricing_checked_at = excluded.pricing_checked_at,
     listed = excluded.listed,
     last_seen_at = excluded.last_seen_at,
@@ -544,28 +562,30 @@ ON CONFLICT(model_id) DO UPDATE SET
 `
 
 type UpsertCatalogModelParams struct {
-	ModelID                string
-	ProviderSlug           string
-	Label                  string
-	Vision                 int64
-	StructuredOutput       int64
-	ImageOutput            int64
-	VideoOutput            int64
-	VideoInput             int64
-	Reasons                int64
-	ReasoningEfforts       string
-	ReasoningDefaultEffort string
-	ReasoningMandatory     int64
-	ReasoningNativeEffort  int64
-	ReasoningMaxTokens     int64
-	ContextTokens          sql.NullInt64
-	InputUsdPerMillion     sql.NullString
-	OutputUsdPerMillion    sql.NullString
-	PricingCheckedAt       sql.NullString
-	Listed                 int64
-	LastSeenAt             sql.NullString
-	CreatedAt              string
-	UpdatedAt              string
+	ModelID                  string
+	ProviderSlug             string
+	Label                    string
+	Vision                   int64
+	StructuredOutput         int64
+	ImageOutput              int64
+	VideoOutput              int64
+	VideoInput               int64
+	Reasons                  int64
+	ReasoningEfforts         string
+	ReasoningDefaultEffort   string
+	ReasoningMandatory       int64
+	ReasoningNativeEffort    int64
+	ReasoningMaxTokens       int64
+	ContextTokens            sql.NullInt64
+	InputUsdPerMillion       sql.NullString
+	OutputUsdPerMillion      sql.NullString
+	ImageOutputUsdPerMillion sql.NullString
+	ImageInputUsd            sql.NullString
+	PricingCheckedAt         sql.NullString
+	Listed                   int64
+	LastSeenAt               sql.NullString
+	CreatedAt                string
+	UpdatedAt                string
 }
 
 func (q *Queries) UpsertCatalogModel(ctx context.Context, arg UpsertCatalogModelParams) error {
@@ -587,6 +607,8 @@ func (q *Queries) UpsertCatalogModel(ctx context.Context, arg UpsertCatalogModel
 		arg.ContextTokens,
 		arg.InputUsdPerMillion,
 		arg.OutputUsdPerMillion,
+		arg.ImageOutputUsdPerMillion,
+		arg.ImageInputUsd,
 		arg.PricingCheckedAt,
 		arg.Listed,
 		arg.LastSeenAt,

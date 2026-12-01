@@ -112,6 +112,8 @@ type modelDocument struct {
 		// instead of the text pair above.
 		ImageToken  string `json:"image_token"`
 		ImageOutput string `json:"image_output"`
+		// Image is USD per INPUT image (not per token), kept beside the pair (MODEL-19).
+		Image string `json:"image"`
 	} `json:"pricing"`
 	SupportedParameters []string `json:"supported_parameters"`
 	// A POINTER so "the object is absent" and "the object is present with everything false"
@@ -218,8 +220,11 @@ func toCandidate(item modelDocument) (modelcatalog.Candidate, bool) {
 		ContextTokens:       max(item.ContextLen, 0),
 		InputUSDPerMillion:  input,
 		OutputUSDPerMillion: output,
-		ReasoningCapability: reasoningCapability(item),
-		SourceCreatedAt:     item.Created,
+		// MODEL-19: the two image prices ride beside the pair whatever the output modality.
+		ImageOutputUSDPerMillion: positivePerMillion(item.Pricing.ImageOutput),
+		ImageInputUSD:            perUnit(item.Pricing.Image),
+		ReasoningCapability:      reasoningCapability(item),
+		SourceCreatedAt:          item.Created,
 	}, true
 }
 
@@ -314,5 +319,26 @@ func perMillion(value string) string {
 	}
 	rat.Mul(rat, new(big.Rat).SetInt64(1_000_000))
 	out := strings.TrimRight(rat.FloatString(6), "0")
+	return strings.TrimSuffix(out, ".")
+}
+
+// positivePerMillion is perMillion for an axis that is only a price when positive: zero,
+// absent, negative and unparsable all come back empty (MODEL-19).
+func positivePerMillion(value string) string {
+	if converted := perMillion(value); converted != "0" {
+		return converted
+	}
+	return ""
+}
+
+// perUnit normalizes a USD-per-unit decimal string exactly through big.Rat, with no
+// scaling, and trims trailing zeros. Only a positive price is returned; zero, absent,
+// negative and unparsable values are empty (MODEL-19). It serves the per-input-image price.
+func perUnit(value string) string {
+	rat, ok := new(big.Rat).SetString(strings.TrimSpace(value))
+	if !ok || rat.Sign() <= 0 {
+		return ""
+	}
+	out := strings.TrimRight(rat.FloatString(12), "0")
 	return strings.TrimSuffix(out, ".")
 }

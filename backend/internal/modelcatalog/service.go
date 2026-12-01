@@ -98,23 +98,25 @@ func (s *Service) setCache(rows []Model) {
 			efforts = append(efforts, llm.ReasoningEffort(effort))
 		}
 		model := llm.SourceModel{
-			ModelID:               row.ModelID,
-			Label:                 row.Label,
-			Vision:                row.Vision,
-			VideoInput:            row.VideoInput,
-			ImageOutput:           row.ImageOutput,
-			StructuredOutput:      row.StructuredOutput,
-			ContextTokens:         row.ContextTokens,
-			InputUSDPerMillion:    row.InputUSDPerMillion,
-			OutputUSDPerMillion:   row.OutputUSDPerMillion,
-			PricingCheckedAt:      row.PricingCheckedAt,
-			Reasoning:             stageReasoningOf(row),
-			ReasoningEfforts:      efforts,
-			ReasoningNativeEffort: row.NativeEffort,
-			Reasons:               row.Reasons,
-			Stages:                stagesOf(row),
-			Levels:                stageLevelsOf(row),
-			Delisted:              !row.Listed,
+			ModelID:                  row.ModelID,
+			Label:                    row.Label,
+			Vision:                   row.Vision,
+			VideoInput:               row.VideoInput,
+			ImageOutput:              row.ImageOutput,
+			StructuredOutput:         row.StructuredOutput,
+			ContextTokens:            row.ContextTokens,
+			InputUSDPerMillion:       row.InputUSDPerMillion,
+			OutputUSDPerMillion:      row.OutputUSDPerMillion,
+			ImageOutputUSDPerMillion: row.ImageOutputUSDPerMillion,
+			ImageInputUSD:            row.ImageInputUSD,
+			PricingCheckedAt:         row.PricingCheckedAt,
+			Reasoning:                stageReasoningOf(row),
+			ReasoningEfforts:         efforts,
+			ReasoningNativeEffort:    row.NativeEffort,
+			Reasons:                  row.Reasons,
+			Stages:                   stagesOf(row),
+			Levels:                   stageLevelsOf(row),
+			Delisted:                 !row.Listed,
 		}
 		models = append(models, model)
 		byID[row.ModelID] = model
@@ -1087,6 +1089,8 @@ func rowFromCandidate(existing Model, hasRow bool, candidate Candidate, now time
 	row.ContextTokens = candidate.ContextTokens
 	row.InputUSDPerMillion = candidate.InputUSDPerMillion
 	row.OutputUSDPerMillion = candidate.OutputUSDPerMillion
+	row.ImageOutputUSDPerMillion = candidate.ImageOutputUSDPerMillion
+	row.ImageInputUSD = candidate.ImageInputUSD
 	row.ReasoningCapability = candidate.ReasoningCapability
 	row.PricingCheckedAt = now.UTC().Format(time.DateOnly)
 	row.Listed = true

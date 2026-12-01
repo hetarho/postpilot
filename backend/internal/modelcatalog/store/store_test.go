@@ -85,6 +85,7 @@ func TestUpsertAndGet_RoundTrip(t *testing.T) {
 		ModelID: "acme/new-1", ProviderSlug: "acme", Label: "New 1",
 		Vision: true, StructuredOutput: true, ContextTokens: 4096,
 		InputUSDPerMillion: "1.25", OutputUSDPerMillion: "4.25", PricingCheckedAt: "2026-09-01", ImageOutput: true, Listed: true,
+		ImageOutputUSDPerMillion: "60", ImageInputUSD: "0.001",
 		LastSeenAt: testNow, CreatedAt: testNow, UpdatedAt: testNow,
 	}
 	if err := s.Upsert(ctx, model); err != nil {
@@ -102,6 +103,9 @@ func TestUpsertAndGet_RoundTrip(t *testing.T) {
 	}
 	if !got.LastSeenAt.Equal(testNow) || !got.CreatedAt.Equal(testNow) {
 		t.Errorf("timestamps = %v / %v", got.LastSeenAt, got.CreatedAt)
+	}
+	if got.ImageOutputUSDPerMillion != "60" || got.ImageInputUSD != "0.001" {
+		t.Errorf("image prices = %q / %q", got.ImageOutputUSDPerMillion, got.ImageInputUSD)
 	}
 
 	// A re-upsert keeps the moment the row entered the catalog.
@@ -247,6 +251,7 @@ func TestRefreshAvailability_MarksSeenAndUnlistsTheRest(t *testing.T) {
 		ModelID: "anthropic/claude-sonnet-5", ProviderSlug: "anthropic", Label: "Claude Sonnet 5.1",
 		Vision: true, StructuredOutput: true, ImageOutput: true, ContextTokens: 2_000_000,
 		InputUSDPerMillion: "3", OutputUSDPerMillion: "15",
+		ImageOutputUSDPerMillion: "60", ImageInputUSD: "0.001",
 	}, {
 		// Not curated: a candidate with no row must not create one.
 		ModelID: "acme/unknown", ProviderSlug: "acme", Label: "Unknown",
@@ -281,6 +286,9 @@ func TestRefreshAvailability_MarksSeenAndUnlistsTheRest(t *testing.T) {
 			}
 			if !row.ImageOutput {
 				t.Errorf("output modalities were not refreshed: %+v", row)
+			}
+			if row.ImageOutputUSDPerMillion != "60" || row.ImageInputUSD != "0.001" {
+				t.Errorf("image prices were not refreshed: %q / %q", row.ImageOutputUSDPerMillion, row.ImageInputUSD)
 			}
 		default:
 			if row.Listed {
@@ -748,5 +756,42 @@ func TestSyncPurposes_WritesLevelsAtomically(t *testing.T) {
 		t.Fatal(err)
 	} else if got, ok := after.Levels[modelcatalog.PurposeWriting]; ok {
 		t.Errorf("grok level = %q, want cleared by an id-only line", got)
+	}
+}
+
+// MODEL-20: only a successful live read writes the image prices, and a later read that
+// publishes none clears them rather than keeping a stale price.
+func TestRefreshAvailability_ClearsImagePricesWhenNoLongerPublished(t *testing.T) {
+	s := newStore(t)
+	ctx := context.Background()
+	with := modelcatalog.Candidate{
+		ModelID: "anthropic/claude-sonnet-5", ProviderSlug: "anthropic", Label: "Claude",
+		InputUSDPerMillion: "3", OutputUSDPerMillion: "15",
+		ImageOutputUSDPerMillion: "60", ImageInputUSD: "0.001",
+	}
+	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{with}, testNow); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Get(ctx, with.ModelID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ImageOutputUSDPerMillion != "60" || got.ImageInputUSD != "0.001" {
+		t.Fatalf("image prices after the first read = %q / %q", got.ImageOutputUSDPerMillion, got.ImageInputUSD)
+	}
+	without := with
+	without.ImageOutputUSDPerMillion, without.ImageInputUSD = "", ""
+	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{without}, testNow.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	got, err = s.Get(ctx, with.ModelID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ImageOutputUSDPerMillion != "" || got.ImageInputUSD != "" {
+		t.Errorf("image prices after a read without them = %q / %q, want cleared", got.ImageOutputUSDPerMillion, got.ImageInputUSD)
+	}
+	if got.InputUSDPerMillion != "3" || got.OutputUSDPerMillion != "15" {
+		t.Errorf("pair = %q / %q", got.InputUSDPerMillion, got.OutputUSDPerMillion)
 	}
 }

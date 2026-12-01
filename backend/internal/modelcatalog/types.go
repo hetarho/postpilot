@@ -176,7 +176,12 @@ type Model struct {
 	ContextTokens       int64
 	InputUSDPerMillion  string
 	OutputUSDPerMillion string
-	PricingCheckedAt    string
+	// ImageOutputUSDPerMillion is USD per million OUTPUT image tokens and ImageInputUSD is USD
+	// per INPUT image (MODEL-19). Both are kept beside the pair, never in place of it, and are
+	// empty when the source publishes no positive price.
+	ImageOutputUSDPerMillion string
+	ImageInputUSD            string
+	PricingCheckedAt         string
 	ReasoningCapability
 	// Purposes this model is registered to. Zero purposes is the kept-but-served-to-nobody
 	// state the old `enabled = 0` used to be: the row survives, users see nothing.
@@ -227,6 +232,9 @@ type Candidate struct {
 	ContextTokens       int64
 	InputUSDPerMillion  string
 	OutputUSDPerMillion string
+	// The two image prices of MODEL-19, beside the pair (see Model).
+	ImageOutputUSDPerMillion string
+	ImageInputUSD            string
 	ReasoningCapability
 	// SourceCreatedAt is the upstream publication time in epoch seconds. It is what orders
 	// a provider's models newest-first.
@@ -393,6 +401,7 @@ func EntryOf(m Model, purpose Purpose) Entry {
 			ImageOutput: m.ImageOutput, VideoOutput: m.VideoOutput, VideoInput: m.VideoInput,
 			ContextTokens:      m.ContextTokens,
 			InputUSDPerMillion: m.InputUSDPerMillion, OutputUSDPerMillion: m.OutputUSDPerMillion,
+			ImageOutputUSDPerMillion: m.ImageOutputUSDPerMillion, ImageInputUSD: m.ImageInputUSD,
 			ReasoningCapability: m.ReasoningCapability,
 		},
 		Curated: true, Purposes: m.Purposes,

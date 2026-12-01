@@ -497,3 +497,26 @@ func TestParseModelRef(t *testing.T) {
 		}
 	}
 }
+
+// MODEL-19: the two image prices ride the source model into the registry's view, beside the
+// pair, which stays as the source holds it.
+func TestLookup_CarriesTheImagePricesBesideThePair(t *testing.T) {
+	source := fakeSource{models: []llm.SourceModel{{
+		ModelID: "img/edit", Label: "Img", InputUSDPerMillion: "0.5", OutputUSDPerMillion: "3",
+		ImageOutputUSDPerMillion: "60", ImageInputUSD: "0.001",
+	}}}
+	reg, err := llm.Parse([]byte(goodYAML), env(map[string]string{"TEST_KEY": "k"}), adaptersWith(&fakeProvider{}), source, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, ok := reg.Lookup(llm.ModelRef{ProviderID: "openrouter", ModelID: "img/edit"})
+	if !ok {
+		t.Fatal("model not found")
+	}
+	if info.ImageOutputUSDPerMillion != "60" || info.ImageInputUSD != "0.001" {
+		t.Errorf("image prices = %q / %q", info.ImageOutputUSDPerMillion, info.ImageInputUSD)
+	}
+	if info.InputUSDPerMillion != "0.5" || info.OutputUSDPerMillion != "3" {
+		t.Errorf("pair = %q / %q, want it untouched", info.InputUSDPerMillion, info.OutputUSDPerMillion)
+	}
+}

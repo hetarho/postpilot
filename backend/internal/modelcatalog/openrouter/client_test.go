@@ -319,3 +319,60 @@ func TestFetch_MapsTheReasoningObject(t *testing.T) {
 		t.Fatal("the entry without a reasoning object was not mapped at all")
 	}
 }
+
+// MODEL-19: beside the pair every model keeps its output-image-token price and its price per
+// input image; neither replaces the pair, and only a positive, parsable price is stored.
+const imagePriceDocument = `{"data":[
+  {"id":"google/img-text","name":"Img Text","created":1,
+   "architecture":{"input_modalities":["text","image"],"output_modalities":["text","image"]},
+   "pricing":{"prompt":"0.0000005","completion":"0.000003","image_output":"0.00006","image":"0.001"}},
+  {"id":"muse/image-only","name":"Muse: Image","created":2,
+   "architecture":{"input_modalities":["text","image"],"output_modalities":["image"]},
+   "pricing":{"prompt":"0","completion":"0","image_token":"0.0000024","image_output":"0.00003","image":"0.0005"}},
+  {"id":"acme/zero","name":"Zero","created":3,
+   "architecture":{"input_modalities":["text"],"output_modalities":["text"]},
+   "pricing":{"prompt":"0.000001","completion":"0.000002","image_output":"0","image":"0"}},
+  {"id":"acme/absent","name":"Absent","created":4,
+   "architecture":{"input_modalities":["text"],"output_modalities":["text"]},
+   "pricing":{"prompt":"0.000001","completion":"0.000002"}},
+  {"id":"acme/negative","name":"Negative","created":5,
+   "architecture":{"input_modalities":["text"],"output_modalities":["text"]},
+   "pricing":{"prompt":"0.000001","completion":"0.000002","image_output":"-1","image":"-0.001"}},
+  {"id":"acme/garbage","name":"Garbage","created":6,
+   "architecture":{"input_modalities":["text"],"output_modalities":["text"]},
+   "pricing":{"prompt":"0.000001","completion":"0.000002","image_output":"free","image":"n/a"}}
+]}`
+
+func TestFetch_MapsTheImagePricesBesideThePair(t *testing.T) {
+	server, _ := serve(t, imagePriceDocument, http.StatusOK)
+	client := openrouter.New(server.URL+"/v1", time.Second, time.Minute)
+	snapshot, err := client.Fetch(context.Background(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]modelcatalog.Candidate{}
+	for _, candidate := range snapshot.Candidates {
+		byID[candidate.ModelID] = candidate
+	}
+	cases := []struct{ id, in, out, imageOut, imageIn string }{
+		{"google/img-text", "0.5", "3", "60", "0.001"},
+		{"muse/image-only", "2.4", "30", "30", "0.0005"},
+		{"acme/zero", "1", "2", "", ""},
+		{"acme/absent", "1", "2", "", ""},
+		{"acme/negative", "1", "2", "", ""},
+		{"acme/garbage", "1", "2", "", ""},
+	}
+	for _, c := range cases {
+		got, ok := byID[c.id]
+		if !ok {
+			t.Errorf("%s was not mapped", c.id)
+			continue
+		}
+		if got.InputUSDPerMillion != c.in || got.OutputUSDPerMillion != c.out {
+			t.Errorf("%s pair = %q / %q, want %q / %q", c.id, got.InputUSDPerMillion, got.OutputUSDPerMillion, c.in, c.out)
+		}
+		if got.ImageOutputUSDPerMillion != c.imageOut || got.ImageInputUSD != c.imageIn {
+			t.Errorf("%s image prices = %q / %q, want %q / %q", c.id, got.ImageOutputUSDPerMillion, got.ImageInputUSD, c.imageOut, c.imageIn)
+		}
+	}
+}

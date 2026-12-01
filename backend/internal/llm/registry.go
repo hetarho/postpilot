@@ -63,13 +63,18 @@ type ModelInfo struct {
 	VideoDelivery VideoDelivery
 	// ImageOutput: the model can return an image. With Vision (image input) it is what an
 	// image edit needs (THUMB-9); a model with only one of the two is refused by EditImage.
-	ImageOutput           bool
-	StructuredOutput      bool
-	ContextTokens         int64
-	InputUSDPerMillion    string
-	OutputUSDPerMillion   string
-	PricingCheckedAt      string
-	ReasoningNativeEffort bool
+	ImageOutput         bool
+	StructuredOutput    bool
+	ContextTokens       int64
+	InputUSDPerMillion  string
+	OutputUSDPerMillion string
+	// ImageOutputUSDPerMillion (USD per million output image tokens) and ImageInputUSD (USD per
+	// input image) are the catalog's image prices beside the pair (MODEL-19); empty when the
+	// source publishes none. The pair keeps feeding text-stage estimates.
+	ImageOutputUSDPerMillion string
+	ImageInputUSD            string
+	PricingCheckedAt         string
+	ReasoningNativeEffort    bool
 	// Reasons: the source publishes a reasoning object for this model, so its thinking may
 	// share an observation's completion cap (MODEL-100).
 	Reasons bool
@@ -101,7 +106,10 @@ type SourceModel struct {
 	ContextTokens       int64
 	InputUSDPerMillion  string
 	OutputUSDPerMillion string
-	PricingCheckedAt    string
+	// The two image prices of MODEL-19, passed through to ModelInfo.
+	ImageOutputUSDPerMillion string
+	ImageInputUSD            string
+	PricingCheckedAt         string
 	// Reasoning is the strict operator override PER STAGE, keyed by the stable stage names
 	// StageNameObserve/Write/Analyze. A stage absent from the map, or present as
 	// Unspecified, defers to the stage policy the caller set; Unset deliberately omits the
@@ -398,20 +406,22 @@ func (r *Registry) Lookup(ref ModelRef) (ModelInfo, bool) {
 // concerns this row alone.
 func (r *Registry) describe(m SourceModel) ModelInfo {
 	info := ModelInfo{
-		Ref:                   ModelRef{ProviderID: r.providerID, ModelID: m.ModelID},
-		Label:                 m.Label,
-		Vision:                m.Vision,
-		VideoInput:            m.VideoInput,
-		ImageOutput:           m.ImageOutput,
-		StructuredOutput:      m.StructuredOutput,
-		ContextTokens:         m.ContextTokens,
-		InputUSDPerMillion:    m.InputUSDPerMillion,
-		OutputUSDPerMillion:   m.OutputUSDPerMillion,
-		PricingCheckedAt:      m.PricingCheckedAt,
-		ReasoningNativeEffort: m.ReasoningNativeEffort,
-		Reasons:               m.Reasons,
-		Stages:                append([]string(nil), m.Stages...),
-		Levels:                maps.Clone(m.Levels),
+		Ref:                      ModelRef{ProviderID: r.providerID, ModelID: m.ModelID},
+		Label:                    m.Label,
+		Vision:                   m.Vision,
+		VideoInput:               m.VideoInput,
+		ImageOutput:              m.ImageOutput,
+		StructuredOutput:         m.StructuredOutput,
+		ContextTokens:            m.ContextTokens,
+		InputUSDPerMillion:       m.InputUSDPerMillion,
+		OutputUSDPerMillion:      m.OutputUSDPerMillion,
+		ImageOutputUSDPerMillion: m.ImageOutputUSDPerMillion,
+		ImageInputUSD:            m.ImageInputUSD,
+		PricingCheckedAt:         m.PricingCheckedAt,
+		ReasoningNativeEffort:    m.ReasoningNativeEffort,
+		Reasons:                  m.Reasons,
+		Stages:                   append([]string(nil), m.Stages...),
+		Levels:                   maps.Clone(m.Levels),
 	}
 	if delivery, ok := r.provider.(VideoDeliveryProvider); ok && m.VideoInput {
 		info.VideoDelivery = delivery.VideoDelivery(m.ModelID)

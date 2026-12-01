@@ -1373,3 +1373,36 @@ func TestComboClipRatesRequireVideoAndStructuredModels(t *testing.T) {
 		})
 	}
 }
+
+// MODEL-19: a stored row's image prices reach the registry's source view beside the pair.
+func TestLookup_CarriesTheStoredImagePrices(t *testing.T) {
+	row := priced("openai/image-edit", "0.5", "3", modelcatalog.PurposeImageGeneration)
+	row.ImageOutputUSDPerMillion = "60"
+	row.ImageInputUSD = "0.001"
+	svc := newService(t, newFakeStore(row), nil)
+	source, ok := svc.Lookup("openai/image-edit")
+	if !ok {
+		t.Fatal("registered model not served")
+	}
+	if source.ImageOutputUSDPerMillion != "60" || source.ImageInputUSD != "0.001" {
+		t.Errorf("image prices = %q / %q", source.ImageOutputUSDPerMillion, source.ImageInputUSD)
+	}
+	if source.InputUSDPerMillion != "0.5" || source.OutputUSDPerMillion != "3" {
+		t.Errorf("pair = %q / %q", source.InputUSDPerMillion, source.OutputUSDPerMillion)
+	}
+}
+
+// MODEL-19: registering snapshots the live entry's image prices with the rest of its pricing.
+func TestSetPurpose_SnapshotsTheImagePrices(t *testing.T) {
+	entry := candidate("openai/image-edit", 10)
+	entry.ImageOutput = true
+	entry.ImageOutputUSDPerMillion, entry.ImageInputUSD = "60", "0.001"
+	svc := newService(t, newFakeStore(), &fakeUpstream{candidates: []modelcatalog.Candidate{entry}})
+	model, err := svc.SetPurpose(context.Background(), "openai/image-edit", modelcatalog.PurposeImageGeneration, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if model.ImageOutputUSDPerMillion != "60" || model.ImageInputUSD != "0.001" {
+		t.Errorf("snapshot image prices = %q / %q", model.ImageOutputUSDPerMillion, model.ImageInputUSD)
+	}
+}
