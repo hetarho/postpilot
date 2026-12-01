@@ -247,6 +247,7 @@
 | T951 | work | gusta-session-self-improve-cxperf01-e2a53915 | c027f56a20e5 | 2026-12-01T05:46Z |
 
 ## log
+- 261201 gusta-create-task THUMB@4 THEME@51 MODEL@48 ARCH@31 review/test-audit-261119 → T953-T961
 - 261201 ARCH r31 ARCH-26✎ no-op (reason wording, no code impact)
 - 261201 gusta-update-ssot THUMB THEME MODEL ARCH start (request 261201)
 - 261201 T951 Codex implementation and Claude approval integrated at c027f56a2; report 9c85cb038. First shared gate owned by cxthumb.
@@ -266,4 +267,3 @@
 - 261201 T940 done
 - 261201 T939 done
 - 261201 land design/thumb by hand (275699a29, pushed): thumbnail editor + THUMB r2 + T950; shared gate skipped at the owner request (solo-overlap false positive from stale obsstat skill touches)
-- 261201 gusta-create-task THUMB r2: T950 new; T942 T944 updated; THUMB tasks base THUMB@2 (plan-push skipped: push only on request)
