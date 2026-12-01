@@ -99,6 +99,6 @@
 
 ## next
 - no runnable task: resolve blocked, parked or deps
-- gusta-implement-task T953 (then T954 → T955, T956 → T957, T958 T959 T960 T961)
+- owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
 - gusta-update-ssot MARKET-13 and ideation thumbnail-marketplace: the open questions left (sharer identity, report handling, free-plan image models, Clip covers)
