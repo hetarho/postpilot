@@ -95,7 +95,7 @@ export interface StageModelSource {
   level: (model: CatalogModel) => LevelName | undefined
   /** What one use costs, for the 가격 먼저 order. */
   credits: (model: CatalogModel) => number
-  /** The same, in words: `장당 최대 8 크레딧`. */
+  /** The same, in words: `장당 예상 8 크레딧`. */
   cost: (model: CatalogModel) => string
   pick: (ref: ModelRef) => void
   /** A saved choice that cannot be used, with the reason to show beside the row. */

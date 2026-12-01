@@ -22,7 +22,7 @@ export const i18n = {
       namePlaceholder: '예: 손글씨 제목',
       request: 'AI에게 할 요청',
       requestPlaceholder:
-        '예: 아래쪽에 흰 손글씨로 제목을 크게, 글자 뒤엔 옅은 그림자. 전체는 따뜻한 필름 느낌으로.',
+        '예: 노란 팝아트 테두리를 두르고 오른쪽 위에 별 스티커를 붙여 줘. 제목은 아래쪽에 크게.',
       text: '글자',
       examples: '견본',
       photos: '내 사진',
@@ -46,7 +46,8 @@ export const i18n = {
         '글자 모양과 위치, 장식, 분위기를 내 말로 적어 주세요. AI가 이 설명대로 사진 위에 그려요.',
       frameTitle: '견본을 만들어 틀을 확인해요',
       frameDoneTitle: '틀이 나왔어요',
-      frameHelp: '고른 사진에 요청대로 그려 봐요. 마음에 들면 이름을 붙여 저장하세요.',
+      frameHelp:
+        '견본이 마음에 들면 이름을 붙여 저장하세요. 다음 사진에도 이 견본의 테두리와 장식 배치를 사용해요.',
       otherExamples: '다른 견본',
       saveFailed: '저장을 끝내지 못했어요. 템플릿은 저장됐을 수 있으니 목록에서 확인해 주세요.',
       next: '다음',
@@ -70,7 +71,8 @@ export const i18n = {
       name: 'Name',
       namePlaceholder: 'e.g. Handwritten title',
       request: 'What to ask the AI',
-      requestPlaceholder: 'e.g. Write the title large in white handwriting at the bottom.',
+      requestPlaceholder:
+        'e.g. Add a yellow pop-art border, a star sticker in the top right and a large title at the bottom.',
       text: 'Text',
       examples: 'Examples',
       photos: 'My photos',
@@ -94,7 +96,7 @@ export const i18n = {
         'Say in your own words how the words look and where they go, any decoration and the mood. The AI draws that onto your photo.',
       frameTitle: 'Make an example to see the frame',
       frameDoneTitle: 'Here is the frame',
-      frameHelp: 'The AI draws the request onto your photo. Name it and save it if you like it.',
+      frameHelp: 'Name and save the sample to reuse its frame and decorations on your next photo.',
       otherExamples: 'Other examples',
       saveFailed: 'Saving did not finish. The template may be saved already; check the list.',
       next: 'Next',

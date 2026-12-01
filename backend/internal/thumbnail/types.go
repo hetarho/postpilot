@@ -27,7 +27,7 @@ const (
 
 func (w Words) Valid() bool { return w == WordsTitle || w == WordsCustom || w == WordsNone }
 
-// Template is one owner-scoped thumbnail template with its examples in the order they were made.
+// Template is one owner-scoped thumbnail template with its newest saved example first.
 type Template struct {
 	ID          string
 	UserID      string

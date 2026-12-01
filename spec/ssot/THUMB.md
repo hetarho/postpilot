@@ -1,10 +1,11 @@
 # THUMB thumbnails (대표 이미지)
-> r2 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
+> r3 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
 
 ## decisions
 - THUMB-1 [o] a 대표 이미지 is one square (1:1) image per post — the tile Naver Blog's grid view (앨범형) shows — and every thumbnail template example, preview and result is shown square ← the grid tile is what lists and search show
 - THUMB-2 [o] it is made from one of that post's own photos: an image-generation model receives the photo and the request and draws an overlay onto it — words, decoration or a photographic finish — and the app draws nothing on the image itself ← an app-drawn frame reads as a template, not as the owner's post; measured 261201: 13 of 13 example runs drew the given Hangul exactly
   - the request tells the model to keep the photo itself unchanged (scene, objects, colours, composition), crop it to a centred square and add only what the template asks for
+  - a style request shapes the overlay, including its frame, stickers and layout. The latest kept example is the template cover and visual reference. A market preview or import uses the listing’s own cover. Reuse its foreground design and placement on the newly selected photo with the current words. Without an example, design the overlay from the request
   - the photo is never replaced by a generated scene ← a sponsored review must show what the owner actually experienced (→~GEN-16)
 - THUMB-3 [o] words are optional, one of three, and the chosen words reach the model verbatim to be drawn exactly
   - 제목: the post's current title, prefilled and editable before making
@@ -44,5 +45,6 @@
 - the model must accept an input image and return a square image of at least 768 px; a model that only generates from text is never offered
 
 ## chg
+- r3 261201 THUMB-2✎ use the saved example as the frame for subsequent photos
 - r1 261201 initial
 - r2 261201 template editor: 이름 · 요청 · 글자 · 견본 on one screen → three guided screens with the owner's own description only (THUMB-14); sample photo may be added on the template screen (THUMB-5); bundled examples → no ready-made picture anywhere (THUMB-13); retention of added photos open (THUMB-15)

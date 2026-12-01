@@ -54,6 +54,9 @@ func TestEditImageRefusesBeforeAnyRequest(t *testing.T) {
 	noInstruction.Instruction = "  "
 	noPhoto := imageEdit("editor")
 	noPhoto.Photo = llm.TextPart("not a photo")
+	badFrame := imageEdit("editor")
+	textFrame := llm.TextPart("not an image")
+	badFrame.Frame = &textFrame
 	for name, tc := range map[string]struct {
 		req  llm.ImageEditRequest
 		want error
@@ -64,6 +67,7 @@ func TestEditImageRefusesBeforeAnyRequest(t *testing.T) {
 		"unregistered":    {imageEdit("unknown"), llm.ErrModelUnavailable},
 		"no instruction":  {noInstruction, llm.ErrUnsupported},
 		"no photo":        {noPhoto, llm.ErrUnsupported},
+		"invalid frame":   {badFrame, llm.ErrUnsupported},
 	} {
 		if _, err := reg.EditImage(context.Background(), tc.req); !errors.Is(err, tc.want) {
 			t.Errorf("%s: err = %v, want %v", name, err, tc.want)
@@ -73,11 +77,14 @@ func TestEditImageRefusesBeforeAnyRequest(t *testing.T) {
 		t.Fatalf("refusals reached the provider: %d image, %d completion", p.imageCalls, p.calls)
 	}
 
-	out, err := reg.EditImage(context.Background(), imageEdit("editor"))
+	req := imageEdit("editor")
+	frame := llm.ImagePart([]byte("frame"), "image/png")
+	req.Frame = &frame
+	out, err := reg.EditImage(context.Background(), req)
 	if err != nil || string(out.Image.Bytes) != "png" || p.imageCalls != 1 {
 		t.Fatalf("out=%+v err=%v calls=%d", out, err, p.imageCalls)
 	}
-	if p.lastImage.Model != "editor" || p.lastImage.Instruction != "add the title" || p.lastImage.FreeCall {
+	if p.lastImage.Frame != req.Frame || p.lastImage.Model != "editor" || p.lastImage.Instruction != "add the title" || p.lastImage.FreeCall {
 		t.Fatalf("call = %+v", p.lastImage)
 	}
 }

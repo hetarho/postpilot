@@ -114,9 +114,9 @@ export function ThumbnailRun({
       image: run.image,
       photo: photo?.key ?? '',
       text: choice === 'none' ? '' : text,
-      modelLabel: estimate?.model ?? '',
+      modelLabel: run.runModel,
     })
-  }, [run.runId, run.image, onResult, photo?.key, choice, text, estimate?.model])
+  }, [run.runId, run.image, onResult, photo?.key, choice, text, run.runModel])
 
   const make = () => {
     if (!runPhoto || !approvable) return
@@ -164,9 +164,11 @@ export function ThumbnailRun({
           )
         }
       >
-        <Typography variant="body" as="p">
-          {quote}
-        </Typography>
+        {(!estimate || estimate.available) && !run.estimateFailed && (
+          <Typography variant="body" as="p">
+            {quote}
+          </Typography>
+        )}
       </CreditApproval>
       {run.failed && !run.running && (
         <FailureNotice
@@ -211,7 +213,7 @@ export function ThumbnailRun({
             ...(run.settlement.returnedCredits > 0
               ? [t('make.returned', { amount: run.settlement.returnedCredits })]
               : []),
-            t('make.model', { model: estimate?.model ?? '' }),
+            t('make.model', { model: run.runModel }),
           ]}
           className="mt-0"
         />

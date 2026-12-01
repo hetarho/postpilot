@@ -744,7 +744,9 @@ it('reads the thumbnail row from the thumbnail stage and saves a pick there', as
           label: 'FLUX Kontext',
           stages: [Stage.THUMBNAIL],
           levels: { [Stage.THUMBNAIL]: 'balanced' },
-          postCredits: [{ stage: Stage.THUMBNAIL, credits: 12, basis: PostCreditsBasis.ESTIMATE }],
+          postCredits: [
+            { stage: Stage.THUMBNAIL, credits: 12, basis: PostCreditsBasis.RECENT_USAGE },
+          ],
         },
         { providerId: 'openrouter', modelId: 'pen', label: 'Pen' },
       ],
@@ -753,11 +755,11 @@ it('reads the thumbnail row from the thumbnail stage and saves a pick there', as
   })
   const main = within(await screen.findByRole('main'))
   expect(await main.findByText('Nano Banana')).toBeVisible()
-  expect(main.getByText('장당 최대 8 크레딧')).toBeVisible()
+  expect(main.getByText('장당 예상 8 크레딧')).toBeVisible()
 
   const sheet = await pick(user, '썸네일', /FLUX Kontext/)
   // Only the stage's own models are offered: a text model is not.
   expect(sheet.queryByRole('radio', { name: /Pen/ })).toBeNull()
   await waitFor(() => expect(calls).toContain('SaveSelection'))
-  expect(await main.findByText('장당 최대 12 크레딧')).toBeVisible()
+  expect(await main.findByText('최근 사용량 기준 장당 약 12 크레딧')).toBeVisible()
 })

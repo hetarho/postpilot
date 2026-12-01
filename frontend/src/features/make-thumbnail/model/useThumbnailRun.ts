@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useJob } from '@/entities/generation-job'
+import { useSelectionSavePending } from '@/entities/model-catalog'
 import { useMyPlanQueryKey } from '@/entities/plan'
 import {
   useStartThumbnailRun,
@@ -16,8 +17,10 @@ export function useThumbnailRun() {
   const queryClient = useQueryClient()
   const planKey = useMyPlanQueryKey()
   const estimate = useThumbnailRunEstimate()
+  const savingModel = useSelectionSavePending()
   const starter = useStartThumbnailRun()
-  const [runId, setRunId] = useState('')
+  const [active, setActive] = useState<{ id: string; model: string }>()
+  const runId = active?.id ?? ''
   const { job, isError: pollFailed } = useJob(runId)
   const done = job?.status === 'done'
   const result = useThumbnailRunResult(runId, done)
@@ -33,7 +36,8 @@ export function useThumbnailRun() {
   const running = starter.isPending || (runId !== '' && !terminal)
   const failed = job?.status === 'failed' || job?.status === 'cancelled'
   return {
-    estimate: estimate.estimate,
+    estimate: savingModel || estimate.isError ? undefined : estimate.estimate,
+    runModel: active?.model ?? '',
     estimateFailed: estimate.isError,
     retryEstimate: estimate.refetch,
     running,
@@ -44,8 +48,10 @@ export function useThumbnailRun() {
     settlement: done ? result.settlement : undefined,
     start: async (input: ThumbnailRunRequest) => {
       starter.reset()
-      setRunId('')
-      setRunId(await starter.start(input))
+      setActive(undefined)
+      const model = estimate.estimate?.model ?? ''
+      const id = await starter.start(input)
+      setActive({ id, model })
     },
   }
 }

@@ -351,7 +351,7 @@ const listThumbnailExamples = `-- name: ListThumbnailExamples :many
 SELECT id, template_id, user_id, before_key, after_key, words, position, created_at
 FROM thumbnail_examples
 WHERE user_id = ?
-ORDER BY template_id, position, id
+ORDER BY template_id, position DESC, id
 `
 
 func (q *Queries) ListThumbnailExamples(ctx context.Context, userID string) ([]ThumbnailExample, error) {
@@ -390,7 +390,7 @@ const listThumbnailExamplesOf = `-- name: ListThumbnailExamplesOf :many
 SELECT id, template_id, user_id, before_key, after_key, words, position, created_at
 FROM thumbnail_examples
 WHERE template_id = ? AND user_id = ?
-ORDER BY position, id
+ORDER BY position DESC, id
 `
 
 type ListThumbnailExamplesOfParams struct {

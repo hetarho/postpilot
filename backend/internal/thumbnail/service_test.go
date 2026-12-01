@@ -193,8 +193,8 @@ func TestUpdateWritesOnlyThePresentFields(t *testing.T) {
 	}
 }
 
-// THUMB-4: examples list in the order they were made.
-func TestExamplesListInTheirOrder(t *testing.T) {
+// THUMB-4: the latest kept example supplies the frame and is shown first.
+func TestExamplesListWithTheLatestFrameFirst(t *testing.T) {
 	s, _ := newService(t)
 	ctx := context.Background()
 	made, _ := s.Create(ctx, "alice", draft("순서"))
@@ -209,11 +209,11 @@ func TestExamplesListInTheirOrder(t *testing.T) {
 	for _, e := range got.Examples {
 		order = append(order, e.ID)
 	}
-	if !slices.Equal(order, []string{"c", "a", "b"}) {
-		t.Fatalf("order = %v, want the order they were made", order)
+	if !slices.Equal(order, []string{"b", "a", "c"}) {
+		t.Fatalf("order = %v, want newest first", order)
 	}
 	listed, _ := s.List(ctx, "alice")
-	if len(listed) != 1 || len(listed[0].Examples) != 3 || listed[0].Examples[2].ID != "b" {
+	if len(listed) != 1 || len(listed[0].Examples) != 3 || listed[0].Examples[0].ID != "b" {
 		t.Fatalf("list examples = %+v", listed)
 	}
 }

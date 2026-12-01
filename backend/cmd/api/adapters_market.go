@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"mime"
 	"path"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -176,7 +177,8 @@ func (a marketImporter) ImportThumbnail(ctx context.Context, userID string, c ma
 }
 
 func (a marketImporter) copyExamples(ctx context.Context, userID, templateID string, examples []market.Example) error {
-	for _, e := range examples {
+	// Adding an example makes it the cover. Add the listing's cover last to preserve its frame.
+	for _, e := range slices.Backward(examples) {
 		id, err := ids.NewHex128()
 		if err != nil {
 			return fmt.Errorf("new example id: %w", err)

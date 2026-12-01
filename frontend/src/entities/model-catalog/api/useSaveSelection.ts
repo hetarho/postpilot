@@ -1,5 +1,5 @@
 import { clone, create } from '@bufbuild/protobuf'
-import { useMutation, useTransport } from '@connectrpc/connect-query'
+import { createConnectQueryKey, useMutation, useTransport } from '@connectrpc/connect-query'
 import { useIsMutating, useQueryClient } from '@tanstack/react-query'
 import {
   appFailureFromConnect,
@@ -8,6 +8,7 @@ import {
   ModelRefSchema,
   ProviderService,
   SelectionSchema,
+  ThumbnailService,
 } from '@/shared/api'
 import type { ModelRef, ModelStageName } from '../model/types'
 import { getSelectionsQueryKey, stageToProto } from './catalog-mappers'
@@ -33,6 +34,16 @@ export function useSaveSelection() {
         ]
         return next
       })
+      if (saved.stage === stageToProto('thumbnail')) {
+        // A different active model invalidates even an in-flight first quote.
+        return queryClient.resetQueries({
+          queryKey: createConnectQueryKey({
+            schema: ThumbnailService.method.estimateThumbnailRun,
+            transport,
+            cardinality: 'finite',
+          }),
+        })
+      }
     },
   })
 

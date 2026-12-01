@@ -60,7 +60,10 @@ export const i18n = {
         analyze: '말투 분석',
         thumbnail: '썸네일',
       },
-      perImage: '장당 최대 {{credits}} 크레딧',
+      perImage: {
+        estimate: '장당 예상 {{credits}} 크레딧',
+        recent: '최근 사용량 기준 장당 약 {{credits}} 크레딧',
+      },
       perImageUnknown: '크레딧 정보 없음',
       free: '무료',
     },
@@ -123,7 +126,10 @@ export const i18n = {
         analyze: 'Learning your style',
         thumbnail: 'Thumbnail',
       },
-      perImage: 'Up to {{credits}} credits per image',
+      perImage: {
+        estimate: 'Estimated {{credits}} credits per image',
+        recent: 'About {{credits}} credits per image based on recent usage',
+      },
       perImageUnknown: 'Credits unknown',
       free: 'Free',
     },

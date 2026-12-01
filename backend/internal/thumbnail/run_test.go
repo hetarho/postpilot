@@ -39,8 +39,8 @@ func (m *runModels) EditImage(_ context.Context, req llm.ImageEditRequest) (llm.
 
 type runEstimator struct{}
 
-func (runEstimator) CallCredits(_ context.Context, _ llm.ModelInfo, _, completion int64) (int, bool) {
-	return int(completion / 100), true
+func (runEstimator) MaxCredits(context.Context, llm.ModelInfo) (int, bool) {
+	return 60, true
 }
 
 type runPosts struct{ photo []byte }
@@ -70,11 +70,11 @@ func (s runSamples) PhotoBytes(_ context.Context, userID, id string) ([]byte, er
 
 type runListings struct{}
 
-func (runListings) ListingRun(_ context.Context, viewerID, id string) (thumbnail.ListingRun, error) {
+func (runListings) ListingRun(_ context.Context, viewerID, id string) (thumbnail.RunDesign, error) {
 	if viewerID != "alice" || id != "listing-1" {
-		return thumbnail.ListingRun{}, thumbnail.ErrNotFound
+		return thumbnail.RunDesign{}, thumbnail.ErrNotFound
 	}
-	return thumbnail.ListingRun{Request: "분홍 네온 글씨", Words: thumbnail.WordsCustom, CustomWords: "오늘의 한 끼"}, nil
+	return thumbnail.RunDesign{FrameKey: "market/listing-1/kept/after.png", Request: "분홍 네온 글씨", Words: thumbnail.WordsCustom, CustomWords: "오늘의 한 끼"}, nil
 }
 
 type runJobs struct {
@@ -238,8 +238,63 @@ func TestRunInstructionCarriesTheRulesTheRequestTheWordsAndTheConditions(t *test
 		t.Errorf("planned call = %+v", job)
 	}
 	none := thumbnail.Instruction("분홍 네온", "", "")
-	if !strings.Contains(none, "Draw no words") || strings.Contains(none, "advertiser") {
+	if !strings.Contains(none, "Draw no words") || !strings.Contains(none, "Still apply the requested visual treatment") || strings.Contains(none, "advertiser") {
 		t.Errorf("글자 없음 without a post:\n%s", none)
+	}
+}
+
+func TestRunUsesTheSavedFrameOnTheNewPhoto(t *testing.T) {
+	const style = "팝아트 스타일로 멋지게"
+	for _, source := range []string{"new design", "saved template", "market listing"} {
+		t.Run(source, func(t *testing.T) {
+			ctx := context.Background()
+			h := newRuns(t)
+			start := thumbnail.RunStart{PostSlug: "post-1", PostImageID: "img-1", Words: thumbnail.WordsCustom, CustomWords: style}
+			var frameKey string
+			switch source {
+			case "new design":
+				start.Request = style
+			case "saved template":
+				tmpl, err := h.templates.Create(ctx, "alice", thumbnail.Draft{Name: "팝아트", Request: style, Words: thumbnail.WordsNone})
+				if err != nil {
+					t.Fatal(err)
+				}
+				start.TemplateID = tmpl.ID
+				addExample(t, h.templates, "alice", tmpl.ID, "old")
+				frameKey = addExample(t, h.templates, "alice", tmpl.ID, "approved").AfterKey
+			case "market listing":
+				start.ListingID = "listing-1"
+				frameKey = "market/listing-1/kept/after.png"
+			}
+			frame := encoded(t, 4, 4, true)
+			if frameKey != "" {
+				h.objects.stored[frameKey] = frame
+			}
+			if _, err := h.runs.Start(ctx, "alice", start); err != nil {
+				t.Fatal(err)
+			}
+			h.models.answer = llm.ImageResponse{Image: llm.EncodedImage{Bytes: frame}}
+			if err := h.runs.Run(ctx, h.input(t), nil); err != nil {
+				t.Fatal(err)
+			}
+			if len(h.models.calls) != 1 {
+				t.Fatalf("model calls = %d", len(h.models.calls))
+			}
+			call := h.models.calls[0]
+			if !bytes.Equal(call.Photo.Image, encoded(t, 8, 6, false)) {
+				t.Fatal("the model did not get the selected background photo")
+			}
+			if source != "market listing" && strings.Count(call.Instruction, style) != 2 {
+				t.Fatal("the matching style request and caption must both reach the model")
+			}
+			if frameKey == "" {
+				if call.Frame != nil || strings.Contains(call.Instruction, "Image 2") {
+					t.Fatal("a new design referenced an absent frame")
+				}
+			} else if call.Frame == nil || !bytes.Equal(call.Frame.Image, frame) || !strings.Contains(call.Instruction, "Image 2 is the saved template") {
+				t.Fatal("the saved foreground design was not supplied as the second image")
+			}
+		})
 	}
 }
 

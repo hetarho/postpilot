@@ -9,7 +9,7 @@ import {
 } from '@/entities/model-catalog'
 import type { StageModelSource } from '../ui/ModelPicker'
 
-/** What one image costs at most on this model, from the catalog's figure for the stage. */
+/** The estimated or recent cost of one image on this model, from the catalog's figure for the stage. */
 function creditsPerImage(model: CatalogModel): number {
   if (model.access?.thumbnail?.grade === 'free') return 0
   return stagePostFigure(model, 'thumbnail')?.credits ?? Number.POSITIVE_INFINITY
@@ -38,12 +38,13 @@ export function useThumbnailModelSource(): StageModelSource {
     },
     level: (model) => model.levels.thumbnail,
     credits: creditsPerImage,
-    cost: (model) =>
-      creditsPerImage(model) === 0
-        ? t('picker.free')
-        : Number.isFinite(creditsPerImage(model))
-          ? t('picker.perImage', { credits: creditsPerImage(model) })
-          : t('picker.perImageUnknown'),
+    cost: (model) => {
+      if (model.access?.thumbnail?.grade === 'free') return t('picker.free')
+      const figure = stagePostFigure(model, 'thumbnail')
+      return figure
+        ? t(`picker.perImage.${figure.basis}`, { credits: figure.credits })
+        : t('picker.perImageUnknown')
+    },
     pick: (ref) => save('thumbnail', ref),
   }
 }

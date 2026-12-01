@@ -79,6 +79,34 @@ func TestEditImageSendsModalitiesAndDecodesTheImage(t *testing.T) {
 	}
 }
 
+func TestEditImageSendsTheFrameAfterTheBackgroundPhoto(t *testing.T) {
+	call := imageTestCall()
+	frame := llm.ImagePart([]byte("saved-frame"), "image/png")
+	call.Frame = &frame
+	client := strictTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Messages []struct{ Content []contentPart }
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || len(body.Messages) != 1 {
+			t.Fatalf("invalid image request: %v", err)
+		}
+		parts := body.Messages[0].Content
+		if len(parts) != 3 || parts[0].Text != call.Instruction {
+			t.Fatalf("unexpected parts: %+v", parts)
+		}
+		for i, want := range []llm.Part{call.Photo, frame} {
+			part := parts[i+1]
+			if part.ImageURL == nil || part.ImageURL.URL != "data:"+want.MIME+";base64,"+base64.StdEncoding.EncodeToString(want.Image) {
+				t.Errorf("image %d = %+v", i+1, part)
+			}
+		}
+		_, _ = w.Write([]byte(imageReplyBody(true)))
+	})
+	if _, err := client.EditImage(context.Background(), call); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // A reply with no image is ErrNoImage — a kind of ErrBadOutput — never an empty success,
 // and the reported usage stays beside it for metering.
 func TestEditImageWithoutAnImageIsATypedErrorKeepingUsage(t *testing.T) {

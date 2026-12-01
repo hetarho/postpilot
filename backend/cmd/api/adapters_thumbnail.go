@@ -10,10 +10,12 @@ import (
 	"github.com/postpilot/backend/internal/job"
 	"github.com/postpilot/backend/internal/llm"
 	"github.com/postpilot/backend/internal/market"
+	"github.com/postpilot/backend/internal/plan"
 	"github.com/postpilot/backend/internal/post"
 	"github.com/postpilot/backend/internal/provider"
 	"github.com/postpilot/backend/internal/storage"
 	"github.com/postpilot/backend/internal/thumbnail"
+	"github.com/postpilot/backend/internal/usage"
 	usagestore "github.com/postpilot/backend/internal/usage/store"
 )
 
@@ -43,6 +45,22 @@ func (a thumbnailRunModels) ThumbnailModel(ctx context.Context, userID string) (
 
 func (a thumbnailRunModels) EditImage(ctx context.Context, req llm.ImageEditRequest) (llm.ImageResponse, error) {
 	return a.registry.EditImage(ctx, req)
+}
+
+// thumbnailRunEstimate uses the same input allowance and charge rounding as the job hold.
+type thumbnailRunEstimate struct{ rates estimateRates }
+
+func (a thumbnailRunEstimate) MaxCredits(ctx context.Context, model llm.ModelInfo) (int, bool) {
+	cost, ok := catalogPricer(model)(usage.HoldPromptTokenBound(0), thumbnail.RunCompletionTokens)
+	if !ok || cost == 0 {
+		return 0, ok
+	}
+	rate, err := a.rates.SelectRate(ctx)
+	if err != nil {
+		return 0, false
+	}
+	credits, err := plan.ChargeAt(cost, rate)
+	return credits, err == nil
 }
 
 // thumbnailPosts reads a post the account owns through the post service's ownership check;
@@ -144,10 +162,19 @@ func (a thumbnailRunJobs) ReadSettlement(ctx context.Context, userID, runID stri
 	if !entry.Settled {
 		return nil, true, nil
 	}
-	if entry.Reserved == nil || entry.FinalCharge == nil || entry.Refund == nil {
-		return nil, false, errors.New("thumbnail settlement is missing ledger amounts")
+	receipt, err := thumbnailSettlement(entry)
+	return receipt, false, err
+}
+
+func thumbnailSettlement(entry *usage.ReservationAccounting) (*thumbnail.RunSettlement, error) {
+	maxCredits, used := entry.Reserved, entry.FinalCharge
+	if entry.Exempt {
+		maxCredits, used = entry.NominalReservation, entry.ShadowCharge
 	}
-	return &thumbnail.RunSettlement{MaxCredits: *entry.Reserved, UsedCredits: *entry.FinalCharge, ReturnedCredits: *entry.Refund}, false, nil
+	if maxCredits == nil || used == nil || entry.Refund == nil {
+		return nil, errors.New("thumbnail settlement is missing ledger amounts")
+	}
+	return &thumbnail.RunSettlement{MaxCredits: *maxCredits, UsedCredits: *used, ReturnedCredits: *entry.Refund}, nil
 }
 
 func (a thumbnailRunJobs) EnqueueRun(ctx context.Context, run thumbnail.RunJob) (string, error) {
@@ -233,15 +260,19 @@ func (a thumbnailRunListing) Delete(ctx context.Context, key string) error {
 // own browse list: a listing the viewer hid or reported is not in it and reads as gone.
 type thumbnailRunListings struct{ market *market.Service }
 
-func (a thumbnailRunListings) ListingRun(ctx context.Context, viewerID, listingID string) (thumbnail.ListingRun, error) {
+func (a thumbnailRunListings) ListingRun(ctx context.Context, viewerID, listingID string) (thumbnail.RunDesign, error) {
 	visible, err := a.market.ListListings(ctx, viewerID, market.Filter{Kind: market.KindThumbnail})
 	if err != nil {
-		return thumbnail.ListingRun{}, err
+		return thumbnail.RunDesign{}, err
 	}
 	for _, l := range visible {
 		if l.ID == listingID {
-			return thumbnail.ListingRun{Request: l.Request, Words: thumbnail.Words(l.Words), CustomWords: l.CustomWords}, nil
+			d := thumbnail.RunDesign{Request: l.Request, Words: thumbnail.Words(l.Words), CustomWords: l.CustomWords}
+			if len(l.Examples) > 0 {
+				d.FrameKey = l.Examples[0].AfterKey
+			}
+			return d, nil
 		}
 	}
-	return thumbnail.ListingRun{}, thumbnail.ErrNotFound
+	return thumbnail.RunDesign{}, thumbnail.ErrNotFound
 }

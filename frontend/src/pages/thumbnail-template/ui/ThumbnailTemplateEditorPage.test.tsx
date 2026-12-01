@@ -1,8 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it } from 'vitest'
-import { ProtoPlan, ThumbnailWords, type ThumbnailPhoto } from '@/shared/api'
-import { renderAppAt } from '@/test/app'
+import { ProtoPlan, Stage, ThumbnailWords, type ThumbnailPhoto } from '@/shared/api'
+import { renderAppAt, type RenderAppOptions } from '@/test/app'
 import type { FakeThumbnailsOptions, FakeThumbnailStart } from '@/test/thumbnails'
 
 beforeEach(() => sessionStorage.clear())
@@ -21,7 +21,12 @@ const PHOTO = {
 async function openEditor(
   user: ReturnType<typeof userEvent.setup>,
   jobs: Array<{ id: string; status: string; failureReason?: 'MODEL_UNAVAILABLE' }>,
-  extra: { at?: string; thumbnails?: FakeThumbnailsOptions } = {},
+  extra: {
+    at?: string
+    thumbnails?: FakeThumbnailsOptions
+    providers?: RenderAppOptions['providers']
+    keepRequest?: boolean
+  } = {},
 ) {
   const calls: string[] = []
   const starts: FakeThumbnailStart[] = []
@@ -29,12 +34,14 @@ async function openEditor(
     user: { id: 'alice', plan: ProtoPlan.PRO },
     plans: { plan: ProtoPlan.PRO, balance: { credits: 100, unlimited: false } },
     calls,
+    providers: extra.providers,
     jobs: { jobs },
     thumbnails: { photos: [PHOTO], starts, runId: 'run-1', ...extra.thumbnails },
   })
   await user.click(await screen.findByRole('button', { name: /cafe\.jpg/ }))
   await user.click(screen.getByRole('button', { name: '다음' }))
-  await user.type(await screen.findByLabelText('AI에게 할 요청'), '아래쪽에 흰 손글씨 제목')
+  const request = await screen.findByLabelText('AI에게 할 요청')
+  if (!extra.keepRequest) await user.type(request, '아래쪽에 흰 손글씨 제목')
   const sample = screen.queryByLabelText('견본 글자')
   if (sample) await user.type(sample, '성수동 라테')
   await user.click(screen.getByRole('button', { name: '다음' }))
@@ -105,9 +112,41 @@ it('offers no run while the thumbnail stage has no usable model', async () => {
   expect(calls).not.toContain('StartThumbnailRun')
 })
 
-it('removes a kept example only when the template is saved', async () => {
+it('refreshes the approval after choosing the first thumbnail model without reopening the editor', async () => {
   const user = userEvent.setup()
-  const { calls } = await openEditor(user, [], {
+  const estimate = { available: false, model: '', credits: 0 }
+  const { starts } = await openEditor(user, [], {
+    thumbnails: { estimate },
+    providers: {
+      models: [
+        {
+          providerId: 'openrouter',
+          modelId: 'banana',
+          label: 'Nano Banana',
+          stages: [Stage.THUMBNAIL],
+        },
+      ],
+    },
+  })
+  expect(await screen.findByText(/쓸 수 있는 썸네일 모델이 없어요/)).toBeVisible()
+  expect(screen.queryByText(/최대 0 크레딧/)).toBeNull()
+  expect(screen.getByRole('button', { name: '견본 만들기' })).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: '바꾸기 · 썸네일' }))
+  const sheet = within(await screen.findByRole('dialog'))
+  // The estimate RPC will now return the quote for the model the user saves.
+  Object.assign(estimate, { available: true, model: 'openrouter/banana', credits: 19 })
+  await user.click(sheet.getByRole('radio', { name: /Nano Banana/ }))
+  await user.click(sheet.getByRole('button', { name: '완료' }))
+  expect(await screen.findByText(/openrouter\/banana · 최대 19 크레딧/)).toBeVisible()
+  expect(screen.queryByText(/쓸 수 있는 썸네일 모델이 없어요/)).toBeNull()
+  expect(screen.getByRole('button', { name: '견본 만들기' })).toBeEnabled()
+  expect(starts).toHaveLength(0)
+})
+
+it('uses the saved frame for a new photo and removes a kept example only on save', async () => {
+  const user = userEvent.setup()
+  const { calls, starts } = await openEditor(user, [{ id: 'run-1', status: 'done' }], {
+    keepRequest: true,
     at: '/thumbnails/t-1/edit',
     thumbnails: {
       templates: [
@@ -129,10 +168,13 @@ it('removes a kept example only when the template is saved', async () => {
       ],
     },
   })
-  await user.click(await screen.findByRole('button', { name: '견본 빼기' }))
+  await user.click(await screen.findByRole('button', { name: '견본 만들기' }))
+  await waitFor(() => expect(starts[0]?.source).toEqual({ case: 'templateId', value: 't-1' }))
+  await screen.findByText('최대 8 크레딧 중 3 크레딧을 썼어요.')
+  await user.click(screen.getByRole('button', { name: '견본 빼기' }))
   expect(calls).not.toContain('RemoveThumbnailExample')
   await user.click(screen.getByRole('button', { name: '저장' }))
   await waitFor(() => expect(calls).toContain('RemoveThumbnailExample'))
   expect(calls).toContain('UpdateThumbnailTemplate')
-  expect(calls).not.toContain('StartThumbnailRun')
+  expect(starts).toHaveLength(1)
 })

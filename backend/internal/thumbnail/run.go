@@ -113,9 +113,9 @@ type RunModels interface {
 	EditImage(ctx context.Context, req llm.ImageEditRequest) (llm.ImageResponse, error)
 }
 
-// RunEstimator prices one call at the catalog's prices and the current rate.
+// RunEstimator quotes the reservation for the same image call Start enqueues.
 type RunEstimator interface {
-	CallCredits(ctx context.Context, info llm.ModelInfo, promptTokens, completionTokens int64) (int, bool)
+	MaxCredits(ctx context.Context, model llm.ModelInfo) (int, bool)
 }
 
 // PostSource reads a post the account owns. Another account's post or photo is ErrNotFound.
@@ -124,8 +124,9 @@ type PostSource interface {
 	PostBrief(ctx context.Context, userID, slug string) (PostBrief, error)
 }
 
-// ListingRun is what a market listing's snapshot contributes to a run: its request and word choice.
-type ListingRun struct {
+// RunDesign is the resolved overlay description, caption choice and optional saved frame.
+type RunDesign struct {
+	FrameKey    string
 	Request     string
 	Words       Words
 	CustomWords string
@@ -134,7 +135,7 @@ type ListingRun struct {
 // RunListings reads a market listing as the viewer may see it; a listing that is gone, hidden or
 // not a thumbnail template is ErrNotFound.
 type RunListings interface {
-	ListingRun(ctx context.Context, viewerID, listingID string) (ListingRun, error)
+	ListingRun(ctx context.Context, viewerID, listingID string) (RunDesign, error)
 }
 
 // SamplePhotos reads the owner's own sample photos (THUMB-5); Photos implements it.
@@ -199,6 +200,7 @@ type runPhoto struct {
 type runInput struct {
 	Version     int      `json:"version"`
 	Photo       runPhoto `json:"photo"`
+	FrameKey    string   `json:"frame_key,omitempty"`
 	Instruction string   `json:"instruction"`
 	Words       string   `json:"words"`
 	TemplateID  string   `json:"template_id,omitempty"`
@@ -225,7 +227,7 @@ func (r *Runs) Estimate(ctx context.Context, userID string) (RunEstimate, error)
 	if info.Levels[llm.StageNameThumbnail] == "free" {
 		return RunEstimate{Available: true, Free: true, Model: info.Ref.String()}, nil
 	}
-	credits, available := r.estimator.CallCredits(ctx, info, 0, RunCompletionTokens)
+	credits, available := r.estimator.MaxCredits(ctx, info)
 	return RunEstimate{Available: available, Credits: credits, Model: info.Ref.String()}, nil
 }
 
@@ -239,12 +241,7 @@ func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string
 	if _, err := r.readPhoto(ctx, userID, photo); err != nil {
 		return "", err
 	}
-	if start.ListingID != "" {
-		if start, err = r.fromListing(ctx, userID, start); err != nil {
-			return "", err
-		}
-	}
-	request, err := r.request(ctx, userID, start)
+	design, err := r.design(ctx, userID, start)
 	if err != nil {
 		return "", err
 	}
@@ -254,11 +251,14 @@ func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string
 			return "", err
 		}
 	}
-	words, err := r.words(start, brief)
+	words, err := r.words(design.Words, design.CustomWords, brief)
 	if err != nil {
 		return "", err
 	}
-	instruction := Instruction(request, words, brief.Conditions)
+	instruction := Instruction(design.Request, words, brief.Conditions)
+	if design.FrameKey != "" {
+		instruction += "Image 1 is the new background photo. Image 2 is the saved template. Keep its foreground border, stickers, palette, sizes, positions and typography fixed. Replace the entire example photograph with image 1 and use only the current caption. Omit the example lettering even when the current caption is empty.\n"
+	}
 	if len(instruction) > llm.ImageMaxInstruction {
 		return "", ErrRunInvalid
 	}
@@ -269,28 +269,11 @@ func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string
 	if !ok {
 		return "", ErrRunModelUnavailable
 	}
-	payload, err := json.Marshal(runInput{Version: runInputVersion, Photo: photo, Instruction: instruction, Words: words, TemplateID: start.TemplateID})
+	payload, err := json.Marshal(runInput{Version: runInputVersion, Photo: photo, FrameKey: design.FrameKey, Instruction: instruction, Words: words, TemplateID: start.TemplateID})
 	if err != nil {
 		return "", err
 	}
 	return r.jobs.EnqueueRun(ctx, RunJob{UserID: userID, Model: info.Ref.String(), Payload: payload, CompletionTokens: RunCompletionTokens})
-}
-
-// fromListing replaces the request and the word choice with the listing's snapshot; the viewer's
-// own typed words only stand in when the snapshot's 직접 쓰기 carries none.
-func (r *Runs) fromListing(ctx context.Context, userID string, start RunStart) (RunStart, error) {
-	if start.TemplateID != "" || strings.TrimSpace(start.Request) != "" {
-		return start, ErrRunInvalid
-	}
-	l, err := r.listings.ListingRun(ctx, userID, start.ListingID)
-	if err != nil {
-		return start, err
-	}
-	start.ListingID, start.Request, start.Words = "", l.Request, l.Words
-	if strings.TrimSpace(l.CustomWords) != "" {
-		start.CustomWords = l.CustomWords
-	}
-	return start, nil
 }
 
 func (r *Runs) photoRef(start RunStart) (runPhoto, error) {
@@ -319,25 +302,52 @@ func (r *Runs) readPhoto(ctx context.Context, userID string, photo runPhoto) ([]
 	return Upright(found.Bytes, found.Rotation)
 }
 
-func (r *Runs) request(ctx context.Context, userID string, start RunStart) (string, error) {
-	if (start.TemplateID == "") == (strings.TrimSpace(start.Request) == "") {
-		return "", ErrRunInvalid
-	}
-	if start.TemplateID != "" {
+// design resolves the source before admission. Frame keys only come from a template the
+// caller owns or an example its sharer kept in a listing visible to this caller.
+func (r *Runs) design(ctx context.Context, userID string, start RunStart) (RunDesign, error) {
+	d := RunDesign{Words: start.Words, CustomWords: start.CustomWords}
+	switch {
+	case start.ListingID != "":
+		if start.TemplateID != "" || strings.TrimSpace(start.Request) != "" {
+			return RunDesign{}, ErrRunInvalid
+		}
+		l, err := r.listings.ListingRun(ctx, userID, start.ListingID)
+		if err != nil {
+			return RunDesign{}, err
+		}
+		if strings.TrimSpace(l.CustomWords) == "" {
+			l.CustomWords = start.CustomWords
+		}
+		l.Request, err = r.templates.validRequest(l.Request)
+		return l, err
+	case start.TemplateID != "":
+		if strings.TrimSpace(start.Request) != "" {
+			return RunDesign{}, ErrRunInvalid
+		}
 		t, err := r.templates.Get(ctx, userID, start.TemplateID)
 		if err != nil {
-			return "", err
+			return RunDesign{}, err
 		}
-		return t.Request, nil
+		d.Request = t.Request
+		if len(t.Examples) > 0 {
+			d.FrameKey = t.Examples[0].AfterKey
+		}
+	default:
+		if strings.TrimSpace(start.Request) == "" {
+			return RunDesign{}, ErrRunInvalid
+		}
+		var err error
+		d.Request, err = r.templates.validRequest(start.Request)
+		return d, err
 	}
-	return r.templates.validRequest(start.Request)
+	return d, nil
 }
 
 // words resolves THUMB-3: 제목 is the words as edited, or the post's title when none were typed;
 // 직접 쓰기 is what the owner typed; 글자 없음 draws nothing.
-func (r *Runs) words(start RunStart, brief PostBrief) (string, error) {
-	text := strings.TrimSpace(start.CustomWords)
-	switch start.Words {
+func (r *Runs) words(choice Words, customWords string, brief PostBrief) (string, error) {
+	text := strings.TrimSpace(customWords)
+	switch choice {
 	case WordsNone:
 		return "", nil
 	case WordsTitle:
@@ -362,12 +372,13 @@ func (r *Runs) words(start RunStart, brief PostBrief) (string, error) {
 func Instruction(request, words, conditions string) string {
 	var b strings.Builder
 	b.WriteString("Edit this photo into a square blog thumbnail.\n")
-	b.WriteString("Keep the photo itself unchanged: the same scene, objects, people, colours and composition. Never replace it with a generated scene or add objects that are not in it.\n")
+	b.WriteString("Keep the photo itself unchanged as the background: preserve its real scene, people, objects, colours and composition.\n")
 	b.WriteString("Crop it to a centred square.\n")
-	b.WriteString("Add only what the request below asks for: words, decoration or a photographic finish.\n")
+	b.WriteString("Treat the request below as visual art direction for the overlay. If it names a style, express it in the graphic layout as well as the lettering. Design a reusable foreground frame with an opening for the subject. For pop art, for example, arrange halftone panels, outlined stickers or comic bursts around the photo.\n")
+	b.WriteString("Follow requests for minimal or text-only designs. Only the separate caption below supplies text to print; if it repeats the style request, both instructions still apply.\n")
 	b.WriteString("Request, in the owner's own words:\n\"\"\"\n" + strings.TrimSpace(request) + "\n\"\"\"\n")
 	if words == "" {
-		b.WriteString("Draw no words, letters or numbers on the image.\n")
+		b.WriteString("Draw no words, letters or numbers on the image. Still apply the requested visual treatment.\n")
 	} else {
 		b.WriteString("Draw these words exactly as written, every character verbatim, with no other text:\n\"\"\"\n" + words + "\n\"\"\"\n")
 	}
@@ -407,7 +418,16 @@ func (r *Runs) Run(ctx context.Context, run RunJobInput, progress func(string, i
 	if progress != nil {
 		progress(llm.StageNameThumbnail, 0, 1)
 	}
-	response, err := r.models.EditImage(ctx, llm.ImageEditRequest{Ref: ref, Stage: llm.StageNameThumbnail, Instruction: in.Instruction, Photo: llm.ImagePart(photo, "image/jpeg")})
+	req := llm.ImageEditRequest{Ref: ref, Stage: llm.StageNameThumbnail, Instruction: in.Instruction, Photo: llm.ImagePart(photo, "image/jpeg")}
+	if in.FrameKey != "" {
+		frame, err := r.objects.Read(ctx, in.FrameKey)
+		if err != nil {
+			return fmt.Errorf("read saved thumbnail frame: %w", err)
+		}
+		part := llm.ImagePart(frame, "image/png")
+		req.Frame = &part
+	}
+	response, err := r.models.EditImage(ctx, req)
 	if err != nil {
 		return err
 	}

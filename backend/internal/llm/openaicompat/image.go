@@ -40,18 +40,20 @@ type imageReply struct {
 	} `json:"choices"`
 }
 
-// EditImage implements llm.ImageProvider: one photo and one instruction in, one image out.
+// EditImage sends the instruction, the new photo and any saved frame in that order.
 // Both paths use the strict transport — no redirect is followed and the POST is never
 // replayed — and a free call is pinned to one verified zero-price leaf for image output.
 func (c *Client) EditImage(ctx context.Context, call llm.ImageCall) (llm.ImageResponse, error) {
 	if !call.Photo.IsImage() || strings.TrimSpace(call.Instruction) == "" {
 		return llm.ImageResponse{}, llm.ErrUnsupported
 	}
+	parts := []llm.Part{llm.TextPart(call.Instruction), call.Photo}
+	if call.Frame != nil {
+		parts = append(parts, *call.Frame)
+	}
 	wire := imageRequest{
-		Model: call.Model,
-		Messages: []chatMessage{{Role: string(llm.RoleUser), Content: content([]llm.Part{
-			llm.TextPart(call.Instruction), call.Photo,
-		}, false)}},
+		Model:      call.Model,
+		Messages:   []chatMessage{{Role: string(llm.RoleUser), Content: content(parts, false)}},
 		Modalities: []string{"image", "text"},
 	}
 	if call.FreeCall {

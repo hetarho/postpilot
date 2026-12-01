@@ -118,6 +118,8 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
   const others = (template?.examples ?? []).filter(
     (example) => !example.id || !removed.includes(example.id),
   )
+  const cover = template?.examples[0]
+  const reuseFrame = template?.request === request.trim() && cover && others.includes(cover)
   const shownName = name.trim() || t('editor.newTitle')
 
   const requestBlocked = !request.trim()
@@ -137,7 +139,7 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
         text,
         customWords: text === 'none' ? '' : sample.trim(),
       })
-      if (made) await addExample.add(made.runId, saved.id)
+      if (current) await addExample.add(current.runId, saved.id)
       for (const id of removed) await removeExample.remove(saved.id, id)
       void navigate({ to: '/thumbnails/$templateId', params: { templateId: saved.id } })
     } catch {
@@ -197,7 +199,10 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
                     rows={5}
                     maxLength={THUMBNAIL_REQUEST_MAX_CHARS}
                     placeholder={t('editor.requestPlaceholder')}
-                    onChange={(event) => setRequest(event.target.value)}
+                    onChange={(event) => {
+                      setRequest(event.target.value)
+                      setMade(undefined)
+                    }}
                   />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -207,7 +212,10 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
                   <SegmentedControl
                     size="compact"
                     value={text}
-                    onChange={setText}
+                    onChange={(value) => {
+                      setText(value)
+                      setMade(undefined)
+                    }}
                     ariaLabel={t('editor.text')}
                     options={TEXT_CHOICES.map((value) => ({
                       value,
@@ -223,7 +231,10 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
                       value={sample}
                       maxLength={THUMBNAIL_CUSTOM_WORDS_MAX_CHARS}
                       placeholder={t('editor.sampleTextPlaceholder')}
-                      onChange={(event) => setSample(event.target.value)}
+                      onChange={(event) => {
+                        setSample(event.target.value)
+                        setMade(undefined)
+                      }}
                     />
                   </div>
                 )}
@@ -244,6 +255,7 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
               <div className="flex flex-col gap-7">
                 <ThumbnailRun
                   request={request}
+                  templateId={reuseFrame ? template.id : undefined}
                   runPhoto={photo && { kind: 'sample', photoId: photo.key }}
                   photo={photo && { key: photo.key, url: photo.url }}
                   choice={text}

@@ -42,13 +42,13 @@ DELETE FROM thumbnail_templates WHERE id = ? AND user_id = ?;
 SELECT id, template_id, user_id, before_key, after_key, words, position, created_at
 FROM thumbnail_examples
 WHERE user_id = ?
-ORDER BY template_id, position, id;
+ORDER BY template_id, position DESC, id;
 
 -- name: ListThumbnailExamplesOf :many
 SELECT id, template_id, user_id, before_key, after_key, words, position, created_at
 FROM thumbnail_examples
 WHERE template_id = ? AND user_id = ?
-ORDER BY position, id;
+ORDER BY position DESC, id;
 
 -- name: GetThumbnailExample :one
 SELECT id, template_id, user_id, before_key, after_key, words, position, created_at

@@ -12,15 +12,16 @@ import (
 const (
 	ImageMaxResultBytes   = 16 << 20
 	ImageMaxResponseBytes = 32 << 20
-	ImageMaxInstruction   = 4000
+	// Includes up to 1,000 user-supplied Unicode characters and the edit instructions.
+	ImageMaxInstruction = 6_000
 )
 
 // ErrNoImage is an image call that came back without an image. It is a kind of
 // ErrBadOutput, so Failure maps it to MODEL_OUTPUT_INVALID; it is never an empty success.
 var ErrNoImage = fmt.Errorf("%w: the model returned no image", ErrBadOutput)
 
-// ImageEditRequest sends one photo and one instruction to an image-output model and asks
-// for one edited image back (THUMB-2). Ref and Stage are explicit, like every model call
+// ImageEditRequest sends a background photo, an optional frame and an instruction
+// for one edited image (THUMB-2). Ref and Stage are explicit, like every model call
 // (MODEL-1): the registry reads no default and resolves the admitted grade by both.
 type ImageEditRequest struct {
 	Ref         ModelRef
@@ -28,6 +29,8 @@ type ImageEditRequest struct {
 	Instruction string
 	// Photo is an image part (ImagePart): the owner's photo the model edits.
 	Photo Part
+	// Frame is the saved example whose foreground layout the new photo should inherit.
+	Frame *Part
 }
 
 // EncodedImage owns the returned bytes and their MIME type as the provider declared them.
@@ -51,6 +54,7 @@ type ImageCall struct {
 	Model       string
 	Instruction string
 	Photo       Part
+	Frame       *Part
 	FreeCall    bool
 }
 
@@ -66,7 +70,10 @@ func (r ImageEditRequest) validate() error {
 		return fmt.Errorf("%w: an image edit needs an instruction of at most %d bytes", ErrUnsupported, ImageMaxInstruction)
 	}
 	if !r.Photo.Valid() || !r.Photo.IsImage() {
-		return fmt.Errorf("%w: an image edit needs exactly one photo", ErrUnsupported)
+		return fmt.Errorf("%w: an image edit needs a background photo", ErrUnsupported)
+	}
+	if r.Frame != nil && (!r.Frame.Valid() || !r.Frame.IsImage()) {
+		return fmt.Errorf("%w: the frame reference must be an image", ErrUnsupported)
 	}
 	return nil
 }
@@ -130,7 +137,7 @@ func (r *Registry) resolveImage(ctx context.Context, req ImageEditRequest) (Imag
 	if _, ok := r.provider.(ImageProvider); !ok {
 		return ImageCall{}, fmt.Errorf("%w: %s cannot edit images", ErrUnsupported, r.providerID)
 	}
-	return ImageCall{Model: req.Ref.ModelID, Instruction: req.Instruction, Photo: req.Photo, FreeCall: free}, nil
+	return ImageCall{Model: req.Ref.ModelID, Instruction: req.Instruction, Photo: req.Photo, Frame: req.Frame, FreeCall: free}, nil
 }
 
 // DecodeImageDataURL reads a `data:<mime>;base64,<payload>` URL into bytes, bounded by

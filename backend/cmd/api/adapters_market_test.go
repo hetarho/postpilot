@@ -152,7 +152,13 @@ func TestMarketImportCopiesThumbnailExamplesForTheImporter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("add example: %v", err)
 	}
-	listing, err := r.market.ShareListing(ctx, "alice", market.Share{Kind: market.KindThumbnail, SourceID: source.ID, Category: market.CategoryCafe, KeptExampleIDs: []string{example.ID}})
+	newBefore, newAfter := thumbnail.ExampleKeys("alice", "ex2", ".jpg")
+	r.bucket.objects[newBefore], r.bucket.objects[newAfter] = "new photo", "approved frame"
+	cover, err := r.thumbnails.AddExample(ctx, "alice", source.ID, thumbnail.Example{ID: "ex2", BeforeKey: newBefore, AfterKey: newAfter, Words: "새 틀"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	listing, err := r.market.ShareListing(ctx, "alice", market.Share{Kind: market.KindThumbnail, SourceID: source.ID, Category: market.CategoryCafe, KeptExampleIDs: []string{example.ID, cover.ID}})
 	if err != nil {
 		t.Fatalf("share: %v", err)
 	}
@@ -162,11 +168,11 @@ func TestMarketImportCopiesThumbnailExamplesForTheImporter(t *testing.T) {
 		t.Fatalf("import: %+v %v", imported, err)
 	}
 	copy, err := r.thumbnails.Get(ctx, "bob", imported.ID)
-	if err != nil || copy.Request != "네온 글씨" || copy.Words != thumbnail.WordsCustom || copy.CustomWords != "오늘의 맛집" || len(copy.Examples) != 1 {
+	if err != nil || copy.Request != "네온 글씨" || copy.Words != thumbnail.WordsCustom || copy.CustomWords != "오늘의 맛집" || len(copy.Examples) != 2 {
 		t.Fatalf("copy %+v %v", copy, err)
 	}
 	own := copy.Examples[0]
-	if !strings.HasPrefix(own.BeforeKey, "thumbnails/examples/bob/") || !strings.HasPrefix(own.AfterKey, "thumbnails/examples/bob/") || own.Words != "맛집" {
+	if !strings.HasPrefix(own.BeforeKey, "thumbnails/examples/bob/") || !strings.HasPrefix(own.AfterKey, "thumbnails/examples/bob/") || own.Words != "새 틀" || r.bucket.objects[own.AfterKey] != "approved frame" || copy.Examples[1].Words != "맛집" {
 		t.Fatalf("example %+v is not under the importer's prefix", own)
 	}
 	// Deleting the sharer's template removes its objects and nothing of the importer's.
