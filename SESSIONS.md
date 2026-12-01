@@ -217,6 +217,7 @@
 - 261201 parked T915 T942: 공동 후보 b47b58295는 15개 검사를 통과했지만 AC-POST-129에서 방문한 글 목록의 진행 배지가 갱신되지 않았습니다. 수정 4b92577a5는 실제 Chromium의 다섯 상태와 관련 테스트를 통과해 fix/cxthumb-post-129에 ready로 제출했습니다. Gusta 0.17.9는 waiting-agent 후보 교체에 repair-requires-failed-receipt를 반환합니다. T942-AC4는 소유자의 실제 모델 과금 승인 후 검증해야 합니다.
 - 261201 decided T951 review/voice-adverb-261201: Which bounded improvement in the delegated cycle? → adopt precomputed adverb lookup with exact outputs and a fixed 25% lookup threshold (alt: prefilter TSX lint parses in a later cycle).
 - 261201 parked T951: T951 is reviewed and ready. The existing cxthumb candidate owns the shared gate and awaits its prior browser acceptance. Resume shared finish with the same cxperf01 tag after that gate closes; ARCH-31 and conditional backend checks run on the new fixed candidate.
+- 261201 decided THUMB-15 T956: replacing the one kept sample photo: what happens to examples made from the earlier one? → they keep their own before/after objects (already copied under thumbnails/examples/), only the kept photo row+object is deleted (alt: re-point examples to the new photo / refuse replacing while an example uses it)
 
 ## unlanded
 | id | tag | branch | commit | at |
