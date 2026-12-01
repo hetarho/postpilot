@@ -205,6 +205,7 @@
 | T915 | obsstat | gusta-session-start-obsstat-f2c1e340 | 3c05829ba629 | 2026-11-23T14:20Z |
 
 ## log
+- 261201 gusta-update-ssot THUMB start
 - 261201 design thumbnails: three-step template editor (photo, own description, frame); upload a sample photo; demo templates, market thumbnail listings and bundled examples removed; stand-in returns the photo unchanged
 - 261130 reverted 69b463c27: thumbnail/market direction not chosen; showcase of five drafts next
 - 261130 sketch thumbnail-marketplace done: THUMB r1 MARKET r1, T916-T938, rest in ideation/thumbnail-marketplace-later
@@ -224,4 +225,3 @@
 - 261130 gusta-create-ssot THUMB MARKET start (showcase thumbnail-marketplace a)
 - 261130 design thumbnails/market: adopt showcase thumbnail-marketplace a (square AI-overlay thumbnails, free market with own-post/own-photo previews, 홈 from c) behind VITE_THUMBNAIL_MARKET_PREVIEW
 - 261130 ab thumbnail-marketplace: adopt a — Square thumbnails an image model overlays on the owner photo from reusable thumbnail templates; a f…
-- 261124 fix authoring: AI template drafts repeated a body ask label in title_area (duplicate_ask_label -> AUTHORING_OUTPUT_INVALID); authoring guide now teaches title area ask rules (be2437cf1)
