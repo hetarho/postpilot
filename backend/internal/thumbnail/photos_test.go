@@ -3,6 +3,8 @@ package thumbnail_test
 import (
 	"context"
 	"errors"
+	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -60,9 +62,11 @@ func (b *fakeBucket) land(key string, head thumbnail.PhotoHead) {
 }
 
 type photoHarness struct {
-	photos *thumbnail.Photos
-	bucket *fakeBucket
-	at     time.Time
+	photos    *thumbnail.Photos
+	templates *thumbnail.Service
+	store     *store.Store
+	bucket    *fakeBucket
+	at        time.Time
 }
 
 func newPhotos(t *testing.T) *photoHarness {
@@ -75,7 +79,10 @@ func newPhotos(t *testing.T) *photoHarness {
 		}
 	}
 	h := &photoHarness{bucket: &fakeBucket{heads: map[string]thumbnail.PhotoHead{}}, at: time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)}
-	h.photos = thumbnail.NewPhotos(store.New(handle.Writer, handle.Reader), h.bucket, thumbnail.PhotoLimits{PutTTL: 10 * time.Minute, GetTTL: 10 * time.Minute, MaxBytes: photoMaxBytes})
+	st := store.New(handle.Writer, handle.Reader)
+	h.store = st
+	h.templates = thumbnail.NewService(st, &fakeObjects{}, thumbnail.DefaultLimits())
+	h.photos = thumbnail.NewPhotos(st, h.bucket, thumbnail.PhotoLimits{PutTTL: 10 * time.Minute, GetTTL: 10 * time.Minute, MaxBytes: photoMaxBytes})
 	h.photos.SetClock(func() time.Time { return h.at })
 	return h
 }
@@ -130,28 +137,108 @@ func TestCreatePresignsOnePutAndConfirmRecordsTheMeasuredObject(t *testing.T) {
 	}
 }
 
-func TestListIsTheCallersReadyPhotosNewestFirst(t *testing.T) {
+func TestConfirmingASecondPhotoReplacesTheFirstAndLeavesOtherAccountsAlone(t *testing.T) {
 	h := newPhotos(t)
 	ctx := context.Background()
 	first := h.upload(t, "alice", "첫째.jpg")
 	h.at = h.at.Add(time.Minute)
-	second := h.upload(t, "alice", "둘째.jpg")
+	bobs := h.upload(t, "bob", "남의.jpg")
 	h.at = h.at.Add(time.Minute)
-	h.upload(t, "bob", "남의.jpg")
-	// Pending: created but never confirmed.
-	h.at = h.at.Add(time.Minute)
-	if _, err := h.photos.Create(ctx, "alice", "대기.jpg"); err != nil {
+	// Pending: created but never confirmed, so it is neither listed nor a replacement.
+	pending, err := h.photos.Create(ctx, "alice", "대기.jpg")
+	if err != nil {
 		t.Fatal(err)
 	}
+	if got, _ := h.photos.List(ctx, "alice"); len(got) != 1 || got[0].ID != first.ID {
+		t.Fatalf("before the second confirm, list = %+v", got)
+	}
+	second := h.upload(t, "alice", "둘째.jpg")
+
 	got, err := h.photos.List(ctx, "alice")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 2 || got[0].ID != second.ID || got[1].ID != first.ID {
-		t.Fatalf("list = %+v, want second then first", got)
+	if len(got) != 1 || got[0].ID != second.ID {
+		t.Fatalf("list = %+v, want only the second photo", got)
 	}
-	if other, _ := h.photos.List(ctx, "bob"); len(other) != 1 || other[0].Filename != "남의.jpg" {
+	if !slices.Equal(h.bucket.deleted, []string{first.Key}) {
+		t.Fatalf("deleted = %v, want only the first photo's object", h.bucket.deleted)
+	}
+	if _, err := h.photos.PhotoBytes(ctx, "alice", first.ID); !errors.Is(err, thumbnail.ErrPhotoNotFound) {
+		t.Fatalf("replaced photo bytes: err = %v, want ErrPhotoNotFound", err)
+	}
+	// Repeating the new photo's confirm is idempotent and deletes nothing more.
+	again, err := h.photos.Confirm(ctx, "alice", second.ID, 10, 10)
+	if err != nil || again.ID != second.ID || again.Width != second.Width {
+		t.Fatalf("repeat = %+v, %v", again, err)
+	}
+	if len(h.bucket.deleted) != 1 {
+		t.Fatalf("repeat deleted more: %v", h.bucket.deleted)
+	}
+	// The pending upload is still confirmable, and that confirm replaces the second one.
+	h.bucket.land(pending.Photo.Key, thumbnail.PhotoHead{Size: 10, ContentType: "image/jpeg"})
+	third, err := h.photos.Confirm(ctx, "alice", pending.Photo.ID, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := h.photos.List(ctx, "alice"); len(got) != 1 || got[0].ID != third.ID {
+		t.Fatalf("list after the third = %+v", got)
+	}
+	// Another account's photo is untouched throughout.
+	if other, _ := h.photos.List(ctx, "bob"); len(other) != 1 || other[0].ID != bobs.ID {
 		t.Fatalf("bob's list = %+v", other)
+	}
+	if slices.Contains(h.bucket.deleted, bobs.Key) {
+		t.Fatalf("bob's object was deleted: %v", h.bucket.deleted)
+	}
+}
+
+func TestExamplesMadeFromAnEarlierPhotoKeepTheirOwnObjects(t *testing.T) {
+	h := newPhotos(t)
+	ctx := context.Background()
+	tpl, err := h.templates.Create(ctx, "alice", thumbnail.Draft{Name: "네온", Request: "글씨", Words: thumbnail.WordsNone})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, after := thumbnail.ExampleKeys("alice", "ex-1", ".JPG")
+	if _, err := h.templates.AddExample(ctx, "alice", tpl.ID, thumbnail.Example{ID: "ex-1", BeforeKey: before, AfterKey: after}); err != nil {
+		t.Fatal(err)
+	}
+	h.upload(t, "alice", "첫째.jpg")
+	h.upload(t, "alice", "둘째.jpg")
+	got, err := h.templates.Get(ctx, "alice", tpl.ID)
+	if err != nil || len(got.Examples) != 1 || got.Examples[0].BeforeKey != before || got.Examples[0].AfterKey != after {
+		t.Fatalf("examples = %+v, %v", got.Examples, err)
+	}
+	if slices.Contains(h.bucket.deleted, before) || slices.Contains(h.bucket.deleted, after) {
+		t.Fatalf("an example object was deleted: %v", h.bucket.deleted)
+	}
+}
+
+// failingDeleteBucket refuses every delete, as storage might when it is unreachable.
+type failingDeleteBucket struct{ *fakeBucket }
+
+func (failingDeleteBucket) Delete(context.Context, string) error { return errors.New("storage down") }
+
+func TestAFailedDeleteOfTheEarlierObjectNeverFailsTheConfirm(t *testing.T) {
+	h := newPhotos(t)
+	ctx := context.Background()
+	first := h.upload(t, "alice", "첫째.jpg")
+	h.photos = thumbnail.NewPhotos(h.store, failingDeleteBucket{h.bucket}, thumbnail.PhotoLimits{PutTTL: time.Minute, GetTTL: time.Minute, MaxBytes: photoMaxBytes})
+	second := h.upload(t, "alice", "둘째.jpg")
+	got, err := h.photos.List(ctx, "alice")
+	if err != nil || len(got) != 1 || got[0].ID != second.ID {
+		t.Fatalf("list = %+v, %v; the first (%s) should be gone", got, err, first.ID)
+	}
+}
+
+func TestNoSweeperListsThePhotoPrefix(t *testing.T) {
+	if thumbnail.RunPrefix != "thumbnails/runs/" || thumbnail.PostPrefix != "thumbnails/posts/" {
+		t.Fatalf("sweeper prefixes = %q, %q", thumbnail.RunPrefix, thumbnail.PostPrefix)
+	}
+	key := thumbnail.PhotoKey("alice", "p1")
+	if strings.HasPrefix(key, thumbnail.RunPrefix) || strings.HasPrefix(key, thumbnail.PostPrefix) {
+		t.Fatalf("photo key %q sits under a swept prefix", key)
 	}
 }
 

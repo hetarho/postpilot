@@ -88,7 +88,6 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
-| T956 | Keep one sample photo per account on the server | THUMB ARCH | T953 | todo |
 | T957 | Offer the kept sample photo in every template's 견본 사진 step | THUMB POST THEME | T956 | todo |
 | T958 | Stop deploying production on deploy-test-only edits | ARCH | T953 | todo |
 
@@ -101,7 +100,8 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- gusta-implement-task T956 T958
+- gusta-implement-task T957
+- gusta-implement-task T958
 - gusta-implement-task T953 (then T954 → T955, T956 → T957, T958 T959 T960 T961)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
 - gusta-update-ssot MARKET-13 and ideation thumbnail-marketplace: the open questions left (sharer identity, report handling, free-plan image models, Clip covers)

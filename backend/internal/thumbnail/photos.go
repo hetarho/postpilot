@@ -67,9 +67,10 @@ type PhotoStore interface {
 	InsertPhoto(ctx context.Context, p Photo) error
 	// GetPhoto answers ErrPhotoNotFound for an unknown id and for another account's.
 	GetPhoto(ctx context.Context, userID, id string) (Photo, error)
-	// ConfirmPhoto turns a pending row ready with its measurement and returns it; a row that
-	// is already ready is returned unchanged.
-	ConfirmPhoto(ctx context.Context, userID, id string, bytes, width, height int64, at time.Time) (Photo, error)
+	// ConfirmPhoto turns a pending row ready with its measurement and returns it, together with
+	// the object keys of the account's other ready photos, which it deleted in the same
+	// transaction (THUMB-15). A row that is already ready is returned unchanged with no keys.
+	ConfirmPhoto(ctx context.Context, userID, id string, bytes, width, height int64, at time.Time) (Photo, []string, error)
 	// ListReadyPhotos returns the account's ready photos, newest first.
 	ListReadyPhotos(ctx context.Context, userID string) ([]Photo, error)
 }
@@ -148,7 +149,8 @@ func (p *Photos) Create(ctx context.Context, userID, filename string) (PhotoUplo
 // Confirm turns the landed object into a ready photo. The size and content type come from
 // storage, never from the client; the browser reports only the dimensions because only it
 // decoded the file (POST-34). Repeating a confirm that already succeeded returns the same
-// photo, so a client that never saw the answer can retry.
+// photo, so a client that never saw the answer can retry. Confirming a photo replaces the
+// account's earlier one (THUMB-15).
 func (p *Photos) Confirm(ctx context.Context, userID, id string, width, height int64) (Photo, error) {
 	photo, err := p.store.GetPhoto(ctx, userID, id)
 	if err != nil {
@@ -174,7 +176,17 @@ func (p *Photos) Confirm(ctx context.Context, userID, id string, width, height i
 		p.dropObject(ctx, photo.Key)
 		return Photo{}, ErrPhotoInvalid
 	}
-	return p.store.ConfirmPhoto(ctx, userID, id, head.Size, width, height, p.now().UTC())
+	confirmed, replaced, err := p.store.ConfirmPhoto(ctx, userID, id, head.Size, width, height, p.now().UTC())
+	if err != nil {
+		return Photo{}, err
+	}
+	// The account keeps one photo (THUMB-15): the earlier rows are already gone, so a failed
+	// object delete leaves only an unreferenced object and never fails the confirm. Examples
+	// made from an earlier photo hold their own copies under thumbnails/examples/ (THUMB-11).
+	for _, key := range replaced {
+		p.dropObject(ctx, key)
+	}
+	return confirmed, nil
 }
 
 // List returns the caller's ready photos, newest first. A pending upload, whether or not its
@@ -211,10 +223,10 @@ func (p *Photos) PhotoBytes(ctx context.Context, userID, id string) ([]byte, err
 	return data, nil
 }
 
-// dropObject removes a rejected object. A failure leaves an object nothing references, so it
-// is logged rather than returned.
+// dropObject removes a rejected or replaced object. A failure leaves an object nothing
+// references, so it is logged rather than returned.
 func (p *Photos) dropObject(ctx context.Context, key string) {
 	if err := p.objects.Delete(ctx, key); err != nil {
-		slog.WarnContext(ctx, "thumbnail: rejected photo object not removed", "key", key, "err", err)
+		slog.WarnContext(ctx, "thumbnail: photo object not removed", "key", key, "err", err)
 	}
 }

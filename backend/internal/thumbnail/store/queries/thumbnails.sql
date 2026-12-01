@@ -87,6 +87,14 @@ UPDATE thumbnail_photos
 SET status = 'ready', bytes = ?, width = ?, height = ?, confirmed_at = ?
 WHERE id = ? AND user_id = ? AND status = 'pending';
 
+-- The account keeps one ready photo (THUMB-15): confirming a new one removes the others and
+-- answers their object keys so the service can delete the objects.
+
+-- name: DeleteOtherReadyThumbnailPhotos :many
+DELETE FROM thumbnail_photos
+WHERE user_id = ? AND status = 'ready' AND id <> ?
+RETURNING object_key;
+
 -- name: ListReadyThumbnailPhotos :many
 SELECT id, user_id, filename, object_key, content_type, bytes, width, height, status, put_expires_at, created_at, confirmed_at
 FROM thumbnail_photos

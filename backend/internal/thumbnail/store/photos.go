@@ -28,17 +28,44 @@ func (s *Store) GetPhoto(ctx context.Context, userID, id string) (thumbnail.Phot
 	return photoOrNotFound(row, err)
 }
 
-// ConfirmPhoto reads the row back from the writer, so a confirm that changed nothing because
-// the photo was already ready returns what the first confirm stored.
-func (s *Store) ConfirmPhoto(ctx context.Context, userID, id string, bytes, width, height int64, at time.Time) (thumbnail.Photo, error) {
-	if _, err := s.write.ConfirmThumbnailPhoto(ctx, sqlc.ConfirmThumbnailPhotoParams{
-		Bytes: bytes, Width: width, Height: height, ConfirmedAt: sql.NullString{String: dbtime.Format(at), Valid: true},
-		ID: id, UserID: userID,
-	}); err != nil {
-		return thumbnail.Photo{}, fmt.Errorf("confirm thumbnail photo: %w", err)
+// ConfirmPhoto turns a pending row ready and, in the same transaction, deletes the account's
+// other ready rows (THUMB-15), returning their object keys. The others go first because the
+// one-ready-photo index refuses a second ready row. A row that is already ready is returned
+// unchanged and removes nothing, so a repeated confirm is idempotent.
+func (s *Store) ConfirmPhoto(ctx context.Context, userID, id string, bytes, width, height int64, at time.Time) (thumbnail.Photo, []string, error) {
+	tx, err := s.writer.BeginTx(ctx, nil)
+	if err != nil {
+		return thumbnail.Photo{}, nil, fmt.Errorf("begin confirm thumbnail photo: %w", err)
 	}
-	row, err := s.write.GetThumbnailPhoto(ctx, sqlc.GetThumbnailPhotoParams{ID: id, UserID: userID})
-	return photoOrNotFound(row, err)
+	defer tx.Rollback()
+	q := s.write.WithTx(tx)
+	current, err := q.GetThumbnailPhoto(ctx, sqlc.GetThumbnailPhotoParams{ID: id, UserID: userID})
+	if err != nil {
+		_, err = photoOrNotFound(current, err)
+		return thumbnail.Photo{}, nil, err
+	}
+	var replaced []string
+	if current.Status == thumbnail.PhotoPending {
+		replaced, err = q.DeleteOtherReadyThumbnailPhotos(ctx, sqlc.DeleteOtherReadyThumbnailPhotosParams{UserID: userID, ID: id})
+		if err != nil {
+			return thumbnail.Photo{}, nil, fmt.Errorf("delete replaced thumbnail photos: %w", err)
+		}
+		if _, err := q.ConfirmThumbnailPhoto(ctx, sqlc.ConfirmThumbnailPhotoParams{
+			Bytes: bytes, Width: width, Height: height, ConfirmedAt: sql.NullString{String: dbtime.Format(at), Valid: true},
+			ID: id, UserID: userID,
+		}); err != nil {
+			return thumbnail.Photo{}, nil, fmt.Errorf("confirm thumbnail photo: %w", err)
+		}
+	}
+	row, err := q.GetThumbnailPhoto(ctx, sqlc.GetThumbnailPhotoParams{ID: id, UserID: userID})
+	photo, err := photoOrNotFound(row, err)
+	if err != nil {
+		return thumbnail.Photo{}, nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return thumbnail.Photo{}, nil, fmt.Errorf("commit confirm thumbnail photo: %w", err)
+	}
+	return photo, replaced, nil
 }
 
 func (s *Store) ListReadyPhotos(ctx context.Context, userID string) ([]thumbnail.Photo, error) {

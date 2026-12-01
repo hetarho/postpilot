@@ -42,6 +42,43 @@ func (q *Queries) ConfirmThumbnailPhoto(ctx context.Context, arg ConfirmThumbnai
 	return result.RowsAffected()
 }
 
+const deleteOtherReadyThumbnailPhotos = `-- name: DeleteOtherReadyThumbnailPhotos :many
+
+DELETE FROM thumbnail_photos
+WHERE user_id = ? AND status = 'ready' AND id <> ?
+RETURNING object_key
+`
+
+type DeleteOtherReadyThumbnailPhotosParams struct {
+	UserID string
+	ID     string
+}
+
+// The account keeps one ready photo (THUMB-15): confirming a new one removes the others and
+// answers their object keys so the service can delete the objects.
+func (q *Queries) DeleteOtherReadyThumbnailPhotos(ctx context.Context, arg DeleteOtherReadyThumbnailPhotosParams) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, deleteOtherReadyThumbnailPhotos, arg.UserID, arg.ID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var object_key string
+		if err := rows.Scan(&object_key); err != nil {
+			return nil, err
+		}
+		items = append(items, object_key)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const deletePostThumbnail = `-- name: DeletePostThumbnail :execrows
 DELETE FROM post_thumbnails WHERE post_slug = ? AND user_id = ?
 `
