@@ -91,7 +91,6 @@
 | T956 | Keep one sample photo per account on the server | THUMB ARCH | T953 | todo |
 | T957 | Offer the kept sample photo in every template's 견본 사진 step | THUMB POST THEME | T956 | todo |
 | T958 | Stop deploying production on deploy-test-only edits | ARCH | T953 | todo |
-| T959 | Pin the codegen images and reuse sqlc on unchanged inputs | ARCH | T953 | todo |
 | T960 | Drop source tests that only repeat a linter rule | ARCH | T953 | todo |
 | T961 | Move Go↔TS source-parsing contracts to shared JSON fixtures | ARCH | T953 | todo |
 
@@ -104,7 +103,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- gusta-implement-task T959
+- gusta-implement-task T960
 - gusta-implement-task T956 T958
 - gusta-implement-task T953 (then T954 → T955, T956 → T957, T958 T959 T960 T961)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
