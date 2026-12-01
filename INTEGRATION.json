@@ -1728,7 +1728,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 8477
     },
-    "phase": "waiting-agent",
+    "phase": "verified",
     "land": "main",
     "base": "4b3b57d62295b643ac275134632470ea6a9d1dc5",
     "cohort": [
@@ -2263,17 +2263,18 @@
           "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./..."
         ],
         "expected": "Every backend package passes, including cmd/api and internal/thumbnail, which consume llm.Registry.EditImage",
-        "observed": "Not run in this unit. Only the affected packages ran: internal/llm/..., internal/provider/... and internal/thumbnail/... passed, and go build ./... passed.",
+        "observed": "Ran at the shared batch gate on the exact candidate: `cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./...` exited 0 — 98 packages ok, no FAIL/panic; cmd/api, internal/thumbnail, internal/llm/openaicompat, internal/provider and internal/modelcatalog all ok.",
         "evidence": [
-          "vibe check --tier task --task T967 -- pnpm check:task ok (log /Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-f627d104-af5b-4992-9ec0-b325427c0f03.log)"
+          "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-4a972d37-02f3-43c0-84d8-4d49bb632ea3.log",
+          "commit 88986585c1ce3d3b55f9fb9a5c96422ee4692412 tree a037fb71adf74dec5bf85e49701a542672609143"
         ],
-        "status": "not-run",
-        "reason": "The full suite belongs to the shared batch gate (ARCH-31), not the unit",
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "host (shared integration owner)",
-        "candidate": null,
+        "candidate": "88986585c1ce3d3b55f9fb9a5c96422ee4692412",
         "duplicationReason": ""
       }
     ],
