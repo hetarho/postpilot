@@ -15,7 +15,7 @@ description: >-
 4. 질문·보고는 cfg.lang·cfg.level대로, 산출 문서 언어는 FORMAT 언어 규칙대로. 선택지형 질문 도구가 있으면 쓴다. 맡김(gusta-start·loop 단위)에서는 묻지 않는다 — 추천안으로 진행해 `vibe inbox add`로 남기고, 되돌리기 어렵거나 프로젝트 밖에 영향을 주는 일과 권한 창이 뜰 만한 명령은 주차한다. 사용자가 직접 부른 스킬은 묻는다.
 5. **읽기**: `vibe brief <ID> --summary`로 범위를 찾고 필요한 블록만 원문째 읽는다 — 출력의 complete·`next`가 덜 읽은 곳을 알려 준다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 요약·tail만 보고 전체는 파일로 남긴다.
 
-기획 쓰기·채번 전 `vibe plan-sync`, spec/만 담은 기획 커밋 직후 `vibe plan-push`.
+기획 쓰기·채번 전 `vibe plan-sync`, spec/만 담은 커밋 직후 `vibe plan-push`.
 
 ## 1. 시작
 대상 SSOT 식별 → `vibe brief <ID>`로 현재 결정 블록 → `vibe log --text 'gusta-update-ssot <ID> start'`. 출발점:
@@ -26,7 +26,7 @@ description: >-
 
 ## 2. 변경 분석
 - 요구를 결정 단위로 옮긴다: 어떤 `<ID>-n`이 + / ✎ / - 인가.
-- 파급: `vibe brief <ID>-n`의 referrers로 영향받는 결정·flow·constraints·활성 태스크를 찾는다. `→!`·`→=`로 가리키는 결정은 함께 영향받는다. doing 태스크(작업 묶음이면 STATE todo라도 `work board`의 활성 attempt)는 커밋 후 보고해 워커가 동기화·재검증하거나 재분해·재배정되게 한다.
+- 파급: `vibe brief <ID>-n`의 referrers로 영향받는 결정·flow·constraints·활성 태스크를 찾는다. `→!`·`→=`로 가리키는 결정은 함께 영향받는다. doing 태스크(작업 묶음이면 STATE todo라도 `work board`의 활성 attempt)가 있어도 기획 커밋·plan-push를 미루지 않고, 그 뒤 보고해 워커가 동기화·재검증하거나 재분해·재배정되게 한다.
 - 남은 기획 질문은 gusta-create-ssot 2단계 기준으로 level별 인터뷰한다(맡김에서 과금·데이터 삭제·개인정보·보안은 `[?]`·`parked`).
 - 사실상 새 도메인 규모면 gusta-create-ssot를 제안한다.
 
