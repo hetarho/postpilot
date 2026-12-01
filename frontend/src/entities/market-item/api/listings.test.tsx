@@ -131,12 +131,20 @@ it('keeps, hides and reports through their own calls and drops them from the lis
   })
   await waitFor(() => expect(result.current.list.items).toHaveLength(2))
 
-  await act(() => result.current.marks.keep('l-cafe', true))
+  await act(async () => {
+    await result.current.marks.keep('l-cafe', true)
+  })
   await waitFor(() => expect(result.current.list.items[0]?.kept).toBe(true))
-  await act(() => result.current.marks.keep('l-cafe', false))
-  await act(() => result.current.marks.hide('l-latte', true))
+  await act(async () => {
+    await result.current.marks.keep('l-cafe', false)
+  })
+  await act(async () => {
+    await result.current.marks.hide('l-latte', true)
+  })
   await waitFor(() => expect(result.current.list.items.map((item) => item.id)).toEqual(['l-cafe']))
-  await act(() => result.current.marks.hide('l-latte', false))
+  await act(async () => {
+    await result.current.marks.hide('l-latte', false)
+  })
   await act(() => result.current.marks.report('l-cafe', '다른 사람의 글을 베꼈어요'))
   await waitFor(() => expect(result.current.list.items.map((item) => item.id)).toEqual(['l-latte']))
 

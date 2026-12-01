@@ -2,6 +2,7 @@ package llm_test
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"testing"
 
@@ -117,5 +118,19 @@ func TestEditImageNeedsAnImageCapableProvider(t *testing.T) {
 	}
 	if info, ok := reg.Lookup(imageEdit("editor").Ref); !ok || !info.ImageOutput || !info.Vision {
 		t.Fatalf("info = %+v", info)
+	}
+}
+
+func TestDecodeImageDataURLSizeLimit(t *testing.T) {
+	data := make([]byte, llm.ImageMaxResultBytes+1)
+	for _, size := range []int{llm.ImageMaxResultBytes, llm.ImageMaxResultBytes + 1} {
+		url := "data:image/png;base64," + base64.StdEncoding.EncodeToString(data[:size])
+		img, err := llm.DecodeImageDataURL(url)
+		if size <= llm.ImageMaxResultBytes && (err != nil || len(img.Bytes) != size) {
+			t.Fatalf("at the limit: got %d bytes, %v", len(img.Bytes), err)
+		}
+		if size > llm.ImageMaxResultBytes && !errors.Is(err, llm.ErrBadOutput) {
+			t.Fatalf("over the limit: %v", err)
+		}
 	}
 }

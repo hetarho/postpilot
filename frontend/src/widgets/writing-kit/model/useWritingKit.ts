@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { useVoices } from '@/entities/voice'
 import { listedLastTemplate, useLastTemplate, useTemplates } from '@/entities/template'
 import { useGuidelines } from '@/entities/guideline'
@@ -23,13 +24,16 @@ import {
  *  picture on 홈 and the screen it opens can never disagree. A list that could not be read is
  *  `failed`, never "missing": the picture does not tell an owner with three templates that they
  *  have none because one request failed. */
-export function useWritingKit(ownerId: string) {
+export function useWritingKit(ownerId: string, element?: KitKey) {
   const voices = useVoices(ownerId)
   const templates = useTemplates(ownerId)
   const chosenTemplate = listedLastTemplate(useLastTemplate(ownerId), templates.templates)
   const guidelines = useGuidelines(ownerId, 'post')
   const memories = useMemories(ownerId)
-  const thumbnails = useThumbnailTemplates()
+  const includeThumbnails =
+    !!ownerId && THUMBNAIL_MARKET_PREVIEW && (!element || element === 'thumbnail')
+  const thumbnails = useThumbnailTemplates(includeThumbnails)
+  const thumbnailsFailed = includeThumbnails && thumbnails.isError && !thumbnails.templates.length
   const write = useStageSelection('write')
   // The two reads the write stage's choice is judged from, for their failure and their retry.
   const catalog = useModels()
@@ -72,7 +76,9 @@ export function useWritingKit(ownerId: string) {
       ai: aiFailed
         ? failedElement('ai')
         : aiElement(writeLabel, !!write.unavailable, write.isPending),
-      thumbnail: thumbnailElement(thumbnails.templates, !ownerId),
+      thumbnail: thumbnailsFailed
+        ? failedElement('thumbnail')
+        : thumbnailElement(thumbnails.templates, !includeThumbnails || thumbnails.isPending),
       memory: memoriesFailed
         ? failedElement('memory')
         : listElement(
@@ -102,11 +108,15 @@ export function useWritingKit(ownerId: string) {
       memories.memories,
       memories.isPending,
       thumbnails.templates,
+      thumbnails.isPending,
+      includeThumbnails,
+      thumbnailsFailed,
     ],
   )
   const ordered = useMemo(() => KIT_KEYS.map((key) => elements[key]), [elements])
   /** Reads again only what failed. */
   const retry = () => {
+    if (thumbnailsFailed) thumbnails.refetch()
     if (voicesFailed) voices.refetch()
     if (templatesFailed) templates.refetch()
     if (guidelinesFailed) guidelines.refetch()
@@ -123,6 +133,7 @@ export function useWritingKit(ownerId: string) {
     next: nextKitStep(ordered),
     retry,
     retrying:
+      (thumbnailsFailed && thumbnails.isFetching) ||
       (voicesFailed && voices.isFetching) ||
       (templatesFailed && templates.isFetching) ||
       (guidelinesFailed && guidelines.isFetching) ||

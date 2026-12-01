@@ -655,3 +655,23 @@ func TestLoadGuidelineLimitDefaultsAndValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestThumbnailTemplateLimitOverrides(t *testing.T) {
+	t.Setenv("THUMB_NAME_MAX_CHARS", "23")
+	t.Setenv("THUMB_REQUEST_MAX_CHARS", "301")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.ThumbnailNameMaxChars != 23 || cfg.ThumbnailRequestMaxChars != 301 {
+		t.Fatal("thumbnail overrides were not applied")
+	}
+	for _, key := range []string{"THUMB_NAME_MAX_CHARS", "THUMB_REQUEST_MAX_CHARS"} {
+		t.Run(key, func(t *testing.T) {
+			t.Setenv(key, "0")
+			if _, err := Load(); err == nil || !strings.Contains(err.Error(), key) {
+				t.Fatalf("invalid %s accepted: %v", key, err)
+			}
+		})
+	}
+}

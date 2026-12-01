@@ -210,6 +210,15 @@ message GetThumbnailRunResponse {
   // Short-lived view URL of the square result.
   string result_url = 2;
   int32 edge_px = 3;
+  // Absent until the owner-scoped ledger has settled this run.
+  ThumbnailRunSettlement settlement = 4;
+  bool settlement_pending = 5;
+}
+
+message ThumbnailRunSettlement {
+  int32 max_credits = 1;
+  int32 used_credits = 2;
+  int32 returned_credits = 3;
 }
 
 message CancelThumbnailRunRequest {

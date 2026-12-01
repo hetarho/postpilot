@@ -236,6 +236,9 @@ Agent acceptance — review missing or incorrect criteria.
 - time: 1h41m — implementation 1h38m/12 (model 1h34m, task checks 3m), gate 0m, CI 0m, host 3m; slowest T944 18m; input 130.5M tokens, cache read 98%
 - task checks: 12 runs, 3m
 
+- Shared candidate `38341acb` included T915. Its first integration round passed 12 of 15 checks, including the generated-code comparisons, deployment tests, Compose configurations, CPU images and all media gates. The frontend suite reported 5,300 passes and three unexpected thumbnail-list reads. The web build found four type errors in the market marks test. The Go suite found a stale count of registered RPC services.
+- The repair restricts the thumbnail query to visible consumers, checks authentication for both new services and fixes the market test types. Review also connected both template limit overrides, corrected free image-output qualification, enforced the exact image byte limit and replaced account balance subtraction with an owner-scoped per-run settlement. The affected Go checks, 105 frontend tests, changed-file ESLint and diff checks passed.
+- Planning still owns removal of the preview flag. T942-AC4 needs a real image provider and explicit spending approval. No paid provider was called.
+
 ## next
-- loop stopped: needs-sketch — /gusta-plan으로 태스크까지 만든 뒤 다시 실행하세요
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- Run the shared gate on the repaired candidate, record the fixed-candidate observations and publish after required acceptance.

@@ -28,6 +28,8 @@ export const ENV_LIMIT_OVERRIDES = {
   uploadMaxVideosPerPost: import.meta.env.VITE_UPLOAD_MAX_VIDEOS_PER_POST,
   uploadMaxVideoMB: import.meta.env.VITE_UPLOAD_MAX_VIDEO_MB,
   videoMaxSeconds: import.meta.env.VITE_VIDEO_MAX_SECONDS,
+  thumbnailNameMaxChars: import.meta.env.VITE_THUMB_NAME_MAX_CHARS,
+  thumbnailRequestMaxChars: import.meta.env.VITE_THUMB_REQUEST_MAX_CHARS,
   templateNameMaxChars: import.meta.env.VITE_TEMPLATE_NAME_MAX_CHARS,
   templateDescriptionMaxChars: import.meta.env.VITE_TEMPLATE_DESCRIPTION_MAX_CHARS,
   templateBodyMaxChars: import.meta.env.VITE_TEMPLATE_BODY_MAX_CHARS,

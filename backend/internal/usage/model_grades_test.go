@@ -152,3 +152,16 @@ func TestClipUploadTextQualifiesOnlyTextEvenWithAVideoCapableWriter(t *testing.T
 		t.Fatal("a real observation lost its video check", paths)
 	}
 }
+
+func TestThumbnailAdmissionQualifiesTheImageOutputPath(t *testing.T) {
+	ref := llm.ModelRef{ProviderID: "openrouter", ModelID: "free-editor"}
+	var paths []llm.FreePath
+	model := llm.ModelInfo{Ref: ref, Vision: true, ImageOutput: true, Stages: []string{llm.StageNameThumbnail}, Levels: map[string]string{llm.StageNameThumbnail: "free"}, InputUSDPerMillion: "0", OutputUSDPerMillion: "0"}
+	service := NewService(newFakeStore(), stageFreePath{fakeModels{ref: model}, &paths}, maxCompletion, fakeAnchors{anchor: testAnchor}, testRates()).WithModelGrades()
+	if err := service.CheckModelAccess(t.Context(), plan.Free, "thumbnail-make", []PlannedCall{{Ref: ref, Stage: llm.StageNameThumbnail, Count: 1}}); err != nil {
+		t.Fatal(err)
+	}
+	if len(paths) != 1 || paths[0] != llm.FreeImageOutput {
+		t.Fatalf("qualified %v, want the image-output price path", paths)
+	}
+}

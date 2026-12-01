@@ -26,6 +26,9 @@ func NewService(store Store, objects Objects, limits Limits) *Service {
 	return &Service{store: store, objects: objects, references: noReferences{}, limits: limits, now: time.Now, newID: newID}
 }
 
+// Limits returns the active ceilings used when importing or editing a template.
+func (s *Service) Limits() Limits { return s.limits }
+
 // WithReferences sets the holders of stored images; the post-facing contexts supply it.
 func (s *Service) WithReferences(r References) *Service {
 	if r != nil {

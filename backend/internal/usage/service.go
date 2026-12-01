@@ -355,6 +355,8 @@ func (s *Service) CheckModelAccess(ctx context.Context, acting plan.Plan, kind s
 					path = llm.FreeVideoInput
 				} else if call.Stage == llm.StageNameObserve {
 					path = llm.FreeImageInput
+				} else if call.Stage == llm.StageNameThumbnail {
+					path = llm.FreeImageOutput
 				}
 				qualified, err := qualifier.QualifyFree(ctx, call.Ref.ModelID, path)
 				if err != nil || !qualified {

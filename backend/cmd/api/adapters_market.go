@@ -127,7 +127,7 @@ func (a marketImporter) NameMaxChars(kind market.Kind) int {
 	if kind == market.KindStructure {
 		return a.templates.Limits().NameMaxChars
 	}
-	return thumbnail.NameMaxChars
+	return a.thumbnails.Limits().NameMaxChars
 }
 
 func (a marketImporter) ImportStructure(ctx context.Context, userID string, c market.StructureCopy) (string, error) {

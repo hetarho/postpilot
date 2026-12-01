@@ -212,6 +212,7 @@ export function registerThumbnailService(
       runId: request.runId,
       resultUrl: `https://storage.test/runs/${request.runId}.png`,
       edgePx: 1024,
+      settlement: { maxCredits: 8, usedCredits: 3, returnedCredits: 5 },
     })
   })
   rpc(ThumbnailService.method.addThumbnailExample, (request) => {

@@ -14,6 +14,7 @@ import (
 	"github.com/postpilot/backend/internal/provider"
 	"github.com/postpilot/backend/internal/storage"
 	"github.com/postpilot/backend/internal/thumbnail"
+	usagestore "github.com/postpilot/backend/internal/usage/store"
 )
 
 // thumbnailRunModels is the account's 썸네일 stage choice (THUMB-9) and the metered image edit.
@@ -130,7 +131,24 @@ func (a thumbnailPosts) PostBrief(ctx context.Context, userID, slug string) (thu
 
 // thumbnailRunJobs is the queue as a run needs it: one planned image call on the 썸네일 stage,
 // reserved at its worst case by the shared admission (QUOTA-13, QUOTA-14).
-type thumbnailRunJobs struct{ queue *job.Queue }
+type thumbnailRunJobs struct {
+	queue  *job.Queue
+	ledger *usagestore.Store
+}
+
+func (a thumbnailRunJobs) ReadSettlement(ctx context.Context, userID, runID string) (*thumbnail.RunSettlement, bool, error) {
+	entry, err := a.ledger.AccountingForJob(ctx, userID, runID, []string{thumbnail.RunJobKind})
+	if err != nil || entry == nil {
+		return nil, false, err
+	}
+	if !entry.Settled {
+		return nil, true, nil
+	}
+	if entry.Reserved == nil || entry.FinalCharge == nil || entry.Refund == nil {
+		return nil, false, errors.New("thumbnail settlement is missing ledger amounts")
+	}
+	return &thumbnail.RunSettlement{MaxCredits: *entry.Reserved, UsedCredits: *entry.FinalCharge, ReturnedCredits: *entry.Refund}, false, nil
+}
 
 func (a thumbnailRunJobs) EnqueueRun(ctx context.Context, run thumbnail.RunJob) (string, error) {
 	id, err := a.queue.Enqueue(ctx, job.NewJob{Kind: thumbnail.RunJobKind, UserID: run.UserID, WriteModel: run.Model, Payload: run.Payload,

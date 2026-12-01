@@ -78,6 +78,7 @@ func (runListings) ListingRun(_ context.Context, viewerID, id string) (thumbnail
 }
 
 type runJobs struct {
+	receipt  *thumbnail.RunSettlement
 	enqueued []thumbnail.RunJob
 	refuse   error
 	results  map[string][]byte
@@ -89,6 +90,13 @@ func (j *runJobs) EnqueueRun(_ context.Context, job thumbnail.RunJob) (string, e
 	}
 	j.enqueued = append(j.enqueued, job)
 	return "job-1", nil
+}
+
+func (j *runJobs) ReadSettlement(_ context.Context, owner, id string) (*thumbnail.RunSettlement, bool, error) {
+	if owner != "alice" || id != "job-1" {
+		return nil, false, thumbnail.ErrNotFound
+	}
+	return j.receipt, j.receipt == nil, nil
 }
 
 func (j *runJobs) SaveRunResult(_ context.Context, id string, payload []byte) error {
@@ -259,6 +267,18 @@ func TestRunStoresASquareResultReadThroughResult(t *testing.T) {
 	result, err := h.runs.Result(ctx, "alice", "job-1")
 	if err != nil || result.ResultKey != key || result.Words != "오늘의 한 끼" {
 		t.Fatalf("result = %+v, %v", result, err)
+	}
+	pending, err := h.runs.View(ctx, "alice", "job-1")
+	if err != nil || pending.URL == "" || !pending.SettlementPending || pending.Settlement != nil {
+		t.Fatalf("pending image receipt: %+v, %v", pending, err)
+	}
+	h.jobs.receipt = &thumbnail.RunSettlement{MaxCredits: 8, UsedCredits: 3, ReturnedCredits: 5}
+	view, err := h.runs.View(ctx, "alice", "job-1")
+	if err != nil || view.SettlementPending || view.Settlement == nil || *view.Settlement != *h.jobs.receipt {
+		t.Fatalf("settled image receipt: %+v, %v", view, err)
+	}
+	if _, err := h.runs.View(ctx, "bob", "job-1"); !errors.Is(err, thumbnail.ErrNotFound) {
+		t.Fatalf("foreign receipt: %v", err)
 	}
 	if _, err := h.runs.Result(ctx, "bob", "job-1"); !errors.Is(err, thumbnail.ErrNotFound) {
 		t.Fatalf("foreign result: %v", err)

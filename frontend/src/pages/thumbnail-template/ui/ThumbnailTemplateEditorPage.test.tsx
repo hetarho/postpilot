@@ -61,6 +61,9 @@ it('makes an example on the owner’s sample photo and keeps it as an example on
   // THUMB-13: the picture shown is the run's own result, beside the photo it was made from.
   const result = await screen.findByRole('img', { name: /결과/ })
   expect(result).toHaveAttribute('src', 'https://storage.test/runs/run-1.png')
+  // This job spent three credits even though the account balance fixture did not move.
+  expect(await screen.findByText('최대 8 크레딧 중 3 크레딧을 썼어요.')).toBeVisible()
+  expect(screen.getByText('쓰지 않은 5 크레딧은 돌려드렸어요.')).toBeVisible()
   // Nothing is saved by making: the example is kept by 저장 alone.
   expect(calls).not.toContain('CreateThumbnailTemplate')
   expect(calls).not.toContain('AddThumbnailExample')

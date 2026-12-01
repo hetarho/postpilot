@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useMutation, useQuery } from '@connectrpc/connect-query'
 import { ThumbnailService, appFailureFromConnect } from '@/shared/api'
+import { POLL_INTERVAL_MS } from '@/shared/config'
 import type { TextChoice, ThumbnailEstimate, ThumbnailRunPhoto } from '../model/types'
 import { wordsOf } from './mappers'
 
@@ -79,7 +80,15 @@ export function useThumbnailRunResult(runId: string, done: boolean) {
   const { data, isError } = useQuery(
     ThumbnailService.method.getThumbnailRun,
     { runId },
-    { enabled: done && runId !== '' },
+    {
+      enabled: done && runId !== '',
+      refetchInterval: (query) => (query.state.data?.settlementPending ? POLL_INTERVAL_MS : false),
+    },
   )
-  return { image: data?.resultUrl, isError }
+  return {
+    image: data?.resultUrl,
+    settlement: data?.settlement,
+    settlementPending: data?.settlementPending,
+    isError,
+  }
 }

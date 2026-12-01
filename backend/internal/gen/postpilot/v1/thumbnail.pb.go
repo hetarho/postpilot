@@ -1574,10 +1574,13 @@ type GetThumbnailRunResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	RunId string                 `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
 	// Short-lived view URL of the square result.
-	ResultUrl     string `protobuf:"bytes,2,opt,name=result_url,json=resultUrl,proto3" json:"result_url,omitempty"`
-	EdgePx        int32  `protobuf:"varint,3,opt,name=edge_px,json=edgePx,proto3" json:"edge_px,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ResultUrl string `protobuf:"bytes,2,opt,name=result_url,json=resultUrl,proto3" json:"result_url,omitempty"`
+	EdgePx    int32  `protobuf:"varint,3,opt,name=edge_px,json=edgePx,proto3" json:"edge_px,omitempty"`
+	// Absent until the owner-scoped ledger has settled this run.
+	Settlement        *ThumbnailRunSettlement `protobuf:"bytes,4,opt,name=settlement,proto3" json:"settlement,omitempty"`
+	SettlementPending bool                    `protobuf:"varint,5,opt,name=settlement_pending,json=settlementPending,proto3" json:"settlement_pending,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *GetThumbnailRunResponse) Reset() {
@@ -1631,6 +1634,80 @@ func (x *GetThumbnailRunResponse) GetEdgePx() int32 {
 	return 0
 }
 
+func (x *GetThumbnailRunResponse) GetSettlement() *ThumbnailRunSettlement {
+	if x != nil {
+		return x.Settlement
+	}
+	return nil
+}
+
+func (x *GetThumbnailRunResponse) GetSettlementPending() bool {
+	if x != nil {
+		return x.SettlementPending
+	}
+	return false
+}
+
+type ThumbnailRunSettlement struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	MaxCredits      int32                  `protobuf:"varint,1,opt,name=max_credits,json=maxCredits,proto3" json:"max_credits,omitempty"`
+	UsedCredits     int32                  `protobuf:"varint,2,opt,name=used_credits,json=usedCredits,proto3" json:"used_credits,omitempty"`
+	ReturnedCredits int32                  `protobuf:"varint,3,opt,name=returned_credits,json=returnedCredits,proto3" json:"returned_credits,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ThumbnailRunSettlement) Reset() {
+	*x = ThumbnailRunSettlement{}
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ThumbnailRunSettlement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ThumbnailRunSettlement) ProtoMessage() {}
+
+func (x *ThumbnailRunSettlement) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ThumbnailRunSettlement.ProtoReflect.Descriptor instead.
+func (*ThumbnailRunSettlement) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *ThumbnailRunSettlement) GetMaxCredits() int32 {
+	if x != nil {
+		return x.MaxCredits
+	}
+	return 0
+}
+
+func (x *ThumbnailRunSettlement) GetUsedCredits() int32 {
+	if x != nil {
+		return x.UsedCredits
+	}
+	return 0
+}
+
+func (x *ThumbnailRunSettlement) GetReturnedCredits() int32 {
+	if x != nil {
+		return x.ReturnedCredits
+	}
+	return 0
+}
+
 type CancelThumbnailRunRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RunId         string                 `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
@@ -1640,7 +1717,7 @@ type CancelThumbnailRunRequest struct {
 
 func (x *CancelThumbnailRunRequest) Reset() {
 	*x = CancelThumbnailRunRequest{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[27]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1652,7 +1729,7 @@ func (x *CancelThumbnailRunRequest) String() string {
 func (*CancelThumbnailRunRequest) ProtoMessage() {}
 
 func (x *CancelThumbnailRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[27]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1665,7 +1742,7 @@ func (x *CancelThumbnailRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelThumbnailRunRequest.ProtoReflect.Descriptor instead.
 func (*CancelThumbnailRunRequest) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{27}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CancelThumbnailRunRequest) GetRunId() string {
@@ -1683,7 +1760,7 @@ type CancelThumbnailRunResponse struct {
 
 func (x *CancelThumbnailRunResponse) Reset() {
 	*x = CancelThumbnailRunResponse{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[28]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1695,7 +1772,7 @@ func (x *CancelThumbnailRunResponse) String() string {
 func (*CancelThumbnailRunResponse) ProtoMessage() {}
 
 func (x *CancelThumbnailRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[28]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1708,7 +1785,7 @@ func (x *CancelThumbnailRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelThumbnailRunResponse.ProtoReflect.Descriptor instead.
 func (*CancelThumbnailRunResponse) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{28}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{29}
 }
 
 type AddThumbnailExampleRequest struct {
@@ -1721,7 +1798,7 @@ type AddThumbnailExampleRequest struct {
 
 func (x *AddThumbnailExampleRequest) Reset() {
 	*x = AddThumbnailExampleRequest{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[29]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1733,7 +1810,7 @@ func (x *AddThumbnailExampleRequest) String() string {
 func (*AddThumbnailExampleRequest) ProtoMessage() {}
 
 func (x *AddThumbnailExampleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[29]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1746,7 +1823,7 @@ func (x *AddThumbnailExampleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddThumbnailExampleRequest.ProtoReflect.Descriptor instead.
 func (*AddThumbnailExampleRequest) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{29}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *AddThumbnailExampleRequest) GetRunId() string {
@@ -1772,7 +1849,7 @@ type AddThumbnailExampleResponse struct {
 
 func (x *AddThumbnailExampleResponse) Reset() {
 	*x = AddThumbnailExampleResponse{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[30]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1784,7 +1861,7 @@ func (x *AddThumbnailExampleResponse) String() string {
 func (*AddThumbnailExampleResponse) ProtoMessage() {}
 
 func (x *AddThumbnailExampleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[30]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1797,7 +1874,7 @@ func (x *AddThumbnailExampleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddThumbnailExampleResponse.ProtoReflect.Descriptor instead.
 func (*AddThumbnailExampleResponse) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{30}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *AddThumbnailExampleResponse) GetTemplate() *ThumbnailTemplate {
@@ -1827,7 +1904,7 @@ type PostThumbnail struct {
 
 func (x *PostThumbnail) Reset() {
 	*x = PostThumbnail{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[31]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1839,7 +1916,7 @@ func (x *PostThumbnail) String() string {
 func (*PostThumbnail) ProtoMessage() {}
 
 func (x *PostThumbnail) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[31]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1852,7 +1929,7 @@ func (x *PostThumbnail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PostThumbnail.ProtoReflect.Descriptor instead.
 func (*PostThumbnail) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{31}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *PostThumbnail) GetPostSlug() string {
@@ -1914,7 +1991,7 @@ type SetPostThumbnailRequest struct {
 
 func (x *SetPostThumbnailRequest) Reset() {
 	*x = SetPostThumbnailRequest{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[32]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1926,7 +2003,7 @@ func (x *SetPostThumbnailRequest) String() string {
 func (*SetPostThumbnailRequest) ProtoMessage() {}
 
 func (x *SetPostThumbnailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[32]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1939,7 +2016,7 @@ func (x *SetPostThumbnailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPostThumbnailRequest.ProtoReflect.Descriptor instead.
 func (*SetPostThumbnailRequest) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{32}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SetPostThumbnailRequest) GetPostSlug() string {
@@ -1965,7 +2042,7 @@ type SetPostThumbnailResponse struct {
 
 func (x *SetPostThumbnailResponse) Reset() {
 	*x = SetPostThumbnailResponse{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[33]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1977,7 +2054,7 @@ func (x *SetPostThumbnailResponse) String() string {
 func (*SetPostThumbnailResponse) ProtoMessage() {}
 
 func (x *SetPostThumbnailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[33]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1990,7 +2067,7 @@ func (x *SetPostThumbnailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPostThumbnailResponse.ProtoReflect.Descriptor instead.
 func (*SetPostThumbnailResponse) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{33}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SetPostThumbnailResponse) GetThumbnail() *PostThumbnail {
@@ -2009,7 +2086,7 @@ type GetPostThumbnailRequest struct {
 
 func (x *GetPostThumbnailRequest) Reset() {
 	*x = GetPostThumbnailRequest{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[34]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2021,7 +2098,7 @@ func (x *GetPostThumbnailRequest) String() string {
 func (*GetPostThumbnailRequest) ProtoMessage() {}
 
 func (x *GetPostThumbnailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[34]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2034,7 +2111,7 @@ func (x *GetPostThumbnailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPostThumbnailRequest.ProtoReflect.Descriptor instead.
 func (*GetPostThumbnailRequest) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{34}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GetPostThumbnailRequest) GetPostSlug() string {
@@ -2054,7 +2131,7 @@ type GetPostThumbnailResponse struct {
 
 func (x *GetPostThumbnailResponse) Reset() {
 	*x = GetPostThumbnailResponse{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[35]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2066,7 +2143,7 @@ func (x *GetPostThumbnailResponse) String() string {
 func (*GetPostThumbnailResponse) ProtoMessage() {}
 
 func (x *GetPostThumbnailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[35]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2079,7 +2156,7 @@ func (x *GetPostThumbnailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPostThumbnailResponse.ProtoReflect.Descriptor instead.
 func (*GetPostThumbnailResponse) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{35}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *GetPostThumbnailResponse) GetThumbnail() *PostThumbnail {
@@ -2098,7 +2175,7 @@ type ClearPostThumbnailRequest struct {
 
 func (x *ClearPostThumbnailRequest) Reset() {
 	*x = ClearPostThumbnailRequest{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[36]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2110,7 +2187,7 @@ func (x *ClearPostThumbnailRequest) String() string {
 func (*ClearPostThumbnailRequest) ProtoMessage() {}
 
 func (x *ClearPostThumbnailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[36]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2123,7 +2200,7 @@ func (x *ClearPostThumbnailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearPostThumbnailRequest.ProtoReflect.Descriptor instead.
 func (*ClearPostThumbnailRequest) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{36}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ClearPostThumbnailRequest) GetPostSlug() string {
@@ -2141,7 +2218,7 @@ type ClearPostThumbnailResponse struct {
 
 func (x *ClearPostThumbnailResponse) Reset() {
 	*x = ClearPostThumbnailResponse{}
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[37]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2153,7 +2230,7 @@ func (x *ClearPostThumbnailResponse) String() string {
 func (*ClearPostThumbnailResponse) ProtoMessage() {}
 
 func (x *ClearPostThumbnailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[37]
+	mi := &file_postpilot_v1_thumbnail_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2166,7 +2243,7 @@ func (x *ClearPostThumbnailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearPostThumbnailResponse.ProtoReflect.Descriptor instead.
 func (*ClearPostThumbnailResponse) Descriptor() ([]byte, []int) {
-	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{37}
+	return file_postpilot_v1_thumbnail_proto_rawDescGZIP(), []int{38}
 }
 
 var File_postpilot_v1_thumbnail_proto protoreflect.FileDescriptor
@@ -2272,12 +2349,21 @@ const file_postpilot_v1_thumbnail_proto_rawDesc = "" +
 	"\x19StartThumbnailRunResponse\x12\x15\n" +
 	"\x06run_id\x18\x01 \x01(\tR\x05runId\"/\n" +
 	"\x16GetThumbnailRunRequest\x12\x15\n" +
-	"\x06run_id\x18\x01 \x01(\tR\x05runId\"h\n" +
+	"\x06run_id\x18\x01 \x01(\tR\x05runId\"\xdd\x01\n" +
 	"\x17GetThumbnailRunResponse\x12\x15\n" +
 	"\x06run_id\x18\x01 \x01(\tR\x05runId\x12\x1d\n" +
 	"\n" +
 	"result_url\x18\x02 \x01(\tR\tresultUrl\x12\x17\n" +
-	"\aedge_px\x18\x03 \x01(\x05R\x06edgePx\"2\n" +
+	"\aedge_px\x18\x03 \x01(\x05R\x06edgePx\x12D\n" +
+	"\n" +
+	"settlement\x18\x04 \x01(\v2$.postpilot.v1.ThumbnailRunSettlementR\n" +
+	"settlement\x12-\n" +
+	"\x12settlement_pending\x18\x05 \x01(\bR\x11settlementPending\"\x87\x01\n" +
+	"\x16ThumbnailRunSettlement\x12\x1f\n" +
+	"\vmax_credits\x18\x01 \x01(\x05R\n" +
+	"maxCredits\x12!\n" +
+	"\fused_credits\x18\x02 \x01(\x05R\vusedCredits\x12)\n" +
+	"\x10returned_credits\x18\x03 \x01(\x05R\x0freturnedCredits\"2\n" +
 	"\x19CancelThumbnailRunRequest\x12\x15\n" +
 	"\x06run_id\x18\x01 \x01(\tR\x05runId\"\x1c\n" +
 	"\x1aCancelThumbnailRunResponse\"T\n" +
@@ -2347,7 +2433,7 @@ func file_postpilot_v1_thumbnail_proto_rawDescGZIP() []byte {
 }
 
 var file_postpilot_v1_thumbnail_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_postpilot_v1_thumbnail_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
+var file_postpilot_v1_thumbnail_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_postpilot_v1_thumbnail_proto_goTypes = []any{
 	(ThumbnailWords)(0),                         // 0: postpilot.v1.ThumbnailWords
 	(*ThumbnailExample)(nil),                    // 1: postpilot.v1.ThumbnailExample
@@ -2377,17 +2463,18 @@ var file_postpilot_v1_thumbnail_proto_goTypes = []any{
 	(*StartThumbnailRunResponse)(nil),           // 25: postpilot.v1.StartThumbnailRunResponse
 	(*GetThumbnailRunRequest)(nil),              // 26: postpilot.v1.GetThumbnailRunRequest
 	(*GetThumbnailRunResponse)(nil),             // 27: postpilot.v1.GetThumbnailRunResponse
-	(*CancelThumbnailRunRequest)(nil),           // 28: postpilot.v1.CancelThumbnailRunRequest
-	(*CancelThumbnailRunResponse)(nil),          // 29: postpilot.v1.CancelThumbnailRunResponse
-	(*AddThumbnailExampleRequest)(nil),          // 30: postpilot.v1.AddThumbnailExampleRequest
-	(*AddThumbnailExampleResponse)(nil),         // 31: postpilot.v1.AddThumbnailExampleResponse
-	(*PostThumbnail)(nil),                       // 32: postpilot.v1.PostThumbnail
-	(*SetPostThumbnailRequest)(nil),             // 33: postpilot.v1.SetPostThumbnailRequest
-	(*SetPostThumbnailResponse)(nil),            // 34: postpilot.v1.SetPostThumbnailResponse
-	(*GetPostThumbnailRequest)(nil),             // 35: postpilot.v1.GetPostThumbnailRequest
-	(*GetPostThumbnailResponse)(nil),            // 36: postpilot.v1.GetPostThumbnailResponse
-	(*ClearPostThumbnailRequest)(nil),           // 37: postpilot.v1.ClearPostThumbnailRequest
-	(*ClearPostThumbnailResponse)(nil),          // 38: postpilot.v1.ClearPostThumbnailResponse
+	(*ThumbnailRunSettlement)(nil),              // 28: postpilot.v1.ThumbnailRunSettlement
+	(*CancelThumbnailRunRequest)(nil),           // 29: postpilot.v1.CancelThumbnailRunRequest
+	(*CancelThumbnailRunResponse)(nil),          // 30: postpilot.v1.CancelThumbnailRunResponse
+	(*AddThumbnailExampleRequest)(nil),          // 31: postpilot.v1.AddThumbnailExampleRequest
+	(*AddThumbnailExampleResponse)(nil),         // 32: postpilot.v1.AddThumbnailExampleResponse
+	(*PostThumbnail)(nil),                       // 33: postpilot.v1.PostThumbnail
+	(*SetPostThumbnailRequest)(nil),             // 34: postpilot.v1.SetPostThumbnailRequest
+	(*SetPostThumbnailResponse)(nil),            // 35: postpilot.v1.SetPostThumbnailResponse
+	(*GetPostThumbnailRequest)(nil),             // 36: postpilot.v1.GetPostThumbnailRequest
+	(*GetPostThumbnailResponse)(nil),            // 37: postpilot.v1.GetPostThumbnailResponse
+	(*ClearPostThumbnailRequest)(nil),           // 38: postpilot.v1.ClearPostThumbnailRequest
+	(*ClearPostThumbnailResponse)(nil),          // 39: postpilot.v1.ClearPostThumbnailResponse
 }
 var file_postpilot_v1_thumbnail_proto_depIdxs = []int32{
 	0,  // 0: postpilot.v1.ThumbnailTemplate.words:type_name -> postpilot.v1.ThumbnailWords
@@ -2402,48 +2489,49 @@ var file_postpilot_v1_thumbnail_proto_depIdxs = []int32{
 	19, // 9: postpilot.v1.ConfirmThumbnailPhotoUploadResponse.photo:type_name -> postpilot.v1.ThumbnailPhoto
 	19, // 10: postpilot.v1.ListThumbnailPhotosResponse.photos:type_name -> postpilot.v1.ThumbnailPhoto
 	0,  // 11: postpilot.v1.StartThumbnailRunRequest.words:type_name -> postpilot.v1.ThumbnailWords
-	2,  // 12: postpilot.v1.AddThumbnailExampleResponse.template:type_name -> postpilot.v1.ThumbnailTemplate
-	32, // 13: postpilot.v1.SetPostThumbnailResponse.thumbnail:type_name -> postpilot.v1.PostThumbnail
-	32, // 14: postpilot.v1.GetPostThumbnailResponse.thumbnail:type_name -> postpilot.v1.PostThumbnail
-	3,  // 15: postpilot.v1.ThumbnailService.ListThumbnailTemplates:input_type -> postpilot.v1.ListThumbnailTemplatesRequest
-	5,  // 16: postpilot.v1.ThumbnailService.GetThumbnailTemplate:input_type -> postpilot.v1.GetThumbnailTemplateRequest
-	7,  // 17: postpilot.v1.ThumbnailService.CreateThumbnailTemplate:input_type -> postpilot.v1.CreateThumbnailTemplateRequest
-	9,  // 18: postpilot.v1.ThumbnailService.UpdateThumbnailTemplate:input_type -> postpilot.v1.UpdateThumbnailTemplateRequest
-	11, // 19: postpilot.v1.ThumbnailService.DeleteThumbnailTemplate:input_type -> postpilot.v1.DeleteThumbnailTemplateRequest
-	13, // 20: postpilot.v1.ThumbnailService.RemoveThumbnailExample:input_type -> postpilot.v1.RemoveThumbnailExampleRequest
-	15, // 21: postpilot.v1.ThumbnailService.CreateThumbnailPhotoUpload:input_type -> postpilot.v1.CreateThumbnailPhotoUploadRequest
-	17, // 22: postpilot.v1.ThumbnailService.ConfirmThumbnailPhotoUpload:input_type -> postpilot.v1.ConfirmThumbnailPhotoUploadRequest
-	20, // 23: postpilot.v1.ThumbnailService.ListThumbnailPhotos:input_type -> postpilot.v1.ListThumbnailPhotosRequest
-	22, // 24: postpilot.v1.ThumbnailService.EstimateThumbnailRun:input_type -> postpilot.v1.EstimateThumbnailRunRequest
-	24, // 25: postpilot.v1.ThumbnailService.StartThumbnailRun:input_type -> postpilot.v1.StartThumbnailRunRequest
-	26, // 26: postpilot.v1.ThumbnailService.GetThumbnailRun:input_type -> postpilot.v1.GetThumbnailRunRequest
-	28, // 27: postpilot.v1.ThumbnailService.CancelThumbnailRun:input_type -> postpilot.v1.CancelThumbnailRunRequest
-	30, // 28: postpilot.v1.ThumbnailService.AddThumbnailExample:input_type -> postpilot.v1.AddThumbnailExampleRequest
-	33, // 29: postpilot.v1.ThumbnailService.SetPostThumbnail:input_type -> postpilot.v1.SetPostThumbnailRequest
-	35, // 30: postpilot.v1.ThumbnailService.GetPostThumbnail:input_type -> postpilot.v1.GetPostThumbnailRequest
-	37, // 31: postpilot.v1.ThumbnailService.ClearPostThumbnail:input_type -> postpilot.v1.ClearPostThumbnailRequest
-	4,  // 32: postpilot.v1.ThumbnailService.ListThumbnailTemplates:output_type -> postpilot.v1.ListThumbnailTemplatesResponse
-	6,  // 33: postpilot.v1.ThumbnailService.GetThumbnailTemplate:output_type -> postpilot.v1.GetThumbnailTemplateResponse
-	8,  // 34: postpilot.v1.ThumbnailService.CreateThumbnailTemplate:output_type -> postpilot.v1.CreateThumbnailTemplateResponse
-	10, // 35: postpilot.v1.ThumbnailService.UpdateThumbnailTemplate:output_type -> postpilot.v1.UpdateThumbnailTemplateResponse
-	12, // 36: postpilot.v1.ThumbnailService.DeleteThumbnailTemplate:output_type -> postpilot.v1.DeleteThumbnailTemplateResponse
-	14, // 37: postpilot.v1.ThumbnailService.RemoveThumbnailExample:output_type -> postpilot.v1.RemoveThumbnailExampleResponse
-	16, // 38: postpilot.v1.ThumbnailService.CreateThumbnailPhotoUpload:output_type -> postpilot.v1.CreateThumbnailPhotoUploadResponse
-	18, // 39: postpilot.v1.ThumbnailService.ConfirmThumbnailPhotoUpload:output_type -> postpilot.v1.ConfirmThumbnailPhotoUploadResponse
-	21, // 40: postpilot.v1.ThumbnailService.ListThumbnailPhotos:output_type -> postpilot.v1.ListThumbnailPhotosResponse
-	23, // 41: postpilot.v1.ThumbnailService.EstimateThumbnailRun:output_type -> postpilot.v1.EstimateThumbnailRunResponse
-	25, // 42: postpilot.v1.ThumbnailService.StartThumbnailRun:output_type -> postpilot.v1.StartThumbnailRunResponse
-	27, // 43: postpilot.v1.ThumbnailService.GetThumbnailRun:output_type -> postpilot.v1.GetThumbnailRunResponse
-	29, // 44: postpilot.v1.ThumbnailService.CancelThumbnailRun:output_type -> postpilot.v1.CancelThumbnailRunResponse
-	31, // 45: postpilot.v1.ThumbnailService.AddThumbnailExample:output_type -> postpilot.v1.AddThumbnailExampleResponse
-	34, // 46: postpilot.v1.ThumbnailService.SetPostThumbnail:output_type -> postpilot.v1.SetPostThumbnailResponse
-	36, // 47: postpilot.v1.ThumbnailService.GetPostThumbnail:output_type -> postpilot.v1.GetPostThumbnailResponse
-	38, // 48: postpilot.v1.ThumbnailService.ClearPostThumbnail:output_type -> postpilot.v1.ClearPostThumbnailResponse
-	32, // [32:49] is the sub-list for method output_type
-	15, // [15:32] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	28, // 12: postpilot.v1.GetThumbnailRunResponse.settlement:type_name -> postpilot.v1.ThumbnailRunSettlement
+	2,  // 13: postpilot.v1.AddThumbnailExampleResponse.template:type_name -> postpilot.v1.ThumbnailTemplate
+	33, // 14: postpilot.v1.SetPostThumbnailResponse.thumbnail:type_name -> postpilot.v1.PostThumbnail
+	33, // 15: postpilot.v1.GetPostThumbnailResponse.thumbnail:type_name -> postpilot.v1.PostThumbnail
+	3,  // 16: postpilot.v1.ThumbnailService.ListThumbnailTemplates:input_type -> postpilot.v1.ListThumbnailTemplatesRequest
+	5,  // 17: postpilot.v1.ThumbnailService.GetThumbnailTemplate:input_type -> postpilot.v1.GetThumbnailTemplateRequest
+	7,  // 18: postpilot.v1.ThumbnailService.CreateThumbnailTemplate:input_type -> postpilot.v1.CreateThumbnailTemplateRequest
+	9,  // 19: postpilot.v1.ThumbnailService.UpdateThumbnailTemplate:input_type -> postpilot.v1.UpdateThumbnailTemplateRequest
+	11, // 20: postpilot.v1.ThumbnailService.DeleteThumbnailTemplate:input_type -> postpilot.v1.DeleteThumbnailTemplateRequest
+	13, // 21: postpilot.v1.ThumbnailService.RemoveThumbnailExample:input_type -> postpilot.v1.RemoveThumbnailExampleRequest
+	15, // 22: postpilot.v1.ThumbnailService.CreateThumbnailPhotoUpload:input_type -> postpilot.v1.CreateThumbnailPhotoUploadRequest
+	17, // 23: postpilot.v1.ThumbnailService.ConfirmThumbnailPhotoUpload:input_type -> postpilot.v1.ConfirmThumbnailPhotoUploadRequest
+	20, // 24: postpilot.v1.ThumbnailService.ListThumbnailPhotos:input_type -> postpilot.v1.ListThumbnailPhotosRequest
+	22, // 25: postpilot.v1.ThumbnailService.EstimateThumbnailRun:input_type -> postpilot.v1.EstimateThumbnailRunRequest
+	24, // 26: postpilot.v1.ThumbnailService.StartThumbnailRun:input_type -> postpilot.v1.StartThumbnailRunRequest
+	26, // 27: postpilot.v1.ThumbnailService.GetThumbnailRun:input_type -> postpilot.v1.GetThumbnailRunRequest
+	29, // 28: postpilot.v1.ThumbnailService.CancelThumbnailRun:input_type -> postpilot.v1.CancelThumbnailRunRequest
+	31, // 29: postpilot.v1.ThumbnailService.AddThumbnailExample:input_type -> postpilot.v1.AddThumbnailExampleRequest
+	34, // 30: postpilot.v1.ThumbnailService.SetPostThumbnail:input_type -> postpilot.v1.SetPostThumbnailRequest
+	36, // 31: postpilot.v1.ThumbnailService.GetPostThumbnail:input_type -> postpilot.v1.GetPostThumbnailRequest
+	38, // 32: postpilot.v1.ThumbnailService.ClearPostThumbnail:input_type -> postpilot.v1.ClearPostThumbnailRequest
+	4,  // 33: postpilot.v1.ThumbnailService.ListThumbnailTemplates:output_type -> postpilot.v1.ListThumbnailTemplatesResponse
+	6,  // 34: postpilot.v1.ThumbnailService.GetThumbnailTemplate:output_type -> postpilot.v1.GetThumbnailTemplateResponse
+	8,  // 35: postpilot.v1.ThumbnailService.CreateThumbnailTemplate:output_type -> postpilot.v1.CreateThumbnailTemplateResponse
+	10, // 36: postpilot.v1.ThumbnailService.UpdateThumbnailTemplate:output_type -> postpilot.v1.UpdateThumbnailTemplateResponse
+	12, // 37: postpilot.v1.ThumbnailService.DeleteThumbnailTemplate:output_type -> postpilot.v1.DeleteThumbnailTemplateResponse
+	14, // 38: postpilot.v1.ThumbnailService.RemoveThumbnailExample:output_type -> postpilot.v1.RemoveThumbnailExampleResponse
+	16, // 39: postpilot.v1.ThumbnailService.CreateThumbnailPhotoUpload:output_type -> postpilot.v1.CreateThumbnailPhotoUploadResponse
+	18, // 40: postpilot.v1.ThumbnailService.ConfirmThumbnailPhotoUpload:output_type -> postpilot.v1.ConfirmThumbnailPhotoUploadResponse
+	21, // 41: postpilot.v1.ThumbnailService.ListThumbnailPhotos:output_type -> postpilot.v1.ListThumbnailPhotosResponse
+	23, // 42: postpilot.v1.ThumbnailService.EstimateThumbnailRun:output_type -> postpilot.v1.EstimateThumbnailRunResponse
+	25, // 43: postpilot.v1.ThumbnailService.StartThumbnailRun:output_type -> postpilot.v1.StartThumbnailRunResponse
+	27, // 44: postpilot.v1.ThumbnailService.GetThumbnailRun:output_type -> postpilot.v1.GetThumbnailRunResponse
+	30, // 45: postpilot.v1.ThumbnailService.CancelThumbnailRun:output_type -> postpilot.v1.CancelThumbnailRunResponse
+	32, // 46: postpilot.v1.ThumbnailService.AddThumbnailExample:output_type -> postpilot.v1.AddThumbnailExampleResponse
+	35, // 47: postpilot.v1.ThumbnailService.SetPostThumbnail:output_type -> postpilot.v1.SetPostThumbnailResponse
+	37, // 48: postpilot.v1.ThumbnailService.GetPostThumbnail:output_type -> postpilot.v1.GetPostThumbnailResponse
+	39, // 49: postpilot.v1.ThumbnailService.ClearPostThumbnail:output_type -> postpilot.v1.ClearPostThumbnailResponse
+	33, // [33:50] is the sub-list for method output_type
+	16, // [16:33] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_postpilot_v1_thumbnail_proto_init() }
@@ -2459,14 +2547,14 @@ func file_postpilot_v1_thumbnail_proto_init() {
 		(*StartThumbnailRunRequest_Request)(nil),
 		(*StartThumbnailRunRequest_ListingId)(nil),
 	}
-	file_postpilot_v1_thumbnail_proto_msgTypes[35].OneofWrappers = []any{}
+	file_postpilot_v1_thumbnail_proto_msgTypes[36].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_postpilot_v1_thumbnail_proto_rawDesc), len(file_postpilot_v1_thumbnail_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   38,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

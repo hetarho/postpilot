@@ -144,12 +144,15 @@ func DecodeImageDataURL(url string) (EncodedImage, error) {
 	if encoding != "base64" || !strings.HasPrefix(mime, "image/") {
 		return EncodedImage{}, fmt.Errorf("%w: unsupported image data URL %q", ErrBadOutput, header)
 	}
-	if base64.StdEncoding.DecodedLen(len(payload)) > ImageMaxResultBytes+2 {
+	if len(payload) > base64.StdEncoding.EncodedLen(ImageMaxResultBytes) {
 		return EncodedImage{}, fmt.Errorf("%w: the image exceeds %d bytes", ErrBadOutput, ImageMaxResultBytes)
 	}
 	data, err := base64.StdEncoding.DecodeString(payload)
 	if err != nil {
 		return EncodedImage{}, fmt.Errorf("%w: unreadable image data: %v", ErrBadOutput, err)
+	}
+	if len(data) > ImageMaxResultBytes {
+		return EncodedImage{}, fmt.Errorf("%w: the image exceeds %d bytes", ErrBadOutput, ImageMaxResultBytes)
 	}
 	if len(data) == 0 {
 		return EncodedImage{}, ErrNoImage

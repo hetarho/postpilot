@@ -7,15 +7,17 @@ import { invalidateThumbnailTemplates } from './cache'
 import { toThumbnailTemplate, wordsOf } from './mappers'
 
 /** The owner's thumbnail templates, newest first. */
-export function useThumbnailTemplates(): {
+export function useThumbnailTemplates(enabled = true): {
   templates: readonly ThumbnailTemplate[]
   isPending: boolean
   isError: boolean
+  isFetching: boolean
   refetch: () => void
 } {
-  const { data, isPending, isError, refetch } = useQuery(
+  const { data, isPending, isError, isFetching, refetch } = useQuery(
     ThumbnailService.method.listThumbnailTemplates,
     {},
+    { enabled },
   )
   const templates = useMemo(
     () =>
@@ -28,6 +30,7 @@ export function useThumbnailTemplates(): {
     templates,
     isPending,
     isError,
+    isFetching,
     refetch: () => {
       void refetch()
     },

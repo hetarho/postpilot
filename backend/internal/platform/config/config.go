@@ -374,6 +374,9 @@ type Config struct {
 	// Template holds the template field ceilings (TEMPLATE_*), which the composition root
 	// converts into template.Ceilings.
 	Template TemplateCeilings
+	// Zero leaves the corresponding thumbnail context default in force.
+	ThumbnailNameMaxChars    int
+	ThumbnailRequestMaxChars int
 	// TemplateAskValueMaxChars bounds one data-field answer's text (TMPL-43). Only post
 	// reads it, so it stays beside the ceilings rather than in them; the browser mirrors it as
 	// a live counter.
@@ -538,6 +541,22 @@ func Load() (*Config, error) {
 	cfg.WritingTestPhotoTTL, err = optionalPositiveDuration("WRITING_TEST_PHOTO_TTL")
 	if err != nil {
 		return nil, err
+	}
+
+	for _, limit := range []struct {
+		name   string
+		target *int
+	}{
+		{"THUMB_NAME_MAX_CHARS", &cfg.ThumbnailNameMaxChars},
+		{"THUMB_REQUEST_MAX_CHARS", &cfg.ThumbnailRequestMaxChars},
+	} {
+		if os.Getenv(limit.name) != "" {
+			value, err := positiveInt(limit.name, "")
+			if err != nil {
+				return nil, err
+			}
+			*limit.target = value
+		}
 	}
 
 	templateName, err := positiveInt("TEMPLATE_NAME_MAX_CHARS", "40")

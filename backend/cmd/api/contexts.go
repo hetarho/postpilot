@@ -351,7 +351,14 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 	// The thumbnail context stands alone: its own tables and the private bucket. Later tasks
 	// hand it the holders of a stored image through WithReferences.
 	thumbnailStore := thumbnailstore.New(handle.Writer, handle.Reader)
-	c.thumbnail = thumbnail.NewService(thumbnailStore, p.bucket, thumbnail.DefaultLimits())
+	thumbnailLimits := thumbnail.DefaultLimits()
+	if cfg.ThumbnailNameMaxChars > 0 {
+		thumbnailLimits.NameMaxChars = cfg.ThumbnailNameMaxChars
+	}
+	if cfg.ThumbnailRequestMaxChars > 0 {
+		thumbnailLimits.RequestMaxChars = cfg.ThumbnailRequestMaxChars
+	}
+	c.thumbnail = thumbnail.NewService(thumbnailStore, p.bucket, thumbnailLimits)
 	c.thumbnailPhotos = thumbnail.NewPhotos(thumbnailStore, thumbnailPhotoObjects{bucket: p.bucket},
 		thumbnail.PhotoLimits{PutTTL: cfg.PresignPutTTL, GetTTL: cfg.PresignGetTTL, MaxBytes: cfg.MaxImageBytes})
 
@@ -371,7 +378,7 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 	// one admitted image job.
 	c.thumbnailRuns = thumbnail.NewRuns(c.thumbnail, thumbnailRunModels{selections: c.provider, registry: c.metered},
 		templateEstimates{rates: c.ledger}, thumbnailPosts{posts: c.post, bucket: p.bucket}, c.thumbnailPhotos,
-		thumbnailRunListings{market: c.market}, thumbnailRunJobs{queue: c.jobs}, thumbnailRunObjects{bucket: p.bucket})
+		thumbnailRunListings{market: c.market}, thumbnailRunJobs{queue: c.jobs, ledger: usagestore.New(handle.Writer, handle.Reader)}, thumbnailRunObjects{bucket: p.bucket})
 	// A post's confirmed 대표 이미지 (THUMB-6) holds its object through References, so a template
 	// edit or delete and the run sweep never remove it (THUMB-11).
 	c.thumbnailPosts = thumbnail.NewPostThumbnails(thumbnailStore, thumbnailPosts{posts: c.post, bucket: p.bucket},

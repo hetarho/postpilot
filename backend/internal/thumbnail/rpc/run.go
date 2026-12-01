@@ -48,11 +48,15 @@ func (h *Handler) GetThumbnailRun(ctx context.Context, req *connect.Request[post
 	if err != nil {
 		return nil, err
 	}
-	url, err := h.runs.ResultURL(ctx, userID, req.Msg.GetRunId())
+	view, err := h.runs.View(ctx, userID, req.Msg.GetRunId())
 	if err != nil {
 		return nil, toConnectError("get thumbnail run", err)
 	}
-	return connect.NewResponse(&postpilotv1.GetThumbnailRunResponse{RunId: req.Msg.GetRunId(), ResultUrl: url, EdgePx: thumbnail.ResultEdgePx}), nil
+	response := &postpilotv1.GetThumbnailRunResponse{RunId: req.Msg.GetRunId(), ResultUrl: view.URL, EdgePx: thumbnail.ResultEdgePx, SettlementPending: view.SettlementPending}
+	if receipt := view.Settlement; receipt != nil {
+		response.Settlement = &postpilotv1.ThumbnailRunSettlement{MaxCredits: int32(receipt.MaxCredits), UsedCredits: int32(receipt.UsedCredits), ReturnedCredits: int32(receipt.ReturnedCredits)}
+	}
+	return connect.NewResponse(response), nil
 }
 
 func (h *Handler) CancelThumbnailRun(ctx context.Context, req *connect.Request[postpilotv1.CancelThumbnailRunRequest]) (*connect.Response[postpilotv1.CancelThumbnailRunResponse], error) {

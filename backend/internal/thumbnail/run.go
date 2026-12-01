@@ -68,6 +68,20 @@ type RunEstimate struct {
 	Model     string
 }
 
+// RunSettlement contains the actual per-job ledger amounts. A pending settlement has no receipt yet.
+type RunSettlement struct {
+	MaxCredits      int
+	UsedCredits     int
+	ReturnedCredits int
+}
+
+// RunView carries the finished image even while settlement is pending.
+type RunView struct {
+	URL               string
+	Settlement        *RunSettlement
+	SettlementPending bool
+}
+
 // RunResult is a finished run: where its square result is stored.
 type RunResult struct {
 	ID        string
@@ -142,6 +156,8 @@ type RunJobs interface {
 	SaveRunResult(ctx context.Context, jobID string, payload []byte) error
 	// RunResultPayload is ErrNotFound for an unknown or foreign run and ErrRunNotReady before done.
 	RunResultPayload(ctx context.Context, userID, jobID string) ([]byte, error)
+	// The bool is true only while an existing admission awaits settlement.
+	ReadSettlement(ctx context.Context, userID, jobID string) (*RunSettlement, bool, error)
 	CancelRun(ctx context.Context, userID, jobID string) error
 }
 
@@ -435,13 +451,21 @@ func (r *Runs) Result(ctx context.Context, userID, runID string) (RunResult, err
 	return RunResult{ID: runID, ResultKey: out.ResultKey, Words: out.Words, TemplateID: out.TemplateID, photo: out.Photo}, nil
 }
 
-// ResultURL is a short-lived view URL of a finished run's result.
-func (r *Runs) ResultURL(ctx context.Context, userID, runID string) (string, error) {
+// View returns a short-lived URL and the credits recorded for the same owner and job.
+func (r *Runs) View(ctx context.Context, userID, runID string) (RunView, error) {
 	result, err := r.Result(ctx, userID, runID)
 	if err != nil {
-		return "", err
+		return RunView{}, err
 	}
-	return r.objects.PresignGet(ctx, result.ResultKey, ViewURLTTL)
+	url, err := r.objects.PresignGet(ctx, result.ResultKey, ViewURLTTL)
+	if err != nil {
+		return RunView{}, err
+	}
+	settlement, pending, err := r.jobs.ReadSettlement(ctx, userID, runID)
+	if err != nil {
+		return RunView{}, err
+	}
+	return RunView{URL: url, Settlement: settlement, SettlementPending: pending}, nil
 }
 
 // Cancel stops the caller's run under the existing job rules.
