@@ -1641,6 +1641,22 @@
       ],
       "verificationCommands": [],
       "landed": "86340638f888cf52a8722dc939e22a05d902f6a2"
+    },
+    "c345dea86f43afa77936eb7e": {
+      "id": "c345dea86f43afa77936eb7e",
+      "owner": "8c70deee-92c2-4495-b840-efefeff83787",
+      "tag": "imgapi",
+      "kind": "start",
+      "publication": "merge",
+      "host": "ihaelam-ui-MacBookPro",
+      "device": "ihaelam-ui-MacBookPro",
+      "branch": "gusta-session-start-imgapi-6b42b535",
+      "head": "eaf18b182ceb489c941b12846680077f1f693c16",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-01T15:17:26.076Z",
+      "agentChecks": [],
+      "verificationCommands": []
     }
   },
   "gate": null,
