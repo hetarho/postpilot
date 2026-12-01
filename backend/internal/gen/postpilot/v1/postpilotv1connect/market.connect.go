@@ -42,6 +42,24 @@ const (
 	// MarketServiceGetListingProcedure is the fully-qualified name of the MarketService's GetListing
 	// RPC.
 	MarketServiceGetListingProcedure = "/postpilot.v1.MarketService/GetListing"
+	// MarketServiceImportListingProcedure is the fully-qualified name of the MarketService's
+	// ImportListing RPC.
+	MarketServiceImportListingProcedure = "/postpilot.v1.MarketService/ImportListing"
+	// MarketServiceKeepListingProcedure is the fully-qualified name of the MarketService's KeepListing
+	// RPC.
+	MarketServiceKeepListingProcedure = "/postpilot.v1.MarketService/KeepListing"
+	// MarketServiceUnkeepListingProcedure is the fully-qualified name of the MarketService's
+	// UnkeepListing RPC.
+	MarketServiceUnkeepListingProcedure = "/postpilot.v1.MarketService/UnkeepListing"
+	// MarketServiceHideListingProcedure is the fully-qualified name of the MarketService's HideListing
+	// RPC.
+	MarketServiceHideListingProcedure = "/postpilot.v1.MarketService/HideListing"
+	// MarketServiceUnhideListingProcedure is the fully-qualified name of the MarketService's
+	// UnhideListing RPC.
+	MarketServiceUnhideListingProcedure = "/postpilot.v1.MarketService/UnhideListing"
+	// MarketServiceReportListingProcedure is the fully-qualified name of the MarketService's
+	// ReportListing RPC.
+	MarketServiceReportListingProcedure = "/postpilot.v1.MarketService/ReportListing"
 )
 
 // MarketServiceClient is a client for the postpilot.v1.MarketService service.
@@ -52,6 +70,18 @@ type MarketServiceClient interface {
 	// Newest first, leaving out what the viewer hid or reported (MARKET-9 →MARKET-11).
 	ListListings(context.Context, *connect.Request[v1.ListListingsRequest]) (*connect.Response[v1.ListListingsResponse], error)
 	GetListing(context.Context, *connect.Request[v1.GetListingRequest]) (*connect.Response[v1.GetListingResponse], error)
+	// Makes the caller's own private copy of a listing (MARKET-7): a post template for a 글
+	// 구조, a thumbnail template for a 썸네일 템플릿. Free; no credit moves (MARKET-6).
+	ImportListing(context.Context, *connect.Request[v1.ImportListingRequest]) (*connect.Response[v1.ImportListingResponse], error)
+	// 담아 두기 and its undo, per viewer (MARKET-11).
+	KeepListing(context.Context, *connect.Request[v1.KeepListingRequest]) (*connect.Response[v1.KeepListingResponse], error)
+	UnkeepListing(context.Context, *connect.Request[v1.UnkeepListingRequest]) (*connect.Response[v1.UnkeepListingResponse], error)
+	// 숨기기 and its undo, per viewer (MARKET-11). A reported listing stays hidden.
+	HideListing(context.Context, *connect.Request[v1.HideListingRequest]) (*connect.Response[v1.HideListingResponse], error)
+	UnhideListing(context.Context, *connect.Request[v1.UnhideListingRequest]) (*connect.Response[v1.UnhideListingResponse], error)
+	// 신고: stores the reason for a later operator flow and hides the listing for the reporter
+	// (MARKET-11, MARKET-13).
+	ReportListing(context.Context, *connect.Request[v1.ReportListingRequest]) (*connect.Response[v1.ReportListingResponse], error)
 }
 
 // NewMarketServiceClient constructs a client for the postpilot.v1.MarketService service. By
@@ -83,14 +113,56 @@ func NewMarketServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(marketServiceMethods.ByName("GetListing")),
 			connect.WithClientOptions(opts...),
 		),
+		importListing: connect.NewClient[v1.ImportListingRequest, v1.ImportListingResponse](
+			httpClient,
+			baseURL+MarketServiceImportListingProcedure,
+			connect.WithSchema(marketServiceMethods.ByName("ImportListing")),
+			connect.WithClientOptions(opts...),
+		),
+		keepListing: connect.NewClient[v1.KeepListingRequest, v1.KeepListingResponse](
+			httpClient,
+			baseURL+MarketServiceKeepListingProcedure,
+			connect.WithSchema(marketServiceMethods.ByName("KeepListing")),
+			connect.WithClientOptions(opts...),
+		),
+		unkeepListing: connect.NewClient[v1.UnkeepListingRequest, v1.UnkeepListingResponse](
+			httpClient,
+			baseURL+MarketServiceUnkeepListingProcedure,
+			connect.WithSchema(marketServiceMethods.ByName("UnkeepListing")),
+			connect.WithClientOptions(opts...),
+		),
+		hideListing: connect.NewClient[v1.HideListingRequest, v1.HideListingResponse](
+			httpClient,
+			baseURL+MarketServiceHideListingProcedure,
+			connect.WithSchema(marketServiceMethods.ByName("HideListing")),
+			connect.WithClientOptions(opts...),
+		),
+		unhideListing: connect.NewClient[v1.UnhideListingRequest, v1.UnhideListingResponse](
+			httpClient,
+			baseURL+MarketServiceUnhideListingProcedure,
+			connect.WithSchema(marketServiceMethods.ByName("UnhideListing")),
+			connect.WithClientOptions(opts...),
+		),
+		reportListing: connect.NewClient[v1.ReportListingRequest, v1.ReportListingResponse](
+			httpClient,
+			baseURL+MarketServiceReportListingProcedure,
+			connect.WithSchema(marketServiceMethods.ByName("ReportListing")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // marketServiceClient implements MarketServiceClient.
 type marketServiceClient struct {
-	shareListing *connect.Client[v1.ShareListingRequest, v1.ShareListingResponse]
-	listListings *connect.Client[v1.ListListingsRequest, v1.ListListingsResponse]
-	getListing   *connect.Client[v1.GetListingRequest, v1.GetListingResponse]
+	shareListing  *connect.Client[v1.ShareListingRequest, v1.ShareListingResponse]
+	listListings  *connect.Client[v1.ListListingsRequest, v1.ListListingsResponse]
+	getListing    *connect.Client[v1.GetListingRequest, v1.GetListingResponse]
+	importListing *connect.Client[v1.ImportListingRequest, v1.ImportListingResponse]
+	keepListing   *connect.Client[v1.KeepListingRequest, v1.KeepListingResponse]
+	unkeepListing *connect.Client[v1.UnkeepListingRequest, v1.UnkeepListingResponse]
+	hideListing   *connect.Client[v1.HideListingRequest, v1.HideListingResponse]
+	unhideListing *connect.Client[v1.UnhideListingRequest, v1.UnhideListingResponse]
+	reportListing *connect.Client[v1.ReportListingRequest, v1.ReportListingResponse]
 }
 
 // ShareListing calls postpilot.v1.MarketService.ShareListing.
@@ -108,6 +180,36 @@ func (c *marketServiceClient) GetListing(ctx context.Context, req *connect.Reque
 	return c.getListing.CallUnary(ctx, req)
 }
 
+// ImportListing calls postpilot.v1.MarketService.ImportListing.
+func (c *marketServiceClient) ImportListing(ctx context.Context, req *connect.Request[v1.ImportListingRequest]) (*connect.Response[v1.ImportListingResponse], error) {
+	return c.importListing.CallUnary(ctx, req)
+}
+
+// KeepListing calls postpilot.v1.MarketService.KeepListing.
+func (c *marketServiceClient) KeepListing(ctx context.Context, req *connect.Request[v1.KeepListingRequest]) (*connect.Response[v1.KeepListingResponse], error) {
+	return c.keepListing.CallUnary(ctx, req)
+}
+
+// UnkeepListing calls postpilot.v1.MarketService.UnkeepListing.
+func (c *marketServiceClient) UnkeepListing(ctx context.Context, req *connect.Request[v1.UnkeepListingRequest]) (*connect.Response[v1.UnkeepListingResponse], error) {
+	return c.unkeepListing.CallUnary(ctx, req)
+}
+
+// HideListing calls postpilot.v1.MarketService.HideListing.
+func (c *marketServiceClient) HideListing(ctx context.Context, req *connect.Request[v1.HideListingRequest]) (*connect.Response[v1.HideListingResponse], error) {
+	return c.hideListing.CallUnary(ctx, req)
+}
+
+// UnhideListing calls postpilot.v1.MarketService.UnhideListing.
+func (c *marketServiceClient) UnhideListing(ctx context.Context, req *connect.Request[v1.UnhideListingRequest]) (*connect.Response[v1.UnhideListingResponse], error) {
+	return c.unhideListing.CallUnary(ctx, req)
+}
+
+// ReportListing calls postpilot.v1.MarketService.ReportListing.
+func (c *marketServiceClient) ReportListing(ctx context.Context, req *connect.Request[v1.ReportListingRequest]) (*connect.Response[v1.ReportListingResponse], error) {
+	return c.reportListing.CallUnary(ctx, req)
+}
+
 // MarketServiceHandler is an implementation of the postpilot.v1.MarketService service.
 type MarketServiceHandler interface {
 	// Publishes a snapshot of one of the caller's own items after the check (MARKET-5). A
@@ -116,6 +218,18 @@ type MarketServiceHandler interface {
 	// Newest first, leaving out what the viewer hid or reported (MARKET-9 →MARKET-11).
 	ListListings(context.Context, *connect.Request[v1.ListListingsRequest]) (*connect.Response[v1.ListListingsResponse], error)
 	GetListing(context.Context, *connect.Request[v1.GetListingRequest]) (*connect.Response[v1.GetListingResponse], error)
+	// Makes the caller's own private copy of a listing (MARKET-7): a post template for a 글
+	// 구조, a thumbnail template for a 썸네일 템플릿. Free; no credit moves (MARKET-6).
+	ImportListing(context.Context, *connect.Request[v1.ImportListingRequest]) (*connect.Response[v1.ImportListingResponse], error)
+	// 담아 두기 and its undo, per viewer (MARKET-11).
+	KeepListing(context.Context, *connect.Request[v1.KeepListingRequest]) (*connect.Response[v1.KeepListingResponse], error)
+	UnkeepListing(context.Context, *connect.Request[v1.UnkeepListingRequest]) (*connect.Response[v1.UnkeepListingResponse], error)
+	// 숨기기 and its undo, per viewer (MARKET-11). A reported listing stays hidden.
+	HideListing(context.Context, *connect.Request[v1.HideListingRequest]) (*connect.Response[v1.HideListingResponse], error)
+	UnhideListing(context.Context, *connect.Request[v1.UnhideListingRequest]) (*connect.Response[v1.UnhideListingResponse], error)
+	// 신고: stores the reason for a later operator flow and hides the listing for the reporter
+	// (MARKET-11, MARKET-13).
+	ReportListing(context.Context, *connect.Request[v1.ReportListingRequest]) (*connect.Response[v1.ReportListingResponse], error)
 }
 
 // NewMarketServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -143,6 +257,42 @@ func NewMarketServiceHandler(svc MarketServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(marketServiceMethods.ByName("GetListing")),
 		connect.WithHandlerOptions(opts...),
 	)
+	marketServiceImportListingHandler := connect.NewUnaryHandler(
+		MarketServiceImportListingProcedure,
+		svc.ImportListing,
+		connect.WithSchema(marketServiceMethods.ByName("ImportListing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketServiceKeepListingHandler := connect.NewUnaryHandler(
+		MarketServiceKeepListingProcedure,
+		svc.KeepListing,
+		connect.WithSchema(marketServiceMethods.ByName("KeepListing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketServiceUnkeepListingHandler := connect.NewUnaryHandler(
+		MarketServiceUnkeepListingProcedure,
+		svc.UnkeepListing,
+		connect.WithSchema(marketServiceMethods.ByName("UnkeepListing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketServiceHideListingHandler := connect.NewUnaryHandler(
+		MarketServiceHideListingProcedure,
+		svc.HideListing,
+		connect.WithSchema(marketServiceMethods.ByName("HideListing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketServiceUnhideListingHandler := connect.NewUnaryHandler(
+		MarketServiceUnhideListingProcedure,
+		svc.UnhideListing,
+		connect.WithSchema(marketServiceMethods.ByName("UnhideListing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	marketServiceReportListingHandler := connect.NewUnaryHandler(
+		MarketServiceReportListingProcedure,
+		svc.ReportListing,
+		connect.WithSchema(marketServiceMethods.ByName("ReportListing")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/postpilot.v1.MarketService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case MarketServiceShareListingProcedure:
@@ -151,6 +301,18 @@ func NewMarketServiceHandler(svc MarketServiceHandler, opts ...connect.HandlerOp
 			marketServiceListListingsHandler.ServeHTTP(w, r)
 		case MarketServiceGetListingProcedure:
 			marketServiceGetListingHandler.ServeHTTP(w, r)
+		case MarketServiceImportListingProcedure:
+			marketServiceImportListingHandler.ServeHTTP(w, r)
+		case MarketServiceKeepListingProcedure:
+			marketServiceKeepListingHandler.ServeHTTP(w, r)
+		case MarketServiceUnkeepListingProcedure:
+			marketServiceUnkeepListingHandler.ServeHTTP(w, r)
+		case MarketServiceHideListingProcedure:
+			marketServiceHideListingHandler.ServeHTTP(w, r)
+		case MarketServiceUnhideListingProcedure:
+			marketServiceUnhideListingHandler.ServeHTTP(w, r)
+		case MarketServiceReportListingProcedure:
+			marketServiceReportListingHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -170,4 +332,28 @@ func (UnimplementedMarketServiceHandler) ListListings(context.Context, *connect.
 
 func (UnimplementedMarketServiceHandler) GetListing(context.Context, *connect.Request[v1.GetListingRequest]) (*connect.Response[v1.GetListingResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.MarketService.GetListing is not implemented"))
+}
+
+func (UnimplementedMarketServiceHandler) ImportListing(context.Context, *connect.Request[v1.ImportListingRequest]) (*connect.Response[v1.ImportListingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.MarketService.ImportListing is not implemented"))
+}
+
+func (UnimplementedMarketServiceHandler) KeepListing(context.Context, *connect.Request[v1.KeepListingRequest]) (*connect.Response[v1.KeepListingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.MarketService.KeepListing is not implemented"))
+}
+
+func (UnimplementedMarketServiceHandler) UnkeepListing(context.Context, *connect.Request[v1.UnkeepListingRequest]) (*connect.Response[v1.UnkeepListingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.MarketService.UnkeepListing is not implemented"))
+}
+
+func (UnimplementedMarketServiceHandler) HideListing(context.Context, *connect.Request[v1.HideListingRequest]) (*connect.Response[v1.HideListingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.MarketService.HideListing is not implemented"))
+}
+
+func (UnimplementedMarketServiceHandler) UnhideListing(context.Context, *connect.Request[v1.UnhideListingRequest]) (*connect.Response[v1.UnhideListingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.MarketService.UnhideListing is not implemented"))
+}
+
+func (UnimplementedMarketServiceHandler) ReportListing(context.Context, *connect.Request[v1.ReportListingRequest]) (*connect.Response[v1.ReportListingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.MarketService.ReportListing is not implemented"))
 }

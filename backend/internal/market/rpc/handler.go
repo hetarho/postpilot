@@ -69,6 +69,7 @@ func (h *Handler) ListListings(ctx context.Context, req *connect.Request[postpil
 		filter.Category = category
 	}
 	filter.Query = req.Msg.GetQuery()
+	filter.KeptOnly = req.Msg.GetKeptOnly()
 	listings, err := h.service.ListListings(ctx, userID, filter)
 	if err != nil {
 		return nil, toConnectError("list listings", err)
@@ -85,10 +86,11 @@ func (h *Handler) ListListings(ctx context.Context, req *connect.Request[postpil
 }
 
 func (h *Handler) GetListing(ctx context.Context, req *connect.Request[postpilotv1.GetListingRequest]) (*connect.Response[postpilotv1.GetListingResponse], error) {
-	if _, err := authactor.ActingUser(ctx); err != nil {
+	userID, err := authactor.ActingUser(ctx)
+	if err != nil {
 		return nil, err
 	}
-	listing, err := h.service.GetListing(ctx, req.Msg.GetId())
+	listing, err := h.service.GetListing(ctx, userID, req.Msg.GetId())
 	if err != nil {
 		return nil, toConnectError("get listing", err)
 	}
@@ -97,6 +99,60 @@ func (h *Handler) GetListing(ctx context.Context, req *connect.Request[postpilot
 		return nil, toConnectError("get listing", err)
 	}
 	return connect.NewResponse(&postpilotv1.GetListingResponse{Listing: view}), nil
+}
+
+func (h *Handler) ImportListing(ctx context.Context, req *connect.Request[postpilotv1.ImportListingRequest]) (*connect.Response[postpilotv1.ImportListingResponse], error) {
+	userID, err := authactor.ActingUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	imported, err := h.service.ImportListing(ctx, userID, req.Msg.GetListingId(), req.Msg.GetBlankTexts())
+	if err != nil {
+		return nil, toConnectError("import listing", err)
+	}
+	return connect.NewResponse(&postpilotv1.ImportListingResponse{Kind: toProtoKind(imported.Kind), ItemId: imported.ID, Name: imported.Name}), nil
+}
+
+func (h *Handler) KeepListing(ctx context.Context, req *connect.Request[postpilotv1.KeepListingRequest]) (*connect.Response[postpilotv1.KeepListingResponse], error) {
+	return mark(ctx, "keep listing", &postpilotv1.KeepListingResponse{}, func(userID string) error {
+		return h.service.KeepListing(ctx, userID, req.Msg.GetListingId(), true)
+	})
+}
+
+func (h *Handler) UnkeepListing(ctx context.Context, req *connect.Request[postpilotv1.UnkeepListingRequest]) (*connect.Response[postpilotv1.UnkeepListingResponse], error) {
+	return mark(ctx, "unkeep listing", &postpilotv1.UnkeepListingResponse{}, func(userID string) error {
+		return h.service.KeepListing(ctx, userID, req.Msg.GetListingId(), false)
+	})
+}
+
+func (h *Handler) HideListing(ctx context.Context, req *connect.Request[postpilotv1.HideListingRequest]) (*connect.Response[postpilotv1.HideListingResponse], error) {
+	return mark(ctx, "hide listing", &postpilotv1.HideListingResponse{}, func(userID string) error {
+		return h.service.HideListing(ctx, userID, req.Msg.GetListingId(), true)
+	})
+}
+
+func (h *Handler) UnhideListing(ctx context.Context, req *connect.Request[postpilotv1.UnhideListingRequest]) (*connect.Response[postpilotv1.UnhideListingResponse], error) {
+	return mark(ctx, "unhide listing", &postpilotv1.UnhideListingResponse{}, func(userID string) error {
+		return h.service.HideListing(ctx, userID, req.Msg.GetListingId(), false)
+	})
+}
+
+func (h *Handler) ReportListing(ctx context.Context, req *connect.Request[postpilotv1.ReportListingRequest]) (*connect.Response[postpilotv1.ReportListingResponse], error) {
+	return mark(ctx, "report listing", &postpilotv1.ReportListingResponse{}, func(userID string) error {
+		return h.service.ReportListing(ctx, userID, req.Msg.GetListingId(), req.Msg.GetReason())
+	})
+}
+
+// mark runs one per-viewer mark for the session's user and answers with its empty response.
+func mark[T any](ctx context.Context, op string, response *T, run func(userID string) error) (*connect.Response[T], error) {
+	userID, err := authactor.ActingUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := run(userID); err != nil {
+		return nil, toConnectError(op, err)
+	}
+	return connect.NewResponse(response), nil
 }
 
 // toProto is the one place a listing becomes a message: each example's keys are signed into
@@ -116,7 +172,7 @@ func (h *Handler) toProto(ctx context.Context, l market.Listing) (*postpilotv1.M
 	}
 	return &postpilotv1.MarketListing{
 		Id: l.ID, Kind: toProtoKind(l.Kind), Name: l.Name, Category: toProtoCategory(l.Category),
-		HandleNumber: int32(l.HandleNumber), ImportCount: int32(l.ImportCount), SharedAt: l.SharedAt.UTC().Format(timeLayout),
+		HandleNumber: int32(l.HandleNumber), ImportCount: int32(l.ImportCount), SharedAt: l.SharedAt.UTC().Format(timeLayout), Kept: l.Kept,
 		Body: l.Body, TitleArea: l.TitleArea,
 		Request: l.Request, Words: toProtoWords(l.Words), CustomWords: l.CustomWords, Examples: examples,
 	}, nil
@@ -183,6 +239,8 @@ func toConnectError(op string, err error) error {
 		return rpcserver.NewAppError(connect.CodeInvalidArgument, "shared structure field is too long", postpilotv1.FailureReason_TEMPLATE_FIELD_TOO_LONG, map[string]string{
 			"field": tooLong.Field, "max": strconv.Itoa(tooLong.Max), "actual": strconv.Itoa(tooLong.Chars),
 		})
+	case errors.Is(err, market.ErrLimitReached):
+		return rpcserver.NewAppError(connect.CodeFailedPrecondition, "template limit reached", postpilotv1.FailureReason_TEMPLATE_LIMIT_REACHED, nil)
 	case errors.Is(err, market.ErrSourceNotFound):
 		return rpcserver.NewAppError(connect.CodeNotFound, "share source not found", postpilotv1.FailureReason_MARKET_SOURCE_NOT_FOUND, nil)
 	case errors.Is(err, market.ErrNotFound):

@@ -209,10 +209,12 @@ type MarketListing struct {
 	Body      string `protobuf:"bytes,8,opt,name=body,proto3" json:"body,omitempty"`
 	TitleArea string `protobuf:"bytes,9,opt,name=title_area,json=titleArea,proto3" json:"title_area,omitempty"`
 	// 썸네일 템플릿: the request, the default word choice and the kept examples in order.
-	Request       string           `protobuf:"bytes,10,opt,name=request,proto3" json:"request,omitempty"`
-	Words         ThumbnailWords   `protobuf:"varint,11,opt,name=words,proto3,enum=postpilot.v1.ThumbnailWords" json:"words,omitempty"`
-	CustomWords   string           `protobuf:"bytes,12,opt,name=custom_words,json=customWords,proto3" json:"custom_words,omitempty"`
-	Examples      []*MarketExample `protobuf:"bytes,13,rep,name=examples,proto3" json:"examples,omitempty"`
+	Request     string           `protobuf:"bytes,10,opt,name=request,proto3" json:"request,omitempty"`
+	Words       ThumbnailWords   `protobuf:"varint,11,opt,name=words,proto3,enum=postpilot.v1.ThumbnailWords" json:"words,omitempty"`
+	CustomWords string           `protobuf:"bytes,12,opt,name=custom_words,json=customWords,proto3" json:"custom_words,omitempty"`
+	Examples    []*MarketExample `protobuf:"bytes,13,rep,name=examples,proto3" json:"examples,omitempty"`
+	// Whether the caller kept it in their 담아 둠 list (MARKET-11).
+	Kept          bool `protobuf:"varint,14,opt,name=kept,proto3" json:"kept,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -336,6 +338,13 @@ func (x *MarketListing) GetExamples() []*MarketExample {
 		return x.Examples
 	}
 	return nil
+}
+
+func (x *MarketListing) GetKept() bool {
+	if x != nil {
+		return x.Kept
+	}
+	return false
 }
 
 type ShareListingRequest struct {
@@ -475,7 +484,9 @@ type ListListingsRequest struct {
 	Kind     MarketKind     `protobuf:"varint,1,opt,name=kind,proto3,enum=postpilot.v1.MarketKind" json:"kind,omitempty"`
 	Category MarketCategory `protobuf:"varint,2,opt,name=category,proto3,enum=postpilot.v1.MarketCategory" json:"category,omitempty"`
 	// Matches inside the listing's name; empty matches every name.
-	Query         string `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`
+	Query string `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`
+	// Only the listings the caller kept (the 담아 둠 list).
+	KeptOnly      bool `protobuf:"varint,4,opt,name=kept_only,json=keptOnly,proto3" json:"kept_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -529,6 +540,13 @@ func (x *ListListingsRequest) GetQuery() string {
 		return x.Query
 	}
 	return ""
+}
+
+func (x *ListListingsRequest) GetKeptOnly() bool {
+	if x != nil {
+		return x.KeptOnly
+	}
+	return false
 }
 
 type ListListingsResponse struct {
@@ -663,6 +681,531 @@ func (x *GetListingResponse) GetListing() *MarketListing {
 	return nil
 }
 
+type ImportListingRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	ListingId string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	// 글 구조: the text of each marked empty place in order; an empty text leaves its place out.
+	// Ignored for a 썸네일 템플릿.
+	BlankTexts    []string `protobuf:"bytes,2,rep,name=blank_texts,json=blankTexts,proto3" json:"blank_texts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportListingRequest) Reset() {
+	*x = ImportListingRequest{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportListingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportListingRequest) ProtoMessage() {}
+
+func (x *ImportListingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportListingRequest.ProtoReflect.Descriptor instead.
+func (*ImportListingRequest) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ImportListingRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+func (x *ImportListingRequest) GetBlankTexts() []string {
+	if x != nil {
+		return x.BlankTexts
+	}
+	return nil
+}
+
+type ImportListingResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The copy's kind and id: a post template (/templates) or a thumbnail template (/thumbnails).
+	Kind   MarketKind `protobuf:"varint,1,opt,name=kind,proto3,enum=postpilot.v1.MarketKind" json:"kind,omitempty"`
+	ItemId string     `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	// The copy's name, which carries a numeric suffix when the caller already held the name.
+	Name          string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportListingResponse) Reset() {
+	*x = ImportListingResponse{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportListingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportListingResponse) ProtoMessage() {}
+
+func (x *ImportListingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportListingResponse.ProtoReflect.Descriptor instead.
+func (*ImportListingResponse) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ImportListingResponse) GetKind() MarketKind {
+	if x != nil {
+		return x.Kind
+	}
+	return MarketKind_MARKET_KIND_UNSPECIFIED
+}
+
+func (x *ImportListingResponse) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *ImportListingResponse) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type KeepListingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ListingId     string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KeepListingRequest) Reset() {
+	*x = KeepListingRequest{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KeepListingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KeepListingRequest) ProtoMessage() {}
+
+func (x *KeepListingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KeepListingRequest.ProtoReflect.Descriptor instead.
+func (*KeepListingRequest) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *KeepListingRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+type KeepListingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KeepListingResponse) Reset() {
+	*x = KeepListingResponse{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KeepListingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KeepListingResponse) ProtoMessage() {}
+
+func (x *KeepListingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KeepListingResponse.ProtoReflect.Descriptor instead.
+func (*KeepListingResponse) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{11}
+}
+
+type UnkeepListingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ListingId     string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnkeepListingRequest) Reset() {
+	*x = UnkeepListingRequest{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnkeepListingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnkeepListingRequest) ProtoMessage() {}
+
+func (x *UnkeepListingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnkeepListingRequest.ProtoReflect.Descriptor instead.
+func (*UnkeepListingRequest) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *UnkeepListingRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+type UnkeepListingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnkeepListingResponse) Reset() {
+	*x = UnkeepListingResponse{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnkeepListingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnkeepListingResponse) ProtoMessage() {}
+
+func (x *UnkeepListingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnkeepListingResponse.ProtoReflect.Descriptor instead.
+func (*UnkeepListingResponse) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{13}
+}
+
+type HideListingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ListingId     string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HideListingRequest) Reset() {
+	*x = HideListingRequest{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HideListingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HideListingRequest) ProtoMessage() {}
+
+func (x *HideListingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HideListingRequest.ProtoReflect.Descriptor instead.
+func (*HideListingRequest) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *HideListingRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+type HideListingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HideListingResponse) Reset() {
+	*x = HideListingResponse{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HideListingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HideListingResponse) ProtoMessage() {}
+
+func (x *HideListingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HideListingResponse.ProtoReflect.Descriptor instead.
+func (*HideListingResponse) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{15}
+}
+
+type UnhideListingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ListingId     string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnhideListingRequest) Reset() {
+	*x = UnhideListingRequest{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnhideListingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnhideListingRequest) ProtoMessage() {}
+
+func (x *UnhideListingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnhideListingRequest.ProtoReflect.Descriptor instead.
+func (*UnhideListingRequest) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *UnhideListingRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+type UnhideListingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnhideListingResponse) Reset() {
+	*x = UnhideListingResponse{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnhideListingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnhideListingResponse) ProtoMessage() {}
+
+func (x *UnhideListingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnhideListingResponse.ProtoReflect.Descriptor instead.
+func (*UnhideListingResponse) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{17}
+}
+
+type ReportListingRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	ListingId string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	// Why, in the reporter's words; required.
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReportListingRequest) Reset() {
+	*x = ReportListingRequest{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReportListingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReportListingRequest) ProtoMessage() {}
+
+func (x *ReportListingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReportListingRequest.ProtoReflect.Descriptor instead.
+func (*ReportListingRequest) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ReportListingRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+func (x *ReportListingRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type ReportListingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReportListingResponse) Reset() {
+	*x = ReportListingResponse{}
+	mi := &file_postpilot_v1_market_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReportListingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReportListingResponse) ProtoMessage() {}
+
+func (x *ReportListingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_postpilot_v1_market_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReportListingResponse.ProtoReflect.Descriptor instead.
+func (*ReportListingResponse) Descriptor() ([]byte, []int) {
+	return file_postpilot_v1_market_proto_rawDescGZIP(), []int{19}
+}
+
 var File_postpilot_v1_market_proto protoreflect.FileDescriptor
 
 const file_postpilot_v1_market_proto_rawDesc = "" +
@@ -672,7 +1215,7 @@ const file_postpilot_v1_market_proto_rawDesc = "" +
 	"\n" +
 	"before_url\x18\x01 \x01(\tR\tbeforeUrl\x12\x1b\n" +
 	"\tafter_url\x18\x02 \x01(\tR\bafterUrl\x12\x14\n" +
-	"\x05words\x18\x03 \x01(\tR\x05words\"\xdd\x03\n" +
+	"\x05words\x18\x03 \x01(\tR\x05words\"\xf1\x03\n" +
 	"\rMarketListing\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12,\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x18.postpilot.v1.MarketKindR\x04kind\x12\x12\n" +
@@ -688,7 +1231,8 @@ const file_postpilot_v1_market_proto_rawDesc = "" +
 	" \x01(\tR\arequest\x122\n" +
 	"\x05words\x18\v \x01(\x0e2\x1c.postpilot.v1.ThumbnailWordsR\x05words\x12!\n" +
 	"\fcustom_words\x18\f \x01(\tR\vcustomWords\x127\n" +
-	"\bexamples\x18\r \x03(\v2\x1b.postpilot.v1.MarketExampleR\bexamples\"\xf7\x01\n" +
+	"\bexamples\x18\r \x03(\v2\x1b.postpilot.v1.MarketExampleR\bexamples\x12\x12\n" +
+	"\x04kept\x18\x0e \x01(\bR\x04kept\"\xf7\x01\n" +
 	"\x13ShareListingRequest\x12,\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x18.postpilot.v1.MarketKindR\x04kind\x12\x1b\n" +
 	"\tsource_id\x18\x02 \x01(\tR\bsourceId\x128\n" +
@@ -698,17 +1242,48 @@ const file_postpilot_v1_market_proto_rawDesc = "" +
 	"title_area\x18\x05 \x01(\tR\ttitleArea\x12(\n" +
 	"\x10kept_example_ids\x18\x06 \x03(\tR\x0ekeptExampleIds\"M\n" +
 	"\x14ShareListingResponse\x125\n" +
-	"\alisting\x18\x01 \x01(\v2\x1b.postpilot.v1.MarketListingR\alisting\"\x93\x01\n" +
+	"\alisting\x18\x01 \x01(\v2\x1b.postpilot.v1.MarketListingR\alisting\"\xb0\x01\n" +
 	"\x13ListListingsRequest\x12,\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x18.postpilot.v1.MarketKindR\x04kind\x128\n" +
 	"\bcategory\x18\x02 \x01(\x0e2\x1c.postpilot.v1.MarketCategoryR\bcategory\x12\x14\n" +
-	"\x05query\x18\x03 \x01(\tR\x05query\"O\n" +
+	"\x05query\x18\x03 \x01(\tR\x05query\x12\x1b\n" +
+	"\tkept_only\x18\x04 \x01(\bR\bkeptOnly\"O\n" +
 	"\x14ListListingsResponse\x127\n" +
 	"\blistings\x18\x01 \x03(\v2\x1b.postpilot.v1.MarketListingR\blistings\"#\n" +
 	"\x11GetListingRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"K\n" +
 	"\x12GetListingResponse\x125\n" +
-	"\alisting\x18\x01 \x01(\v2\x1b.postpilot.v1.MarketListingR\alisting*_\n" +
+	"\alisting\x18\x01 \x01(\v2\x1b.postpilot.v1.MarketListingR\alisting\"V\n" +
+	"\x14ImportListingRequest\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\x12\x1f\n" +
+	"\vblank_texts\x18\x02 \x03(\tR\n" +
+	"blankTexts\"r\n" +
+	"\x15ImportListingResponse\x12,\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x18.postpilot.v1.MarketKindR\x04kind\x12\x17\n" +
+	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"3\n" +
+	"\x12KeepListingRequest\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\"\x15\n" +
+	"\x13KeepListingResponse\"5\n" +
+	"\x14UnkeepListingRequest\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\"\x17\n" +
+	"\x15UnkeepListingResponse\"3\n" +
+	"\x12HideListingRequest\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\"\x15\n" +
+	"\x13HideListingResponse\"5\n" +
+	"\x14UnhideListingRequest\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\"\x17\n" +
+	"\x15UnhideListingResponse\"M\n" +
+	"\x14ReportListingRequest\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"\x17\n" +
+	"\x15ReportListingResponse*_\n" +
 	"\n" +
 	"MarketKind\x12\x1b\n" +
 	"\x17MARKET_KIND_UNSPECIFIED\x10\x00\x12\x19\n" +
@@ -720,12 +1295,18 @@ const file_postpilot_v1_market_proto_rawDesc = "" +
 	"\x14MARKET_CATEGORY_CAFE\x10\x02\x12\x18\n" +
 	"\x14MARKET_CATEGORY_STAY\x10\x03\x12\x1a\n" +
 	"\x16MARKET_CATEGORY_BEAUTY\x10\x04\x12\x18\n" +
-	"\x14MARKET_CATEGORY_LIFE\x10\x052\x94\x02\n" +
+	"\x14MARKET_CATEGORY_LIFE\x10\x052\xb0\x06\n" +
 	"\rMarketService\x12W\n" +
 	"\fShareListing\x12!.postpilot.v1.ShareListingRequest\x1a\".postpilot.v1.ShareListingResponse\"\x00\x12W\n" +
 	"\fListListings\x12!.postpilot.v1.ListListingsRequest\x1a\".postpilot.v1.ListListingsResponse\"\x00\x12Q\n" +
 	"\n" +
-	"GetListing\x12\x1f.postpilot.v1.GetListingRequest\x1a .postpilot.v1.GetListingResponse\"\x00BDZBgithub.com/postpilot/backend/internal/gen/postpilot/v1;postpilotv1b\x06proto3"
+	"GetListing\x12\x1f.postpilot.v1.GetListingRequest\x1a .postpilot.v1.GetListingResponse\"\x00\x12Z\n" +
+	"\rImportListing\x12\".postpilot.v1.ImportListingRequest\x1a#.postpilot.v1.ImportListingResponse\"\x00\x12T\n" +
+	"\vKeepListing\x12 .postpilot.v1.KeepListingRequest\x1a!.postpilot.v1.KeepListingResponse\"\x00\x12Z\n" +
+	"\rUnkeepListing\x12\".postpilot.v1.UnkeepListingRequest\x1a#.postpilot.v1.UnkeepListingResponse\"\x00\x12T\n" +
+	"\vHideListing\x12 .postpilot.v1.HideListingRequest\x1a!.postpilot.v1.HideListingResponse\"\x00\x12Z\n" +
+	"\rUnhideListing\x12\".postpilot.v1.UnhideListingRequest\x1a#.postpilot.v1.UnhideListingResponse\"\x00\x12Z\n" +
+	"\rReportListing\x12\".postpilot.v1.ReportListingRequest\x1a#.postpilot.v1.ReportListingResponse\"\x00BDZBgithub.com/postpilot/backend/internal/gen/postpilot/v1;postpilotv1b\x06proto3"
 
 var (
 	file_postpilot_v1_market_proto_rawDescOnce sync.Once
@@ -740,24 +1321,36 @@ func file_postpilot_v1_market_proto_rawDescGZIP() []byte {
 }
 
 var file_postpilot_v1_market_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_postpilot_v1_market_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_postpilot_v1_market_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_postpilot_v1_market_proto_goTypes = []any{
-	(MarketKind)(0),              // 0: postpilot.v1.MarketKind
-	(MarketCategory)(0),          // 1: postpilot.v1.MarketCategory
-	(*MarketExample)(nil),        // 2: postpilot.v1.MarketExample
-	(*MarketListing)(nil),        // 3: postpilot.v1.MarketListing
-	(*ShareListingRequest)(nil),  // 4: postpilot.v1.ShareListingRequest
-	(*ShareListingResponse)(nil), // 5: postpilot.v1.ShareListingResponse
-	(*ListListingsRequest)(nil),  // 6: postpilot.v1.ListListingsRequest
-	(*ListListingsResponse)(nil), // 7: postpilot.v1.ListListingsResponse
-	(*GetListingRequest)(nil),    // 8: postpilot.v1.GetListingRequest
-	(*GetListingResponse)(nil),   // 9: postpilot.v1.GetListingResponse
-	(ThumbnailWords)(0),          // 10: postpilot.v1.ThumbnailWords
+	(MarketKind)(0),               // 0: postpilot.v1.MarketKind
+	(MarketCategory)(0),           // 1: postpilot.v1.MarketCategory
+	(*MarketExample)(nil),         // 2: postpilot.v1.MarketExample
+	(*MarketListing)(nil),         // 3: postpilot.v1.MarketListing
+	(*ShareListingRequest)(nil),   // 4: postpilot.v1.ShareListingRequest
+	(*ShareListingResponse)(nil),  // 5: postpilot.v1.ShareListingResponse
+	(*ListListingsRequest)(nil),   // 6: postpilot.v1.ListListingsRequest
+	(*ListListingsResponse)(nil),  // 7: postpilot.v1.ListListingsResponse
+	(*GetListingRequest)(nil),     // 8: postpilot.v1.GetListingRequest
+	(*GetListingResponse)(nil),    // 9: postpilot.v1.GetListingResponse
+	(*ImportListingRequest)(nil),  // 10: postpilot.v1.ImportListingRequest
+	(*ImportListingResponse)(nil), // 11: postpilot.v1.ImportListingResponse
+	(*KeepListingRequest)(nil),    // 12: postpilot.v1.KeepListingRequest
+	(*KeepListingResponse)(nil),   // 13: postpilot.v1.KeepListingResponse
+	(*UnkeepListingRequest)(nil),  // 14: postpilot.v1.UnkeepListingRequest
+	(*UnkeepListingResponse)(nil), // 15: postpilot.v1.UnkeepListingResponse
+	(*HideListingRequest)(nil),    // 16: postpilot.v1.HideListingRequest
+	(*HideListingResponse)(nil),   // 17: postpilot.v1.HideListingResponse
+	(*UnhideListingRequest)(nil),  // 18: postpilot.v1.UnhideListingRequest
+	(*UnhideListingResponse)(nil), // 19: postpilot.v1.UnhideListingResponse
+	(*ReportListingRequest)(nil),  // 20: postpilot.v1.ReportListingRequest
+	(*ReportListingResponse)(nil), // 21: postpilot.v1.ReportListingResponse
+	(ThumbnailWords)(0),           // 22: postpilot.v1.ThumbnailWords
 }
 var file_postpilot_v1_market_proto_depIdxs = []int32{
 	0,  // 0: postpilot.v1.MarketListing.kind:type_name -> postpilot.v1.MarketKind
 	1,  // 1: postpilot.v1.MarketListing.category:type_name -> postpilot.v1.MarketCategory
-	10, // 2: postpilot.v1.MarketListing.words:type_name -> postpilot.v1.ThumbnailWords
+	22, // 2: postpilot.v1.MarketListing.words:type_name -> postpilot.v1.ThumbnailWords
 	2,  // 3: postpilot.v1.MarketListing.examples:type_name -> postpilot.v1.MarketExample
 	0,  // 4: postpilot.v1.ShareListingRequest.kind:type_name -> postpilot.v1.MarketKind
 	1,  // 5: postpilot.v1.ShareListingRequest.category:type_name -> postpilot.v1.MarketCategory
@@ -766,17 +1359,30 @@ var file_postpilot_v1_market_proto_depIdxs = []int32{
 	1,  // 8: postpilot.v1.ListListingsRequest.category:type_name -> postpilot.v1.MarketCategory
 	3,  // 9: postpilot.v1.ListListingsResponse.listings:type_name -> postpilot.v1.MarketListing
 	3,  // 10: postpilot.v1.GetListingResponse.listing:type_name -> postpilot.v1.MarketListing
-	4,  // 11: postpilot.v1.MarketService.ShareListing:input_type -> postpilot.v1.ShareListingRequest
-	6,  // 12: postpilot.v1.MarketService.ListListings:input_type -> postpilot.v1.ListListingsRequest
-	8,  // 13: postpilot.v1.MarketService.GetListing:input_type -> postpilot.v1.GetListingRequest
-	5,  // 14: postpilot.v1.MarketService.ShareListing:output_type -> postpilot.v1.ShareListingResponse
-	7,  // 15: postpilot.v1.MarketService.ListListings:output_type -> postpilot.v1.ListListingsResponse
-	9,  // 16: postpilot.v1.MarketService.GetListing:output_type -> postpilot.v1.GetListingResponse
-	14, // [14:17] is the sub-list for method output_type
-	11, // [11:14] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	0,  // 11: postpilot.v1.ImportListingResponse.kind:type_name -> postpilot.v1.MarketKind
+	4,  // 12: postpilot.v1.MarketService.ShareListing:input_type -> postpilot.v1.ShareListingRequest
+	6,  // 13: postpilot.v1.MarketService.ListListings:input_type -> postpilot.v1.ListListingsRequest
+	8,  // 14: postpilot.v1.MarketService.GetListing:input_type -> postpilot.v1.GetListingRequest
+	10, // 15: postpilot.v1.MarketService.ImportListing:input_type -> postpilot.v1.ImportListingRequest
+	12, // 16: postpilot.v1.MarketService.KeepListing:input_type -> postpilot.v1.KeepListingRequest
+	14, // 17: postpilot.v1.MarketService.UnkeepListing:input_type -> postpilot.v1.UnkeepListingRequest
+	16, // 18: postpilot.v1.MarketService.HideListing:input_type -> postpilot.v1.HideListingRequest
+	18, // 19: postpilot.v1.MarketService.UnhideListing:input_type -> postpilot.v1.UnhideListingRequest
+	20, // 20: postpilot.v1.MarketService.ReportListing:input_type -> postpilot.v1.ReportListingRequest
+	5,  // 21: postpilot.v1.MarketService.ShareListing:output_type -> postpilot.v1.ShareListingResponse
+	7,  // 22: postpilot.v1.MarketService.ListListings:output_type -> postpilot.v1.ListListingsResponse
+	9,  // 23: postpilot.v1.MarketService.GetListing:output_type -> postpilot.v1.GetListingResponse
+	11, // 24: postpilot.v1.MarketService.ImportListing:output_type -> postpilot.v1.ImportListingResponse
+	13, // 25: postpilot.v1.MarketService.KeepListing:output_type -> postpilot.v1.KeepListingResponse
+	15, // 26: postpilot.v1.MarketService.UnkeepListing:output_type -> postpilot.v1.UnkeepListingResponse
+	17, // 27: postpilot.v1.MarketService.HideListing:output_type -> postpilot.v1.HideListingResponse
+	19, // 28: postpilot.v1.MarketService.UnhideListing:output_type -> postpilot.v1.UnhideListingResponse
+	21, // 29: postpilot.v1.MarketService.ReportListing:output_type -> postpilot.v1.ReportListingResponse
+	21, // [21:30] is the sub-list for method output_type
+	12, // [12:21] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_postpilot_v1_market_proto_init() }
@@ -791,7 +1397,7 @@ func file_postpilot_v1_market_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_postpilot_v1_market_proto_rawDesc), len(file_postpilot_v1_market_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   8,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -2,12 +2,14 @@ package market
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"path"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/postpilot/backend/internal/platform/ids"
 )
@@ -17,23 +19,14 @@ type Service struct {
 	structures Structures
 	thumbnails Thumbnails
 	objects    Objects
-	marks      ViewerMarks
+	importer   Importer
 	now        func() time.Time
 	newID      func() string
 }
 
-// NewService takes every collaborator it needs. ViewerMarks is the one optional behaviour:
-// absent, no viewer has hidden anything (see WithViewerMarks).
-func NewService(store Store, structures Structures, thumbnails Thumbnails, objects Objects) *Service {
-	return &Service{store: store, structures: structures, thumbnails: thumbnails, objects: objects, marks: noMarks{}, now: time.Now, newID: newID}
-}
-
-// WithViewerMarks sets who hid or reported which listing; the marks task supplies it.
-func (s *Service) WithViewerMarks(m ViewerMarks) *Service {
-	if m != nil {
-		s.marks = m
-	}
-	return s
+// NewService takes every collaborator it needs.
+func NewService(store Store, structures Structures, thumbnails Thumbnails, objects Objects, importer Importer) *Service {
+	return &Service{store: store, structures: structures, thumbnails: thumbnails, objects: objects, importer: importer, now: time.Now, newID: newID}
 }
 
 // ShareListing publishes a snapshot of one of the caller's own items (MARKET-3 →MARKET-5).
@@ -97,7 +90,7 @@ func (s *Service) ShareListing(ctx context.Context, userID string, sh Share) (Li
 }
 
 // ListListings returns the listings the filter selects, newest first, leaving out those the
-// viewer hid or reported (MARKET-9 →MARKET-11).
+// viewer hid or reported and marking those they kept (MARKET-9 →MARKET-11).
 func (s *Service) ListListings(ctx context.Context, viewerID string, f Filter) ([]Listing, error) {
 	if f.Kind != "" && !f.Kind.Valid() {
 		return nil, &InvalidError{Field: FieldKind}
@@ -110,27 +103,127 @@ func (s *Service) ListListings(ctx context.Context, viewerID string, f Filter) (
 	if err != nil {
 		return nil, err
 	}
-	hidden, err := s.marks.Hidden(ctx, viewerID)
+	marks, err := s.store.Marks(ctx, viewerID)
 	if err != nil {
-		return nil, fmt.Errorf("read hidden listings: %w", err)
-	}
-	if len(hidden) == 0 {
-		return listings, nil
+		return nil, fmt.Errorf("read viewer marks: %w", err)
 	}
 	out := listings[:0]
 	for _, l := range listings {
-		if !hidden[l.ID] {
-			out = append(out, l)
+		l.Kept = marks.Kept[l.ID]
+		if marks.Hidden[l.ID] || (f.KeptOnly && !l.Kept) {
+			continue
 		}
+		out = append(out, l)
 	}
 	return out, nil
 }
 
-func (s *Service) GetListing(ctx context.Context, id string) (Listing, error) {
+// GetListing reads one listing, hidden or not, with the viewer's own kept mark.
+func (s *Service) GetListing(ctx context.Context, viewerID, id string) (Listing, error) {
 	if strings.TrimSpace(id) == "" {
 		return Listing{}, ErrNotFound
 	}
-	return s.store.Get(ctx, id)
+	l, err := s.store.Get(ctx, id)
+	if err != nil {
+		return Listing{}, err
+	}
+	marks, err := s.store.Marks(ctx, viewerID)
+	if err != nil {
+		return Listing{}, fmt.Errorf("read viewer marks: %w", err)
+	}
+	l.Kept = marks.Kept[l.ID]
+	return l, nil
+}
+
+// ImportListing makes the viewer's own private copy of a listing (MARKET-7): a post template
+// with each marked empty place filled in order or left out, or a thumbnail template with its
+// examples' objects copied. The copy shares nothing with the listing or the sharer's item, a
+// name the viewer already holds gets the next free numeric suffix, the listing's import count
+// rises once per importer and no credit moves (MARKET-6).
+func (s *Service) ImportListing(ctx context.Context, userID, listingID string, blankTexts []string) (Imported, error) {
+	l, err := s.GetListing(ctx, userID, listingID)
+	if err != nil {
+		return Imported{}, err
+	}
+	imported := Imported{Kind: l.Kind}
+	for attempt := 1; attempt <= maxNameAttempts; attempt++ {
+		name := numberedName(l.Name, attempt, s.importer.NameMaxChars(l.Kind))
+		if l.Kind == KindStructure {
+			imported.ID, err = s.importer.ImportStructure(ctx, userID, StructureCopy{
+				Name: name, TitleArea: strings.ReplaceAll(l.TitleArea, BlankText, ""), Body: FillBlanks(l.Body, blankTexts),
+			})
+		} else {
+			imported.ID, err = s.importer.ImportThumbnail(ctx, userID, ThumbnailCopy{
+				Name: name, Request: l.Request, Words: l.Words, CustomWords: l.CustomWords, Examples: l.Examples,
+			})
+		}
+		if errors.Is(err, ErrNameTaken) {
+			continue
+		}
+		if err != nil {
+			return Imported{}, err
+		}
+		imported.Name = name
+		// The copy exists and is the importer's; a count that cannot be raised is logged, not
+		// reported as a failed import.
+		if err := s.store.RecordImport(ctx, l.ID, userID, s.now().UTC()); err != nil {
+			slog.Warn("market: could not record an import", "listing", l.ID, "err", err)
+		}
+		return imported, nil
+	}
+	return Imported{}, ErrNoFreeName
+}
+
+// KeepListing puts the listing in the viewer's 담아 둠 list, UnkeepListing takes it out.
+func (s *Service) KeepListing(ctx context.Context, userID, listingID string, kept bool) error {
+	if err := s.exists(ctx, listingID); err != nil {
+		return err
+	}
+	return s.store.SetKept(ctx, listingID, userID, kept)
+}
+
+// HideListing leaves the listing out of the viewer's browse list, UnhideListing puts it back.
+// A listing the viewer reported stays hidden.
+func (s *Service) HideListing(ctx context.Context, userID, listingID string, hidden bool) error {
+	if err := s.exists(ctx, listingID); err != nil {
+		return err
+	}
+	return s.store.SetHidden(ctx, listingID, userID, hidden)
+}
+
+// ReportListing stores the reason for a later operator flow and hides the listing for the
+// reporter (MARKET-11); what an operator then does stays open (MARKET-13).
+func (s *Service) ReportListing(ctx context.Context, userID, listingID, reason string) error {
+	reason = strings.TrimSpace(reason)
+	if reason == "" || utf8.RuneCountInString(reason) > ReportReasonMaxChars {
+		return &InvalidError{Field: FieldReason}
+	}
+	if err := s.exists(ctx, listingID); err != nil {
+		return err
+	}
+	return s.store.Report(ctx, listingID, userID, reason, s.now().UTC())
+}
+
+func (s *Service) exists(ctx context.Context, listingID string) error {
+	if strings.TrimSpace(listingID) == "" {
+		return ErrNotFound
+	}
+	_, err := s.store.Get(ctx, listingID)
+	return err
+}
+
+// numberedName is the name for the nth attempt: the name itself, then ` 2`, ` 3`, …, the name
+// cut short so the suffix still fits within max characters.
+func numberedName(name string, attempt, max int) string {
+	if attempt == 1 {
+		return name
+	}
+	suffix := " " + strconv.Itoa(attempt)
+	runes := []rune(name)
+	if room := max - utf8.RuneCountInString(suffix); len(runes) > room {
+		runes = runes[:room]
+	}
+	return strings.TrimRight(string(runes), " ") + suffix
 }
 
 // ViewURL signs a short-lived read URL for one of a listing's images.

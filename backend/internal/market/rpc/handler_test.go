@@ -21,6 +21,7 @@ func TestConnectCodesAndStableReasons(t *testing.T) {
 		"listing":  {market.ErrNotFound, connect.CodeNotFound, "MARKET_LISTING_NOT_FOUND"},
 		"source":   {market.ErrSourceNotFound, connect.CodeNotFound, "MARKET_SOURCE_NOT_FOUND"},
 		"invalid":  {&market.InvalidError{Field: market.FieldCategory}, connect.CodeInvalidArgument, "MARKET_SHARE_INVALID"},
+		"limit":    {market.ErrLimitReached, connect.CodeFailedPrecondition, "TEMPLATE_LIMIT_REACHED"},
 		"parse":    {&market.ParseError{Line: 2, Reason: "unknown_tag", Area: "body"}, connect.CodeInvalidArgument, "TEMPLATE_PARSE_FAILED"},
 		"too long": {&market.FieldTooLongError{Field: "body", Chars: 4001, Max: 4000}, connect.CodeInvalidArgument, "TEMPLATE_FIELD_TOO_LONG"},
 	} {

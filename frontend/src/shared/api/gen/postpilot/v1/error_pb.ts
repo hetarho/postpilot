@@ -1760,7 +1760,7 @@ export enum FailureReason {
   MARKET_SOURCE_NOT_FOUND = 351,
 
   /**
-   * params: field (kind, category, body or examples)
+   * params: field (kind, category, body, examples or reason)
    *
    * @generated from enum value: MARKET_SHARE_INVALID = 352;
    */

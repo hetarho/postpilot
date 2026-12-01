@@ -420,7 +420,7 @@ const (
 	// refuses answers TEMPLATE_PARSE_FAILED or TEMPLATE_FIELD_TOO_LONG as a template save does.
 	FailureReason_MARKET_LISTING_NOT_FOUND FailureReason = 350
 	FailureReason_MARKET_SOURCE_NOT_FOUND  FailureReason = 351
-	// params: field (kind, category, body or examples)
+	// params: field (kind, category, body, examples or reason)
 	FailureReason_MARKET_SHARE_INVALID FailureReason = 352
 )
 

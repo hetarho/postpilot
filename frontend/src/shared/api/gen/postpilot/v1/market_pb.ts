@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file postpilot/v1/market.proto.
  */
 export const file_postpilot_v1_market: GenFile = /*@__PURE__*/
-  fileDesc("Chlwb3N0cGlsb3QvdjEvbWFya2V0LnByb3RvEgxwb3N0cGlsb3QudjEiRQoNTWFya2V0RXhhbXBsZRISCgpiZWZvcmVfdXJsGAEgASgJEhEKCWFmdGVyX3VybBgCIAEoCRINCgV3b3JkcxgDIAEoCSLmAgoNTWFya2V0TGlzdGluZxIKCgJpZBgBIAEoCRImCgRraW5kGAIgASgOMhgucG9zdHBpbG90LnYxLk1hcmtldEtpbmQSDAoEbmFtZRgDIAEoCRIuCghjYXRlZ29yeRgEIAEoDjIcLnBvc3RwaWxvdC52MS5NYXJrZXRDYXRlZ29yeRIVCg1oYW5kbGVfbnVtYmVyGAUgASgFEhQKDGltcG9ydF9jb3VudBgGIAEoBRIRCglzaGFyZWRfYXQYByABKAkSDAoEYm9keRgIIAEoCRISCgp0aXRsZV9hcmVhGAkgASgJEg8KB3JlcXVlc3QYCiABKAkSKwoFd29yZHMYCyABKA4yHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsV29yZHMSFAoMY3VzdG9tX3dvcmRzGAwgASgJEi0KCGV4YW1wbGVzGA0gAygLMhsucG9zdHBpbG90LnYxLk1hcmtldEV4YW1wbGUivAEKE1NoYXJlTGlzdGluZ1JlcXVlc3QSJgoEa2luZBgBIAEoDjIYLnBvc3RwaWxvdC52MS5NYXJrZXRLaW5kEhEKCXNvdXJjZV9pZBgCIAEoCRIuCghjYXRlZ29yeRgDIAEoDjIcLnBvc3RwaWxvdC52MS5NYXJrZXRDYXRlZ29yeRIMCgRib2R5GAQgASgJEhIKCnRpdGxlX2FyZWEYBSABKAkSGAoQa2VwdF9leGFtcGxlX2lkcxgGIAMoCSJEChRTaGFyZUxpc3RpbmdSZXNwb25zZRIsCgdsaXN0aW5nGAEgASgLMhsucG9zdHBpbG90LnYxLk1hcmtldExpc3RpbmcifAoTTGlzdExpc3RpbmdzUmVxdWVzdBImCgRraW5kGAEgASgOMhgucG9zdHBpbG90LnYxLk1hcmtldEtpbmQSLgoIY2F0ZWdvcnkYAiABKA4yHC5wb3N0cGlsb3QudjEuTWFya2V0Q2F0ZWdvcnkSDQoFcXVlcnkYAyABKAkiRQoUTGlzdExpc3RpbmdzUmVzcG9uc2USLQoIbGlzdGluZ3MYASADKAsyGy5wb3N0cGlsb3QudjEuTWFya2V0TGlzdGluZyIfChFHZXRMaXN0aW5nUmVxdWVzdBIKCgJpZBgBIAEoCSJCChJHZXRMaXN0aW5nUmVzcG9uc2USLAoHbGlzdGluZxgBIAEoCzIbLnBvc3RwaWxvdC52MS5NYXJrZXRMaXN0aW5nKl8KCk1hcmtldEtpbmQSGwoXTUFSS0VUX0tJTkRfVU5TUEVDSUZJRUQQABIZChVNQVJLRVRfS0lORF9TVFJVQ1RVUkUQARIZChVNQVJLRVRfS0lORF9USFVNQk5BSUwQAiq1AQoOTWFya2V0Q2F0ZWdvcnkSHwobTUFSS0VUX0NBVEVHT1JZX1VOU1BFQ0lGSUVEEAASGAoUTUFSS0VUX0NBVEVHT1JZX0ZPT0QQARIYChRNQVJLRVRfQ0FURUdPUllfQ0FGRRACEhgKFE1BUktFVF9DQVRFR09SWV9TVEFZEAMSGgoWTUFSS0VUX0NBVEVHT1JZX0JFQVVUWRAEEhgKFE1BUktFVF9DQVRFR09SWV9MSUZFEAUylAIKDU1hcmtldFNlcnZpY2USVwoMU2hhcmVMaXN0aW5nEiEucG9zdHBpbG90LnYxLlNoYXJlTGlzdGluZ1JlcXVlc3QaIi5wb3N0cGlsb3QudjEuU2hhcmVMaXN0aW5nUmVzcG9uc2UiABJXCgxMaXN0TGlzdGluZ3MSIS5wb3N0cGlsb3QudjEuTGlzdExpc3RpbmdzUmVxdWVzdBoiLnBvc3RwaWxvdC52MS5MaXN0TGlzdGluZ3NSZXNwb25zZSIAElEKCkdldExpc3RpbmcSHy5wb3N0cGlsb3QudjEuR2V0TGlzdGluZ1JlcXVlc3QaIC5wb3N0cGlsb3QudjEuR2V0TGlzdGluZ1Jlc3BvbnNlIgBCRFpCZ2l0aHViLmNvbS9wb3N0cGlsb3QvYmFja2VuZC9pbnRlcm5hbC9nZW4vcG9zdHBpbG90L3YxO3Bvc3RwaWxvdHYxYgZwcm90bzM", [file_postpilot_v1_thumbnail]);
+  fileDesc("Chlwb3N0cGlsb3QvdjEvbWFya2V0LnByb3RvEgxwb3N0cGlsb3QudjEiRQoNTWFya2V0RXhhbXBsZRISCgpiZWZvcmVfdXJsGAEgASgJEhEKCWFmdGVyX3VybBgCIAEoCRINCgV3b3JkcxgDIAEoCSL0AgoNTWFya2V0TGlzdGluZxIKCgJpZBgBIAEoCRImCgRraW5kGAIgASgOMhgucG9zdHBpbG90LnYxLk1hcmtldEtpbmQSDAoEbmFtZRgDIAEoCRIuCghjYXRlZ29yeRgEIAEoDjIcLnBvc3RwaWxvdC52MS5NYXJrZXRDYXRlZ29yeRIVCg1oYW5kbGVfbnVtYmVyGAUgASgFEhQKDGltcG9ydF9jb3VudBgGIAEoBRIRCglzaGFyZWRfYXQYByABKAkSDAoEYm9keRgIIAEoCRISCgp0aXRsZV9hcmVhGAkgASgJEg8KB3JlcXVlc3QYCiABKAkSKwoFd29yZHMYCyABKA4yHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsV29yZHMSFAoMY3VzdG9tX3dvcmRzGAwgASgJEi0KCGV4YW1wbGVzGA0gAygLMhsucG9zdHBpbG90LnYxLk1hcmtldEV4YW1wbGUSDAoEa2VwdBgOIAEoCCK8AQoTU2hhcmVMaXN0aW5nUmVxdWVzdBImCgRraW5kGAEgASgOMhgucG9zdHBpbG90LnYxLk1hcmtldEtpbmQSEQoJc291cmNlX2lkGAIgASgJEi4KCGNhdGVnb3J5GAMgASgOMhwucG9zdHBpbG90LnYxLk1hcmtldENhdGVnb3J5EgwKBGJvZHkYBCABKAkSEgoKdGl0bGVfYXJlYRgFIAEoCRIYChBrZXB0X2V4YW1wbGVfaWRzGAYgAygJIkQKFFNoYXJlTGlzdGluZ1Jlc3BvbnNlEiwKB2xpc3RpbmcYASABKAsyGy5wb3N0cGlsb3QudjEuTWFya2V0TGlzdGluZyKPAQoTTGlzdExpc3RpbmdzUmVxdWVzdBImCgRraW5kGAEgASgOMhgucG9zdHBpbG90LnYxLk1hcmtldEtpbmQSLgoIY2F0ZWdvcnkYAiABKA4yHC5wb3N0cGlsb3QudjEuTWFya2V0Q2F0ZWdvcnkSDQoFcXVlcnkYAyABKAkSEQoJa2VwdF9vbmx5GAQgASgIIkUKFExpc3RMaXN0aW5nc1Jlc3BvbnNlEi0KCGxpc3RpbmdzGAEgAygLMhsucG9zdHBpbG90LnYxLk1hcmtldExpc3RpbmciHwoRR2V0TGlzdGluZ1JlcXVlc3QSCgoCaWQYASABKAkiQgoSR2V0TGlzdGluZ1Jlc3BvbnNlEiwKB2xpc3RpbmcYASABKAsyGy5wb3N0cGlsb3QudjEuTWFya2V0TGlzdGluZyI/ChRJbXBvcnRMaXN0aW5nUmVxdWVzdBISCgpsaXN0aW5nX2lkGAEgASgJEhMKC2JsYW5rX3RleHRzGAIgAygJIl4KFUltcG9ydExpc3RpbmdSZXNwb25zZRImCgRraW5kGAEgASgOMhgucG9zdHBpbG90LnYxLk1hcmtldEtpbmQSDwoHaXRlbV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJIigKEktlZXBMaXN0aW5nUmVxdWVzdBISCgpsaXN0aW5nX2lkGAEgASgJIhUKE0tlZXBMaXN0aW5nUmVzcG9uc2UiKgoUVW5rZWVwTGlzdGluZ1JlcXVlc3QSEgoKbGlzdGluZ19pZBgBIAEoCSIXChVVbmtlZXBMaXN0aW5nUmVzcG9uc2UiKAoSSGlkZUxpc3RpbmdSZXF1ZXN0EhIKCmxpc3RpbmdfaWQYASABKAkiFQoTSGlkZUxpc3RpbmdSZXNwb25zZSIqChRVbmhpZGVMaXN0aW5nUmVxdWVzdBISCgpsaXN0aW5nX2lkGAEgASgJIhcKFVVuaGlkZUxpc3RpbmdSZXNwb25zZSI6ChRSZXBvcnRMaXN0aW5nUmVxdWVzdBISCgpsaXN0aW5nX2lkGAEgASgJEg4KBnJlYXNvbhgCIAEoCSIXChVSZXBvcnRMaXN0aW5nUmVzcG9uc2UqXwoKTWFya2V0S2luZBIbChdNQVJLRVRfS0lORF9VTlNQRUNJRklFRBAAEhkKFU1BUktFVF9LSU5EX1NUUlVDVFVSRRABEhkKFU1BUktFVF9LSU5EX1RIVU1CTkFJTBACKrUBCg5NYXJrZXRDYXRlZ29yeRIfChtNQVJLRVRfQ0FURUdPUllfVU5TUEVDSUZJRUQQABIYChRNQVJLRVRfQ0FURUdPUllfRk9PRBABEhgKFE1BUktFVF9DQVRFR09SWV9DQUZFEAISGAoUTUFSS0VUX0NBVEVHT1JZX1NUQVkQAxIaChZNQVJLRVRfQ0FURUdPUllfQkVBVVRZEAQSGAoUTUFSS0VUX0NBVEVHT1JZX0xJRkUQBTKwBgoNTWFya2V0U2VydmljZRJXCgxTaGFyZUxpc3RpbmcSIS5wb3N0cGlsb3QudjEuU2hhcmVMaXN0aW5nUmVxdWVzdBoiLnBvc3RwaWxvdC52MS5TaGFyZUxpc3RpbmdSZXNwb25zZSIAElcKDExpc3RMaXN0aW5ncxIhLnBvc3RwaWxvdC52MS5MaXN0TGlzdGluZ3NSZXF1ZXN0GiIucG9zdHBpbG90LnYxLkxpc3RMaXN0aW5nc1Jlc3BvbnNlIgASUQoKR2V0TGlzdGluZxIfLnBvc3RwaWxvdC52MS5HZXRMaXN0aW5nUmVxdWVzdBogLnBvc3RwaWxvdC52MS5HZXRMaXN0aW5nUmVzcG9uc2UiABJaCg1JbXBvcnRMaXN0aW5nEiIucG9zdHBpbG90LnYxLkltcG9ydExpc3RpbmdSZXF1ZXN0GiMucG9zdHBpbG90LnYxLkltcG9ydExpc3RpbmdSZXNwb25zZSIAElQKC0tlZXBMaXN0aW5nEiAucG9zdHBpbG90LnYxLktlZXBMaXN0aW5nUmVxdWVzdBohLnBvc3RwaWxvdC52MS5LZWVwTGlzdGluZ1Jlc3BvbnNlIgASWgoNVW5rZWVwTGlzdGluZxIiLnBvc3RwaWxvdC52MS5VbmtlZXBMaXN0aW5nUmVxdWVzdBojLnBvc3RwaWxvdC52MS5VbmtlZXBMaXN0aW5nUmVzcG9uc2UiABJUCgtIaWRlTGlzdGluZxIgLnBvc3RwaWxvdC52MS5IaWRlTGlzdGluZ1JlcXVlc3QaIS5wb3N0cGlsb3QudjEuSGlkZUxpc3RpbmdSZXNwb25zZSIAEloKDVVuaGlkZUxpc3RpbmcSIi5wb3N0cGlsb3QudjEuVW5oaWRlTGlzdGluZ1JlcXVlc3QaIy5wb3N0cGlsb3QudjEuVW5oaWRlTGlzdGluZ1Jlc3BvbnNlIgASWgoNUmVwb3J0TGlzdGluZxIiLnBvc3RwaWxvdC52MS5SZXBvcnRMaXN0aW5nUmVxdWVzdBojLnBvc3RwaWxvdC52MS5SZXBvcnRMaXN0aW5nUmVzcG9uc2UiAEJEWkJnaXRodWIuY29tL3Bvc3RwaWxvdC9iYWNrZW5kL2ludGVybmFsL2dlbi9wb3N0cGlsb3QvdjE7cG9zdHBpbG90djFiBnByb3RvMw", [file_postpilot_v1_thumbnail]);
 
 /**
  * One kept example of a 썸네일 템플릿 listing, the photo before and the result after.
@@ -121,6 +121,13 @@ export type MarketListing = Message<"postpilot.v1.MarketListing"> & {
    * @generated from field: repeated postpilot.v1.MarketExample examples = 13;
    */
   examples: MarketExample[];
+
+  /**
+   * Whether the caller kept it in their 담아 둠 list (MARKET-11).
+   *
+   * @generated from field: bool kept = 14;
+   */
+  kept: boolean;
 };
 
 /**
@@ -217,6 +224,13 @@ export type ListListingsRequest = Message<"postpilot.v1.ListListingsRequest"> & 
    * @generated from field: string query = 3;
    */
   query: string;
+
+  /**
+   * Only the listings the caller kept (the 담아 둠 list).
+   *
+   * @generated from field: bool kept_only = 4;
+   */
+  keptOnly: boolean;
 };
 
 /**
@@ -276,6 +290,219 @@ export type GetListingResponse = Message<"postpilot.v1.GetListingResponse"> & {
  */
 export const GetListingResponseSchema: GenMessage<GetListingResponse> = /*@__PURE__*/
   messageDesc(file_postpilot_v1_market, 7);
+
+/**
+ * @generated from message postpilot.v1.ImportListingRequest
+ */
+export type ImportListingRequest = Message<"postpilot.v1.ImportListingRequest"> & {
+  /**
+   * @generated from field: string listing_id = 1;
+   */
+  listingId: string;
+
+  /**
+   * 글 구조: the text of each marked empty place in order; an empty text leaves its place out.
+   * Ignored for a 썸네일 템플릿.
+   *
+   * @generated from field: repeated string blank_texts = 2;
+   */
+  blankTexts: string[];
+};
+
+/**
+ * Describes the message postpilot.v1.ImportListingRequest.
+ * Use `create(ImportListingRequestSchema)` to create a new message.
+ */
+export const ImportListingRequestSchema: GenMessage<ImportListingRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 8);
+
+/**
+ * @generated from message postpilot.v1.ImportListingResponse
+ */
+export type ImportListingResponse = Message<"postpilot.v1.ImportListingResponse"> & {
+  /**
+   * The copy's kind and id: a post template (/templates) or a thumbnail template (/thumbnails).
+   *
+   * @generated from field: postpilot.v1.MarketKind kind = 1;
+   */
+  kind: MarketKind;
+
+  /**
+   * @generated from field: string item_id = 2;
+   */
+  itemId: string;
+
+  /**
+   * The copy's name, which carries a numeric suffix when the caller already held the name.
+   *
+   * @generated from field: string name = 3;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message postpilot.v1.ImportListingResponse.
+ * Use `create(ImportListingResponseSchema)` to create a new message.
+ */
+export const ImportListingResponseSchema: GenMessage<ImportListingResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 9);
+
+/**
+ * @generated from message postpilot.v1.KeepListingRequest
+ */
+export type KeepListingRequest = Message<"postpilot.v1.KeepListingRequest"> & {
+  /**
+   * @generated from field: string listing_id = 1;
+   */
+  listingId: string;
+};
+
+/**
+ * Describes the message postpilot.v1.KeepListingRequest.
+ * Use `create(KeepListingRequestSchema)` to create a new message.
+ */
+export const KeepListingRequestSchema: GenMessage<KeepListingRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 10);
+
+/**
+ * @generated from message postpilot.v1.KeepListingResponse
+ */
+export type KeepListingResponse = Message<"postpilot.v1.KeepListingResponse"> & {
+};
+
+/**
+ * Describes the message postpilot.v1.KeepListingResponse.
+ * Use `create(KeepListingResponseSchema)` to create a new message.
+ */
+export const KeepListingResponseSchema: GenMessage<KeepListingResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 11);
+
+/**
+ * @generated from message postpilot.v1.UnkeepListingRequest
+ */
+export type UnkeepListingRequest = Message<"postpilot.v1.UnkeepListingRequest"> & {
+  /**
+   * @generated from field: string listing_id = 1;
+   */
+  listingId: string;
+};
+
+/**
+ * Describes the message postpilot.v1.UnkeepListingRequest.
+ * Use `create(UnkeepListingRequestSchema)` to create a new message.
+ */
+export const UnkeepListingRequestSchema: GenMessage<UnkeepListingRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 12);
+
+/**
+ * @generated from message postpilot.v1.UnkeepListingResponse
+ */
+export type UnkeepListingResponse = Message<"postpilot.v1.UnkeepListingResponse"> & {
+};
+
+/**
+ * Describes the message postpilot.v1.UnkeepListingResponse.
+ * Use `create(UnkeepListingResponseSchema)` to create a new message.
+ */
+export const UnkeepListingResponseSchema: GenMessage<UnkeepListingResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 13);
+
+/**
+ * @generated from message postpilot.v1.HideListingRequest
+ */
+export type HideListingRequest = Message<"postpilot.v1.HideListingRequest"> & {
+  /**
+   * @generated from field: string listing_id = 1;
+   */
+  listingId: string;
+};
+
+/**
+ * Describes the message postpilot.v1.HideListingRequest.
+ * Use `create(HideListingRequestSchema)` to create a new message.
+ */
+export const HideListingRequestSchema: GenMessage<HideListingRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 14);
+
+/**
+ * @generated from message postpilot.v1.HideListingResponse
+ */
+export type HideListingResponse = Message<"postpilot.v1.HideListingResponse"> & {
+};
+
+/**
+ * Describes the message postpilot.v1.HideListingResponse.
+ * Use `create(HideListingResponseSchema)` to create a new message.
+ */
+export const HideListingResponseSchema: GenMessage<HideListingResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 15);
+
+/**
+ * @generated from message postpilot.v1.UnhideListingRequest
+ */
+export type UnhideListingRequest = Message<"postpilot.v1.UnhideListingRequest"> & {
+  /**
+   * @generated from field: string listing_id = 1;
+   */
+  listingId: string;
+};
+
+/**
+ * Describes the message postpilot.v1.UnhideListingRequest.
+ * Use `create(UnhideListingRequestSchema)` to create a new message.
+ */
+export const UnhideListingRequestSchema: GenMessage<UnhideListingRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 16);
+
+/**
+ * @generated from message postpilot.v1.UnhideListingResponse
+ */
+export type UnhideListingResponse = Message<"postpilot.v1.UnhideListingResponse"> & {
+};
+
+/**
+ * Describes the message postpilot.v1.UnhideListingResponse.
+ * Use `create(UnhideListingResponseSchema)` to create a new message.
+ */
+export const UnhideListingResponseSchema: GenMessage<UnhideListingResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 17);
+
+/**
+ * @generated from message postpilot.v1.ReportListingRequest
+ */
+export type ReportListingRequest = Message<"postpilot.v1.ReportListingRequest"> & {
+  /**
+   * @generated from field: string listing_id = 1;
+   */
+  listingId: string;
+
+  /**
+   * Why, in the reporter's words; required.
+   *
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message postpilot.v1.ReportListingRequest.
+ * Use `create(ReportListingRequestSchema)` to create a new message.
+ */
+export const ReportListingRequestSchema: GenMessage<ReportListingRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 18);
+
+/**
+ * @generated from message postpilot.v1.ReportListingResponse
+ */
+export type ReportListingResponse = Message<"postpilot.v1.ReportListingResponse"> & {
+};
+
+/**
+ * Describes the message postpilot.v1.ReportListingResponse.
+ * Use `create(ReportListingResponseSchema)` to create a new message.
+ */
+export const ReportListingResponseSchema: GenMessage<ReportListingResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_market, 19);
 
 /**
  * What a listing carries (MARKET-2).
@@ -393,6 +620,64 @@ export const MarketService: GenService<{
     methodKind: "unary";
     input: typeof GetListingRequestSchema;
     output: typeof GetListingResponseSchema;
+  },
+  /**
+   * Makes the caller's own private copy of a listing (MARKET-7): a post template for a 글
+   * 구조, a thumbnail template for a 썸네일 템플릿. Free; no credit moves (MARKET-6).
+   *
+   * @generated from rpc postpilot.v1.MarketService.ImportListing
+   */
+  importListing: {
+    methodKind: "unary";
+    input: typeof ImportListingRequestSchema;
+    output: typeof ImportListingResponseSchema;
+  },
+  /**
+   * 담아 두기 and its undo, per viewer (MARKET-11).
+   *
+   * @generated from rpc postpilot.v1.MarketService.KeepListing
+   */
+  keepListing: {
+    methodKind: "unary";
+    input: typeof KeepListingRequestSchema;
+    output: typeof KeepListingResponseSchema;
+  },
+  /**
+   * @generated from rpc postpilot.v1.MarketService.UnkeepListing
+   */
+  unkeepListing: {
+    methodKind: "unary";
+    input: typeof UnkeepListingRequestSchema;
+    output: typeof UnkeepListingResponseSchema;
+  },
+  /**
+   * 숨기기 and its undo, per viewer (MARKET-11). A reported listing stays hidden.
+   *
+   * @generated from rpc postpilot.v1.MarketService.HideListing
+   */
+  hideListing: {
+    methodKind: "unary";
+    input: typeof HideListingRequestSchema;
+    output: typeof HideListingResponseSchema;
+  },
+  /**
+   * @generated from rpc postpilot.v1.MarketService.UnhideListing
+   */
+  unhideListing: {
+    methodKind: "unary";
+    input: typeof UnhideListingRequestSchema;
+    output: typeof UnhideListingResponseSchema;
+  },
+  /**
+   * 신고: stores the reason for a later operator flow and hides the listing for the reporter
+   * (MARKET-11, MARKET-13).
+   *
+   * @generated from rpc postpilot.v1.MarketService.ReportListing
+   */
+  reportListing: {
+    methodKind: "unary";
+    input: typeof ReportListingRequestSchema;
+    output: typeof ReportListingResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_postpilot_v1_market, 0);

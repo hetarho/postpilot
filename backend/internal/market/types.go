@@ -51,6 +51,9 @@ type Listing struct {
 	HandleNumber int
 	ImportCount  int
 	SharedAt     time.Time
+	// Kept is the reading viewer's own 담아 둠 mark (MARKET-11); it is set on reads, never stored
+	// on the listing.
+	Kept bool
 
 	// 글 구조: the public copy of the form, as the check sent it (MARKET-4).
 	Body      string
@@ -88,6 +91,41 @@ type Filter struct {
 	Kind     Kind
 	Category Category
 	Query    string
+	// KeptOnly narrows to the viewer's 담아 둠 list (MARKET-11).
+	KeptOnly bool
+}
+
+// Marks is what one viewer did with listings (MARKET-11): the ids they kept, and the ids they
+// hid or reported, which stay out of their browse list.
+type Marks struct {
+	Kept   map[string]bool
+	Hidden map[string]bool
+}
+
+// Imported is the private copy a 가져오기 made: its kind, its id among the importer's own
+// items of that kind, and the name it got (MARKET-7).
+type Imported struct {
+	Kind Kind
+	ID   string
+	Name string
+}
+
+// StructureCopy is a 글 구조 listing's form as the importer's own post template: blank places
+// already filled or left out.
+type StructureCopy struct {
+	Name      string
+	TitleArea string
+	Body      string
+}
+
+// ThumbnailCopy is a 썸네일 템플릿 listing as the importer's own thumbnail template. Its
+// examples still name the listing's objects; the importer port copies them.
+type ThumbnailCopy struct {
+	Name        string
+	Request     string
+	Words       string
+	CustomWords string
+	Examples    []Example
 }
 
 // StructureSource is the sharer's post template as the share reads it: its name alone. The
@@ -116,6 +154,13 @@ type SourceExample struct {
 var (
 	ErrNotFound       = errors.New("market listing not found")
 	ErrSourceNotFound = errors.New("share source not found")
+	// ErrNameTaken is the importer's own item already holding a name; the import then tries
+	// the next numeric suffix.
+	ErrNameTaken = errors.New("the importer already holds an item with that name")
+	// ErrNoFreeName is no suffix within the attempt bound being free.
+	ErrNoFreeName = errors.New("no free name for the imported copy")
+	// ErrLimitReached is the importer's account holding as many items of the kind as it may.
+	ErrLimitReached = errors.New("the importer's account holds the most items of that kind")
 )
 
 // Fields an invalid share can name.
@@ -124,7 +169,13 @@ const (
 	FieldCategory = "category"
 	FieldExamples = "examples"
 	FieldBody     = "body"
+	FieldReason   = "reason"
 )
+
+// BlankText is what a public 글 구조 carries on its own line where the sharer's fixed text
+// stood: a marked empty place the importer fills in or leaves out (MARKET-4). It mirrors the
+// frontend's `BLANK_TEXT`.
+const BlankText = "(빈 문구 자리)"
 
 // InvalidError names the field of a share or a filter that holds no valid value.
 type InvalidError struct{ Field string }

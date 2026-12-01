@@ -53,3 +53,31 @@ SELECT listing_id, position, before_key, after_key, words
 FROM market_listing_examples
 WHERE listing_id = ?
 ORDER BY position;
+
+-- Marks are per viewer. A report keeps hidden at 1 for good: an unhide clears the flag, and
+-- the viewer's hidden set still holds every reported listing.
+-- name: SetMarketKept :exec
+INSERT INTO market_viewer_marks (listing_id, user_id, kept) VALUES (?, ?, ?)
+ON CONFLICT (listing_id, user_id) DO UPDATE SET kept = excluded.kept;
+
+-- name: SetMarketHidden :exec
+INSERT INTO market_viewer_marks (listing_id, user_id, hidden) VALUES (?, ?, ?)
+ON CONFLICT (listing_id, user_id) DO UPDATE SET hidden = excluded.hidden;
+
+-- name: ReportMarketListing :exec
+INSERT INTO market_viewer_marks (listing_id, user_id, hidden, reported_reason, reported_at)
+VALUES (?, ?, 1, ?, ?)
+ON CONFLICT (listing_id, user_id) DO UPDATE
+SET hidden = 1, reported_reason = excluded.reported_reason, reported_at = excluded.reported_at;
+
+-- name: ListMarketViewerMarks :many
+SELECT listing_id, kept, CAST(hidden = 1 OR reported_at IS NOT NULL AS INTEGER) AS hidden
+FROM market_viewer_marks
+WHERE user_id = ?;
+
+-- name: InsertMarketImport :execrows
+INSERT INTO market_imports (listing_id, user_id, imported_at) VALUES (?, ?, ?)
+ON CONFLICT (listing_id, user_id) DO NOTHING;
+
+-- name: BumpMarketImportCount :exec
+UPDATE market_listings SET import_count = import_count + 1 WHERE id = ?;

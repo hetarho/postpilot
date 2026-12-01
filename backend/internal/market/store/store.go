@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/postpilot/backend/internal/market"
 	"github.com/postpilot/backend/internal/market/store/sqlc"
@@ -130,3 +131,70 @@ func toExample(row sqlc.MarketListingExample) market.Example {
 
 // text stores a field of the listing's own kind; the other kind's columns stay NULL.
 func text(value string) sql.NullString { return sql.NullString{String: value, Valid: true} }
+
+func (s *Store) SetKept(ctx context.Context, listingID, userID string, kept bool) error {
+	if err := s.write.SetMarketKept(ctx, sqlc.SetMarketKeptParams{ListingID: listingID, UserID: userID, Kept: flag(kept)}); err != nil {
+		return fmt.Errorf("set market kept: %w", err)
+	}
+	return nil
+}
+
+func (s *Store) SetHidden(ctx context.Context, listingID, userID string, hidden bool) error {
+	if err := s.write.SetMarketHidden(ctx, sqlc.SetMarketHiddenParams{ListingID: listingID, UserID: userID, Hidden: flag(hidden)}); err != nil {
+		return fmt.Errorf("set market hidden: %w", err)
+	}
+	return nil
+}
+
+func (s *Store) Report(ctx context.Context, listingID, userID, reason string, at time.Time) error {
+	if err := s.write.ReportMarketListing(ctx, sqlc.ReportMarketListingParams{
+		ListingID: listingID, UserID: userID, ReportedReason: text(reason), ReportedAt: text(dbtime.Format(at)),
+	}); err != nil {
+		return fmt.Errorf("report market listing: %w", err)
+	}
+	return nil
+}
+
+func (s *Store) Marks(ctx context.Context, userID string) (market.Marks, error) {
+	rows, err := s.read.ListMarketViewerMarks(ctx, userID)
+	if err != nil {
+		return market.Marks{}, fmt.Errorf("list market viewer marks: %w", err)
+	}
+	marks := market.Marks{Kept: map[string]bool{}, Hidden: map[string]bool{}}
+	for _, row := range rows {
+		marks.Kept[row.ListingID] = row.Kept == 1
+		marks.Hidden[row.ListingID] = row.Hidden == 1
+	}
+	return marks, nil
+}
+
+// RecordImport inserts the importer's row and raises the count only when the row is new, in
+// one transaction, so a second copy by the same account never counts again.
+func (s *Store) RecordImport(ctx context.Context, listingID, userID string, at time.Time) error {
+	tx, err := s.writer.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin record market import: %w", err)
+	}
+	defer tx.Rollback()
+	q := s.write.WithTx(tx)
+	added, err := q.InsertMarketImport(ctx, sqlc.InsertMarketImportParams{ListingID: listingID, UserID: userID, ImportedAt: dbtime.Format(at)})
+	if err != nil {
+		return fmt.Errorf("insert market import: %w", err)
+	}
+	if added == 1 {
+		if err := q.BumpMarketImportCount(ctx, listingID); err != nil {
+			return fmt.Errorf("bump market import count: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit record market import: %w", err)
+	}
+	return nil
+}
+
+func flag(on bool) int64 {
+	if on {
+		return 1
+	}
+	return 0
+}

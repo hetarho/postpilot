@@ -350,9 +350,12 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 	c.thumbnail = thumbnail.NewService(thumbnailstore.New(handle.Writer, handle.Reader), p.bucket, thumbnail.DefaultLimits())
 
 	// The market reads the sharer's own items only while a share is taken; every read after
-	// that is the snapshot in its own tables (MARKET-3).
+	// that is the snapshot in its own tables (MARKET-3). An import creates the importer's own
+	// items through the template and thumbnail contexts (MARKET-7).
+	marketBucket := marketObjects{bucket: p.bucket}
 	c.market = market.NewService(marketstore.New(handle.Writer, handle.Reader),
-		marketStructures{templates: c.template}, marketThumbnails{thumbnails: c.thumbnail}, marketObjects{bucket: p.bucket})
+		marketStructures{templates: c.template}, marketThumbnails{thumbnails: c.thumbnail}, marketBucket,
+		marketImporter{templates: c.template, thumbnails: c.thumbnail, objects: marketBucket})
 
 	c.provider = provider.NewService(
 		providerstore.New(handle.Writer, handle.Reader), c.metered,

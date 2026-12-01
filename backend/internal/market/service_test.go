@@ -3,10 +3,12 @@ package market_test
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/postpilot/backend/internal/auth"
 	authstore "github.com/postpilot/backend/internal/auth/store"
@@ -76,16 +78,68 @@ func (f *fakeObjects) PresignGet(_ context.Context, key string, _ time.Duration)
 	return "https://view.test/" + key, nil
 }
 
-type hiddenFor map[string]map[string]bool
+// fakeImporter holds each account's own items by name, as the owning contexts do. A thumbnail
+// copy duplicates its examples' bytes under the importer's own keys.
+type fakeImporter struct {
+	objects *fakeObjects
+	max     int
+	mu      sync.Mutex
+	items   map[string]map[string]string // user -> name -> id
+	bodies  map[string]string            // id -> body
+	copies  map[string][]market.Example  // id -> examples
+	next    int
+}
 
-func (h hiddenFor) Hidden(_ context.Context, viewerID string) (map[string]bool, error) {
-	return h[viewerID], nil
+func (f *fakeImporter) NameMaxChars(market.Kind) int { return f.max }
+
+func (f *fakeImporter) create(userID, name string) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.items[userID] == nil {
+		f.items[userID] = map[string]string{}
+	}
+	if _, taken := f.items[userID][name]; taken {
+		return "", market.ErrNameTaken
+	}
+	f.next++
+	id := "copy-" + strconv.Itoa(f.next)
+	f.items[userID][name] = id
+	return id, nil
+}
+
+func (f *fakeImporter) ImportStructure(_ context.Context, userID string, c market.StructureCopy) (string, error) {
+	id, err := f.create(userID, c.Name)
+	if err != nil {
+		return "", err
+	}
+	f.bodies[id] = c.TitleArea + "|" + c.Body
+	return id, nil
+}
+
+func (f *fakeImporter) ImportThumbnail(ctx context.Context, userID string, c market.ThumbnailCopy) (string, error) {
+	id, err := f.create(userID, c.Name)
+	if err != nil {
+		return "", err
+	}
+	for i, e := range c.Examples {
+		own := market.Example{Position: i + 1, BeforeKey: "thumbnails/examples/" + userID + "/" + id + "/" + strconv.Itoa(i) + "/before.jpg", AfterKey: "thumbnails/examples/" + userID + "/" + id + "/" + strconv.Itoa(i) + "/after.png", Words: e.Words}
+		if err := f.objects.Copy(ctx, e.BeforeKey, own.BeforeKey); err != nil {
+			return "", err
+		}
+		if err := f.objects.Copy(ctx, e.AfterKey, own.AfterKey); err != nil {
+			return "", err
+		}
+		f.copies[id] = append(f.copies[id], own)
+	}
+	return id, nil
 }
 
 type fixture struct {
 	service    *market.Service
 	thumbnails fakeThumbnails
 	objects    *fakeObjects
+	importer   *fakeImporter
+	sources    fakeStructures
 }
 
 func newFixture(t *testing.T) fixture {
@@ -110,8 +164,9 @@ func newFixture(t *testing.T) fixture {
 	for _, e := range thumbnails["alice"]["th-a"].Examples {
 		objects.objects[e.BeforeKey], objects.objects[e.AfterKey] = "photo "+e.ID, "result "+e.ID
 	}
-	s := market.NewService(store.New(handle.Writer, handle.Reader), structures, thumbnails, objects)
-	return fixture{service: s, thumbnails: thumbnails, objects: objects}
+	importer := &fakeImporter{objects: objects, max: 40, items: map[string]map[string]string{}, bodies: map[string]string{}, copies: map[string][]market.Example{}}
+	s := market.NewService(store.New(handle.Writer, handle.Reader), structures, thumbnails, objects, importer)
+	return fixture{service: s, thumbnails: thumbnails, objects: objects, importer: importer, sources: structures}
 }
 
 func structureShare(source string) market.Share {
@@ -143,7 +198,7 @@ func TestStructureSnapshotStoresThePublicCopyAsSentAndRefusesOneThatDoesNotParse
 	if err != nil {
 		t.Fatalf("share: %v", err)
 	}
-	stored, err := f.service.GetListing(ctx, got.ID)
+	stored, err := f.service.GetListing(ctx, "carol", got.ID)
 	if err != nil {
 		t.Fatalf("get: %v", err)
 	}
@@ -202,7 +257,7 @@ func TestThumbnailSnapshotKeepsOnlyKeptExamplesCopiedUnderTheListing(t *testing.
 		}
 	}
 	delete(f.thumbnails["alice"], "th-a")
-	stored, err := f.service.GetListing(ctx, got.ID)
+	stored, err := f.service.GetListing(ctx, "carol", got.ID)
 	if err != nil {
 		t.Fatalf("get: %v", err)
 	}
@@ -306,7 +361,9 @@ func TestListFiltersNewestFirstAndLeavesOutWhatTheViewerHid(t *testing.T) {
 		}
 	}
 
-	f.service.WithViewerMarks(hiddenFor{"carol": {second.ID: true}})
+	if err := f.service.HideListing(ctx, "carol", second.ID, true); err != nil {
+		t.Fatalf("hide: %v", err)
+	}
 	got, err := f.service.ListListings(ctx, "carol", market.Filter{})
 	if err != nil || ids(got) != strings.Join([]string{third.ID, first.ID}, ",") {
 		t.Fatalf("carol hid bob's listing: %v %v", ids(got), err)
@@ -316,11 +373,183 @@ func TestListFiltersNewestFirstAndLeavesOutWhatTheViewerHid(t *testing.T) {
 		t.Fatalf("another viewer sees %d, want 3", len(others))
 	}
 
-	if _, err := f.service.GetListing(ctx, "missing"); !errors.Is(err, market.ErrNotFound) {
+	if _, err := f.service.GetListing(ctx, "carol", "missing"); !errors.Is(err, market.ErrNotFound) {
 		t.Fatalf("unknown listing: %v", err)
 	}
 	var invalid *market.InvalidError
 	if _, err := f.service.ListListings(ctx, "carol", market.Filter{Category: "toys"}); !errors.As(err, &invalid) {
 		t.Fatalf("unknown category filter: %v", err)
+	}
+}
+
+func shareBlankStructure(t *testing.T, f fixture) market.Listing {
+	t.Helper()
+	sh := structureShare("tpl-a")
+	sh.TitleArea = "<write>가게 이름</write>"
+	sh.Body = market.BlankText + "\n<slot kind=\"photo\"/>\n" + market.BlankText + "\n<write>메뉴 소개</write>"
+	l, err := f.service.ShareListing(context.Background(), "alice", sh)
+	if err != nil {
+		t.Fatalf("share: %v", err)
+	}
+	return l
+}
+
+func TestImportFillsBlankPlacesInOrderAndDropsEmptyOnesWithoutTouchingTheListing(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	l := shareBlankStructure(t, f)
+
+	got, err := f.service.ImportListing(ctx, "bob", l.ID, []string{"어서 오세요", " "})
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	if got.Kind != market.KindStructure || got.Name != "맛집 기본" {
+		t.Fatalf("imported %+v", got)
+	}
+	want := "<write>가게 이름</write>|어서 오세요\n<slot kind=\"photo\"/>\n<write>메뉴 소개</write>"
+	if f.importer.bodies[got.ID] != want {
+		t.Fatalf("copy %q, want %q", f.importer.bodies[got.ID], want)
+	}
+	if f.importer.items["bob"]["맛집 기본"] != got.ID || len(f.importer.items["alice"]) != 0 {
+		t.Fatalf("copy is not the importer's alone: %v", f.importer.items)
+	}
+	stored, err := f.service.GetListing(ctx, "bob", l.ID)
+	if err != nil || strings.Count(stored.Body, market.BlankText) != 2 || stored.ImportCount != 1 {
+		t.Fatalf("listing after import: %+v %v, want its public copy unchanged and one import", stored, err)
+	}
+	if _, err := f.service.ImportListing(ctx, "bob", "missing", nil); !errors.Is(err, market.ErrNotFound) {
+		t.Fatalf("unknown listing: %v", err)
+	}
+}
+
+func TestImportCountRisesOncePerImporterAndTheNextCopyTakesTheNextFreeName(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	l := shareBlankStructure(t, f)
+	names := []string{}
+	for _, user := range []string{"bob", "bob", "bob", "carol"} {
+		got, err := f.service.ImportListing(ctx, user, l.ID, nil)
+		if err != nil {
+			t.Fatalf("import by %s: %v", user, err)
+		}
+		names = append(names, user+":"+got.Name)
+	}
+	if strings.Join(names, ",") != "bob:맛집 기본,bob:맛집 기본 2,bob:맛집 기본 3,carol:맛집 기본" {
+		t.Fatalf("names %v", names)
+	}
+	stored, err := f.service.GetListing(ctx, "alice", l.ID)
+	if err != nil || stored.ImportCount != 2 {
+		t.Fatalf("import count %d %v, want 2 importers", stored.ImportCount, err)
+	}
+}
+
+func TestImportNameSuffixStaysWithinTheNameLimit(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	f.importer.max = 6
+	f.sources["alice"]["tpl-long"] = "가나다라마바"
+	sh := structureShare("tpl-long")
+	l, err := f.service.ShareListing(ctx, "alice", sh)
+	if err != nil {
+		t.Fatalf("share: %v", err)
+	}
+	for _, want := range []string{"가나다라마바", "가나다라 2", "가나다라 3"} {
+		got, err := f.service.ImportListing(ctx, "bob", l.ID, nil)
+		if err != nil || got.Name != want || utf8.RuneCountInString(got.Name) > 6 {
+			t.Fatalf("import = %q %v, want %q within 6 characters", got.Name, err, want)
+		}
+	}
+}
+
+func TestImportThumbnailCopiesTheExamplesObjectsForTheImporterAlone(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	l, err := f.service.ShareListing(ctx, "alice", market.Share{Kind: market.KindThumbnail, SourceID: "th-a", Category: market.CategoryCafe, KeptExampleIDs: []string{"e1", "e2"}})
+	if err != nil {
+		t.Fatalf("share: %v", err)
+	}
+	got, err := f.service.ImportListing(ctx, "bob", l.ID, []string{"ignored"})
+	if err != nil || got.Kind != market.KindThumbnail {
+		t.Fatalf("import: %+v %v", got, err)
+	}
+	copies := f.importer.copies[got.ID]
+	if len(copies) != 2 || copies[0].Words != "하나" || copies[1].Words != "둘" {
+		t.Fatalf("copied examples %+v", copies)
+	}
+	// Later changes on either side never reach the other: the listing's objects and the
+	// sharer's own can go while the importer's copy stays readable.
+	for _, e := range l.Examples {
+		f.objects.Delete(ctx, e.BeforeKey)
+		f.objects.Delete(ctx, e.AfterKey)
+	}
+	for _, e := range copies {
+		if f.objects.objects[e.BeforeKey] == "" || f.objects.objects[e.AfterKey] == "" {
+			t.Fatalf("the importer's copy lost %s", e.BeforeKey)
+		}
+	}
+}
+
+func TestMarksArePerViewerAndAReportHidesForItsReporter(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	l := shareBlankStructure(t, f)
+	other, err := f.service.ShareListing(ctx, "bob", market.Share{Kind: market.KindStructure, SourceID: "tpl-b", Category: market.CategoryCafe, Body: "<write>소개</write>"})
+	if err != nil {
+		t.Fatalf("share: %v", err)
+	}
+	count := func(viewer string, f2 market.Filter) int {
+		t.Helper()
+		got, err := f.service.ListListings(ctx, viewer, f2)
+		if err != nil {
+			t.Fatalf("list: %v", err)
+		}
+		return len(got)
+	}
+
+	if err := f.service.KeepListing(ctx, "carol", l.ID, true); err != nil {
+		t.Fatalf("keep: %v", err)
+	}
+	if count("carol", market.Filter{KeptOnly: true}) != 1 || count("alice", market.Filter{KeptOnly: true}) != 0 || count("carol", market.Filter{}) != 2 {
+		t.Fatal("a kept mark is the viewer's own")
+	}
+	if got, _ := f.service.GetListing(ctx, "carol", l.ID); !got.Kept {
+		t.Fatal("the listing does not read as kept for its keeper")
+	}
+	if err := f.service.KeepListing(ctx, "carol", l.ID, false); err != nil || count("carol", market.Filter{KeptOnly: true}) != 0 {
+		t.Fatalf("unkeep: %v", err)
+	}
+
+	if err := f.service.HideListing(ctx, "carol", l.ID, true); err != nil || count("carol", market.Filter{}) != 1 || count("alice", market.Filter{}) != 2 {
+		t.Fatalf("hide: %v", err)
+	}
+	if err := f.service.HideListing(ctx, "carol", l.ID, false); err != nil || count("carol", market.Filter{}) != 2 {
+		t.Fatalf("unhide: %v", err)
+	}
+
+	var invalid *market.InvalidError
+	for _, reason := range []string{"", "  ", strings.Repeat("가", market.ReportReasonMaxChars+1)} {
+		if err := f.service.ReportListing(ctx, "carol", l.ID, reason); !errors.As(err, &invalid) || invalid.Field != market.FieldReason {
+			t.Fatalf("reason %q: %v, want InvalidError reason", reason, err)
+		}
+	}
+	if err := f.service.ReportListing(ctx, "carol", other.ID, "광고입니다"); err != nil {
+		t.Fatalf("report: %v", err)
+	}
+	if count("carol", market.Filter{}) != 1 || count("alice", market.Filter{}) != 2 {
+		t.Fatal("a report hides the listing for its reporter only")
+	}
+	// Unhiding does not undo a report.
+	if err := f.service.HideListing(ctx, "carol", other.ID, false); err != nil || count("carol", market.Filter{}) != 1 {
+		t.Fatalf("unhide after report: %v", err)
+	}
+
+	for _, run := range []func() error{
+		func() error { return f.service.KeepListing(ctx, "carol", "missing", true) },
+		func() error { return f.service.HideListing(ctx, "carol", "missing", true) },
+		func() error { return f.service.ReportListing(ctx, "carol", "missing", "이유") },
+	} {
+		if err := run(); !errors.Is(err, market.ErrNotFound) {
+			t.Fatalf("mark on an unknown listing: %v", err)
+		}
 	}
 }

@@ -10,6 +10,15 @@ import (
 	"database/sql"
 )
 
+const bumpMarketImportCount = `-- name: BumpMarketImportCount :exec
+UPDATE market_listings SET import_count = import_count + 1 WHERE id = ?
+`
+
+func (q *Queries) BumpMarketImportCount(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, bumpMarketImportCount, id)
+	return err
+}
+
 const getMarketHandle = `-- name: GetMarketHandle :one
 
 SELECT handle_number FROM market_handles WHERE user_id = ?
@@ -81,6 +90,25 @@ func (q *Queries) InsertMarketHandle(ctx context.Context, userID string) (int64,
 	var handle_number int64
 	err := row.Scan(&handle_number)
 	return handle_number, err
+}
+
+const insertMarketImport = `-- name: InsertMarketImport :execrows
+INSERT INTO market_imports (listing_id, user_id, imported_at) VALUES (?, ?, ?)
+ON CONFLICT (listing_id, user_id) DO NOTHING
+`
+
+type InsertMarketImportParams struct {
+	ListingID  string
+	UserID     string
+	ImportedAt string
+}
+
+func (q *Queries) InsertMarketImport(ctx context.Context, arg InsertMarketImportParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, insertMarketImport, arg.ListingID, arg.UserID, arg.ImportedAt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const insertMarketListing = `-- name: InsertMarketListing :exec
@@ -292,4 +320,97 @@ func (q *Queries) ListMarketListings(ctx context.Context, arg ListMarketListings
 		return nil, err
 	}
 	return items, nil
+}
+
+const listMarketViewerMarks = `-- name: ListMarketViewerMarks :many
+SELECT listing_id, kept, CAST(hidden = 1 OR reported_at IS NOT NULL AS INTEGER) AS hidden
+FROM market_viewer_marks
+WHERE user_id = ?
+`
+
+type ListMarketViewerMarksRow struct {
+	ListingID string
+	Kept      int64
+	Hidden    int64
+}
+
+func (q *Queries) ListMarketViewerMarks(ctx context.Context, userID string) ([]ListMarketViewerMarksRow, error) {
+	rows, err := q.db.QueryContext(ctx, listMarketViewerMarks, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListMarketViewerMarksRow
+	for rows.Next() {
+		var i ListMarketViewerMarksRow
+		if err := rows.Scan(&i.ListingID, &i.Kept, &i.Hidden); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const reportMarketListing = `-- name: ReportMarketListing :exec
+INSERT INTO market_viewer_marks (listing_id, user_id, hidden, reported_reason, reported_at)
+VALUES (?, ?, 1, ?, ?)
+ON CONFLICT (listing_id, user_id) DO UPDATE
+SET hidden = 1, reported_reason = excluded.reported_reason, reported_at = excluded.reported_at
+`
+
+type ReportMarketListingParams struct {
+	ListingID      string
+	UserID         string
+	ReportedReason sql.NullString
+	ReportedAt     sql.NullString
+}
+
+func (q *Queries) ReportMarketListing(ctx context.Context, arg ReportMarketListingParams) error {
+	_, err := q.db.ExecContext(ctx, reportMarketListing,
+		arg.ListingID,
+		arg.UserID,
+		arg.ReportedReason,
+		arg.ReportedAt,
+	)
+	return err
+}
+
+const setMarketHidden = `-- name: SetMarketHidden :exec
+INSERT INTO market_viewer_marks (listing_id, user_id, hidden) VALUES (?, ?, ?)
+ON CONFLICT (listing_id, user_id) DO UPDATE SET hidden = excluded.hidden
+`
+
+type SetMarketHiddenParams struct {
+	ListingID string
+	UserID    string
+	Hidden    int64
+}
+
+func (q *Queries) SetMarketHidden(ctx context.Context, arg SetMarketHiddenParams) error {
+	_, err := q.db.ExecContext(ctx, setMarketHidden, arg.ListingID, arg.UserID, arg.Hidden)
+	return err
+}
+
+const setMarketKept = `-- name: SetMarketKept :exec
+INSERT INTO market_viewer_marks (listing_id, user_id, kept) VALUES (?, ?, ?)
+ON CONFLICT (listing_id, user_id) DO UPDATE SET kept = excluded.kept
+`
+
+type SetMarketKeptParams struct {
+	ListingID string
+	UserID    string
+	Kept      int64
+}
+
+// Marks are per viewer. A report keeps hidden at 1 for good: an unhide clears the flag, and
+// the viewer's hidden set still holds every reported listing.
+func (q *Queries) SetMarketKept(ctx context.Context, arg SetMarketKeptParams) error {
+	_, err := q.db.ExecContext(ctx, setMarketKept, arg.ListingID, arg.UserID, arg.Kept)
+	return err
 }

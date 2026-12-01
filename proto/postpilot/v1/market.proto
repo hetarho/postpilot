@@ -21,6 +21,18 @@ service MarketService {
   // Newest first, leaving out what the viewer hid or reported (MARKET-9 →MARKET-11).
   rpc ListListings(ListListingsRequest) returns (ListListingsResponse) {}
   rpc GetListing(GetListingRequest) returns (GetListingResponse) {}
+  // Makes the caller's own private copy of a listing (MARKET-7): a post template for a 글
+  // 구조, a thumbnail template for a 썸네일 템플릿. Free; no credit moves (MARKET-6).
+  rpc ImportListing(ImportListingRequest) returns (ImportListingResponse) {}
+  // 담아 두기 and its undo, per viewer (MARKET-11).
+  rpc KeepListing(KeepListingRequest) returns (KeepListingResponse) {}
+  rpc UnkeepListing(UnkeepListingRequest) returns (UnkeepListingResponse) {}
+  // 숨기기 and its undo, per viewer (MARKET-11). A reported listing stays hidden.
+  rpc HideListing(HideListingRequest) returns (HideListingResponse) {}
+  rpc UnhideListing(UnhideListingRequest) returns (UnhideListingResponse) {}
+  // 신고: stores the reason for a later operator flow and hides the listing for the reporter
+  // (MARKET-11, MARKET-13).
+  rpc ReportListing(ReportListingRequest) returns (ReportListingResponse) {}
 }
 
 // What a listing carries (MARKET-2).
@@ -70,6 +82,9 @@ message MarketListing {
   ThumbnailWords words = 11;
   string custom_words = 12;
   repeated MarketExample examples = 13;
+
+  // Whether the caller kept it in their 담아 둠 list (MARKET-11).
+  bool kept = 14;
 }
 
 message ShareListingRequest {
@@ -93,6 +108,8 @@ message ListListingsRequest {
   MarketCategory category = 2;
   // Matches inside the listing's name; empty matches every name.
   string query = 3;
+  // Only the listings the caller kept (the 담아 둠 list).
+  bool kept_only = 4;
 }
 message ListListingsResponse {
   repeated MarketListing listings = 1;
@@ -104,3 +121,44 @@ message GetListingRequest {
 message GetListingResponse {
   MarketListing listing = 1;
 }
+
+message ImportListingRequest {
+  string listing_id = 1;
+  // 글 구조: the text of each marked empty place in order; an empty text leaves its place out.
+  // Ignored for a 썸네일 템플릿.
+  repeated string blank_texts = 2;
+}
+message ImportListingResponse {
+  // The copy's kind and id: a post template (/templates) or a thumbnail template (/thumbnails).
+  MarketKind kind = 1;
+  string item_id = 2;
+  // The copy's name, which carries a numeric suffix when the caller already held the name.
+  string name = 3;
+}
+
+message KeepListingRequest {
+  string listing_id = 1;
+}
+message KeepListingResponse {}
+
+message UnkeepListingRequest {
+  string listing_id = 1;
+}
+message UnkeepListingResponse {}
+
+message HideListingRequest {
+  string listing_id = 1;
+}
+message HideListingResponse {}
+
+message UnhideListingRequest {
+  string listing_id = 1;
+}
+message UnhideListingResponse {}
+
+message ReportListingRequest {
+  string listing_id = 1;
+  // Why, in the reporter's words; required.
+  string reason = 2;
+}
+message ReportListingResponse {}
