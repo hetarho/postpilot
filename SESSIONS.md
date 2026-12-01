@@ -5,7 +5,7 @@
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
 | thumb | DESKTOP-VKPLS8P | pair | 2026-12-01T01:52Z | 2026-12-01T01:52Z | - | design/thumb | dae62fa75eb7 | 0c3fac5b40455e9eb2c1b80e |
-| cxthumb | DESKTOP-VKPLS8P | autopilot | 2026-12-01T02:02Z | 2026-12-01T02:27Z | T947 | gusta-session-start-cxthumb-82deb303 | 4b66a347d314 | a404483947fb901ca17b6d5d |
+| cxthumb | DESKTOP-VKPLS8P | autopilot | 2026-12-01T02:02Z | 2026-12-01T02:37Z | - | gusta-session-start-cxthumb-82deb303 | 4b66a347d314 | a404483947fb901ca17b6d5d |
 
 ## inbox
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -217,8 +217,10 @@
 | T940 | cxthumb | gusta-session-start-cxthumb-82deb303 | 99547243bc59 | 2026-12-01T02:13Z |
 | T941 | cxthumb | gusta-session-start-cxthumb-82deb303 | bf4d55dd9555 | 2026-12-01T02:19Z |
 | T946 | cxthumb | gusta-session-start-cxthumb-82deb303 | 98b15a20ffb5 | 2026-12-01T02:27Z |
+| T947 | cxthumb | gusta-session-start-cxthumb-82deb303 | 4b66a347d314 | 2026-12-01T02:37Z |
 
 ## log
+- 261201 T947 done
 - 261201 T946 done
 - 261201 T941 done
 - 261201 T940 done
@@ -238,4 +240,3 @@
 - 261130 gusta-update-ssot THEME AUTH MODEL QUOTA POST TMPL start (thumbnail-marketplace)
 - 261130 gusta-create-ssot THUMB MARKET r1 written
 - 261130 gusta-create-ssot thumbnail-marketplace start
-- 261130 sketch thumbnail-marketplace start
