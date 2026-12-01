@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| cxthumb | DESKTOP-VKPLS8P | autopilot | 2026-12-01T02:02Z | 2026-12-01T03:27Z | T949 | gusta-session-start-cxthumb-82deb303 | 765f7eeb3d65 | a404483947fb901ca17b6d5d |
+| cxthumb | DESKTOP-VKPLS8P | autopilot | 2026-12-01T02:02Z | 2026-12-01T03:42Z | - | gusta-session-start-cxthumb-82deb303 | 765f7eeb3d65 | a404483947fb901ca17b6d5d |
 
 ## inbox
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -230,8 +230,10 @@
 | T948 | cxthumb | gusta-session-start-cxthumb-82deb303 | eff8f166a0e9 | 2026-12-01T02:59Z |
 | T944 | cxthumb | gusta-session-start-cxthumb-82deb303 | e7946da2462b | 2026-12-01T03:17Z |
 | T945 | cxthumb | gusta-session-start-cxthumb-82deb303 | 5207627a08cf | 2026-12-01T03:26Z |
+| T949 | cxthumb | gusta-session-start-cxthumb-82deb303 | 765f7eeb3d65 | 2026-12-01T03:42Z |
 
 ## log
+- 261201 T949 done
 - 261201 T945 done
 - 261201 T944 done
 - 261201 T948 done
@@ -251,4 +253,3 @@
 - 261201 design thumbnails: three-step template editor (photo, own description, frame); upload a sample photo; demo templates, market thumbnail listings and bundled examples removed; stand-in returns the photo unchanged
 - 261130 reverted 69b463c27: thumbnail/market direction not chosen; showcase of five drafts next
 - 261130 sketch thumbnail-marketplace done: THUMB r1 MARKET r1, T916-T938, rest in ideation/thumbnail-marketplace-later
-- 261130 gusta-create-task T916-T938 thumbnails and market (THUMB r1 MARKET r1 THEME r50 AUTH r17 MODEL r47 QUOTA r43 POST r59 TMPL r38)
