@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { useVoices } from '@/entities/voice'
 import { listedLastTemplate, useLastTemplate, useTemplates } from '@/entities/template'
 import { useGuidelines } from '@/entities/guideline'
@@ -30,8 +29,7 @@ export function useWritingKit(ownerId: string, element?: KitKey) {
   const chosenTemplate = listedLastTemplate(useLastTemplate(ownerId), templates.templates)
   const guidelines = useGuidelines(ownerId, 'post')
   const memories = useMemories(ownerId)
-  const includeThumbnails =
-    !!ownerId && THUMBNAIL_MARKET_PREVIEW && (!element || element === 'thumbnail')
+  const includeThumbnails = !!ownerId && (!element || element === 'thumbnail')
   const thumbnails = useThumbnailTemplates(includeThumbnails)
   const thumbnailsFailed = includeThumbnails && thumbnails.isError && !thumbnails.templates.length
   const write = useStageSelection('write')

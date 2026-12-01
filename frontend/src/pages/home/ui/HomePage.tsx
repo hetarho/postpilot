@@ -8,7 +8,6 @@ import {
   useKitText,
   useWritingKit,
 } from '@/widgets/writing-kit'
-import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { Button, Typography, pageStyles, typographyStyles } from '@/shared/ui'
 
 const NUMBER_KEYS = { '0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6 } as const
@@ -28,8 +27,7 @@ export function HomePage() {
   const ownerId = user?.id ?? ''
   const kit = useWritingKit(ownerId)
   const text = useKitText()
-  // 여섯 가지 중 다섯 가지: with the prototype's sixth piece the pieces are counted in words, as
-  // the picture is read aloud.
+  // 여섯 가지 중 다섯 가지: the pieces are counted in words, as the picture is read aloud.
   const kitNumber = (value: number) =>
     String(value) in NUMBER_KEYS ? t(`kit.numbers.${String(value) as NumberKey}`) : String(value)
   return (
@@ -71,12 +69,10 @@ export function HomePage() {
                 ? t('kit.loadFailed')
                 : kit.summary.complete
                   ? t('kit.allReady')
-                  : THUMBNAIL_MARKET_PREVIEW
-                    ? t('kit.progressWords', {
-                        ready: kitNumber(kit.summary.ready),
-                        total: kitNumber(kit.summary.total),
-                      })
-                    : t('kit.progress', { count: kit.summary.ready, total: kit.summary.total })}
+                  : t('kit.progressWords', {
+                      ready: kitNumber(kit.summary.ready),
+                      total: kitNumber(kit.summary.total),
+                    })}
           </Typography>
           {!kit.summary.loading && kit.summary.failed && (
             <Button variant="ghost" onClick={kit.retry} pending={kit.retrying}>

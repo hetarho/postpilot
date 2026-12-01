@@ -1,23 +1,18 @@
-import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
-
 /** The owner's writing kit: the things that make a post high quality AND theirs. Every figure
  *  here is read from the account's own data — a voice's own readiness meter, the lists of
  *  templates, guidelines and memories, the write stage's chosen model — and nothing is a made-up
  *  progress number. A list counts as ready from its first entry; only the voice has a real
  *  in-between, its readiness meter (VOICE-9). */
 
-/** Every piece there may be, 썸네일 among them. */
-const ALL_KIT_KEYS = ['voice', 'template', 'thumbnail', 'guideline', 'ai', 'memory'] as const
-export type KitKey = (typeof ALL_KIT_KEYS)[number]
+const KIT_KEY_LIST = ['voice', 'template', 'thumbnail', 'guideline', 'ai', 'memory'] as const
+export type KitKey = (typeof KIT_KEY_LIST)[number]
 
 /** Around the picture clockwise from the top, which is also the order they are read in as a
  *  column. 말투 and 기억 — what makes a post the owner's own — sit side by side at the top left;
- *  템플릿, 지침 and the AI — what makes it good — fill the rest of the circle. With the thumbnail
- *  and market prototype on, 썸네일 (the reusable requests the image AI draws a 대표 이미지 from, a
- *  kit piece of the same order as the template) stands beside 템플릿: six pieces, not five. */
-export const KIT_KEYS: readonly KitKey[] = THUMBNAIL_MARKET_PREVIEW
-  ? ALL_KIT_KEYS
-  : ['voice', 'template', 'guideline', 'ai', 'memory']
+ *  템플릿, 지침 and the AI — what makes it good — fill the rest of the circle. 썸네일 (the
+ *  reusable requests the image AI draws a 대표 이미지 from, a kit piece of the same order as the
+ *  template) stands beside 템플릿: six pieces. */
+export const KIT_KEYS: readonly KitKey[] = KIT_KEY_LIST
 /** `failed`: the piece's data could not be read, so nothing is claimed about it either way. */
 export type KitState = 'loading' | 'failed' | 'empty' | 'partial' | 'ready'
 

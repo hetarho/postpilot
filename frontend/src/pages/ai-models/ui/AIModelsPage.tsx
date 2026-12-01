@@ -13,7 +13,6 @@ import {
   useThumbnailModelSource,
 } from '@/features/configure-model-pair'
 import { PostCreditEstimate } from '@/features/select-model'
-import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { tournamentIllustration } from '@/shared/assets'
 import {
   Button,
@@ -103,7 +102,7 @@ export function AIModelsPage() {
             <StageModelRow stage="observe" />
             <StageModelRow stage="analyze" />
             {/* 썸네일: the image model that draws a template's request onto the owner's photo. */}
-            {THUMBNAIL_MARKET_PREVIEW && <StageModelRow source={thumbnail} />}
+            <StageModelRow source={thumbnail} />
           </div>
           <PostCreditEstimate className="mt-3 px-4" />
         </section>
