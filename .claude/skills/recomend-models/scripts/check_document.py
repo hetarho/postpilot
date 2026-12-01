@@ -9,7 +9,9 @@ judge: this exists so the skill never hands over a document that fails on paste.
   python3 check_document.py proposed.txt --baseline export.txt     # fetches the live catalog
 
 `raw.json` is what `openrouter_models.py --json raw.json` saved. Exit code 1 when any line
-would be rejected; the change list is printed either way.
+would be rejected; the change list is printed either way. Lines the server accepts but no user
+can pick (an image-generation model without image input never reaches the 썸네일 stage,
+THUMB-9) are printed as warnings and do not fail the check.
 """
 import argparse
 import json
@@ -24,6 +26,22 @@ PURPOSES = ["photo-analysis", "style-analysis", "writing", "image-generation", "
 LEVELS = ["free", "value", "balanced", "premium", "top"]
 STAGES = {"observe": ("photo-analysis", 3), "analyze": ("style-analysis", 1), "write": ("writing", 3)}
 MAX_SETS, MAX_LABEL = 10, 60
+# The price units each purpose's free path can incur (backend llm.FreePriceProfile): a `free`
+# registration needs every one of them at zero.
+FREE_KEYS_TEXT = ["prompt", "completion", "request", "internal_reasoning",
+                  "input_cache_read", "input_cache_write", "input_cache_write_1h"]
+FREE_KEYS = {
+    "photo-analysis": FREE_KEYS_TEXT + ["image", "image_token"],
+    "image-generation": FREE_KEYS_TEXT + ["image", "image_token", "image_output"],
+    "video-generation": FREE_KEYS_TEXT + ["image", "image_token", "image_output", "audio", "audio_output"],
+}
+
+
+def nonzero(pricing, key):
+    try:
+        return float(pricing.get(key) or 0) != 0
+    except (TypeError, ValueError):
+        return True  # an unreadable price is never free
 
 
 def looks_like_id(token):
@@ -110,7 +128,7 @@ def parse(text):
 
 
 def check(sections, sets, catalog, baseline):
-    issues = []
+    issues, warnings = [], []
     for purpose, entries in sections.items():
         for model_id, (level, number) in entries.items():
             m = catalog.get(model_id)
@@ -123,8 +141,10 @@ def check(sections, sets, catalog, baseline):
                     "video-generation": ("output_modalities", "video")}.get(purpose)
             if gate and gate[1] not in (arch.get(gate[0]) or []):
                 issues.append((number, model_id, "purpose_ineligible"))
+            elif purpose == "image-generation" and "image" not in (arch.get("input_modalities") or []):
+                warnings.append((number, model_id, "stage_unoffered (입력 이미지 없음 — 썸네일 단계에 안 보인다, THUMB-9)"))
             p = m.get("pricing") or {}
-            paid = any(float(p.get(k) or 0) for k in ("prompt", "completion"))
+            paid = any(nonzero(p, k) for k in FREE_KEYS.get(purpose, FREE_KEYS_TEXT))
             if level == "free" and (paid or not model_id.endswith(":free")):
                 issues.append((number, model_id, "free_path_ineligible"))
             if level == "":
@@ -142,7 +162,7 @@ def check(sections, sets, catalog, baseline):
                     issues.append((number, model_id, "slot_unregistered"))
                 elif holds[model_id][0] == "":
                     issues.append((number, model_id, "slot_unclassified"))
-    return issues
+    return issues, warnings
 
 
 def diff(sections, sets, baseline):
@@ -205,10 +225,15 @@ def main():
             print(f"baseline itself does not parse: {b_issues[:3]}", file=sys.stderr)
             sys.exit(2)
         baseline = (b_sections, b_sets)
-    issues += check(sections, sets, catalog, baseline)
+    refused, warnings = check(sections, sets, catalog, baseline)
+    issues += refused
 
     if args.baseline:
         diff(sections, sets, baseline)
+    if warnings:
+        print(f"\n주의 {len(warnings)}개 (거절은 아님):")
+        for number, text, cause in sorted(warnings):
+            print(f"  line {number}: {cause}  {text}")
     if issues:
         print(f"\n거절될 줄 {len(issues)}개:")
         for number, text, cause in sorted(issues):
