@@ -21,7 +21,8 @@ export const i18n = {
       name: '이름',
       namePlaceholder: '예: 손글씨 제목',
       request: 'AI에게 할 요청',
-      requestPlaceholder: '예: 사진 아래쪽에 흰 손글씨로 제목을 크게 써 주세요.',
+      requestPlaceholder:
+        '예: 아래쪽에 흰 손글씨로 제목을 크게, 글자 뒤엔 옅은 그림자. 전체는 따뜻한 필름 느낌으로.',
       text: '글자',
       examples: '견본',
       photos: '내 사진',
@@ -35,6 +36,20 @@ export const i18n = {
       needSampleText: '견본에 쓸 글자를 적어 주세요.',
       needName: '템플릿 이름을 적어 주세요.',
       save: '저장',
+      progress: '썸네일 템플릿 만들기 단계',
+      steps: { photo: '견본 사진', request: '느낌 설명', frame: '틀' },
+      photoTitle: '견본 사진을 골라 주세요',
+      photoHelp:
+        '틀을 시험해 볼 사진 한 장을 고르거나 새로 올려 주세요. 사진은 그대로 두고 그 위에 그려요.',
+      requestTitle: '어떤 느낌으로 만들지 설명해 주세요',
+      requestHelp:
+        '글자 모양과 위치, 장식, 분위기를 내 말로 적어 주세요. AI가 이 설명대로 사진 위에 그려요.',
+      frameTitle: '견본을 만들어 틀을 확인해요',
+      frameDoneTitle: '틀이 나왔어요',
+      frameHelp: '고른 사진에 요청대로 그려 봐요. 마음에 들면 이름을 붙여 저장하세요.',
+      otherExamples: '다른 견본',
+      next: '다음',
+      back: '이전',
     },
   },
   en: {
@@ -68,6 +83,20 @@ export const i18n = {
       needSampleText: 'Write the words for the example.',
       needName: 'Name the template.',
       save: 'Save',
+      progress: 'Thumbnail template steps',
+      steps: { photo: 'Photo', request: 'Look', frame: 'Frame' },
+      photoTitle: 'Choose a photo to try it on',
+      photoHelp:
+        'Choose one of your photos or add a new one. It stays as it is; the AI draws on top of it.',
+      requestTitle: 'Describe the look you want',
+      requestHelp:
+        'Say in your own words how the words look and where they go, any decoration and the mood. The AI draws that onto your photo.',
+      frameTitle: 'Make an example to see the frame',
+      frameDoneTitle: 'Here is the frame',
+      frameHelp: 'The AI draws the request onto your photo. Name it and save it if you like it.',
+      otherExamples: 'Other examples',
+      next: 'Next',
+      back: 'Back',
     },
   },
 } as const satisfies I18nFragment

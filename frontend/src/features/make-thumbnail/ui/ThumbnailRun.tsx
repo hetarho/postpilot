@@ -9,7 +9,6 @@ import {
   runThumbnail,
   useThumbnailModels,
   useThumbnailSpent,
-  type ThumbnailExample,
   type ThumbnailRun as Run,
 } from '@/entities/thumbnail-template'
 import { CreditApproval, CreditSettlement, Notice, Typography, buttonStyles } from '@/shared/ui'
@@ -24,7 +23,6 @@ import { CreditApproval, CreditSettlement, Notice, Typography, buttonStyles } fr
  *  the AI works. */
 export function ThumbnailRun({
   request,
-  examples,
   photo,
   text,
   conditions,
@@ -39,8 +37,6 @@ export function ThumbnailRun({
   children,
 }: {
   request: string
-  /** The template's examples, which the stand-in AI answers from. */
-  examples: readonly ThumbnailExample[]
   /** The chosen photo: its key and where its pixels are. */
   photo?: { key: string; url: string }
   /** The words to write, `''` for none. */
@@ -86,8 +82,7 @@ export function ThumbnailRun({
     try {
       const run = await runThumbnail({
         request,
-        examples,
-        photo: photo.key,
+        photo,
         text,
         conditions,
         model,

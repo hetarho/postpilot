@@ -346,7 +346,6 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
 
         <ThumbnailRun
           request={template?.request ?? ''}
-          examples={template?.examples ?? []}
           photo={photo && { key: photoKey, url: photo.viewUrl }}
           text={words}
           conditions={conditions.map((item) => item.text)}
