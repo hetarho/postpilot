@@ -1356,10 +1356,17 @@
       "branch": "chore/gusta-01714-cx1201",
       "head": "920a67ffcc58e37845aed17d02858bf662e43e9e",
       "land": "main",
-      "status": "ready",
-      "at": "2026-12-01T07:53:48.075Z",
+      "status": "landed",
+      "at": "2026-12-01T07:54:55.800Z",
       "agentChecks": [],
-      "verificationCommands": []
+      "verificationCommands": [],
+      "landed": "920a67ffcc58e37845aed17d02858bf662e43e9e",
+      "reconciled": {
+        "at": "2026-12-01T07:54:55.800Z",
+        "from": "ready",
+        "reason": "main-landed-at-owner-request",
+        "verified": false
+      }
     }
   },
   "gate": {
