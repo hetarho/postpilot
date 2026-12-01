@@ -187,6 +187,9 @@ type Model struct {
 	// images endpoint (MODEL-18). Written only by a successful live read (MODEL-20).
 	ChatEndpoint   bool
 	ImagesEndpoint bool
+	// ImageReferenceMax is the most input images an images-endpoint call accepts (MODEL-102);
+	// 0 is unknown. Written only by a successful read of the images model list.
+	ImageReferenceMax int
 	ReasoningCapability
 	// Purposes this model is registered to. Zero purposes is the kept-but-served-to-nobody
 	// state the old `enabled = 0` used to be: the row survives, users see nothing.
@@ -244,6 +247,9 @@ type Candidate struct {
 	// chat-only.
 	ChatEndpoint   bool
 	ImagesEndpoint bool
+	// ImageReferenceMax as on Model; 0 when the images model list was not read or does not
+	// name the model.
+	ImageReferenceMax int
 	ReasoningCapability
 	// SourceCreatedAt is the upstream publication time in epoch seconds. It is what orders
 	// a provider's models newest-first.
@@ -340,6 +346,10 @@ type Snapshot struct {
 	Candidates []Candidate
 	FetchedAt  time.Time
 	FromCache  bool
+	// ReferenceLimitsRead: the images model list (MODEL-102) was read successfully, so every
+	// candidate's ImageReferenceMax is authoritative, an unknown (0) one included. False
+	// means the stored limits must be kept.
+	ReferenceLimitsRead bool
 }
 
 // Entry is one row of the operator's browse list: an upstream candidate, a curated model,
@@ -411,7 +421,7 @@ func EntryOf(m Model, purpose Purpose) Entry {
 			ContextTokens:      m.ContextTokens,
 			InputUSDPerMillion: m.InputUSDPerMillion, OutputUSDPerMillion: m.OutputUSDPerMillion,
 			ImageOutputUSDPerMillion: m.ImageOutputUSDPerMillion, ImageInputUSD: m.ImageInputUSD,
-			ChatEndpoint: m.ChatEndpoint, ImagesEndpoint: m.ImagesEndpoint,
+			ChatEndpoint: m.ChatEndpoint, ImagesEndpoint: m.ImagesEndpoint, ImageReferenceMax: m.ImageReferenceMax,
 			ReasoningCapability: m.ReasoningCapability,
 		},
 		Curated: true, Purposes: m.Purposes,

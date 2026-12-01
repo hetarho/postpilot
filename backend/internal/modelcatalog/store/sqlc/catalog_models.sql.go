@@ -69,7 +69,7 @@ SELECT model_id, provider_slug, label, vision, structured_output, image_output, 
        video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
        reasoning_native_effort, reasoning_max_tokens,
        context_tokens, input_usd_per_million, output_usd_per_million,
-       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint, image_reference_max,
        pricing_checked_at,
        listed, last_seen_at, created_at, updated_at
 FROM catalog_models
@@ -98,6 +98,7 @@ type GetCatalogModelRow struct {
 	ImageInputUsd            sql.NullString
 	ChatEndpoint             int64
 	ImagesEndpoint           int64
+	ImageReferenceMax        int64
 	PricingCheckedAt         sql.NullString
 	Listed                   int64
 	LastSeenAt               sql.NullString
@@ -130,6 +131,7 @@ func (q *Queries) GetCatalogModel(ctx context.Context, modelID string) (GetCatal
 		&i.ImageInputUsd,
 		&i.ChatEndpoint,
 		&i.ImagesEndpoint,
+		&i.ImageReferenceMax,
 		&i.PricingCheckedAt,
 		&i.Listed,
 		&i.LastSeenAt,
@@ -222,7 +224,7 @@ SELECT model_id, provider_slug, label, vision, structured_output, image_output, 
        video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
        reasoning_native_effort, reasoning_max_tokens,
        context_tokens, input_usd_per_million, output_usd_per_million,
-       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint, image_reference_max,
        pricing_checked_at,
        listed, last_seen_at, created_at, updated_at
 FROM catalog_models
@@ -251,6 +253,7 @@ type ListCatalogModelsRow struct {
 	ImageInputUsd            sql.NullString
 	ChatEndpoint             int64
 	ImagesEndpoint           int64
+	ImageReferenceMax        int64
 	PricingCheckedAt         sql.NullString
 	Listed                   int64
 	LastSeenAt               sql.NullString
@@ -308,6 +311,7 @@ func (q *Queries) ListCatalogModels(ctx context.Context) ([]ListCatalogModelsRow
 			&i.ImageInputUsd,
 			&i.ChatEndpoint,
 			&i.ImagesEndpoint,
+			&i.ImageReferenceMax,
 			&i.PricingCheckedAt,
 			&i.Listed,
 			&i.LastSeenAt,
@@ -448,6 +452,22 @@ func (q *Queries) RemoveCatalogModelPurpose(ctx context.Context, arg RemoveCatal
 	return err
 }
 
+const setCatalogModelImageReferenceMax = `-- name: SetCatalogModelImageReferenceMax :exec
+UPDATE catalog_models SET image_reference_max = ? WHERE model_id = ?
+`
+
+type SetCatalogModelImageReferenceMaxParams struct {
+	ImageReferenceMax int64
+	ModelID           string
+}
+
+// The input-image limit (MODEL-102) is written apart from the snapshot above, and only by a
+// refresh that read the images model list, so a failed read of it keeps every stored limit.
+func (q *Queries) SetCatalogModelImageReferenceMax(ctx context.Context, arg SetCatalogModelImageReferenceMaxParams) error {
+	_, err := q.db.ExecContext(ctx, setCatalogModelImageReferenceMax, arg.ImageReferenceMax, arg.ModelID)
+	return err
+}
+
 const touchCatalogModelCuration = `-- name: TouchCatalogModelCuration :exec
 UPDATE catalog_models
 SET updated_at = ?
@@ -548,10 +568,10 @@ INSERT INTO catalog_models (
     video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
     reasoning_native_effort, reasoning_max_tokens,
     context_tokens, input_usd_per_million, output_usd_per_million,
-    image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+    image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint, image_reference_max,
     pricing_checked_at,
     listed, last_seen_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(model_id) DO UPDATE SET
     provider_slug = excluded.provider_slug,
     label = excluded.label,
@@ -573,6 +593,7 @@ ON CONFLICT(model_id) DO UPDATE SET
     image_input_usd = excluded.image_input_usd,
     chat_endpoint = excluded.chat_endpoint,
     images_endpoint = excluded.images_endpoint,
+    image_reference_max = excluded.image_reference_max,
     pricing_checked_at = excluded.pricing_checked_at,
     listed = excluded.listed,
     last_seen_at = excluded.last_seen_at,
@@ -601,6 +622,7 @@ type UpsertCatalogModelParams struct {
 	ImageInputUsd            sql.NullString
 	ChatEndpoint             int64
 	ImagesEndpoint           int64
+	ImageReferenceMax        int64
 	PricingCheckedAt         sql.NullString
 	Listed                   int64
 	LastSeenAt               sql.NullString
@@ -631,6 +653,7 @@ func (q *Queries) UpsertCatalogModel(ctx context.Context, arg UpsertCatalogModel
 		arg.ImageInputUsd,
 		arg.ChatEndpoint,
 		arg.ImagesEndpoint,
+		arg.ImageReferenceMax,
 		arg.PricingCheckedAt,
 		arg.Listed,
 		arg.LastSeenAt,

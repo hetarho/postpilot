@@ -200,7 +200,7 @@ func (s *fakeStore) SyncDocument(ctx context.Context, writes []modelcatalog.Purp
 	return nil
 }
 
-func (s *fakeStore) RefreshAvailability(_ context.Context, seen []modelcatalog.Candidate, at time.Time) error {
+func (s *fakeStore) RefreshAvailability(_ context.Context, seen []modelcatalog.Candidate, limitsRead bool, at time.Time) error {
 	s.refreshes++
 	offered := map[string]modelcatalog.Candidate{}
 	for _, candidate := range seen {
@@ -214,6 +214,9 @@ func (s *fakeStore) RefreshAvailability(_ context.Context, seen []modelcatalog.C
 			row.Vision, row.StructuredOutput = candidate.Vision, candidate.StructuredOutput
 			row.ImageOutput, row.VideoOutput = candidate.ImageOutput, candidate.VideoOutput
 			row.LastSeenAt = at
+			if limitsRead {
+				row.ImageReferenceMax = candidate.ImageReferenceMax
+			}
 		} else if len(row.Purposes) > 0 {
 			// MODEL-20, as the real store does it: unlisted loses every registration — and
 			// the effort that belongs to each registration (MODEL-7) — but keeps the row.
@@ -229,6 +232,8 @@ type fakeUpstream struct {
 	candidates []modelcatalog.Candidate
 	err        error
 	fromCache  bool
+	// limitsRead: the images model list was read (MODEL-102).
+	limitsRead bool
 	calls      int
 }
 
@@ -237,7 +242,7 @@ func (u *fakeUpstream) Fetch(context.Context, bool) (modelcatalog.Snapshot, erro
 	if u.err != nil {
 		return modelcatalog.Snapshot{}, u.err
 	}
-	return modelcatalog.Snapshot{Candidates: u.candidates, FetchedAt: testNow, FromCache: u.fromCache}, nil
+	return modelcatalog.Snapshot{Candidates: u.candidates, FetchedAt: testNow, FromCache: u.fromCache, ReferenceLimitsRead: u.limitsRead}, nil
 }
 
 func curated(id string, purposes ...modelcatalog.Purpose) modelcatalog.Model {
@@ -1461,5 +1466,85 @@ func TestSetPurpose_SnapshotsTheCallEndpoints(t *testing.T) {
 	}
 	if source, ok := svc.Lookup("openai/image-edit"); !ok || !slices.Equal(source.Stages, []string{llm.StageNameThumbnail}) {
 		t.Errorf("an images-only editor stages = %v, want the thumbnail stage", source.Stages)
+	}
+}
+
+// MODEL-102: Browse's refresh hands the store whether the images list was read, so a curated
+// model's limit follows a read and survives an outage of that document.
+func TestBrowse_WritesTheImageReferenceLimitOnlyWhenTheListWasRead(t *testing.T) {
+	store := newFakeStore()
+	row := curated("openai/image-edit", modelcatalog.PurposeImageGeneration)
+	row.ImageReferenceMax = 3
+	store.rows[row.ModelID] = row
+	entry := candidate("openai/image-edit", 10)
+	entry.ImageReferenceMax = 5
+	entry.Label = "Renamed upstream"
+	upstream := &fakeUpstream{candidates: []modelcatalog.Candidate{entry}}
+	svc := newService(t, store, upstream)
+	ctx := context.Background()
+
+	if _, err := svc.Browse(ctx, true, modelcatalog.PurposeImageGeneration); err != nil {
+		t.Fatal(err)
+	}
+	if got := store.rows[row.ModelID].ImageReferenceMax; got != 3 {
+		t.Errorf("limit after an unread refresh = %d, want the stored 3", got)
+	}
+	if got := store.rows[row.ModelID].Label; got != "Renamed upstream" {
+		t.Errorf("the rest of the row was not refreshed: label = %q", got)
+	}
+
+	upstream.limitsRead = true
+	if _, err := svc.Browse(ctx, true, modelcatalog.PurposeImageGeneration); err != nil {
+		t.Fatal(err)
+	}
+	if got := store.rows[row.ModelID].ImageReferenceMax; got != 5 {
+		t.Errorf("limit after a read refresh = %d, want 5", got)
+	}
+
+	// Read again, but the list stopped naming the model: unknown.
+	entry.ImageReferenceMax = 0
+	upstream.candidates = []modelcatalog.Candidate{entry}
+	if _, err := svc.Browse(ctx, true, modelcatalog.PurposeImageGeneration); err != nil {
+		t.Fatal(err)
+	}
+	if got := store.rows[row.ModelID].ImageReferenceMax; got != 0 {
+		t.Errorf("limit after a read that does not name the model = %d, want unknown", got)
+	}
+}
+
+// MODEL-102: the stored limit reaches the registry's view of the model.
+func TestLookup_CarriesTheImageReferenceLimit(t *testing.T) {
+	store := newFakeStore()
+	row := curated("openai/image-edit", modelcatalog.PurposeImageGeneration)
+	row.ImageReferenceMax = 4
+	store.rows[row.ModelID] = row
+	svc := newService(t, store, nil)
+	source, ok := svc.Lookup(row.ModelID)
+	if !ok || source.ImageReferenceMax != 4 {
+		t.Errorf("source = %+v (found %v), want ImageReferenceMax 4", source, ok)
+	}
+}
+
+// MODEL-102: a first registration takes the limit the same read reported, while registering a
+// model that already has a row leaves its stored limit to the refresh.
+func TestSetPurpose_ImageReferenceLimitOnlyForANewRow(t *testing.T) {
+	fresh := candidate("openai/fresh-edit", 10)
+	fresh.ImageOutput, fresh.ImageReferenceMax = true, 4
+	kept := candidate("openai/kept-edit", 10)
+	kept.ImageOutput, kept.ImageReferenceMax = true, 9
+	store := newFakeStore()
+	existing := curated("openai/kept-edit")
+	existing.ImageReferenceMax = 2
+	store.rows[existing.ModelID] = existing
+	svc := newService(t, store, &fakeUpstream{candidates: []modelcatalog.Candidate{fresh, kept}})
+	ctx := context.Background()
+
+	model, err := svc.SetPurpose(ctx, "openai/fresh-edit", modelcatalog.PurposeImageGeneration, true)
+	if err != nil || model.ImageReferenceMax != 4 {
+		t.Errorf("new row: limit = %d (%v), want 4", model.ImageReferenceMax, err)
+	}
+	model, err = svc.SetPurpose(ctx, "openai/kept-edit", modelcatalog.PurposeImageGeneration, true)
+	if err != nil || model.ImageReferenceMax != 2 {
+		t.Errorf("existing row: limit = %d (%v), want the stored 2", model.ImageReferenceMax, err)
 	}
 }

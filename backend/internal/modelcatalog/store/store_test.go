@@ -256,7 +256,7 @@ func TestRefreshAvailability_MarksSeenAndUnlistsTheRest(t *testing.T) {
 		// Not curated: a candidate with no row must not create one.
 		ModelID: "acme/unknown", ProviderSlug: "acme", Label: "Unknown",
 	}}
-	if err := s.RefreshAvailability(ctx, seen, at); err != nil {
+	if err := s.RefreshAvailability(ctx, seen, false, at); err != nil {
 		t.Fatal(err)
 	}
 
@@ -330,7 +330,7 @@ func TestRefreshAvailability_DeregistersWhatItDidNotSee(t *testing.T) {
 
 	at := testNow.Add(48 * time.Hour)
 	seen := []modelcatalog.Candidate{{ModelID: "acme/kept", ProviderSlug: "acme", Label: "Kept"}}
-	if err := s.RefreshAvailability(ctx, seen, at); err != nil {
+	if err := s.RefreshAvailability(ctx, seen, false, at); err != nil {
 		t.Fatal(err)
 	}
 
@@ -468,7 +468,7 @@ func TestRefreshAvailability_RefreshesTheReasoningCapability(t *testing.T) {
 			Reasons: true, Efforts: []string{"max", "high", "low"}, DefaultEffort: "high",
 			NativeEffort: true,
 		},
-	}}, at)
+	}}, false, at)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -685,7 +685,7 @@ func TestLevel_GoesWithTheRegistration(t *testing.T) {
 	if _, err := s.Patch(ctx, id, modelcatalog.Patch{Purpose: modelcatalog.PurposeWriting, Level: &premium}, testNow); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.RefreshAvailability(ctx, nil, testNow); err != nil {
+	if err := s.RefreshAvailability(ctx, nil, false, testNow); err != nil {
 		t.Fatal(err)
 	}
 	got, err = s.Get(ctx, id)
@@ -769,7 +769,7 @@ func TestRefreshAvailability_ClearsImagePricesWhenNoLongerPublished(t *testing.T
 		InputUSDPerMillion: "3", OutputUSDPerMillion: "15",
 		ImageOutputUSDPerMillion: "60", ImageInputUSD: "0.001",
 	}
-	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{with}, testNow); err != nil {
+	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{with}, false, testNow); err != nil {
 		t.Fatal(err)
 	}
 	got, err := s.Get(ctx, with.ModelID)
@@ -781,7 +781,7 @@ func TestRefreshAvailability_ClearsImagePricesWhenNoLongerPublished(t *testing.T
 	}
 	without := with
 	without.ImageOutputUSDPerMillion, without.ImageInputUSD = "", ""
-	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{without}, testNow.Add(time.Hour)); err != nil {
+	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{without}, false, testNow.Add(time.Hour)); err != nil {
 		t.Fatal(err)
 	}
 	got, err = s.Get(ctx, with.ModelID)
@@ -820,7 +820,7 @@ func TestCallEndpoints_RoundTripAndRefreshOverwrite(t *testing.T) {
 		ModelID: model.ModelID, ProviderSlug: "acme", Label: "Img",
 		ChatEndpoint: true, ImagesEndpoint: false,
 	}
-	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{seen}, testNow.Add(time.Hour)); err != nil {
+	if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{seen}, false, testNow.Add(time.Hour)); err != nil {
 		t.Fatal(err)
 	}
 	got, err = s.Get(ctx, model.ModelID)
@@ -837,5 +837,71 @@ func TestCallEndpoints_RoundTripAndRefreshOverwrite(t *testing.T) {
 	}
 	if got, err = s.Get(ctx, model.ModelID); err != nil || !got.ChatEndpoint || !got.ImagesEndpoint {
 		t.Errorf("endpoints after re-upsert = %+v (%v)", got, err)
+	}
+}
+
+// MODEL-102: a refresh that read the images list writes each seen model's limit, an unnamed
+// one's included (unknown = 0); a refresh that did not read it leaves every stored limit while
+// the rest of the row is refreshed.
+func TestImageReferenceMax_WrittenOnlyByARefreshThatReadTheList(t *testing.T) {
+	s := newStore(t)
+	ctx := context.Background()
+	model := modelcatalog.Model{
+		ModelID: "acme/img", ProviderSlug: "acme", Label: "Img", Listed: true,
+		LastSeenAt: testNow, CreatedAt: testNow, UpdatedAt: testNow,
+	}
+	if err := s.Upsert(ctx, model); err != nil {
+		t.Fatal(err)
+	}
+	limit := func() int {
+		t.Helper()
+		got, err := s.Get(ctx, model.ModelID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got.ImageReferenceMax
+	}
+	if got := limit(); got != 0 {
+		t.Fatalf("a new row's limit = %d, want unknown (0)", got)
+	}
+	refresh := func(label string, max int, limitsRead bool, hours time.Duration) {
+		t.Helper()
+		seen := modelcatalog.Candidate{ModelID: model.ModelID, ProviderSlug: "acme", Label: label, ImageReferenceMax: max}
+		if err := s.RefreshAvailability(ctx, []modelcatalog.Candidate{seen}, limitsRead, testNow.Add(hours*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	refresh("Img", 4, true, 1)
+	if got := limit(); got != 4 {
+		t.Fatalf("limit after a read refresh = %d, want 4", got)
+	}
+
+	// Not read: the candidate's 0 is "not read", never a measurement.
+	refresh("Img renamed", 0, false, 2)
+	got, err := s.Get(ctx, model.ModelID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ImageReferenceMax != 4 {
+		t.Errorf("limit after an unread refresh = %d, want the stored 4", got.ImageReferenceMax)
+	}
+	if got.Label != "Img renamed" || !got.Listed {
+		t.Errorf("the rest of the row was not refreshed: %+v", got)
+	}
+
+	// Read, and the list no longer names the model: unknown again.
+	refresh("Img renamed", 0, true, 3)
+	if got := limit(); got != 0 {
+		t.Errorf("limit after a read that does not name the model = %d, want unknown (0)", got)
+	}
+
+	// An upsert round-trips the value it is given.
+	model.ImageReferenceMax = 2
+	if err := s.Upsert(ctx, model); err != nil {
+		t.Fatal(err)
+	}
+	if got := limit(); got != 2 {
+		t.Errorf("limit after an upsert = %d, want 2", got)
 	}
 }

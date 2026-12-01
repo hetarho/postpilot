@@ -23,7 +23,7 @@ SELECT model_id, provider_slug, label, vision, structured_output, image_output, 
        video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
        reasoning_native_effort, reasoning_max_tokens,
        context_tokens, input_usd_per_million, output_usd_per_million,
-       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint, image_reference_max,
        pricing_checked_at,
        listed, last_seen_at, created_at, updated_at
 FROM catalog_models
@@ -34,7 +34,7 @@ SELECT model_id, provider_slug, label, vision, structured_output, image_output, 
        video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
        reasoning_native_effort, reasoning_max_tokens,
        context_tokens, input_usd_per_million, output_usd_per_million,
-       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+       image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint, image_reference_max,
        pricing_checked_at,
        listed, last_seen_at, created_at, updated_at
 FROM catalog_models
@@ -57,10 +57,10 @@ INSERT INTO catalog_models (
     video_input, reasons, reasoning_efforts, reasoning_default_effort, reasoning_mandatory,
     reasoning_native_effort, reasoning_max_tokens,
     context_tokens, input_usd_per_million, output_usd_per_million,
-    image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint,
+    image_output_usd_per_million, image_input_usd, chat_endpoint, images_endpoint, image_reference_max,
     pricing_checked_at,
     listed, last_seen_at, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(model_id) DO UPDATE SET
     provider_slug = excluded.provider_slug,
     label = excluded.label,
@@ -82,6 +82,7 @@ ON CONFLICT(model_id) DO UPDATE SET
     image_input_usd = excluded.image_input_usd,
     chat_endpoint = excluded.chat_endpoint,
     images_endpoint = excluded.images_endpoint,
+    image_reference_max = excluded.image_reference_max,
     pricing_checked_at = excluded.pricing_checked_at,
     listed = excluded.listed,
     last_seen_at = excluded.last_seen_at,
@@ -152,6 +153,11 @@ SET provider_slug = ?, label = ?, vision = ?, structured_output = ?,
     chat_endpoint = ?, images_endpoint = ?,
     pricing_checked_at = ?, listed = 1, last_seen_at = ?
 WHERE model_id = ?;
+
+-- The input-image limit (MODEL-102) is written apart from the snapshot above, and only by a
+-- refresh that read the images model list, so a failed read of it keeps every stored limit.
+-- name: SetCatalogModelImageReferenceMax :exec
+UPDATE catalog_models SET image_reference_max = ? WHERE model_id = ?;
 
 -- Which two models each estimator combo is priced with (QUOTA-39). One row per combo, so an
 -- assignment replaces the previous one rather than accumulating.

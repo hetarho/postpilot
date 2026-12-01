@@ -33,8 +33,9 @@ type Store interface {
 	// a fresh snapshot and last_seen_at, everything else is marked unlisted AND loses every
 	// registration (MODEL-20) — the row survives, the registration-bound effort does not,
 	// as on an operator's uncheck. It is one transaction so the catalog is never
-	// half-refreshed.
-	RefreshAvailability(ctx context.Context, seen []Candidate, at time.Time) error
+	// half-refreshed. limitsRead says the images model list was read too: only then are the
+	// seen models' ImageReferenceMax written, otherwise every stored limit stays (MODEL-102).
+	RefreshAvailability(ctx context.Context, seen []Candidate, limitsRead bool, at time.Time) error
 	// SyncDocument applies a whole paste in ONE transaction (MODEL-53, MODEL-73): every
 	// registration the document adds and every one it drops and, when `sets` is non-nil, the
 	// complete recommendation-set list — or nothing at all. Each registration write is the

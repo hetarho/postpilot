@@ -52,6 +52,12 @@ func serve(t *testing.T, body string, status int) (*httptest.Server, *int) {
 	t.Helper()
 	hits := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/images/models" {
+			// The second document (MODEL-102) is not what these tests count or configure; it is
+			// unavailable here, which the client must absorb.
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
 		hits++
 		if r.URL.Path != "/v1/models" {
 			t.Errorf("path = %q, want the base url plus /models", r.URL.Path)
@@ -426,5 +432,129 @@ func TestFetch_MapsTheCallEndpoints(t *testing.T) {
 		if got.ChatEndpoint != c.chat || got.ImagesEndpoint != c.images {
 			t.Errorf("%s endpoints = %v / %v, want %v / %v", c.id, got.ChatEndpoint, got.ImagesEndpoint, c.chat, c.images)
 		}
+	}
+}
+
+// The images model list (MODEL-102), trimmed to what the parser reads plus keys it ignores.
+const imagesDocument = `{"data":[
+  {"id":"acme/images-only","name":"Images only","supported_parameters":{"input_references":{"min":1,"max":4},"seed":{}}},
+  {"id":"acme/one","supported_parameters":{"input_references":{"min":0,"max":1}}},
+  {"id":"acme/no-refs","supported_parameters":{"seed":{}}},
+  {"id":"acme/zero","supported_parameters":{"input_references":{"max":0}}},
+  {"id":"acme/negative","supported_parameters":{"input_references":{"max":-3}}},
+  {"id":"acme/no-params"}
+]}`
+
+const limitsModels = `{"data":[
+  {"id":"acme/images-only","name":"A","architecture":{"input_modalities":["text","image"],"output_modalities":["image"]}},
+  {"id":"acme/one","name":"B","architecture":{"input_modalities":["text","image"],"output_modalities":["image"]}},
+  {"id":"acme/no-refs","name":"C","architecture":{"input_modalities":["text","image"],"output_modalities":["image"]}},
+  {"id":"acme/not-named","name":"D","architecture":{"input_modalities":["text"],"output_modalities":["text"]}}
+]}`
+
+// serveBoth answers both documents, rejecting credentials on either, and returns the number of
+// requests each path saw.
+func serveBoth(t *testing.T, imagesStatus int, imagesBody string, imagesDelay time.Duration) (*httptest.Server, map[string]*int) {
+	t.Helper()
+	seen := map[string]*int{"models": new(int), "images": new(int)}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if auth := r.Header.Get("Authorization"); auth != "" {
+			t.Errorf("%s carried an Authorization header: %q", r.URL.Path, auth)
+		}
+		switch r.URL.Path {
+		case "/v1/models":
+			*seen["models"]++
+			w.Write([]byte(limitsModels))
+		case "/v1/images/models":
+			*seen["images"]++
+			time.Sleep(imagesDelay)
+			w.WriteHeader(imagesStatus)
+			w.Write([]byte(imagesBody))
+		default:
+			t.Errorf("unexpected path %q", r.URL.Path)
+		}
+	}))
+	t.Cleanup(server.Close)
+	return server, seen
+}
+
+func TestFetch_StoresTheImageReferenceMaximum(t *testing.T) {
+	server, _ := serveBoth(t, http.StatusOK, imagesDocument, 0)
+	client := openrouter.New(server.URL+"/v1", time.Second, time.Minute)
+	snapshot, err := client.Fetch(context.Background(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !snapshot.ReferenceLimitsRead {
+		t.Fatal("the snapshot does not say the limits were read")
+	}
+	want := map[string]int{
+		"acme/images-only": 4, // a published maximum
+		"acme/one":         1,
+		"acme/no-refs":     0, // listed without input_references: unknown
+		"acme/not-named":   0, // not on the images list: unknown
+	}
+	if len(snapshot.Candidates) != len(want) {
+		t.Fatalf("candidates = %d, want %d", len(snapshot.Candidates), len(want))
+	}
+	for _, candidate := range snapshot.Candidates {
+		if got := candidate.ImageReferenceMax; got != want[candidate.ModelID] {
+			t.Errorf("%s limit = %d, want %d", candidate.ModelID, got, want[candidate.ModelID])
+		}
+	}
+	// A cached read keeps saying so.
+	cached, err := client.Fetch(context.Background(), false)
+	if err != nil || !cached.FromCache || !cached.ReferenceLimitsRead {
+		t.Fatalf("cached read: err=%v fromCache=%v limitsRead=%v", err, cached.FromCache, cached.ReferenceLimitsRead)
+	}
+}
+
+func TestFetch_ImagesListFailureStillReturnsTheModels(t *testing.T) {
+	cases := []struct {
+		name   string
+		status int
+		body   string
+		delay  time.Duration
+	}{
+		{"server error", http.StatusInternalServerError, `{"error":"boom"}`, 0},
+		{"unparsable body", http.StatusOK, `not json`, 0},
+		{"not the expected object", http.StatusOK, `[1,2]`, 0},
+		{"object without data", http.StatusOK, `{"models":[]}`, 0},
+		{"timeout", http.StatusOK, imagesDocument, 300 * time.Millisecond},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			server, seen := serveBoth(t, c.status, c.body, c.delay)
+			client := openrouter.New(server.URL+"/v1", 100*time.Millisecond, time.Minute)
+			snapshot, err := client.Fetch(context.Background(), false)
+			if err != nil {
+				t.Fatalf("a failed images list failed the whole fetch: %v", err)
+			}
+			if len(snapshot.Candidates) != 4 {
+				t.Errorf("candidates = %d, want the /models answer", len(snapshot.Candidates))
+			}
+			if snapshot.ReferenceLimitsRead {
+				t.Error("limits are marked read after a failed read")
+			}
+			if *seen["images"] != 1 {
+				t.Errorf("images requests = %d, want 1", *seen["images"])
+			}
+			for _, candidate := range snapshot.Candidates {
+				if candidate.ImageReferenceMax != 0 {
+					t.Errorf("%s carries limit %d from a failed read", candidate.ModelID, candidate.ImageReferenceMax)
+				}
+			}
+		})
+	}
+}
+
+func TestFetch_ModelsFailureFailsTheWholeFetch(t *testing.T) {
+	server, seen := serve(t, `{"error":"down"}`, http.StatusBadGateway)
+	client := openrouter.New(server.URL+"/v1", time.Second, time.Minute)
+	if _, err := client.Fetch(context.Background(), false); err == nil {
+		t.Fatal("a failing /models read was reported as success")
+	}
+	if *seen != 1 {
+		t.Errorf("models requests = %d, want 1", *seen)
 	}
 }

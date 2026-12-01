@@ -144,6 +144,7 @@ func upsert(ctx context.Context, q *sqlc.Queries, m modelcatalog.Model) error {
 		ImageInputUsd:            nullString(m.ImageInputUSD),
 		ChatEndpoint:             boolToInt(m.ChatEndpoint),
 		ImagesEndpoint:           boolToInt(m.ImagesEndpoint),
+		ImageReferenceMax:        int64(m.ImageReferenceMax),
 		PricingCheckedAt:         nullString(m.PricingCheckedAt),
 		Listed:                   boolToInt(m.Listed),
 		LastSeenAt:               nullTime(m.LastSeenAt),
@@ -372,7 +373,7 @@ func (s *Store) SyncDocument(ctx context.Context, writes []modelcatalog.PurposeW
 // are touched: the catalog stores what an operator curated, not the four hundred models
 // they did not. The unlisted row is kept; its per-purpose effort goes with the registration,
 // as it does on an operator's uncheck.
-func (s *Store) RefreshAvailability(ctx context.Context, seen []modelcatalog.Candidate, at time.Time) error {
+func (s *Store) RefreshAvailability(ctx context.Context, seen []modelcatalog.Candidate, limitsRead bool, at time.Time) error {
 	tx, err := s.writer.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin catalog refresh: %w", err)
@@ -413,6 +414,15 @@ func (s *Store) RefreshAvailability(ctx context.Context, seen []modelcatalog.Can
 		})
 		if err != nil {
 			return fmt.Errorf("mark catalog model seen: %w", err)
+		}
+		if limitsRead {
+			err := q.SetCatalogModelImageReferenceMax(ctx, sqlc.SetCatalogModelImageReferenceMaxParams{
+				ImageReferenceMax: int64(candidate.ImageReferenceMax),
+				ModelID:           candidate.ModelID,
+			})
+			if err != nil {
+				return fmt.Errorf("set catalog model image reference max: %w", err)
+			}
 		}
 	}
 	// Stamp before deleting: the stamp's predicate is "still has a registration".
@@ -472,6 +482,7 @@ func toModel(row sqlc.GetCatalogModelRow, registrations []registration) (modelca
 		ImageInputUSD:            row.ImageInputUsd.String,
 		ChatEndpoint:             row.ChatEndpoint == 1,
 		ImagesEndpoint:           row.ImagesEndpoint == 1,
+		ImageReferenceMax:        int(row.ImageReferenceMax),
 		PricingCheckedAt:         row.PricingCheckedAt.String,
 		Reasoning:                parsed.Reasoning,
 		Levels:                   parsed.Levels,

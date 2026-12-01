@@ -111,6 +111,7 @@ func (s *Service) setCache(rows []Model) {
 			ImageInputUSD:            row.ImageInputUSD,
 			ChatEndpoint:             row.ChatEndpoint,
 			ImagesEndpoint:           row.ImagesEndpoint,
+			ImageReferenceMax:        row.ImageReferenceMax,
 			PricingCheckedAt:         row.PricingCheckedAt,
 			Reasoning:                stageReasoningOf(row),
 			ReasoningEfforts:         efforts,
@@ -171,7 +172,7 @@ func (s *Service) Browse(ctx context.Context, refresh bool, purpose Purpose) (Br
 	}
 
 	if fetchError == "" && !snapshot.FromCache {
-		if err := s.store.RefreshAvailability(ctx, snapshot.Candidates, s.now()); err != nil {
+		if err := s.store.RefreshAvailability(ctx, snapshot.Candidates, snapshot.ReferenceLimitsRead, s.now()); err != nil {
 			return Browse{}, fmt.Errorf("refresh catalog availability: %w", err)
 		}
 	}
@@ -1095,6 +1096,11 @@ func rowFromCandidate(existing Model, hasRow bool, candidate Candidate, now time
 	row.ImageInputUSD = candidate.ImageInputUSD
 	row.ChatEndpoint = candidate.ChatEndpoint
 	row.ImagesEndpoint = candidate.ImagesEndpoint
+	if !hasRow {
+		// Only the refresh rewrites a stored limit (MODEL-102); a first registration takes
+		// what the same read reported, which is 0 when that document was not read.
+		row.ImageReferenceMax = candidate.ImageReferenceMax
+	}
 	row.ReasoningCapability = candidate.ReasoningCapability
 	row.PricingCheckedAt = now.UTC().Format(time.DateOnly)
 	row.Listed = true

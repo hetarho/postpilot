@@ -75,8 +75,11 @@ type ModelInfo struct {
 	ImageInputUSD            string
 	// ChatEndpoint / ImagesEndpoint: the model is served on chat completions / on the images
 	// endpoint (MODEL-18). The call routing that reads them is MODEL-103.
-	ChatEndpoint          bool
-	ImagesEndpoint        bool
+	ChatEndpoint   bool
+	ImagesEndpoint bool
+	// ImageReferenceMax: the most input images an images-endpoint call accepts, 0 when unknown
+	// (MODEL-102). How many a call sends is MODEL-103's decision.
+	ImageReferenceMax     int
 	PricingCheckedAt      string
 	ReasoningNativeEffort bool
 	// Reasons: the source publishes a reasoning object for this model, so its thinking may
@@ -114,9 +117,10 @@ type SourceModel struct {
 	ImageOutputUSDPerMillion string
 	ImageInputUSD            string
 	// The call endpoints of MODEL-18, passed through to ModelInfo.
-	ChatEndpoint     bool
-	ImagesEndpoint   bool
-	PricingCheckedAt string
+	ChatEndpoint      bool
+	ImagesEndpoint    bool
+	ImageReferenceMax int
+	PricingCheckedAt  string
 	// Reasoning is the strict operator override PER STAGE, keyed by the stable stage names
 	// StageNameObserve/Write/Analyze. A stage absent from the map, or present as
 	// Unspecified, defers to the stage policy the caller set; Unset deliberately omits the
@@ -426,6 +430,7 @@ func (r *Registry) describe(m SourceModel) ModelInfo {
 		ImageInputUSD:            m.ImageInputUSD,
 		ChatEndpoint:             m.ChatEndpoint,
 		ImagesEndpoint:           m.ImagesEndpoint,
+		ImageReferenceMax:        m.ImageReferenceMax,
 		PricingCheckedAt:         m.PricingCheckedAt,
 		ReasoningNativeEffort:    m.ReasoningNativeEffort,
 		Reasons:                  m.Reasons,

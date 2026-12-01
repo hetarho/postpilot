@@ -67,7 +67,7 @@ func (f *fakeStore) DeregisterPurpose(_ context.Context, modelID string, purpose
 	f.purpose, f.register = purpose, false
 	return nil
 }
-func (f *fakeStore) RefreshAvailability(context.Context, []modelcatalog.Candidate, time.Time) error {
+func (f *fakeStore) RefreshAvailability(context.Context, []modelcatalog.Candidate, bool, time.Time) error {
 	return nil
 }
 func (f *fakeStore) SyncDocument(context.Context, []modelcatalog.PurposeWrite, *[]modelcatalog.StoredSet, time.Time) error {

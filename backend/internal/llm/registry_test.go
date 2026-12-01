@@ -541,3 +541,24 @@ func TestLookup_CarriesTheCallEndpoints(t *testing.T) {
 		}
 	}
 }
+
+// MODEL-102: the stored input-image limit rides the source model into the registry's view.
+func TestLookup_CarriesTheImageReferenceMax(t *testing.T) {
+	source := fakeSource{models: []llm.SourceModel{
+		{ModelID: "img/four", Label: "A", ImagesEndpoint: true, ImageReferenceMax: 4},
+		{ModelID: "img/unknown", Label: "B", ImagesEndpoint: true},
+	}}
+	reg, err := llm.Parse([]byte(goodYAML), env(map[string]string{"TEST_KEY": "k"}), adaptersWith(&fakeProvider{}), source, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string]int{"img/four": 4, "img/unknown": 0} {
+		info, ok := reg.Lookup(llm.ModelRef{ProviderID: "openrouter", ModelID: id})
+		if !ok {
+			t.Fatalf("%s not found", id)
+		}
+		if info.ImageReferenceMax != want {
+			t.Errorf("%s ImageReferenceMax = %d, want %d", id, info.ImageReferenceMax, want)
+		}
+	}
+}

@@ -45,9 +45,10 @@ type Client struct {
 	ttl     time.Duration
 	now     func() time.Time
 
-	mu        sync.Mutex
-	cached    []modelcatalog.Candidate
-	fetchedAt time.Time
+	mu         sync.Mutex
+	cached     []modelcatalog.Candidate
+	limitsRead bool
+	fetchedAt  time.Time
 }
 
 // New returns a catalog client for the registered endpoint's base URL.
@@ -72,6 +73,8 @@ func (c *Client) Fetch(ctx context.Context, refresh bool) (modelcatalog.Snapshot
 			Candidates: append([]modelcatalog.Candidate(nil), c.cached...),
 			FetchedAt:  c.fetchedAt,
 			FromCache:  true,
+
+			ReferenceLimitsRead: c.limitsRead,
 		}, nil
 	}
 
@@ -79,11 +82,25 @@ func (c *Client) Fetch(ctx context.Context, refresh bool) (modelcatalog.Snapshot
 	if err != nil {
 		return modelcatalog.Snapshot{}, err
 	}
+	// The second document is best effort (MODEL-102): its outage keeps the stored limits and
+	// never fails the /models read above.
+	limits, limitsErr := c.getImageReferenceLimits(ctx)
+	limitsRead := limitsErr == nil
+	if limitsErr != nil {
+		slog.Warn("model catalog image reference limits not read; stored limits kept", "err", limitsErr)
+	} else {
+		for i := range candidates {
+			candidates[i].ImageReferenceMax = limits[candidates[i].ModelID]
+		}
+	}
 	c.cached = candidates
+	c.limitsRead = limitsRead
 	c.fetchedAt = c.now()
 	return modelcatalog.Snapshot{
 		Candidates: append([]modelcatalog.Candidate(nil), candidates...),
 		FetchedAt:  c.fetchedAt,
+
+		ReferenceLimitsRead: limitsRead,
 	}, nil
 }
 
@@ -132,6 +149,62 @@ type modelDocument struct {
 		DefaultEnabled  bool `json:"default_enabled"`
 		SupportsMaxToks bool `json:"supports_max_tokens"`
 	} `json:"reasoning"`
+}
+
+// getImageReferenceLimits reads GET {base_url}/images/models, unauthenticated like /models,
+// and returns each listed model's input-image maximum by id (MODEL-102). Any failure — a
+// transport error, a non-200 status, a body that is not the expected object — is an error the
+// caller treats as "limits not read".
+func (c *Client) getImageReferenceLimits(ctx context.Context) (map[string]int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/images/models", nil)
+	if err != nil {
+		return nil, fmt.Errorf("build images model request: %w", err)
+	}
+	req.Header.Set("Accept", "application/json")
+	res, err := c.http.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("fetch images models: %w", err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("fetch images models: unexpected status %d", res.StatusCode)
+	}
+	return parseImageReferenceLimits(io.LimitReader(res.Body, maxBodyBytes))
+}
+
+// parseImageReferenceLimits is the one place that knows the shape of the images model list,
+// which comes from the docs and is unmeasured: {"data":[{"id": "...",
+// "supported_parameters": {"input_references": {"min": n, "max": n}}}]}. Unknown fields are
+// ignored; a model without a positive `max` is simply absent from the result (unknown limit).
+// A body that is not a JSON object with a `data` array is an error, so a wrong document reads
+// as "not read" rather than as "no model has a limit".
+func parseImageReferenceLimits(body io.Reader) (map[string]int, error) {
+	var doc struct {
+		Data *[]struct {
+			ID                  string `json:"id"`
+			SupportedParameters *struct {
+				InputReferences *struct {
+					Max int `json:"max"`
+				} `json:"input_references"`
+			} `json:"supported_parameters"`
+		} `json:"data"`
+	}
+	if err := json.NewDecoder(body).Decode(&doc); err != nil {
+		return nil, fmt.Errorf("decode images models: %w", err)
+	}
+	if doc.Data == nil {
+		return nil, fmt.Errorf("decode images models: no data array")
+	}
+	limits := make(map[string]int, len(*doc.Data))
+	for _, item := range *doc.Data {
+		if item.ID == "" || item.SupportedParameters == nil || item.SupportedParameters.InputReferences == nil {
+			continue
+		}
+		if max := item.SupportedParameters.InputReferences.Max; max > 0 {
+			limits[item.ID] = max
+		}
+	}
+	return limits, nil
 }
 
 func (c *Client) get(ctx context.Context) ([]modelcatalog.Candidate, error) {
