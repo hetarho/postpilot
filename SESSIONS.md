@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| thumbrel | ihaelam-ui-MacBookPro | autopilot | 2026-12-01T12:11Z | 2026-12-01T12:20Z | T953 | gusta-session-start-thumbrel-3564c6e1 | 65d9d4f49dea | 1ad0a646fffbca6c42863aaa |
+| thumbrel | ihaelam-ui-MacBookPro | autopilot | 2026-12-01T12:11Z | 2026-12-01T12:20Z | - | gusta-session-start-thumbrel-3564c6e1 | 65d9d4f49dea | 1ad0a646fffbca6c42863aaa |
 
 ## inbox
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -245,8 +245,10 @@
 | T945 | cxthumb | gusta-session-start-cxthumb-82deb303 | 5207627a08cf | 2026-12-01T03:26Z |
 | T949 | cxthumb | gusta-session-start-cxthumb-82deb303 | 765f7eeb3d65 | 2026-12-01T03:42Z |
 | T951 | work | gusta-session-self-improve-cxperf01-e2a53915 | c027f56a20e5 | 2026-12-01T05:46Z |
+| T953 | thumbrel | gusta-session-start-thumbrel-3564c6e1 | 65d9d4f49dea | 2026-12-01T12:20Z |
 
 ## log
+- 261201 T953 done
 - 261201 gusta-create-task THUMB@4 THEME@51 MODEL@48 ARCH@31 review/test-audit-261119 → T953-T961
 - 261201 ARCH r31 ARCH-26✎ no-op (reason wording, no code impact)
 - 261201 gusta-update-ssot THUMB THEME MODEL ARCH start (request 261201)
@@ -266,4 +268,3 @@
 - 261201 T941 done
 - 261201 T940 done
 - 261201 T939 done
-- 261201 land design/thumb by hand (275699a29, pushed): thumbnail editor + THUMB r2 + T950; shared gate skipped at the owner request (solo-overlap false positive from stale obsstat skill touches)
