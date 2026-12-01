@@ -102,6 +102,7 @@ func (s *Service) setCache(rows []Model) {
 			Label:                 row.Label,
 			Vision:                row.Vision,
 			VideoInput:            row.VideoInput,
+			ImageOutput:           row.ImageOutput,
 			StructuredOutput:      row.StructuredOutput,
 			ContextTokens:         row.ContextTokens,
 			InputUSDPerMillion:    row.InputUSDPerMillion,

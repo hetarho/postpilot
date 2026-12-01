@@ -58,8 +58,11 @@ type ModelInfo struct {
 	Vision bool
 	// VideoInput: the model takes a video part. Narrower than Vision and checked per
 	// request, not per stage — a video-blind model still serves a post with no clip.
-	VideoInput            bool
-	VideoDelivery         VideoDelivery
+	VideoInput    bool
+	VideoDelivery VideoDelivery
+	// ImageOutput: the model can return an image. With Vision (image input) it is what an
+	// image edit needs (THUMB-9); a model with only one of the two is refused by EditImage.
+	ImageOutput           bool
 	StructuredOutput      bool
 	ContextTokens         int64
 	InputUSDPerMillion    string
@@ -92,6 +95,7 @@ type SourceModel struct {
 	Label               string
 	Vision              bool
 	VideoInput          bool
+	ImageOutput         bool
 	StructuredOutput    bool
 	ContextTokens       int64
 	InputUSDPerMillion  string
@@ -397,6 +401,7 @@ func (r *Registry) describe(m SourceModel) ModelInfo {
 		Label:                 m.Label,
 		Vision:                m.Vision,
 		VideoInput:            m.VideoInput,
+		ImageOutput:           m.ImageOutput,
 		StructuredOutput:      m.StructuredOutput,
 		ContextTokens:         m.ContextTokens,
 		InputUSDPerMillion:    m.InputUSDPerMillion,

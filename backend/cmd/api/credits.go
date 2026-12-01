@@ -87,19 +87,9 @@ func (m meteredRegistry) Complete(ctx context.Context, ref llm.ModelRef, req llm
 	if err != nil {
 		return llm.Response{}, err
 	}
-	if work, ok := usage.WorkFromContext(ctx); ok && m.ledger != nil {
-		admission, found, err := m.ledger.AdmissionForJob(ctx, work.JobID)
-		if err != nil {
-			return llm.Response{}, err
-		}
-		if !found || admission.UserID != work.UserID {
-			return llm.Response{}, llm.ErrModelUnavailable
-		}
-		calls := make([]llm.AdmittedCall, 0, len(admission.AdmittedModels))
-		for _, model := range admission.AdmittedModels {
-			calls = append(calls, llm.AdmittedCall{Ref: model.Ref, Stage: model.Stage, Grade: model.Grade})
-		}
-		ctx = llm.WithAdmittedCalls(ctx, calls)
+	ctx, err = m.admitted(ctx)
+	if err != nil {
+		return llm.Response{}, err
 	}
 	response, err := m.Registry.Complete(ctx, ref, req)
 	// A ledger failure never fails the user's work: the tokens are already spent, and the
@@ -109,6 +99,53 @@ func (m meteredRegistry) Complete(ctx context.Context, ref llm.ModelRef, req llm
 	// served observation indistinguishable from an observation call.
 	if recordErr := m.ledger.RecordCall(ctx, ref, req.Stage, response.Usage, err); recordErr != nil {
 		slog.Error("usage ledger write failed", "model", ref.String(), "err", recordErr)
+	}
+	return response, err
+}
+
+// admitted attaches the job's trusted admitted models, read from the ledger, so the
+// registry's grade check sees what the admission froze and never what a payload claims.
+func (m meteredRegistry) admitted(ctx context.Context) (context.Context, error) {
+	work, ok := usage.WorkFromContext(ctx)
+	if !ok || m.ledger == nil {
+		return ctx, nil
+	}
+	admission, found, err := m.ledger.AdmissionForJob(ctx, work.JobID)
+	if err != nil {
+		return ctx, err
+	}
+	if !found || admission.UserID != work.UserID {
+		return ctx, llm.ErrModelUnavailable
+	}
+	calls := make([]llm.AdmittedCall, 0, len(admission.AdmittedModels))
+	for _, model := range admission.AdmittedModels {
+		calls = append(calls, llm.AdmittedCall{Ref: model.Ref, Stage: model.Stage, Grade: model.Grade})
+	}
+	return llm.WithAdmittedCalls(ctx, calls), nil
+}
+
+// EditImage meters an image edit as Complete meters a completion: admitted first, then one
+// usage event per call, failed calls with reported usage included.
+func (m meteredRegistry) EditImage(ctx context.Context, req llm.ImageEditRequest) (llm.ImageResponse, error) {
+	ctx, err := m.admitted(ctx)
+	if err != nil {
+		return llm.ImageResponse{}, err
+	}
+	return meterImageEdit(ctx, m.Registry, m.ledger, req)
+}
+
+type imageEditor interface {
+	EditImage(context.Context, llm.ImageEditRequest) (llm.ImageResponse, error)
+}
+
+type callRecorder interface {
+	RecordCall(ctx context.Context, ref llm.ModelRef, stage string, u llm.Usage, callErr error) error
+}
+
+func meterImageEdit(ctx context.Context, editor imageEditor, recorder callRecorder, req llm.ImageEditRequest) (llm.ImageResponse, error) {
+	response, err := editor.EditImage(ctx, req)
+	if recordErr := recorder.RecordCall(ctx, req.Ref, req.Stage, response.Usage, err); recordErr != nil {
+		slog.Error("usage ledger write failed", "model", req.Ref.String(), "err", recordErr)
 	}
 	return response, err
 }
