@@ -1407,8 +1407,8 @@
       "branch": "gusta-session-start-thumbrel-3564c6e1",
       "head": "e435afeedf3d24f5a9395481be061fd4177966ae",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-01T13:38:21.805Z",
+      "status": "paused",
+      "at": "2026-12-01T13:38:25.118Z",
       "agentChecks": [
         {
           "id": "T954-prod-render",
@@ -1581,7 +1581,8 @@
         }
       ],
       "verificationCommands": [],
-      "landed": "0e40cc11862caa73a3a4ebd8c9fd114047333a4c"
+      "landed": "0e40cc11862caa73a3a4ebd8c9fd114047333a4c",
+      "reason": "session-ended"
     }
   },
   "gate": null,
