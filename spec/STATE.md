@@ -36,7 +36,7 @@
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
 | THEME | 50 | 50 | - | 2 |
-| THUMB | 1 | 1 | - | 1 |
+| THUMB | 2 | 1 | THUMB-5✎ THUMB-13✎ THUMB-14+ THUMB-15+ | 1 |
 | MARKET | 1 | 1 | - | 1 |
 | MKT | 13 | 13 | - | 0 |
 | VIDEO | 9 | 9 | - | 0 |
@@ -111,4 +111,5 @@
 - gusta-implement-task T915
 - gusta-implement-task T939 (then T940 T941 → T942 → T943 T944 T946 → T945 T947 T948 → T949)
 - gusta-update-ssot THUMB-12 after T949: retire the preview gate once every THUMB and MARKET surface reads real data
-- gusta-update-ssot THUMB-13 MARKET-13 and ideation thumbnail-marketplace: the open questions left (bundled example use, sharer identity, report handling, free-plan image models, Clip covers)
+- gusta-create-task THUMB: r2 (sample photos added on the template screen need a server home in T941/T942/T944; the bundled examples are gone)
+- gusta-update-ssot THUMB-15 MARKET-13 and ideation thumbnail-marketplace: the open questions left (retention of added sample photos, sharer identity, report handling, free-plan image models, Clip covers)
