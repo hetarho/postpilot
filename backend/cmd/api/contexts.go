@@ -29,6 +29,8 @@ import (
 	guidelinestore "github.com/postpilot/backend/internal/guideline/store"
 	"github.com/postpilot/backend/internal/job"
 	jobstore "github.com/postpilot/backend/internal/job/store"
+	"github.com/postpilot/backend/internal/market"
+	marketstore "github.com/postpilot/backend/internal/market/store"
 	"github.com/postpilot/backend/internal/memory"
 	memorystore "github.com/postpilot/backend/internal/memory/store"
 	modelcatalogapp "github.com/postpilot/backend/internal/modelcatalog/app"
@@ -94,6 +96,7 @@ type contexts struct {
 	guideline        *guideline.Service
 	memory           *memory.Service
 	thumbnail        *thumbnail.Service
+	market           *market.Service
 	provider         *provider.Service
 	voice            *voice.Service
 	voiceCandidates  *voice.CandidateService
@@ -345,6 +348,11 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 	// The thumbnail context stands alone: its own tables and the private bucket. Later tasks
 	// hand it the holders of a stored image through WithReferences.
 	c.thumbnail = thumbnail.NewService(thumbnailstore.New(handle.Writer, handle.Reader), p.bucket, thumbnail.DefaultLimits())
+
+	// The market reads the sharer's own items only while a share is taken; every read after
+	// that is the snapshot in its own tables (MARKET-3).
+	c.market = market.NewService(marketstore.New(handle.Writer, handle.Reader),
+		marketStructures{templates: c.template}, marketThumbnails{thumbnails: c.thumbnail}, marketObjects{bucket: p.bucket})
 
 	c.provider = provider.NewService(
 		providerstore.New(handle.Writer, handle.Reader), c.metered,

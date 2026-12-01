@@ -439,6 +439,13 @@ enum FailureReason {
   THUMBNAIL_WORDS_INVALID = 348;
   // params: field (name, request or custom_words), max, actual
   THUMBNAIL_FIELD_TOO_LONG = 349;
+  // 마켓 (MARKET): a listing id that names no listing, a share source that is not the caller's
+  // own item, and a share whose field holds no valid value. A public copy the template grammar
+  // refuses answers TEMPLATE_PARSE_FAILED or TEMPLATE_FIELD_TOO_LONG as a template save does.
+  MARKET_LISTING_NOT_FOUND = 350;
+  MARKET_SOURCE_NOT_FOUND = 351;
+  // params: field (kind, category, body or examples)
+  MARKET_SHARE_INVALID = 352;
 
 }
 

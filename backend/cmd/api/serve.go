@@ -22,6 +22,7 @@ import (
 	"github.com/postpilot/backend/internal/gen/postpilot/v1/postpilotv1connect"
 	generationrpc "github.com/postpilot/backend/internal/generation/rpc"
 	guidelinerpc "github.com/postpilot/backend/internal/guideline/rpc"
+	marketrpc "github.com/postpilot/backend/internal/market/rpc"
 	memoryrpc "github.com/postpilot/backend/internal/memory/rpc"
 	modelcatalogrpc "github.com/postpilot/backend/internal/modelcatalog/rpc"
 	planrpc "github.com/postpilot/backend/internal/plan/rpc"
@@ -227,6 +228,9 @@ func handlers(c *contexts) []rpcserver.Registrar {
 		},
 		func(opts ...connect.HandlerOption) (string, http.Handler) {
 			return postpilotv1connect.NewThumbnailServiceHandler(thumbnailrpc.NewHandler(c.thumbnail), opts...)
+		},
+		func(opts ...connect.HandlerOption) (string, http.Handler) {
+			return postpilotv1connect.NewMarketServiceHandler(marketrpc.NewHandler(c.market), opts...)
 		},
 		func(opts ...connect.HandlerOption) (string, http.Handler) {
 			return postpilotv1connect.NewQualityServiceHandler(qualityrpc.NewHandler(c.quality), opts...)

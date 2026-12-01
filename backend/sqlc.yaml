@@ -156,3 +156,11 @@ sql:
         package: "sqlc"
         out: "internal/thumbnail/store/sqlc"
         omit_unused_structs: true
+  - engine: "sqlite"
+    schema: "internal/platform/db/migrations"
+    queries: "internal/market/store/queries"
+    gen:
+      go:
+        package: "sqlc"
+        out: "internal/market/store/sqlc"
+        omit_unused_structs: true

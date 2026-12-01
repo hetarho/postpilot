@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package postpilot.v1;
+
+import "postpilot/v1/thumbnail.proto";
+
+option go_package = "github.com/postpilot/backend/internal/gen/postpilot/v1;postpilotv1";
+
+// market.proto is the 마켓 slice (MARKET-1): the one surface where an account sees another
+// account's content. A listing is a snapshot of one of the sharer's post templates (글 구조)
+// or thumbnail templates (썸네일 템플릿), taken when it is shared (MARKET-3); editing or
+// deleting the original never changes it.
+//
+// Every procedure acts for the session's user and no request carries a user id. A listing
+// shows its sharer only as an anonymous handle number, never an email, login name, blog
+// address or plan (MARKET-10). The market is free (MARKET-6): no procedure here moves credits.
+service MarketService {
+  // Publishes a snapshot of one of the caller's own items after the check (MARKET-5). A
+  // source of another account is MARKET_SOURCE_NOT_FOUND like an unknown one.
+  rpc ShareListing(ShareListingRequest) returns (ShareListingResponse) {}
+  // Newest first, leaving out what the viewer hid or reported (MARKET-9 →MARKET-11).
+  rpc ListListings(ListListingsRequest) returns (ListListingsResponse) {}
+  rpc GetListing(GetListingRequest) returns (GetListingResponse) {}
+}
+
+// What a listing carries (MARKET-2).
+enum MarketKind {
+  MARKET_KIND_UNSPECIFIED = 0;
+  // 글 구조: a post template's form.
+  MARKET_KIND_STRUCTURE = 1;
+  // 썸네일 템플릿.
+  MARKET_KIND_THUMBNAIL = 2;
+}
+
+// The browse categories (MARKET-9); the frontend owns the Korean names.
+enum MarketCategory {
+  MARKET_CATEGORY_UNSPECIFIED = 0;
+  MARKET_CATEGORY_FOOD = 1;
+  MARKET_CATEGORY_CAFE = 2;
+  MARKET_CATEGORY_STAY = 3;
+  MARKET_CATEGORY_BEAUTY = 4;
+  MARKET_CATEGORY_LIFE = 5;
+}
+
+// One kept example of a 썸네일 템플릿 listing, the photo before and the result after.
+message MarketExample {
+  string before_url = 1;
+  string after_url = 2;
+  // The words the example was made with; empty for 글자 없음.
+  string words = 3;
+}
+
+message MarketListing {
+  string id = 1;
+  MarketKind kind = 2;
+  string name = 3;
+  MarketCategory category = 4;
+  // The sharer's anonymous handle number (MARKET-10).
+  int32 handle_number = 5;
+  // How many accounts imported it; never invented (MARKET-12).
+  int32 import_count = 6;
+  string shared_at = 7;
+
+  // 글 구조: the public copy of the form in the template grammar, emptied places marked.
+  string body = 8;
+  string title_area = 9;
+
+  // 썸네일 템플릿: the request, the default word choice and the kept examples in order.
+  string request = 10;
+  ThumbnailWords words = 11;
+  string custom_words = 12;
+  repeated MarketExample examples = 13;
+}
+
+message ShareListingRequest {
+  MarketKind kind = 1;
+  // The caller's own post template or thumbnail template.
+  string source_id = 2;
+  MarketCategory category = 3;
+  // 글 구조: the public copy the check built; it must parse under the template grammar.
+  string body = 4;
+  string title_area = 5;
+  // 썸네일 템플릿: the examples the sharer kept at the check; any other is left out.
+  repeated string kept_example_ids = 6;
+}
+message ShareListingResponse {
+  MarketListing listing = 1;
+}
+
+message ListListingsRequest {
+  // UNSPECIFIED is every kind and every category.
+  MarketKind kind = 1;
+  MarketCategory category = 2;
+  // Matches inside the listing's name; empty matches every name.
+  string query = 3;
+}
+message ListListingsResponse {
+  repeated MarketListing listings = 1;
+}
+
+message GetListingRequest {
+  string id = 1;
+}
+message GetListingResponse {
+  MarketListing listing = 1;
+}

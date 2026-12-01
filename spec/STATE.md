@@ -92,7 +92,7 @@
 | T943 | Keep each post's confirmed 대표 이미지 | THUMB POST ARCH | T941 T942 | todo |
 | T944 | Wire thumbnail templates and runs to the server | THUMB MODEL ARCH | T940 T941 T942 T950 | todo |
 | T945 | Wire the post 대표 이미지 to the server | THUMB EXPORT POST ARCH | T943 T944 | todo |
-| T946 | Share and browse market listings | MARKET TMPL THUMB ARCH | T941 | todo |
+| T946 | Share and browse market listings | MARKET TMPL THUMB ARCH | T941 | doing@261201.cxthumb |
 | T947 | Import, keep, hide and report listings | MARKET TMPL THUMB ARCH | T946 | todo |
 | T948 | Preview a thumbnail listing on the viewer's photo | MARKET THUMB ARCH | T942 T946 | todo |
 | T949 | Wire the market to the server | MARKET THUMB ARCH | T944 T947 T948 | todo |
