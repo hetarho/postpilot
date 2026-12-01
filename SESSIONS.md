@@ -210,6 +210,7 @@
 - 261201 suggest ARCH-5: ARCH-5 context list lacks thumbnail (T941) and market (T946); add both in the next ARCH rev
 - 261201 decided T942 THUMB-3: How do the words, the 광고주 조건 and the run refusals map? → 제목 sends the edited words or falls back to the post's title, the guide's keywords and text join the instruction only for a 체험단 글 and are cut at 400 characters, and run refusals reuse existing reasons (MODEL_UNAVAILABLE, THUMBNAIL_REQUEST_REQUIRED, GENERATION_ALREADY_RUNNING, JOB_NOT_FOUND) with no new FE catalog entries (alt: send the guide whole, which can overflow the 4000-byte instruction ceiling; or add THUMBNAIL_RUN_* reasons now). The FE run tasks can add dedicated reasons when they render them.
 - 261201 suggest T942 QUOTA-19: usage.Service.CheckModelAccess qualifies a free thumbnail-stage model on the text free path; it should use llm.FreeImageOutput for the thumbnail stage (outside T942's touches), or a free 썸네일 model may be admitted or refused on the wrong path.
+- 261201 suggest T944 T942: Thumbnail wiring must start the same eligible free models its picker offers. usage.Service.CheckModelAccess currently selects FreeText for StageNameThumbnail; choose FreeImageOutput for thumbnail holds and add a regression to the existing model_grades_test that asserts the actual qualification path. This closes the T942 handoff before the screen uses it.
 
 ## unlanded
 | id | tag | branch | commit | at |
