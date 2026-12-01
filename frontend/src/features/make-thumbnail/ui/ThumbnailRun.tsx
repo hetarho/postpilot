@@ -87,6 +87,14 @@ export function ThumbnailRun({
         : balance.unlimited
           ? t('make.quoteUnlimited', { max, model: estimate.model })
           : t('make.quote', { max, balance: available ?? 0, model: estimate.model })
+  // A paid run starts only once the estimate and the balance are both on screen (THUMB-8).
+  const approvable =
+    !!estimate?.available &&
+    !insufficient &&
+    (estimate.free || !!balance) &&
+    !blocked &&
+    !!runPhoto &&
+    !run.running
   const unavailable = run.estimateFailed
     ? t('make.estimateFailed')
     : estimate && !estimate.available
@@ -107,7 +115,7 @@ export function ThumbnailRun({
   }, [run.runId, run.image, onResult, photo?.key, choice, text, estimate?.model])
 
   const make = () => {
-    if (!runPhoto) return
+    if (!runPhoto || !approvable) return
     void run
       .start({
         photo: runPhoto,
@@ -130,9 +138,7 @@ export function ThumbnailRun({
         status={run.running ? t('make.running') : ''}
         approveVariant={primary && !shown ? 'cta' : 'secondary'}
         approveLabel={shown ? t('make.again') : makeLabel}
-        approveDisabled={
-          insufficient || !estimate?.available || !!blocked || !runPhoto || run.running
-        }
+        approveDisabled={!approvable}
         pending={run.running}
         onApprove={make}
         refusal={
@@ -162,7 +168,7 @@ export function ThumbnailRun({
         <FailureNotice
           failure={run.failure}
           message={t('make.failed')}
-          onRetry={runPhoto && !blocked ? make : undefined}
+          onRetry={runPhoto && !blocked && approvable ? make : undefined}
         />
       )}
       {(run.running || shown) && (

@@ -30,3 +30,14 @@ export function thumbnailPhotosQueryKey(transport: Transport) {
     cardinality: 'finite',
   })
 }
+
+/** A post's 대표 이미지 was confirmed or cleared: every cached read of one is stale. */
+export function invalidatePostThumbnail(queryClient: QueryClient, transport: Transport) {
+  void queryClient.invalidateQueries({
+    queryKey: createConnectQueryKey({
+      schema: ThumbnailService.method.getPostThumbnail,
+      cardinality: 'finite',
+      transport,
+    }),
+  })
+}

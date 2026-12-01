@@ -1,9 +1,10 @@
 import {
   ThumbnailWords,
+  type PostThumbnail as ProtoPostThumbnail,
   type ThumbnailPhoto as ProtoThumbnailPhoto,
   type ThumbnailTemplate as ProtoThumbnailTemplate,
 } from '@/shared/api'
-import type { TextChoice, ThumbnailPhoto, ThumbnailTemplate } from '../model/types'
+import type { PostThumbnail, TextChoice, ThumbnailPhoto, ThumbnailTemplate } from '../model/types'
 
 /** The wire's word choice and the screens' text choice are one closed pair; an unspecified choice
  *  is a template that does not say, which starts on 제목 like a new one. */
@@ -45,5 +46,16 @@ export function toThumbnailPhoto(wire: ProtoThumbnailPhoto): ThumbnailPhoto {
     url: wire.viewUrl,
     width: wire.width,
     height: wire.height,
+  }
+}
+
+export function toPostThumbnail(wire: ProtoPostThumbnail): PostThumbnail {
+  return {
+    slug: wire.postSlug,
+    image: wire.viewUrl,
+    words: wire.words,
+    templateId: wire.templateId,
+    templateName: wire.templateName,
+    confirmedAt: wire.confirmedAt,
   }
 }

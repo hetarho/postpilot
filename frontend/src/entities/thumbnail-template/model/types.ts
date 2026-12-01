@@ -49,14 +49,6 @@ export interface ThumbnailPhoto {
   height: number
 }
 
-/** A line the owner wrote about what the advertiser asked of the 대표 이미지; added to the AI's
- *  request, and ticked by the owner once the result shows it. */
-export interface ImageCondition {
-  id: string
-  text: string
-  checked: boolean
-}
-
 /** What one run of the image AI returned. */
 export interface ThumbnailResult {
   /** The run to keep as an example or to confirm for a post. */
@@ -80,17 +72,17 @@ export interface ThumbnailEstimate {
   model: string
 }
 
-/** One post's 대표 이미지: the AI's square result, which template and photo it came from and the
- *  words asked for. `savedAt` is when it was last downloaded — never a claim that Naver shows it
- *  as the post's 대표. */
+/** One post's confirmed 대표 이미지 as the server holds it: the square the image AI returned, the
+ *  words it was drawn with and the template it came from while that template still exists.
+ *  Nothing here claims Naver shows it as the post's 대표: the app cannot know. */
 export interface PostThumbnail {
   slug: string
-  templateId: string
-  photoId: string
-  textChoice: TextChoice
-  text: string
+  /** Short-lived view URL of the square. */
   image: string
-  modelLabel: string
-  savedAt?: string
-  updatedAt: string
+  /** The words drawn on it; empty for 글자 없음. */
+  words: string
+  /** Empty once the template is deleted or when the run had none (THUMB-11). */
+  templateId: string
+  templateName: string
+  confirmedAt: string
 }

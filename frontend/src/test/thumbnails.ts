@@ -6,20 +6,24 @@ import { Code, createRouterTransport } from '@connectrpc/connect'
 import { create } from '@bufbuild/protobuf'
 import {
   AddThumbnailExampleResponseSchema,
+  ClearPostThumbnailResponseSchema,
   ConfirmThumbnailPhotoUploadResponseSchema,
   CreateThumbnailPhotoUploadResponseSchema,
   CreateThumbnailTemplateResponseSchema,
   DeleteThumbnailTemplateResponseSchema,
   EstimateThumbnailRunResponseSchema,
+  GetPostThumbnailResponseSchema,
   GetThumbnailRunResponseSchema,
   GetThumbnailTemplateResponseSchema,
   ListThumbnailPhotosResponseSchema,
   ListThumbnailTemplatesResponseSchema,
   RemoveThumbnailExampleResponseSchema,
+  SetPostThumbnailResponseSchema,
   StartThumbnailRunResponseSchema,
   ThumbnailService,
   ThumbnailWords,
   UpdateThumbnailTemplateResponseSchema,
+  type PostThumbnail,
   type ThumbnailPhoto,
   type ThumbnailTemplate,
 } from '@/shared/api'
@@ -43,6 +47,10 @@ export interface FakeThumbnailsOptions {
   /** The id every StartThumbnailRun answers with, so a test can seed the matching job. */
   runId?: string
   starts?: FakeThumbnailStart[]
+  /** Posts that already have a confirmed 대표 이미지, by slug. */
+  postThumbnails?: Record<string, Partial<PostThumbnail>>
+  /** Every SetPostThumbnail request, as (slug, run) pairs. */
+  confirms?: Array<{ postSlug: string; runId: string }>
   /** Every RPC name in the order it arrived. */
   calls?: string[]
 }
@@ -73,6 +81,22 @@ export function registerThumbnailService(
   }
   const photoOf = (id: string) => photos.find((each) => each.id === id)
   const sources = new Map<string, string>()
+  const postThumbnails = new Map<string, PostThumbnail>(
+    Object.entries(options.postThumbnails ?? {}).map(([slug, each]) => [
+      slug,
+      {
+        $typeName: 'postpilot.v1.PostThumbnail',
+        postSlug: slug,
+        viewUrl: `https://storage.test/posts/${slug}/thumbnail.png`,
+        edgePx: 1024,
+        words: '',
+        templateId: '',
+        templateName: '',
+        confirmedAt: '2026-12-01T00:00:00Z',
+        ...each,
+      } as PostThumbnail,
+    ]),
+  )
 
   rpc(ThumbnailService.method.listThumbnailTemplates, () => {
     calls?.push('ListThumbnailTemplates')
@@ -212,5 +236,33 @@ export function registerThumbnailService(
         : each,
     )
     return create(AddThumbnailExampleResponseSchema, { template: found(template.id) })
+  })
+
+  rpc(ThumbnailService.method.setPostThumbnail, (request) => {
+    calls?.push('SetPostThumbnail')
+    options.confirms?.push({ postSlug: request.postSlug, runId: request.runId })
+    const thumbnail = {
+      $typeName: 'postpilot.v1.PostThumbnail',
+      postSlug: request.postSlug,
+      viewUrl: `https://storage.test/runs/${request.runId}.png`,
+      edgePx: 1024,
+      words: '',
+      templateId: '',
+      templateName: '',
+      confirmedAt: '2026-12-01T00:10:00Z',
+    } as PostThumbnail
+    postThumbnails.set(request.postSlug, thumbnail)
+    return create(SetPostThumbnailResponseSchema, { thumbnail })
+  })
+  rpc(ThumbnailService.method.getPostThumbnail, (request) => {
+    calls?.push('GetPostThumbnail')
+    return create(GetPostThumbnailResponseSchema, {
+      thumbnail: postThumbnails.get(request.postSlug),
+    })
+  })
+  rpc(ThumbnailService.method.clearPostThumbnail, (request) => {
+    calls?.push('ClearPostThumbnail')
+    postThumbnails.delete(request.postSlug)
+    return create(ClearPostThumbnailResponseSchema, {})
   })
 }
