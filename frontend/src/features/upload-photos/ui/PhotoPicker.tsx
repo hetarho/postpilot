@@ -29,11 +29,14 @@ export function PhotoPicker({
   onFiles,
   disabled,
   photosOnly,
+  single,
 }: {
   onFiles: (files: File[]) => void
   disabled?: boolean
   /** A surface that takes photos alone offers no clip in the system picker. */
   photosOnly?: boolean
+  /** A surface that keeps one photo lets the system picker choose only one. */
+  single?: boolean
 }) {
   const accept = photosOnly ? PHOTO_ACCEPT : ACCEPT
   const { t } = useTranslation('posts')
@@ -51,7 +54,7 @@ export function PhotoPicker({
       <input
         id={galleryId}
         type="file"
-        multiple
+        multiple={!single}
         accept={accept}
         disabled={disabled}
         className="peer/gallery sr-only"

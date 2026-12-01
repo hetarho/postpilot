@@ -28,6 +28,9 @@ export interface PhotoAttachmentsProps {
   upload: PhotoAttachmentsUpload
   /** A surface that takes photos alone offers no clip in the picker. */
   photosOnly?: boolean
+  /** A surface that keeps one photo takes one per pick or drop: the picker selects one, and of
+   *  several dropped files only the first is added (THUMB-15's one 견본 사진). */
+  single?: boolean
   /** Shows the attachments without add, delete, rotate or move controls. */
   readOnly?: boolean
   /** Failures of this slot's own actions (creating the post, rotating, moving), each a notice. */
@@ -61,6 +64,7 @@ export function PhotoAttachments({
   videos = [],
   upload,
   photosOnly,
+  single,
   readOnly = false,
   failures = [],
   onDelete,
@@ -84,7 +88,7 @@ export function PhotoAttachments({
   )
   const [viewing, setViewing] = useState<string | null>(null)
   const disabled = readOnly || !!upload.creatingPost
-  const addFiles = (files: File[]) => void upload.addFiles(files)
+  const addFiles = (files: File[]) => void upload.addFiles(single ? files.slice(0, 1) : files)
 
   return (
     <PhotoDropZone onFiles={addFiles} disabled={disabled}>
@@ -92,7 +96,12 @@ export function PhotoAttachments({
         {/* A read-only choice offers nothing to add: the strip is the whole slot. */}
         {!(selection && readOnly) && (
           <div className="flex items-center gap-3">
-            <PhotoPicker onFiles={addFiles} disabled={disabled} photosOnly={photosOnly} />
+            <PhotoPicker
+              onFiles={addFiles}
+              disabled={disabled}
+              photosOnly={photosOnly}
+              single={single}
+            />
             <UploadProgress
               items={upload.items}
               completed={upload.completed}

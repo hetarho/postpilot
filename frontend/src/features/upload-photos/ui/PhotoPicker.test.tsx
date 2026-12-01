@@ -12,6 +12,15 @@ describe('PhotoPicker', () => {
     expect(screen.getByLabelText('사진·영상 추가')).toHaveFocus()
   })
 
+  it('lets the system picker choose several, or one on a single-photo surface', () => {
+    const { unmount } = render(<PhotoPicker onFiles={vi.fn()} photosOnly />)
+    expect(screen.getByLabelText('사진 추가')).toHaveAttribute('multiple')
+    unmount()
+
+    render(<PhotoPicker onFiles={vi.fn()} photosOnly single />)
+    expect(screen.getByLabelText('사진 추가')).not.toHaveAttribute('multiple')
+  })
+
   it('removes the disabled trigger from keyboard navigation', () => {
     render(<PhotoPicker onFiles={vi.fn()} disabled />)
 

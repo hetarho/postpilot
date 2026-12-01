@@ -177,6 +177,7 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
               images={images}
               upload={upload}
               photosOnly
+              single
               onDelete={() => undefined}
               selection={{ selectedId: photoKey, onSelect: (image) => setPhotoKey(image.id) }}
             />

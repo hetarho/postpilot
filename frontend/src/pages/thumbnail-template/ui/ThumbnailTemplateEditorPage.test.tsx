@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, it } from 'vitest'
+import { beforeEach, expect, it, onTestFinished } from 'vitest'
 import { ProtoPlan, Stage, ThumbnailWords, type ThumbnailPhoto } from '@/shared/api'
 import { renderAppAt, type RenderAppOptions } from '@/test/app'
+import { stubBrowserImagePipeline } from '@/test/editor'
 import type { FakeThumbnailsOptions, FakeThumbnailStart } from '@/test/thumbnails'
 
 beforeEach(() => sessionStorage.clear())
@@ -188,6 +189,29 @@ it('opens 견본 사진 with the kept photo already chosen, so 다음 needs no t
   const tile = await screen.findByRole('button', { name: /cafe\.jpg/ })
   expect(tile).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByRole('button', { name: '다음' })).toBeEnabled()
+})
+
+it('takes one photo per pick or drop on 견본 사진 (THUMB-15)', async () => {
+  stubBrowserImagePipeline()
+  onTestFinished(() => vi.unstubAllGlobals())
+  const calls: string[] = []
+  renderAppAt('/thumbnails/new', {
+    user: { id: 'alice', plan: ProtoPlan.PRO },
+    plans: { plan: ProtoPlan.PRO, balance: { credits: 100, unlimited: false } },
+    calls,
+    thumbnails: { photos: [] },
+  })
+  const picker = await screen.findByLabelText('사진 추가')
+  expect(picker).not.toHaveAttribute('multiple')
+
+  const zone = picker.closest('[data-slot="photos"]')!.parentElement!
+  const files = [
+    new File(['x'], 'IMG_1.jpg', { type: 'image/jpeg' }),
+    new File(['y'], 'IMG_2.jpg', { type: 'image/jpeg' }),
+  ]
+  fireEvent.drop(zone, { dataTransfer: { types: ['Files'], files, dropEffect: 'none' } })
+  await waitFor(() => expect(calls).toContain('ConfirmThumbnailPhotoUpload'))
+  expect(calls.filter((call) => call === 'CreateThumbnailPhotoUpload')).toHaveLength(1)
 })
 
 it('waits for a photo on 견본 사진 when none is kept', async () => {
