@@ -1720,7 +1720,118 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "aa157d97-ac24-435b-b5a3-ec20dc94bb13",
+    "owner": "imgapi",
+    "via": "merge",
+    "executor": {
+      "host": "ihaelam-ui-MacBookPro.local",
+      "pid": 8477
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "4b3b57d62295b643ac275134632470ea6a9d1dc5",
+    "cohort": [
+      {
+        "id": "c345dea86f43afa77936eb7e",
+        "tag": "imgapi",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-imgapi-6b42b535",
+        "head": "e9252952f1b8784ce21f2a3b56d41638aee632c8",
+        "agentChecks": [
+          {
+            "id": "T966-post-land-limits",
+            "scenario": "After deploy, 모델 관리 새로고침 stores non-zero input-image limits for images-only models. All zeros means the /images/models document shape was wrong.",
+            "steps": [
+              "Deploy the build that contains T966.",
+              "Press 새로고침 in 모델 관리.",
+              "Make one read-only look at the server log or the catalog_models.image_reference_max column for black-forest-labs/flux-3-image-klein and other images-only models."
+            ],
+            "expected": "Images-only models show an image_reference_max of 1 or more. Zero everywhere means the /images/models shape was wrong. Calls then stay photo-only, which still works.",
+            "observed": "Not run: this is a post-land check against production, and a unit session does not curl or read prod.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Needs a deployed build and a read-only look at production. The unit session has no network or prod access.",
+            "replaces": [],
+            "stage": "post-land",
+            "required": true,
+            "owner": "owner (post-land, read-only server log or DB look)",
+            "candidate": null,
+            "duplicationReason": "No existing check covers the live /images/models shape. The unit tests use a fixture of the documented shape, so only a real read can confirm it."
+          },
+          {
+            "id": "T967-be-full-suite",
+            "scenario": "The full backend suite passes on the shared integration candidate that includes T967's llm/openaicompat changes",
+            "steps": [
+              "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./..."
+            ],
+            "expected": "Every backend package passes, including cmd/api and internal/thumbnail, which consume llm.Registry.EditImage",
+            "observed": "Not run in this unit. Only the affected packages ran: internal/llm/..., internal/provider/... and internal/thumbnail/... passed, and go build ./... passed.",
+            "evidence": [
+              "vibe check --tier task --task T967 -- pnpm check:task ok (log /Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-f627d104-af5b-4992-9ec0-b325427c0f03.log)"
+            ],
+            "status": "not-run",
+            "reason": "The full suite belongs to the shared batch gate (ARCH-31), not the unit",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host (shared integration owner)",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T967-owner-paid-images-edit",
+            "scenario": "After deploy, an images-only model makes a 썸네일 sample, and a chat image model still works",
+            "steps": [
+              "Deploy, then press 새로고침 in 모델 관리",
+              "견본 만들기 with an images-only model (e.g. black-forest-labs/flux-3-image-klein)",
+              "견본 만들기 with a chat image model (e.g. google/gemini-nano-banana-2.1)"
+            ],
+            "expected": "Both return a square result, and the run settles at the reported usage.cost",
+            "observed": "Not run: it needs a paid generation on production",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Paid generation on production is the owner's call; the /images wire format comes from the docs and has not been measured",
+            "replaces": [],
+            "stage": "post-land",
+            "required": false,
+            "owner": "owner",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "cc4c22ea189dc973ea6dab6a",
+        "tag": "cx1119",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-cx1119-7a331011",
+        "status": "paused",
+        "at": "2026-11-19T02:50:21.065Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "1ad0a646fffbca6c42863aaa",
+        "tag": "thumbrel",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-thumbrel-3564c6e1",
+        "status": "paused",
+        "at": "2026-12-01T13:38:25.118Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-01T15:53:37.646Z",
+    "deadline": "2026-12-01T23:17:57.946Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "5ded80e1-43d7-4cca-ae25-eeac993446ff",
