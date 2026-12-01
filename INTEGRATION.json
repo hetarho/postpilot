@@ -1336,8 +1336,8 @@
       "branch": "gusta-session-self-improve-cxperf01-e2a53915",
       "head": "9c85cb038dbb6a1f4be47b755aa159e7c42a2374",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-01T05:48:27.939Z",
+      "status": "ready",
+      "at": "2026-12-01T05:48:35.243Z",
       "agentChecks": [],
       "verificationCommands": [
         "(\n  set -eu\n  verification_root=\"$PWD\"\n  verification_dir=\"$(mktemp -d)\"\n  trap 'rm -rf \"$verification_dir\"' EXIT\n  mkdir -p \"$verification_dir/deploy/media\"\n  cp \"$verification_root/docker-compose.prod.yml\" \\\n    \"$verification_root/docker-compose.media.colocated.yml\" \\\n    \"$verification_root/docker-compose.media.remote.yml\" \"$verification_dir/\"\n  cp \"$verification_root/.env.production.example\" \"$verification_dir/.env\"\n  cp \"$verification_root/deploy/media/worker.env.example\" \"$verification_dir/worker.env\"\n  cp \"$verification_root/deploy/media/docker-compose.yml\" \"$verification_dir/deploy/media/\"\n  cp \"$verification_root/deploy/media/worker.env.example\" \"$verification_dir/deploy/media/worker.env\"\n  cd \"$verification_dir\"\n  export IMAGE_TAG=validation MEDIA_WORKER_IMAGE_TAG=validation API_UPSTREAM=postpilot-api-validation\n  docker compose --env-file .env --env-file worker.env -f docker-compose.prod.yml -f docker-compose.media.colocated.yml config --quiet --no-env-resolution\n  docker compose --env-file .env --env-file worker.env -f docker-compose.prod.yml -f docker-compose.media.remote.yml config --quiet --no-env-resolution\n  docker compose --env-file worker.env -f deploy/media/docker-compose.yml config --quiet --no-env-resolution\n)",
