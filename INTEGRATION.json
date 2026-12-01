@@ -595,8 +595,8 @@
       "branch": "gusta-session-start-obsstat-f2c1e340",
       "head": "93eb96f9813a199a8bf51cd794e48c75909f6b93",
       "land": "main",
-      "status": "ready",
-      "at": "2026-11-23T14:21:33.144Z",
+      "status": "landed",
+      "at": "2026-12-01T12:57:48.034Z",
       "agentChecks": [
         {
           "id": "AC-POST-129",
@@ -627,7 +627,14 @@
         "set -eu\nchanged=\"$(git diff --name-only \"$GUSTA_DIFF_BASE\" HEAD -- backend docker-compose.prod.yml 'docker-compose.media.*.yml' deploy/backend-rollout.sh deploy/latest-rollout.sh deploy/media_rollout.py deploy/media 'deploy/*_test.py' deploy/requirements-test.txt deploy/media_preflight.py scripts/media-release.py .github/workflows/deploy-backend.yml .github/workflows/media-verify.yml)\"\nif [ -n \"$changed\" ]; then\n(\nset -eu\nverification_sha=\"$(git rev-parse HEAD)\"\ndocker build --platform linux/amd64 --target deployable --build-arg SOURCE_REVISION=\"$verification_sha\" -t postpilot:verify-deploy-api -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-worker-deployable --build-arg SOURCE_REVISION=\"$verification_sha\" -t postpilot:verify-deploy-worker -f backend/Dockerfile .\n)\nfi",
         "set -eu\nchanged=\"$(git diff --name-only \"$GUSTA_DIFF_BASE\" HEAD -- backend docker-compose.prod.yml 'docker-compose.media.*.yml' deploy/backend-rollout.sh deploy/latest-rollout.sh deploy/media_rollout.py deploy/media 'deploy/*_test.py' deploy/requirements-test.txt deploy/media_preflight.py scripts/media-release.py .github/workflows/deploy-backend.yml .github/workflows/media-verify.yml)\"\nif [ -n \"$changed\" ]; then\n(\nset -eu\ndocker build --platform linux/amd64 --target production -t postpilot:gate -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-worker-smoke -t postpilot-worker-smoke:ci -f backend/Dockerfile .\ndocker run --rm --cpus=2 --memory=1g postpilot-worker-smoke:ci\ndocker build --platform linux/amd64 --target media-storage -t postpilot:gate-media-storage -f deploy/media/fixture.Dockerfile .\ndocker build --platform linux/amd64 --target media-release-api -t postpilot:gate-media-release -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-release-worker -t postpilot:gate-media-release-worker -f backend/Dockerfile .\npython3 scripts/media-release.py --skip-build --skip-storage-build\n)\nfi"
       ],
-      "reason": "session-ended"
+      "reason": "session-ended",
+      "landed": "b092581021b1641ddbf685d018d45122daca5e0d",
+      "reconciled": {
+        "at": "2026-12-01T12:57:48.034Z",
+        "from": "ready",
+        "reason": "head-in-land",
+        "verified": false
+      }
     },
     "a11fbca37912b9c892054f69": {
       "id": "a11fbca37912b9c892054f69",
@@ -686,8 +693,8 @@
       "branch": "gusta-session-start-cxthumb-82deb303",
       "head": "2ba5f0a8bef51be8b7e1692b904c37da19a427a3",
       "land": "main",
-      "status": "ready",
-      "at": "2026-12-01T04:02:58.909Z",
+      "status": "landed",
+      "at": "2026-12-01T12:57:48.034Z",
       "agentChecks": [
         {
           "id": "T939-AC3-batch",
@@ -1075,7 +1082,14 @@
           "duplicationReason": ""
         }
       ],
-      "verificationCommands": []
+      "verificationCommands": [],
+      "landed": "b092581021b1641ddbf685d018d45122daca5e0d",
+      "reconciled": {
+        "at": "2026-12-01T12:57:48.034Z",
+        "from": "ready",
+        "reason": "head-in-land",
+        "verified": false
+      }
     },
     "1756627522b8d0a372d8147a": {
       "id": "1756627522b8d0a372d8147a",
@@ -1088,8 +1102,8 @@
       "branch": "fix/cxthumb-post-129",
       "head": "4b92577a5d31805c8f59dd7c5adbf4d82e7b40d1",
       "land": "main",
-      "status": "ready",
-      "at": "2026-12-01T05:11:35.396Z",
+      "status": "landed",
+      "at": "2026-12-01T12:57:48.034Z",
       "agentChecks": [
         {
           "id": "AC-POST-129",
@@ -1323,7 +1337,14 @@
           "duplicationReason": ""
         }
       ],
-      "verificationCommands": []
+      "verificationCommands": [],
+      "landed": "b092581021b1641ddbf685d018d45122daca5e0d",
+      "reconciled": {
+        "at": "2026-12-01T12:57:48.034Z",
+        "from": "ready",
+        "reason": "head-in-land",
+        "verified": false
+      }
     },
     "ab71271ef1083dc6d7298f42": {
       "id": "ab71271ef1083dc6d7298f42",
