@@ -24,19 +24,19 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 |---|---|---|---|---|
-| ARCH | 30 | 30 | - | 0 |
+| ARCH | 31 | 31 | - | 0 |
 | AUTH | 16 | 16 | - | 0 |
 | QUOTA | 42 | 42 | - | 0 |
 | POST | 58 | 58 | - | 0 |
 | VOICE | 23 | 23 | - | 0 |
 | GEN | 35 | 35 | - | 0 |
-| MODEL | 47 | 47 | - | 0 |
+| MODEL | 48 | 48 | - | 0 |
 | TMPL | 37 | 37 | - | 0 |
 | GUIDE | 30 | 30 | - | 0 |
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
-| THEME | 50 | 50 | - | 2 |
-| THUMB | 3 | 3 | - | 1 |
+| THEME | 51 | 51 | - | 2 |
+| THUMB | 4 | 4 | - | 0 |
 | MARKET | 1 | 1 | - | 1 |
 | MKT | 13 | 13 | - | 0 |
 | VIDEO | 9 | 9 | - | 0 |
@@ -53,7 +53,7 @@
 ## review
 | id | st |
 |---|---|
-| test-audit-261119 | open@261119 |
+| test-audit-261119 | converted@261201 |
 | redesign-261119 | converted@261119 |
 | audio-true-peak-261117 | converted@261117 |
 | tidy-261116 | converted@261116 |
@@ -88,6 +88,15 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
+| T953 | Add the repo task-tier check command | ARCH | - | todo |
+| T954 | Ship the 썸네일 kit piece and the thumbnail model row in every build | THUMB THEME MODEL | T953 | todo |
+| T955 | Retire the thumbnail and market preview flag | THUMB THEME | T954 | todo |
+| T956 | Keep one sample photo per account on the server | THUMB ARCH | T953 | todo |
+| T957 | Offer the kept sample photo in every template's 견본 사진 step | THUMB POST THEME | T956 | todo |
+| T958 | Stop deploying production on deploy-test-only edits | ARCH | T953 | todo |
+| T959 | Pin the codegen images and reuse sqlc on unchanged inputs | ARCH | T953 | todo |
+| T960 | Drop source tests that only repeat a linter rule | ARCH | T953 | todo |
+| T961 | Move Go↔TS source-parsing contracts to shared JSON fixtures | ARCH | T953 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -98,7 +107,6 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- inspect work board for remaining tasks
-- gusta-implement-task T939 (then T940 T941 → T950 → T942 → T943 T944 T946 → T945 T947 T948 → T949)
-- gusta-update-ssot THUMB-12 after T949: retire the preview gate once every THUMB and MARKET surface reads real data
-- gusta-update-ssot THUMB-15 MARKET-13 and ideation thumbnail-marketplace: the open questions left (retention of added sample photos, sharer identity, report handling, free-plan image models, Clip covers)
+- gusta-implement-task T953 (then T954 → T955, T956 → T957, T958 T959 T960 T961)
+- owner: review/test-audit-261119 F3 F6 F7 F9 stay open
+- gusta-update-ssot MARKET-13 and ideation thumbnail-marketplace: the open questions left (sharer identity, report handling, free-plan image models, Clip covers)

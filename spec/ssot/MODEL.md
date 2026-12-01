@@ -1,5 +1,5 @@
 # MODEL providers, model catalog, experiments
-> r47 | Explicit eligible models, private single-factor writing and photo observation tests and safe versioned request composition/inspection.
+> r48 | Explicit eligible models, private single-factor writing and photo observation tests and safe versioned request composition/inspection.
 
 ## decisions
 - MODEL-1 [o] `backend/internal/llm` is the only way a model is called: no adapter package or provider SDK is imported anywhere except under `internal/llm/…` and in `cmd/api`, enforced by `internal/llm/boundary_test.go` over `go list -deps`; every completion, voice-design, voice-confirmation and speech operation carries an explicit admitted model/profile reference through a provider-neutral port with no default (→ARCH-9 →MODEL-77)
@@ -186,7 +186,7 @@
   - admin offers a separate free-group view/filter and explicit classification controls; user selectors order free before the four paid grades
 - MODEL-58 [o] classification gates ordinary selections, preset application, comparisons and execution through QUOTA-19, as well as paid estimator-combo assignment. Unclassified registrations remain visible only for operator curation and cannot bypass entitlement. Locked higher grades stay visible to users with the required plan; being price-zero alone does not classify a registration as free.
 - MODEL-59 [o] a models-v1 paste line is an id optionally followed by `free`, `value`, `balanced`, `premium` or `top`. An omitted classification explicitly unsets it; export/preview/apply round-trip the complete membership and classification. Unknown tokens reject the whole document; ordinary access follows MODEL-58.
-- MODEL-96 [o] `/ai-models` shows the model in use for each of the write, observe and analyze stages — and the thumbnail stage where the thumbnail and market preview is on (→THUMB-12), its credit figure per image — as a row with its grade and per-post credit figure (→=QUOTA-64); its 바꾸기 opens a picker of that stage's selectable models as compact radio rows under grade headings (→=MODEL-98), and a tap saves that choice at once (→!MODEL-25)
+- MODEL-96 [o] `/ai-models` shows the model in use for each of the write, observe and analyze stages — and the thumbnail stage (→THUMB-9), its credit figure per image — as a row with its grade and per-post credit figure (→=QUOTA-64); its 바꾸기 opens a picker of that stage's selectable models as compact radio rows under grade headings (→=MODEL-98), and a tap saves that choice at once (→!MODEL-25)
   - the picker opens free first, then 가성비 up to 최고, unclassified last, with catalog order inside a grade (→!MODEL-57)
   - 품질 먼저 (highest grade first) and 균형 (밸런스 first, nearest grades next, the lower of two equally near grades first) apply only when the owner picks them and keep each grade under its heading; 가격 먼저 puts free first, then the fewest credits per post, with no headings and each row naming its grade
   - locked or unaffordable models stay visible as disabled rows stating their reason, including the required plan (→!MODEL-14)
@@ -345,6 +345,7 @@
 - known gap: `MODEL_PURPOSE_NOT_REGISTERED` and `MODEL_PURPOSE_INELIGIBLE` have no entry in the frontend's normalized reason catalog and render as the generic failure (LANG owns that catalog)
 
 ## chg
+- r48 261201 MODEL-96✎ thumbnail row only with the THUMB-12 preview on→the thumbnail row always
 - r47 261201 MODEL-14✎ generation purposes admin-only until a stage consumes them→image-generation consumed by the 썸네일 stage (input-image models only, →THUMB-9), other generation purposes still admin-only; MODEL-96✎ write · observe · analyze rows→+the thumbnail row with the THUMB-12 preview on
 - r46 261119 MODEL-44✎ AI 토너먼트 "title, line, 비교해 보기 as two equal cards with 지난 비교 a link"→shared section header with the tournament illustration and one 새 비교 menu (글 쓰는 AI · 사진 보는 AI), then 비교: the latest five comparisons as work rows with 모두 보기, or the shared empty state; 지난 비교 "rows with 이어보기 buttons, refresh buttons and a separate paid section"→work rows grouped 진행 중 · 끝난 비교 · 이전 기록 with the same 새 비교 menu; entry seeding "every entry opens on the factor choice"→an entry whose address names its factor opens on the candidates step
 - r45 261118 MODEL-2✎ gateway no-endpoint answers unclassified (UNKNOWN_FAILURE), LLM failures without params→ErrModelUnavailable at any status or in a 200 body, cause provider_policy|gone, MODEL_UNAVAILABLE params cause + model label; MODEL-96✎ +the authoring failure's 다른 모델로 다시 시도 opens the write-stage picker

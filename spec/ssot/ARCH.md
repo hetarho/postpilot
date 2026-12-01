@@ -1,5 +1,5 @@
 # ARCH postpilot architecture
-> r30 | Code placement, product stage and support scope, Gusta task/batch/CI verification and a browser-owned media pipeline.
+> r31 | Code placement, product stage and support scope, Gusta task/batch/CI verification and a browser-owned media pipeline.
 
 ## decisions
 - ARCH-1 [o] product: a paid product anyone may sign up for (→AUTH-1, →BILL) — photos + notes → a blog draft in the user's own voice → per-platform copy export for manual posting; ko/en UI. Behavior lives in the domain SSOTs; root PRD.md is a reference brief and ssot/ wins on conflict
@@ -88,7 +88,9 @@
   - frontend task static checks use changed-file ESLint/Prettier and applicable fast boundary/style checks; hand off any slower scope with its exact command and paths
   - full-project frontend TypeScript checks (`tsc -b` or whole-app `tsc --noEmit`) run through the existing `pnpm build:web` at the shared batch gate (→!ARCH-31); task checks do not repeat them
   - build, browser/integration/e2e and full-suite success belong to batch completion; task completion records implementation, affected-unit verification and the handoff without claiming unrun coverage
+  - the repo task command checks the files changed since the task base: changed-file ESLint and Prettier, `vitest related --run` bounded to changed frontend sources, `pnpm lint:fsd` and `pnpm lint:style` ← every session ran its own wider gate (whole `pnpm lint`, `tsc -b`, directory-wide vitest; median 70 s, measured 261119) though types belong to the batch
   - task: `npx -y @haeram/gusta@$(node -p 'require("./.gusta-lock.json").packageVersion') lint`
+  - task: `pnpm check:task`
   - batch: →=ARCH-31
   - CI: →=ARCH-31
 - ARCH-25 [o] batch full FE verification:
@@ -97,7 +99,7 @@
   - `pnpm lint:fsd`
   - `pnpm lint:style:probe && pnpm lint:style`
   - `pnpm build:web`
-- ARCH-26 [o] batch full BE verification: `cd backend && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -timeout 30m ./...` ← two packages run real SQLite and the whole boot sequence and pass Go's ten-minute per-package default on their own; the flag bounds a hang without failing work that is merely long
+- ARCH-26 [o] batch full BE verification: `cd backend && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -timeout 30m ./...` ← the flag bounds a hang well above the measured whole-suite time (peak 192 s, measured 261119) without failing a slow host's run; it costs nothing on a normal run
 - ARCH-27 [o] verify publishing automation stays absent (ARCH-34 I1): `pnpm lint:retirement`
 - ARCH-28 [o] verify generated code (buf and sqlc run through Docker): `pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen` · `pnpm gen:sql && git diff --exit-code -- backend`
 - ARCH-29 [o] format: `pnpm --filter ./frontend format` (Prettier; `dist/` and `shared/api/gen` are ignored) · `cd backend && gofmt -w .`
@@ -229,6 +231,7 @@
 - dev ports: web 2564, api 7678 (compose maps 7678 → 8080; containers use 8080)
 
 ## chg
+- r31 261201 ARCH-24✎ task tier `gusta lint` only→+one repo task command `pnpm check:task` (changed-file ESLint/Prettier, bounded `vitest related --run`, `lint:fsd`, `lint:style`); ARCH-26✎ `-timeout 30m` reason two packages pass the ten-minute default→bounds a hang above the measured 192 s suite
 - r30 261120 ARCH-31✎ deployment unittests batch item with a trailing rationale the CLI skipped (gate ran 11 of 12 batch commands since r29)→the command alone on its item, the rationale on its own line
 - r29 261119 ARCH-31✎ deployment unittests in a shared `/tmp/postpilot-deploy-checks` venv→a worktree-local ignored `.venv-deploy-checks` venv
 - r28 261118 ARCH-72+ guarded server-side web page reads for form references: http(s) on 80/443, every resolved and redirected address public unicast, ≤3 redirects, 10 s, 2 MB, HTML only, Naver mobile rewrite, structure only
