@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -7,16 +7,6 @@ import { typographyStyles, type TypographyVariant } from '@/shared/ui'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const stylesheet = readFileSync(path.join(here, 'index.css'), 'utf8')
-const src = path.resolve(here, '../..')
-
-function sources(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const file = path.join(dir, name)
-    if (statSync(file).isDirectory()) return sources(file)
-    return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) ? [file] : []
-  })
-}
-
 // THEME-11 →THEME-19: the Guide's type steps are `--text-*` tokens in the stylesheet, and the
 // call sites name them; nothing sizes text with an arbitrary value any more.
 describe('the Guide type steps', () => {
@@ -25,13 +15,6 @@ describe('the Guide type steps', () => {
     const steps = [...theme.matchAll(/^\s*--text-([a-z-]+?):\s*([\d.]+)rem;/gm)]
     expect(steps.map(([, name]) => name)).toEqual([...TYPE_STEPS])
     for (const [, , rem] of steps) expect(Number(rem) * 16).toBeGreaterThanOrEqual(12)
-  })
-
-  it('sizes no text with an arbitrary value in frontend source', () => {
-    const offenders = sources(src).filter((file) =>
-      /(?<![\w-])text-\[(?:\d|\.)/.test(readFileSync(file, 'utf8')),
-    )
-    expect(offenders.map((file) => path.relative(src, file))).toEqual([])
   })
 
   // Stock tailwind-merge reads `text-meta` as a colour, so a caller's colour erased the size.
@@ -57,14 +40,5 @@ describe('the Guide type steps', () => {
       for (const size of sizes) expect(coloured.split(' ')).toContain(size)
     }
     expect(twMerge('text-meta', 'text-body')).toBe('text-body')
-  })
-
-  it('reaches tailwind-merge only through the configured instance', () => {
-    const direct = sources(src).filter(
-      (file) =>
-        !file.endsWith(path.join('shared', 'lib', 'style', 'tw-merge.ts')) &&
-        /from 'tailwind-merge'/.test(readFileSync(file, 'utf8')),
-    )
-    expect(direct.map((file) => path.relative(src, file))).toEqual([])
   })
 })

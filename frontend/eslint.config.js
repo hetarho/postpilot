@@ -7,6 +7,13 @@ import eslintConfigPrettier from 'eslint-config-prettier'
 import boundaries from 'eslint-plugin-boundaries'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+// THEME-11: tailwind-merge is reached only through the configured instance in
+// `shared/lib/style/tw-merge.ts`; stock tailwind-merge reads `text-meta` as a colour.
+const twMergePath = {
+  name: 'tailwind-merge',
+  message: 'tailwind-merge는 shared/lib/style/tw-merge.ts의 설정된 twMerge로만 써요 (THEME-11).',
+}
+
 export default defineConfig([
   // src/shared/api/gen is protoc-gen-es output (generated transport types) —
   // infrastructure, neither linted nor hand-edited.
@@ -76,14 +83,14 @@ export default defineConfig([
     files: ['src/pages/**/*.{ts,tsx}', 'src/widgets/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}'],
     // Tests are out of scope here for the same reason steiger skips them: a fake backend is
     // built from `createRouterTransport` and the service descriptor, and `src/test` owns those
-    // harnesses. The source-tree pin in `src/test/arch-proto-symbols.test.ts` states the rule
-    // for slice source.
+    // harnesses. These rules state it for slice source.
     ignores: ['src/**/*.test.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           paths: [
+            twMergePath,
             {
               name: '@connectrpc/connect-query',
               message:
@@ -113,6 +120,16 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/shared/lib/style/tw-merge.ts',
+      'src/pages/**',
+      'src/widgets/**',
+      'src/features/**',
+    ],
+    rules: { 'no-restricted-imports': ['error', { paths: [twMergePath] }] },
   },
   // Formatting is delegated to Prettier (must stay last) — disables conflicting rules.
   eslintConfigPrettier,
