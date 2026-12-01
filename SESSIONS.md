@@ -207,6 +207,7 @@
 - 261201 decided T939: T939 THUMB-9 MODEL-14: what are the image-input flag and the "strict paid path" of an image edit? → image input is the existing Vision flag (no duplicate field), only ImageOutput is added; the paid path uses the strict transport (no redirect, no POST replay, bounded response) with require_parameters, while the free path pins one FreeImageOutput zero-price leaf (alt: a separate ImageInput field mirroring Vision | freezing an endpoint price envelope per image call like clip execution policies, which needs an image-output price model T940 owns)
 - 261201 suggest T942 T939: Review of the T939 image result that T942 persists found a padding boundary in DecodeImageDataURL: DecodedLen(len(payload)) accepts decoded images one or two bytes over the documented 16 MiB cap. Enforce the actual length (or exact padded length) and cover the limit and limit+1 in the thumbnail run work before accepting stored results.
 - 261201 suggest T944 T941: T941 handed off the requested ARCH-21 settings. When wiring template editing and limits in T944, connect THUMB_NAME_MAX_CHARS and THUMB_REQUEST_MAX_CHARS to backend config, document overrides per the project pattern, and match the frontend input limits so accepted input agrees with the server.
+- 261201 suggest ARCH-5: ARCH-5 context list lacks thumbnail (T941) and market (T946); add both in the next ARCH rev
 
 ## unlanded
 | id | tag | branch | commit | at |
