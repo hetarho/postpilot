@@ -98,6 +98,7 @@ type contexts struct {
 	thumbnail        *thumbnail.Service
 	thumbnailPhotos  *thumbnail.Photos
 	thumbnailRuns    *thumbnail.Runs
+	thumbnailPosts   *thumbnail.PostThumbnails
 	market           *market.Service
 	provider         *provider.Service
 	voice            *voice.Service
@@ -371,6 +372,11 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 	c.thumbnailRuns = thumbnail.NewRuns(c.thumbnail, thumbnailRunModels{selections: c.provider, registry: c.metered},
 		templateEstimates{rates: c.ledger}, thumbnailPosts{posts: c.post, bucket: p.bucket}, c.thumbnailPhotos,
 		thumbnailRunJobs{queue: c.jobs}, thumbnailRunObjects{bucket: p.bucket})
+	// A post's confirmed 대표 이미지 (THUMB-6) holds its object through References, so a template
+	// edit or delete and the run sweep never remove it (THUMB-11).
+	c.thumbnailPosts = thumbnail.NewPostThumbnails(thumbnailStore, thumbnailPosts{posts: c.post, bucket: p.bucket},
+		c.thumbnailRuns, thumbnailRunObjects{bucket: p.bucket}, c.thumbnail)
+	c.thumbnail.WithReferences(c.thumbnailPosts)
 	// The extraction path: the account's analyze selection, the post it reads, and the
 	// durable job it runs as. Everything else the memory context does needs none of them.
 	c.memory.ConfigureExtraction(

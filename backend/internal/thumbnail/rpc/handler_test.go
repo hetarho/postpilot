@@ -22,6 +22,8 @@ func TestConnectCodesAndStableReasons(t *testing.T) {
 		"name taken":    {thumbnail.ErrNameTaken, connect.CodeAlreadyExists, "THUMBNAIL_TEMPLATE_NAME_TAKEN"},
 		"blank request": {thumbnail.ErrRequestRequired, connect.CodeInvalidArgument, "THUMBNAIL_REQUEST_REQUIRED"},
 		"bad words":     {thumbnail.ErrWordsInvalid, connect.CodeInvalidArgument, "THUMBNAIL_WORDS_INVALID"},
+		"post unknown":  {thumbnail.ErrPostNotFound, connect.CodeNotFound, "POST_NOT_FOUND"},
+		"post locked":   {thumbnail.ErrPostLocked, connect.CodeFailedPrecondition, "POST_PUBLISHED_LOCKED"},
 		"photo unknown": {thumbnail.ErrPhotoNotFound, connect.CodeNotFound, "UPLOAD_NOT_FOUND"},
 		"photo invalid": {thumbnail.ErrPhotoInvalid, connect.CodeInvalidArgument, "UPLOAD_INVALID"},
 		"not landed":    {thumbnail.ErrPhotoNotLanded, connect.CodeFailedPrecondition, "UPLOAD_OBJECT_MISSING"},

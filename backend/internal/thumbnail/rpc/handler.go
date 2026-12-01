@@ -23,10 +23,11 @@ type Handler struct {
 	service *thumbnail.Service
 	photos  *thumbnail.Photos
 	runs    *thumbnail.Runs
+	posts   *thumbnail.PostThumbnails
 }
 
-func NewHandler(service *thumbnail.Service, photos *thumbnail.Photos, runs *thumbnail.Runs) *Handler {
-	return &Handler{service: service, photos: photos, runs: runs}
+func NewHandler(service *thumbnail.Service, photos *thumbnail.Photos, runs *thumbnail.Runs, posts *thumbnail.PostThumbnails) *Handler {
+	return &Handler{service: service, photos: photos, runs: runs, posts: posts}
 }
 
 func (h *Handler) ListThumbnailTemplates(ctx context.Context, _ *connect.Request[postpilotv1.ListThumbnailTemplatesRequest]) (*connect.Response[postpilotv1.ListThumbnailTemplatesResponse], error) {
@@ -272,6 +273,10 @@ func toConnectError(op string, err error) error {
 		return rpcserver.NewAppError(connect.CodeInvalidArgument, "a run needs one photo, a request and the words its choice names", postpilotv1.FailureReason_THUMBNAIL_REQUEST_REQUIRED, nil)
 	case errors.Is(err, thumbnail.ErrRunRunning):
 		return rpcserver.NewAppError(connect.CodeFailedPrecondition, "a thumbnail run is already running", postpilotv1.FailureReason_GENERATION_ALREADY_RUNNING, nil)
+	case errors.Is(err, thumbnail.ErrPostNotFound):
+		return rpcserver.NewAppError(connect.CodeNotFound, "post not found", postpilotv1.FailureReason_POST_NOT_FOUND, nil)
+	case errors.Is(err, thumbnail.ErrPostLocked):
+		return rpcserver.NewAppError(connect.CodeFailedPrecondition, "a published post cannot be changed", postpilotv1.FailureReason_POST_PUBLISHED_LOCKED, nil)
 	case errors.Is(err, thumbnail.ErrRunNotReady):
 		return rpcserver.NewAppError(connect.CodeFailedPrecondition, "the thumbnail run has no result", postpilotv1.FailureReason_JOB_NOT_FOUND, nil)
 	case errors.As(err, &tooLong):

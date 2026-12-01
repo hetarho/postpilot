@@ -76,6 +76,33 @@ func (a thumbnailPosts) PostPhoto(ctx context.Context, userID, slug, imageID str
 	return thumbnail.PostPhoto{}, thumbnail.ErrNotFound
 }
 
+// OwnedPost and WritablePost are the thumbnail context's PostGuard over the post service's own
+// checks: ownership as every read of a post's attachments asks it, and the published lock
+// every guarded write asks (POST-74), so a 대표 이미지 follows the rules the post does.
+func (a thumbnailPosts) OwnedPost(ctx context.Context, userID, slug string) error {
+	_, err := a.owned(ctx, userID, slug)
+	return postGuardError(err)
+}
+
+func (a thumbnailPosts) WritablePost(ctx context.Context, userID, slug string) error {
+	found, err := a.owned(ctx, userID, slug)
+	if err != nil {
+		return postGuardError(err)
+	}
+	if found.Status == post.StatusPublished {
+		return thumbnail.ErrPostLocked
+	}
+	return nil
+}
+
+// postGuardError translates the one ownership refusal `owned` already made into the guard's own.
+func postGuardError(err error) error {
+	if errors.Is(err, thumbnail.ErrNotFound) {
+		return thumbnail.ErrPostNotFound
+	}
+	return err
+}
+
 // PostBrief carries the 광고주 조건 only while the post is a 체험단 글: a 내돈내산 post's kept
 // guide enters no request (POST-117).
 func (a thumbnailPosts) PostBrief(ctx context.Context, userID, slug string) (thumbnail.PostBrief, error) {

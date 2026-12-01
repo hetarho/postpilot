@@ -8,6 +8,15 @@ import (
 	"database/sql"
 )
 
+type PostThumbnail struct {
+	PostSlug    string
+	UserID      string
+	ImageKey    string
+	TemplateID  sql.NullString
+	Words       string
+	ConfirmedAt string
+}
+
 type ThumbnailExample struct {
 	ID         string
 	TemplateID string

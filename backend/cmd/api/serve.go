@@ -86,6 +86,8 @@ func serve(ctx context.Context, c *contexts) error {
 	go experiment.NewTestPhotoSweeper(c.experimentStore, experimentObjects{bucket: p.bucket}, cfg.OrphanMinAge).Run(ctx, cfg.OrphanSweepInterval)
 	// Thumbnail run results nothing holds, once they pass THUMB_RUN_TTL.
 	go thumbnail.NewRunSweeper(thumbnailRunListing{bucket: p.bucket}, c.thumbnail, thumbnail.RunTTL).Run(ctx, cfg.OrphanSweepInterval)
+	// Confirmed 대표 이미지 objects whose post was deleted, on the post sweep's rules.
+	go thumbnail.NewPostImageSweeper(thumbnailRunListing{bucket: p.bucket}, c.thumbnailPosts, cfg.OrphanMinAge).Run(ctx, cfg.OrphanSweepInterval)
 	go c.clipMediaRecovery.Run(ctx)
 	go c.clipAnalysis.Run(ctx)
 	go c.clipAnalysis.RunOrphans(ctx, cfg.OrphanSweepInterval)
@@ -230,7 +232,7 @@ func handlers(c *contexts) []rpcserver.Registrar {
 			return postpilotv1connect.NewMemoryServiceHandler(memoryrpc.NewHandler(c.memory), opts...)
 		},
 		func(opts ...connect.HandlerOption) (string, http.Handler) {
-			return postpilotv1connect.NewThumbnailServiceHandler(thumbnailrpc.NewHandler(c.thumbnail, c.thumbnailPhotos, c.thumbnailRuns), opts...)
+			return postpilotv1connect.NewThumbnailServiceHandler(thumbnailrpc.NewHandler(c.thumbnail, c.thumbnailPhotos, c.thumbnailRuns, c.thumbnailPosts), opts...)
 		},
 		func(opts ...connect.HandlerOption) (string, http.Handler) {
 			return postpilotv1connect.NewMarketServiceHandler(marketrpc.NewHandler(c.market), opts...)

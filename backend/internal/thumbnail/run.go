@@ -70,7 +70,9 @@ type RunResult struct {
 	ID        string
 	ResultKey string
 	Words     string
-	photo     runPhoto
+	// TemplateID is the saved template the run started from; empty for the owner's own words.
+	TemplateID string
+	photo      runPhoto
 }
 
 // PostPhoto is a post photo as the run reads it: the stored JPEG and its clockwise turn.
@@ -170,9 +172,10 @@ type runInput struct {
 }
 
 type runOutput struct {
-	ResultKey string   `json:"result_key"`
-	Words     string   `json:"words"`
-	Photo     runPhoto `json:"photo"`
+	ResultKey  string   `json:"result_key"`
+	Words      string   `json:"words"`
+	Photo      runPhoto `json:"photo"`
+	TemplateID string   `json:"template_id,omitempty"`
 }
 
 // RunResultKey is `thumbnails/runs/<user>/<job>.png`, written once.
@@ -367,7 +370,7 @@ func (r *Runs) Run(ctx context.Context, run RunJobInput, progress func(string, i
 	if err := r.objects.Put(ctx, key, square, "image/png"); err != nil {
 		return fmt.Errorf("store thumbnail result: %w", err)
 	}
-	payload, err := json.Marshal(runOutput{ResultKey: key, Words: in.Words, Photo: in.Photo})
+	payload, err := json.Marshal(runOutput{ResultKey: key, Words: in.Words, Photo: in.Photo, TemplateID: in.TemplateID})
 	if err != nil {
 		return err
 	}
@@ -390,7 +393,7 @@ func (r *Runs) Result(ctx context.Context, userID, runID string) (RunResult, err
 	if err := json.Unmarshal(payload, &out); err != nil || out.ResultKey != RunResultKey(userID, runID) {
 		return RunResult{}, ErrRunNotReady
 	}
-	return RunResult{ID: runID, ResultKey: out.ResultKey, Words: out.Words, photo: out.Photo}, nil
+	return RunResult{ID: runID, ResultKey: out.ResultKey, Words: out.Words, TemplateID: out.TemplateID, photo: out.Photo}, nil
 }
 
 // ResultURL is a short-lived view URL of a finished run's result.

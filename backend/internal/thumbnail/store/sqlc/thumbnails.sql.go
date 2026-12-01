@@ -42,6 +42,23 @@ func (q *Queries) ConfirmThumbnailPhoto(ctx context.Context, arg ConfirmThumbnai
 	return result.RowsAffected()
 }
 
+const deletePostThumbnail = `-- name: DeletePostThumbnail :execrows
+DELETE FROM post_thumbnails WHERE post_slug = ? AND user_id = ?
+`
+
+type DeletePostThumbnailParams struct {
+	PostSlug string
+	UserID   string
+}
+
+func (q *Queries) DeletePostThumbnail(ctx context.Context, arg DeletePostThumbnailParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, deletePostThumbnail, arg.PostSlug, arg.UserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const deleteThumbnailExample = `-- name: DeleteThumbnailExample :execrows
 DELETE FROM thumbnail_examples WHERE id = ? AND template_id = ? AND user_id = ?
 `
@@ -75,6 +92,33 @@ func (q *Queries) DeleteThumbnailTemplate(ctx context.Context, arg DeleteThumbna
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const getPostThumbnail = `-- name: GetPostThumbnail :one
+
+SELECT post_slug, user_id, image_key, template_id, words, confirmed_at
+FROM post_thumbnails
+WHERE post_slug = ? AND user_id = ?
+`
+
+type GetPostThumbnailParams struct {
+	PostSlug string
+	UserID   string
+}
+
+// The confirmed cover image of a post. One row per post; a second set replaces the first.
+func (q *Queries) GetPostThumbnail(ctx context.Context, arg GetPostThumbnailParams) (PostThumbnail, error) {
+	row := q.db.QueryRowContext(ctx, getPostThumbnail, arg.PostSlug, arg.UserID)
+	var i PostThumbnail
+	err := row.Scan(
+		&i.PostSlug,
+		&i.UserID,
+		&i.ImageKey,
+		&i.TemplateID,
+		&i.Words,
+		&i.ConfirmedAt,
+	)
+	return i, err
 }
 
 const getThumbnailExample = `-- name: GetThumbnailExample :one
@@ -442,6 +486,22 @@ func (q *Queries) NextThumbnailExamplePosition(ctx context.Context, arg NextThum
 	return column_1, err
 }
 
+const postThumbnailKeyHeld = `-- name: PostThumbnailKeyHeld :one
+SELECT EXISTS (SELECT 1 FROM post_thumbnails WHERE user_id = ? AND image_key = ?)
+`
+
+type PostThumbnailKeyHeldParams struct {
+	UserID   string
+	ImageKey string
+}
+
+func (q *Queries) PostThumbnailKeyHeld(ctx context.Context, arg PostThumbnailKeyHeldParams) (bool, error) {
+	row := q.db.QueryRowContext(ctx, postThumbnailKeyHeld, arg.UserID, arg.ImageKey)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
 const touchThumbnailTemplate = `-- name: TouchThumbnailTemplate :execrows
 UPDATE thumbnail_templates SET updated_at = ? WHERE id = ? AND user_id = ?
 `
@@ -557,4 +617,35 @@ func (q *Queries) UpdateThumbnailTemplateWords(ctx context.Context, arg UpdateTh
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const upsertPostThumbnail = `-- name: UpsertPostThumbnail :exec
+INSERT INTO post_thumbnails (post_slug, user_id, image_key, template_id, words, confirmed_at)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT (post_slug) DO UPDATE SET
+    image_key = excluded.image_key,
+    template_id = excluded.template_id,
+    words = excluded.words,
+    confirmed_at = excluded.confirmed_at
+`
+
+type UpsertPostThumbnailParams struct {
+	PostSlug    string
+	UserID      string
+	ImageKey    string
+	TemplateID  sql.NullString
+	Words       string
+	ConfirmedAt string
+}
+
+func (q *Queries) UpsertPostThumbnail(ctx context.Context, arg UpsertPostThumbnailParams) error {
+	_, err := q.db.ExecContext(ctx, upsertPostThumbnail,
+		arg.PostSlug,
+		arg.UserID,
+		arg.ImageKey,
+		arg.TemplateID,
+		arg.Words,
+		arg.ConfirmedAt,
+	)
+	return err
 }

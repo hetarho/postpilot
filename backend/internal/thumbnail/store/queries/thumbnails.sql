@@ -92,3 +92,25 @@ SELECT id, user_id, filename, object_key, content_type, bytes, width, height, st
 FROM thumbnail_photos
 WHERE user_id = ? AND status = 'ready'
 ORDER BY created_at DESC, id DESC;
+
+-- The confirmed cover image of a post. One row per post; a second set replaces the first.
+
+-- name: GetPostThumbnail :one
+SELECT post_slug, user_id, image_key, template_id, words, confirmed_at
+FROM post_thumbnails
+WHERE post_slug = ? AND user_id = ?;
+
+-- name: UpsertPostThumbnail :exec
+INSERT INTO post_thumbnails (post_slug, user_id, image_key, template_id, words, confirmed_at)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT (post_slug) DO UPDATE SET
+    image_key = excluded.image_key,
+    template_id = excluded.template_id,
+    words = excluded.words,
+    confirmed_at = excluded.confirmed_at;
+
+-- name: DeletePostThumbnail :execrows
+DELETE FROM post_thumbnails WHERE post_slug = ? AND user_id = ?;
+
+-- name: PostThumbnailKeyHeld :one
+SELECT EXISTS (SELECT 1 FROM post_thumbnails WHERE user_id = ? AND image_key = ?);

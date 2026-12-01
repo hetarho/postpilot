@@ -43,6 +43,15 @@ service ThumbnailService {
   rpc CancelThumbnailRun(CancelThumbnailRunRequest) returns (CancelThumbnailRunResponse) {}
   // Stores a finished run's photo and result as one of the template's examples (THUMB-5).
   rpc AddThumbnailExample(AddThumbnailExampleRequest) returns (AddThumbnailExampleResponse) {}
+
+  // The post's 대표 이미지 (THUMB-6): 이 글에 사용 confirms a finished run's result as the post's
+  // image, replacing the one it had. The post must be the caller's and writable (POST-74), and
+  // the run the caller's.
+  rpc SetPostThumbnail(SetPostThumbnailRequest) returns (SetPostThumbnailResponse) {}
+  // Reads the confirmed image back for ⑤. A post with none answers with no thumbnail.
+  rpc GetPostThumbnail(GetPostThumbnailRequest) returns (GetPostThumbnailResponse) {}
+  // Removes the confirmed image; clearing a post that has none succeeds.
+  rpc ClearPostThumbnail(ClearPostThumbnailRequest) returns (ClearPostThumbnailResponse) {}
 }
 
 // The default word choice of a template (THUMB-3).
@@ -212,3 +221,39 @@ message AddThumbnailExampleRequest {
 message AddThumbnailExampleResponse {
   ThumbnailTemplate template = 1;
 }
+
+// A post's confirmed 대표 이미지. Editing or deleting the template it was made from never
+// changes it (THUMB-11), so the source template is named only while it still exists.
+message PostThumbnail {
+  string post_slug = 1;
+  // Short-lived view URL of the square image.
+  string view_url = 2;
+  int32 edge_px = 3;
+  // The words the image was drawn with; empty for 글자 없음.
+  string words = 4;
+  // The template the run came from, empty once it is deleted or when the run had none.
+  string template_id = 5;
+  string template_name = 6;
+  string confirmed_at = 7;
+}
+
+message SetPostThumbnailRequest {
+  string post_slug = 1;
+  string run_id = 2;
+}
+message SetPostThumbnailResponse {
+  PostThumbnail thumbnail = 1;
+}
+
+message GetPostThumbnailRequest {
+  string post_slug = 1;
+}
+message GetPostThumbnailResponse {
+  // Absent when the post has no confirmed image.
+  optional PostThumbnail thumbnail = 1;
+}
+
+message ClearPostThumbnailRequest {
+  string post_slug = 1;
+}
+message ClearPostThumbnailResponse {}
