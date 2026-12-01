@@ -1,5 +1,5 @@
 # REPORT 261201-thumbrel
-> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-01T12:11:04.918Z | to:- | push:main
+> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-01T12:11:04.918Z | to:2026-12-01T12:57:29.224Z | push:main
 
 ## done
 - planning T953 T954 T955 T956 T957 T958 T959 T960 T961: completed · claude (57ac9102213b)
@@ -235,6 +235,11 @@ Agent acceptance — review missing or incorrect criteria.
 | T958-AC2 / unit / thumbrel unit (required) | The existing deploy unittests pass in the worktree venv after the trigger change | python3 -m venv .venv-deploy-checks (worktree, gitignored)<br>pip install -r deploy/requirements-test.txt (PyYAML 6.0.3)<br>run .venv-deploy-checks/bin/python -m unittest discover -s deploy -p '*_test.py' -v<br>vibe check --tier task --diff-base 79963213cc97 --task T958 -- pnpm check:task | all deploy unittests pass including backend_deploy_workflow_test; task check passes | Ran 69 tests in 170.371s, OK; check:task passed with 'nothing changed that needs a check' (no FE or Go file in the diff); gusta lint reports no errors (57 pre-existing warnings) | unittest output: Ran 69 tests in 170.371s OK<br>vibe check --tier task ok:true exitCode 0 cached:false<br>gusta lint: spec 정합성 정상<br>duplication none; the existing deploy unittests are the regression coverage and were not duplicated | pass |
 | T958-AC3 / post-land / host (required) | After land, a push touching only deploy test files starts no Deploy backend run | push a commit that touches only deploy/*_test.py or deploy/requirements-test.txt to main<br>gh run list --workflow deploy-backend.yml | no new Deploy backend run for that push | not run: the change is not pushed by this unit; the host owns the push and the post-land observation | workflow paths verified in T958-AC1<br>duplication none; only the observed GitHub run proves it | not-run |
 <!-- gusta:agent-acceptance:end -->
+- time: 46m — planning 8m/1, implementation 35m/9 (model 25m, task checks 10m), gate 0m, CI 0m, host 3m, phase gates 16m/1 (beside units); slowest T961 9m; input 20.6M tokens, cache read 95%
+- task checks: 7 runs, 10m; avg over 60s: `pnpm check:task` avg 123s ×5 — suggested for the batch gate (inbox)
 
 ## next
-- continue remaining work
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- post-land check T955-prod-market-tab: After landing, the production Cloudflare deploy shows 마켓 in the tab bar. — after the next land push
+- post-land check T958-AC3: After land, a push touching only deploy test files starts no Deploy backend run — after the next land push
