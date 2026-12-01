@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| imgquote | ihaelam-ui-MacBookPro | autopilot | 2026-12-01T14:05Z | 2026-12-01T14:20Z | T963 | gusta-session-start-imgquote-ed397b07 | 5ad5a7b30f55 | 2e23a10de4d58ea31aad8891 |
+| imgquote | ihaelam-ui-MacBookPro | autopilot | 2026-12-01T14:05Z | 2026-12-01T14:20Z | - | gusta-session-start-imgquote-ed397b07 | 5ad5a7b30f55 | 2e23a10de4d58ea31aad8891 |
 
 ## inbox
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -239,8 +239,10 @@
 | id | tag | branch | commit | at |
 |---|---|---|---|---|
 | T962 | imgquote | gusta-session-start-imgquote-ed397b07 | 8cb59a0c5274 | 2026-12-01T14:17Z |
+| T963 | imgquote | gusta-session-start-imgquote-ed397b07 | 5ad5a7b30f55 | 2026-12-01T14:20Z |
 
 ## log
+- 261201 T963 done
 - 261201 T962 done
 - 261201 gusta-update-ssot MODEL r49 MODEL-19✎ QUOTA r43 QUOTA-14✎ THUMB r5 THUMB-8✎; gusta-create-task T962 T963 T964 (image prices in the catalog, image-call hold, thumbnail quote)
 - 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
@@ -260,4 +262,3 @@
 - 261201 T951 integrated
 - 261201 gusta-create-task review/voice-adverb-261201 start
 - 261201 T939–T950 implemented; shared candidate b47b5829 passed 15/15; AC-POST-129 browser failure corrected and observed on ready fix 4b92577a5; gate waiting for candidate repair and T942-AC4 owner spend authorization.
-- 261201 T949 done
