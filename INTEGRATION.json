@@ -1084,9 +1084,9 @@
     "via": "merge",
     "executor": {
       "host": "DESKTOP-VKPLS8P",
-      "pid": 328198
+      "pid": 473866
     },
-    "phase": "failed",
+    "phase": "checking",
     "land": "main",
     "base": "275699a2937778d35a7455e4a9b4de971be2fb80",
     "cohort": [
@@ -1549,7 +1549,7 @@
     ],
     "at": "2026-12-01T03:43:15.771Z",
     "deadline": "2026-12-01T10:02:25.954Z",
-    "candidate": "38341acb22293a18386cfe93e3c7c70921202efc",
+    "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
     "checks": [
       {
         "command": "pnpm test:dev",
