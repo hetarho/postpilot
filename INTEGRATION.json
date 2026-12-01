@@ -1642,7 +1642,98 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "5ded80e1-43d7-4cca-ae25-eeac993446ff",
+    "owner": "imgquote",
+    "via": "merge",
+    "executor": {
+      "host": "ihaelam-ui-MacBookPro.local",
+      "pid": 97952
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "92e3782b55bd7c4ce03a62c54012ce6383be7a71",
+    "cohort": [
+      {
+        "id": "2e23a10de4d58ea31aad8891",
+        "tag": "imgquote",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-imgquote-ed397b07",
+        "head": "54ca352e2978b0b23368bf81d66b0b7ff0a6be96",
+        "agentChecks": [
+          {
+            "id": "T962-unit-1",
+            "scenario": "OpenRouter mapping, store round-trip and refresh, and registry lookup all carry the two image prices beside the unchanged input/output pair",
+            "steps": [
+              "go test the changed packages through `vibe check --tier task --task T962 -- pnpm check:task` (internal/llm, modelcatalog, modelcatalog/openrouter, modelcatalog/store)",
+              "go test -count=1 modelcatalog/..., llm and platform/db/..."
+            ],
+            "expected": "Image+text and image-only fixtures map `ImageOutputUSDPerMillion` and `ImageInputUSD` with the pair kept; a zero, absent, negative or unparsable price stores empty; the store upsert and refresh write and read both columns and a later refresh without them clears them; Lookup returns the stored prices.",
+            "observed": "All listed packages passed. The task-tier check was green, with gofmt clean on the changed files.",
+            "evidence": [
+              "vibe check log /Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-552a04b1-501f-42a0-87b9-423229fafe5a.log"
+            ],
+            "status": "pass",
+            "reason": "",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "unit session",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T962-integration-1",
+            "scenario": "Full backend suite and generated-code freshness at the shared gate",
+            "steps": [
+              "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./...",
+              "pnpm gen:sql && git diff --exit-code -- backend"
+            ],
+            "expected": "Both succeed on the fixed integration candidate.",
+            "observed": "Not run in this unit. `pnpm gen:sql` ran once and regenerated the sqlc output, which is committed; the diff-clean comparison was not run.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Task-tier scope only; batch checks belong to the shared final gate (ARCH-24, ARCH-31).",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host / shared integration owner",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "cc4c22ea189dc973ea6dab6a",
+        "tag": "cx1119",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-cx1119-7a331011",
+        "status": "paused",
+        "at": "2026-11-19T02:50:21.065Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "1ad0a646fffbca6c42863aaa",
+        "tag": "thumbrel",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-thumbrel-3564c6e1",
+        "status": "paused",
+        "at": "2026-12-01T13:38:25.118Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-01T14:22:37.786Z",
+    "deadline": "2026-12-01T22:05:28.532Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "8de7f8e7-2696-4780-8b91-12fd907c6645",
