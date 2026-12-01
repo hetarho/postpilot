@@ -25,6 +25,7 @@ import { useThumbnailRun } from '../model/useThumbnailRun'
 export function ThumbnailRun({
   request,
   templateId,
+  listingId,
   runPhoto,
   photo,
   choice,
@@ -43,6 +44,9 @@ export function ThumbnailRun({
   request: string
   /** The saved template to run; its request and word choice are the server's own. */
   templateId?: string
+  /** A market listing to try instead: its snapshot request and word choice are the server's own
+   *  and nothing but the run is saved (MARKET-8). */
+  listingId?: string
   /** Which of the owner's photos the AI draws on. */
   runPhoto?: ThumbnailRunPhoto
   /** The chosen photo as the screen shows it: its key and where its pixels are. */
@@ -119,7 +123,7 @@ export function ThumbnailRun({
     void run
       .start({
         photo: runPhoto,
-        source: templateId ? { templateId } : { request },
+        source: templateId ? { templateId } : listingId ? { listingId } : { request },
         choice,
         words: text,
       })

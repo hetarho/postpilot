@@ -1,3 +1,3 @@
-/** `/market?empty=1` shows 마켓 before anything is shared. */
-export const marketSearchSchema = (search: Record<string, unknown>): { empty?: true } =>
-  search.empty === 1 || search.empty === '1' || search.empty === true ? { empty: true } : {}
+/** 마켓 narrows by what the owner picks on the page; its address carries no search. The one
+ *  optional key keeps the route's search type open to the entries other screens pass. */
+export const marketSearchSchema = (): { entry?: undefined } => ({})

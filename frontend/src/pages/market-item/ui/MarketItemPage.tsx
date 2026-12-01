@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { Bookmark, Eye, EyeOff, Flag } from 'lucide-react'
-import { marketStore, placeCount, structureParts, useMarketItem } from '@/entities/market-item'
+import { placeCount, structureParts, useMarkListing, useMarketItem } from '@/entities/market-item'
 import { PostPicker } from '@/entities/post'
 import { useSession } from '@/entities/session'
 import { TemplatePreview } from '@/entities/template'
@@ -12,9 +12,11 @@ import { formatRelativeTime } from '@/shared/lib'
 import {
   Button,
   Dialog,
+  LoadingState,
   Notice,
   PageFrame,
   Sheet,
+  TextField,
   TitleRow,
   Typography,
   buttonStyles,
@@ -31,16 +33,29 @@ import { PostInStructure } from './PostInStructure'
  *  the try on the owner's own photo, and the request the image AI receives. Under it the item is
  *  free, and can be kept, hidden or reported; the screen ends on its one action, taking a copy. */
 export function MarketItemPage() {
-  const { t } = useTranslation('thumbnails')
+  const { t } = useTranslation(['thumbnails', 'common'])
   const { itemId = '' } = useParams({ strict: false }) as { itemId?: string }
   const search = useSearch({ strict: false }) as { published?: true }
   const { user } = useSession()
-  const { item, marks } = useMarketItem(itemId)
+  const { item, isPending } = useMarketItem(itemId)
+  const marks = useMarkListing()
+  // The market answers a listing hidden or reported by this viewer like any other, so what the
+  // viewer did on this screen is held here to offer its undo.
+  const [hidden, setHidden] = useState(false)
+  const [reported, setReported] = useState(false)
+  const [reason, setReason] = useState('')
+  const [needReason, setNeedReason] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [picking, setPicking] = useState(false)
   // The post the owner previews this item with; none shows the item as it was shared.
   const [previewSlug, setPreviewSlug] = useState<string>()
   const pickerId = useId()
+  if (isPending)
+    return (
+      <PageFrame width="prose" className="py-4 sm:py-8">
+        <LoadingState variant="detail" label={t('state.loading', { ns: 'common' })} />
+      </PageFrame>
+    )
   if (!item)
     return (
       <PageFrame width="prose" className="py-4 sm:py-8">
@@ -53,9 +68,6 @@ export function MarketItemPage() {
       </PageFrame>
     )
   const parts = item.body ? structureParts(item.body) : []
-  const saved = marks.saved.includes(item.id)
-  const hidden = marks.hidden.includes(item.id)
-  const reported = marks.reported.includes(item.id)
   const goals = [
     item.targetLength ? t('item.goalLength', { length: item.targetLength }) : undefined,
     item.tagCount ? t('item.goalTags', { tags: item.tagCount }) : undefined,
@@ -84,7 +96,7 @@ export function MarketItemPage() {
         </Typography>
         <Typography variant="meta" as="p">
           {t('item.sharedBy', {
-            sharer: item.sharer,
+            handle: item.handle,
             count: item.receivers,
             when: formatRelativeTime(item.sharedAt),
           })}
@@ -124,6 +136,7 @@ export function MarketItemPage() {
               <PhotoPreview
                 key={previewSlug}
                 slug={previewSlug}
+                listingId={item.id}
                 name={item.name}
                 thumbnail={item.thumbnail}
                 onClose={() => setPreviewSlug(undefined)}
@@ -162,8 +175,8 @@ export function MarketItemPage() {
         <Button
           variant="secondary"
           size="compact"
-          aria-pressed={saved}
-          onClick={() => marketStore.mark('saved', item.id, !saved)}
+          aria-pressed={item.kept}
+          onClick={() => void marks.keep(item.id, !item.kept).catch(() => undefined)}
         >
           <Bookmark aria-hidden="true" className="size-4" />
           {t('item.save')}
@@ -171,7 +184,12 @@ export function MarketItemPage() {
         <Button
           variant="secondary"
           size="compact"
-          onClick={() => marketStore.mark('hidden', item.id, !hidden)}
+          onClick={() =>
+            void marks
+              .hide(item.id, !hidden)
+              .then(() => setHidden(!hidden))
+              .catch(() => undefined)
+          }
         >
           <EyeOff aria-hidden="true" className="size-4" />
           {hidden ? t('item.unhide') : t('item.hide')}
@@ -187,7 +205,7 @@ export function MarketItemPage() {
         </Button>
       </div>
       <Typography variant="meta" as="p" role="status" className="-mt-3 min-h-4">
-        {reported ? t('item.reported') : ''}
+        {marks.failure ? t('item.markFailed') : reported ? t('item.reported') : ''}
       </Typography>
       <ImportMarketItem key={item.id} item={item} ownerId={user?.id ?? ''} />
       <Sheet
@@ -215,14 +233,43 @@ export function MarketItemPage() {
           open
           title={t('item.reportTitle')}
           confirmLabel={t('item.reportConfirm')}
+          pending={marks.isPending}
           onConfirm={() => {
-            marketStore.mark('reported', item.id, true)
-            marketStore.mark('hidden', item.id, true)
-            setReporting(false)
+            if (!reason.trim()) {
+              setNeedReason(true)
+              return
+            }
+            void marks
+              .report(item.id, reason.trim())
+              .then(() => {
+                setReported(true)
+                setHidden(true)
+                setReason('')
+              })
+              .catch(() => undefined)
+              .finally(() => setReporting(false))
           }}
           onClose={() => setReporting(false)}
         >
-          {t('item.reportBody')}
+          <Typography variant="body" as="p">
+            {t('item.reportBody')}
+          </Typography>
+          <TextField
+            aria-label={t('item.reportReason')}
+            placeholder={t('item.reportReason')}
+            value={reason}
+            onChange={(event) => {
+              setReason(event.target.value)
+              setNeedReason(false)
+            }}
+            aria-invalid={needReason}
+            className="mt-3"
+          />
+          {needReason && (
+            <Typography variant="meta" as="p" role="alert" className="mt-1.5">
+              {t('item.reportNeedReason')}
+            </Typography>
+          )}
         </Dialog>
       )}
     </PageFrame>

@@ -3,3 +3,5 @@
 export { parse } from '../lib/grammar'
 export type { TemplateNode } from '../lib/grammar'
 export { TEMPLATE_PARSE_OPTIONS } from '../model/types'
+// Taking a copy adds a post template to the importer's own directory.
+export { invalidateTemplates } from '../api/template-cache'
