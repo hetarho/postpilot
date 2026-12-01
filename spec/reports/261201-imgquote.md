@@ -3,6 +3,7 @@
 
 ## done
 - planning T962 T963 T964: completed · claude (1683f8adc46a)
+- task T962: completed · claude/sonnet@high (fb08dcc2ff7f)
 
 ## decided
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -216,6 +217,14 @@
 - 261201 parked review/test-audit-261119: F3 F6 F7 F9 left open for the owner: F3 drops the local media gates though Deploy backend deploys on push before CI (local batch = only pre-deploy gate); F6 culls 271 class-name assertions, the only jsdom proxy for wrapping, with no screenshot check; F7 retires 83 migration tests / 8458 lines; F9 (F5's deploy-workflow part) step-order/exact-text asserts guard rollout order. Needs: adopt or reject each via /gusta-plan
 
 ## checks
+<!-- gusta:agent-acceptance -->
+Agent acceptance — review missing or incorrect criteria.
+
+| id / stage / owner | scenario | steps | expected | observed | evidence | status |
+| --- | --- | --- | --- | --- | --- | --- |
+| T962-unit-1 / unit / unit session (required) | OpenRouter mapping, store round-trip and refresh, and registry lookup all carry the two image prices beside the unchanged input/output pair | go test the changed packages through `vibe check --tier task --task T962 -- pnpm check:task` (internal/llm, modelcatalog, modelcatalog/openrouter, modelcatalog/store)<br>go test -count=1 modelcatalog/..., llm and platform/db/... | Image+text and image-only fixtures map `ImageOutputUSDPerMillion` and `ImageInputUSD` with the pair kept; a zero, absent, negative or unparsable price stores empty; the store upsert and refresh write and read both columns and a later refresh without them clears them; Lookup returns the stored prices. | All listed packages passed. The task-tier check was green, with gofmt clean on the changed files. | vibe check log /Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-552a04b1-501f-42a0-87b9-423229fafe5a.log | pass |
+| T962-integration-1 / integration / capable host / shared integration owner (required) | Full backend suite and generated-code freshness at the shared gate | cd backend && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -timeout 30m ./...<br>pnpm gen:sql && git diff --exit-code -- backend | Both succeed on the fixed integration candidate. | Not run in this unit. `pnpm gen:sql` ran once and regenerated the sqlc output, which is committed; the diff-clean comparison was not run. |  | not-run |
+<!-- gusta:agent-acceptance:end -->
 
 ## next
 - continue remaining work
