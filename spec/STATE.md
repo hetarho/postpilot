@@ -94,7 +94,6 @@
 | T945 | Wire the post 대표 이미지 to the server | THUMB EXPORT POST ARCH | T943 T944 | todo |
 | T948 | Preview a thumbnail listing on the viewer's photo | MARKET THUMB ARCH | T942 T946 | todo |
 | T949 | Wire the market to the server | MARKET THUMB ARCH | T944 T947 T948 | todo |
-| T950 | Upload owner sample photos for thumbnail templates | THUMB POST ARCH | T941 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -104,7 +103,7 @@
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 
 ## next
-- gusta-implement-task T950
+- gusta-implement-task T942
 - gusta-implement-task T915
 - gusta-implement-task T939 (then T940 T941 → T950 → T942 → T943 T944 T946 → T945 T947 T948 → T949)
 - gusta-update-ssot THUMB-12 after T949: retire the preview gate once every THUMB and MARKET surface reads real data
