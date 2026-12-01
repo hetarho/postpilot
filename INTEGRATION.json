@@ -1593,11 +1593,52 @@
       "host": "ihaelam-ui-MacBookPro",
       "device": "ihaelam-ui-MacBookPro",
       "branch": "gusta-session-start-imgquote-ed397b07",
-      "head": "0a737fc1221cafa5a78bf842359fee71ed093aa6",
+      "head": "54ca352e2978b0b23368bf81d66b0b7ff0a6be96",
       "land": "main",
       "status": "working",
-      "at": "2026-12-01T14:22:02.593Z",
-      "agentChecks": [],
+      "at": "2026-12-01T14:22:26.480Z",
+      "agentChecks": [
+        {
+          "id": "T962-unit-1",
+          "scenario": "OpenRouter mapping, store round-trip and refresh, and registry lookup all carry the two image prices beside the unchanged input/output pair",
+          "steps": [
+            "go test the changed packages through `vibe check --tier task --task T962 -- pnpm check:task` (internal/llm, modelcatalog, modelcatalog/openrouter, modelcatalog/store)",
+            "go test -count=1 modelcatalog/..., llm and platform/db/..."
+          ],
+          "expected": "Image+text and image-only fixtures map `ImageOutputUSDPerMillion` and `ImageInputUSD` with the pair kept; a zero, absent, negative or unparsable price stores empty; the store upsert and refresh write and read both columns and a later refresh without them clears them; Lookup returns the stored prices.",
+          "observed": "All listed packages passed. The task-tier check was green, with gofmt clean on the changed files.",
+          "evidence": [
+            "vibe check log /Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-552a04b1-501f-42a0-87b9-423229fafe5a.log"
+          ],
+          "status": "pass",
+          "reason": "",
+          "replaces": [],
+          "stage": "unit",
+          "required": true,
+          "owner": "unit session",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T962-integration-1",
+          "scenario": "Full backend suite and generated-code freshness at the shared gate",
+          "steps": [
+            "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./...",
+            "pnpm gen:sql && git diff --exit-code -- backend"
+          ],
+          "expected": "Both succeed on the fixed integration candidate.",
+          "observed": "Not run in this unit. `pnpm gen:sql` ran once and regenerated the sqlc output, which is committed; the diff-clean comparison was not run.",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "Task-tier scope only; batch checks belong to the shared final gate (ARCH-24, ARCH-31).",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host / shared integration owner",
+          "candidate": null,
+          "duplicationReason": ""
+        }
+      ],
       "verificationCommands": []
     }
   },
