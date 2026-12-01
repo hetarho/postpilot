@@ -2089,17 +2089,25 @@
           "스토리라인을 생성하고 같은 글의 목록 배지를 확인한다."
         ],
         "expected": "같은 행의 배지가 AI 생성 중, AI 사진 관찰 완료, 초안, AI 사진 관찰 완료, 스토리라인 작성 완료 순서로 바뀐다. 관찰을 완료한 글은 초안 필터에 남는다.",
-        "observed": "",
-        "evidence": [],
-        "status": "not-run",
-        "reason": "기획 단위에는 브라우저 도구와 고정된 통합 후보가 없습니다.",
+        "observed": "Chromium 153에서 관찰 시작 후 이미 방문한 목록은 9초 후에도 초안이었고 같은 시점의 ListPosts는 실행 중을 반환했습니다. 새로고침 후 AI 생성 중, 관찰 성공 후 초안 필터 안에서 AI 사진 관찰 완료, 첨부 추가 후 초안, 제거 후 AI 사진 관찰 완료, 스토리라인 저장 후 스토리라인 작성 완료를 확인했습니다.",
+        "evidence": [
+          "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/observations.jsonl",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-warm-running.png",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-running-reloaded.png",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-observed-filtered.png",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-unobserved-added.png",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-observed-restored.png",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/loops/cxthumb/acceptance/post-storyline.png"
+        ],
+        "status": "fail",
+        "reason": "작업 시작 때 목록 캐시가 갱신되지 않아 방문한 목록으로 돌아와도 초안이 남습니다.",
         "replaces": [
           "E2E-POST-129"
         ],
         "stage": "integration",
         "required": true,
         "owner": "host",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       },
       {
@@ -2110,17 +2118,18 @@
           "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./..."
         ],
         "expected": "no generated-code diff (no proto changed) and full backend suite passes",
-        "observed": "not run by this unit; only the task tier (vibe check tree 49f308e1, 12 s, all affected packages ok) ran",
+        "observed": "고정 후보의 통합 실행 로그에서 요청한 명령이 모두 종료 코드 0으로 끝난 것을 확인했습니다. Go 전체 패키지 통과.",
         "evidence": [
-          "spec/tasks/done/T939.llm-image-edit.md result"
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-1b6fb492-f301-4c68-b312-39167066f381.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-93c8a07e-886a-4966-8511-f5a79c189f56.log"
         ],
-        "status": "not-run",
-        "reason": "batch/integration checks belong to the shared final gate (ARCH-24/ARCH-31); a live model call is T942's integration AC",
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "host",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       },
       {
@@ -2133,18 +2142,20 @@
           "pnpm --filter ./frontend test"
         ],
         "expected": "Generated code matches the committed files, migration 0172 boots fresh and upgraded databases, and every suite passes",
-        "observed": "Not run in this unit; affected unit tests passed through vibe check --tier task (tree 4be75949)",
+        "observed": "고정 후보의 통합 실행 로그에서 요청한 명령이 모두 종료 코드 0으로 끝난 것을 확인했습니다. 프런트엔드 전체 5,303개 테스트 통과.",
         "evidence": [
-          "spec/tasks/done/T940.thumbnail-model-stage.md result",
-          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-fc18df23-11f3-4868-82de-1a6fe63ff2fb.log"
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-1b6fb492-f301-4c68-b312-39167066f381.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-d7932329-21e6-4c82-b4cc-1db88e9e9613.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-3d97fb5f-dff5-4ea3-9d70-970dfab3551e.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-93c8a07e-886a-4966-8511-f5a79c189f56.log"
         ],
-        "status": "not-run",
-        "reason": "ARCH-24/ARCH-31 assign build, generated-code diffs and full suites to the shared batch gate on the fixed integration candidate",
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable host (shared integration owner)",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       },
       {
@@ -2156,15 +2167,21 @@
           "`cd backend && go test -timeout 30m ./...`와 `pnpm build:web`, `pnpm --filter ./frontend test`를 실행합니다."
         ],
         "expected": "생성 코드가 커밋된 결과와 일치하고, 마이그레이션 0173이 부팅 때 적용되며, 전체 스위트가 통과합니다.",
-        "observed": "",
-        "evidence": [],
-        "status": "not-run",
-        "reason": "ARCH-24와 ARCH-31에 따라 빌드, 통합, 전체 스위트는 공동 최종 게이트가 맡습니다.",
+        "observed": "고정 후보의 통합 실행 로그에서 요청한 명령이 모두 종료 코드 0으로 끝난 것을 확인했습니다. 프런트엔드 전체 5,303개 테스트 통과.",
+        "evidence": [
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-1b6fb492-f301-4c68-b312-39167066f381.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-d7932329-21e6-4c82-b4cc-1db88e9e9613.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-3d97fb5f-dff5-4ea3-9d70-970dfab3551e.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-fe46e439-d6cc-4bf0-acd7-2e151d0373c5.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-93c8a07e-886a-4966-8511-f5a79c189f56.log"
+        ],
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable host (shared final gate)",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       },
       {
@@ -2178,18 +2195,21 @@
           "pnpm build:web"
         ],
         "expected": "API boots with 0174 applied, MarketService mounted, generated code matches, all suites pass",
-        "observed": "Not run in this unit; only task-tier checks (market tests on real SQLite with all migrations, vet, FE catalog vitest) ran and passed",
+        "observed": "고정 후보의 통합 실행 로그에서 요청한 명령이 모두 종료 코드 0으로 끝난 것을 확인했습니다. 프런트엔드 전체 5,303개 테스트 통과.",
         "evidence": [
-          "vibe check --tier task --task T946 ok, tree d9887c564a08f593e68e4caf1f9ad5e5f01ed9fe",
-          "commit 98b15a20ffb5f753bbc4bda0107027169fbd3663"
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-1b6fb492-f301-4c68-b312-39167066f381.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-d7932329-21e6-4c82-b4cc-1db88e9e9613.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-3d97fb5f-dff5-4ea3-9d70-970dfab3551e.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-fe46e439-d6cc-4bf0-acd7-2e151d0373c5.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-93c8a07e-886a-4966-8511-f5a79c189f56.log"
         ],
-        "status": "not-run",
-        "reason": "Integration-stage gate belongs to the shared final gate after live sessions are ready (ARCH-24/ARCH-31)",
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "host",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       },
       {
@@ -2200,15 +2220,21 @@
           "전체 Go 스위트, pnpm --filter ./frontend test, pnpm build:web 을 실행합니다."
         ],
         "expected": "생성 코드 diff가 없고 전체 스위트와 웹 빌드가 통과합니다.",
-        "observed": "이 유닛에서는 실행하지 않았습니다. pnpm gen:proto와 pnpm gen:sql은 생성용으로만 돌렸고 diff 관문으로 돌리지 않았습니다.",
-        "evidence": [],
-        "status": "not-run",
-        "reason": "ARCH-31이 전체 빌드와 통합 검사를 공동 최종 관문에 맡깁니다.",
+        "observed": "고정 후보의 통합 실행 로그에서 요청한 명령이 모두 종료 코드 0으로 끝난 것을 확인했습니다. 프런트엔드 전체 5,303개 테스트 통과.",
+        "evidence": [
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-1b6fb492-f301-4c68-b312-39167066f381.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-d7932329-21e6-4c82-b4cc-1db88e9e9613.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-3d97fb5f-dff5-4ea3-9d70-970dfab3551e.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-fe46e439-d6cc-4bf0-acd7-2e151d0373c5.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-93c8a07e-886a-4966-8511-f5a79c189f56.log"
+        ],
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable host (shared integration owner)",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": "단위 검사와 겹치지 않는 통합 범위입니다."
       },
       {
@@ -2221,15 +2247,20 @@
           "pnpm --filter ./frontend test"
         ],
         "expected": "재생성 diff가 없고 전체 스위트가 통과한다.",
-        "observed": "이 단위에서는 실행하지 않았다.",
-        "evidence": [],
-        "status": "not-run",
-        "reason": "ARCH-24에 따라 생성 코드 diff 검사, 부팅, 전체 스위트는 공유 최종 관문의 몫이다.",
+        "observed": "고정 후보의 통합 실행 로그에서 요청한 명령이 모두 종료 코드 0으로 끝난 것을 확인했습니다. 프런트엔드 전체 5,303개 테스트 통과.",
+        "evidence": [
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-1b6fb492-f301-4c68-b312-39167066f381.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-d7932329-21e6-4c82-b4cc-1db88e9e9613.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-3d97fb5f-dff5-4ea3-9d70-970dfab3551e.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-93c8a07e-886a-4966-8511-f5a79c189f56.log"
+        ],
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable host (shared final gate)",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       },
       {
@@ -2241,15 +2272,15 @@
           "Poll the job until done and open GetThumbnailRun's result_url"
         ],
         "expected": "A 1024x1024 PNG that keeps the photo and shows the given Hangul words drawn exactly",
-        "observed": "Not run: this unit has no paid provider key and no approval for the spend",
+        "observed": "",
         "evidence": [],
         "status": "not-run",
-        "reason": "Needs a paid provider key and the owner's explicit go for the spend; unit sessions do not make paid calls",
+        "reason": "실제 모델 유료 호출에 필요한 소유자의 명시적 과금 승인이 없습니다.",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable host",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       },
       {
@@ -2261,15 +2292,19 @@
           "pnpm lint"
         ],
         "expected": "전체 스위트, 웹 빌드, lint가 통과합니다.",
-        "observed": "이 단위에서는 실행하지 않았습니다. ARCH-24와 ARCH-31에 따라 공동 최종 관문의 몫입니다.",
-        "evidence": [],
-        "status": "not-run",
-        "reason": "build와 전체 스위트는 ARCH-31의 공동 관문이 맡고, 이 단위는 영향 범위의 task 티어만 실행했습니다.",
+        "observed": "고정 후보의 통합 실행 로그에서 요청한 명령이 모두 종료 코드 0으로 끝난 것을 확인했습니다. 프런트엔드 전체 5,303개 테스트 통과.",
+        "evidence": [
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-c9f7642d-a0eb-4731-aecb-240d78b603c7.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-3d97fb5f-dff5-4ea3-9d70-970dfab3551e.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-fe46e439-d6cc-4bf0-acd7-2e151d0373c5.log"
+        ],
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable host (shared integration owner)",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       },
       {
@@ -2300,15 +2335,18 @@
           "Run pnpm build:web"
         ],
         "expected": "Both pass on the fixed shared candidate",
-        "observed": "not run in this unit",
-        "evidence": [],
-        "status": "not-run",
-        "reason": "Full suites and builds belong to the shared batch gate under ARCH-24 and ARCH-31",
+        "observed": "고정 후보의 통합 실행 로그에서 요청한 명령이 모두 종료 코드 0으로 끝난 것을 확인했습니다. 프런트엔드 전체 5,303개 테스트 통과.",
+        "evidence": [
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-3d97fb5f-dff5-4ea3-9d70-970dfab3551e.log",
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-fe46e439-d6cc-4bf0-acd7-2e151d0373c5.log"
+        ],
+        "status": "pass",
+        "reason": "",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable host",
-        "candidate": null,
+        "candidate": "b47b58295658837ae6faf8e03fde68ce2ec8b1a2",
         "duplicationReason": ""
       }
     ],
