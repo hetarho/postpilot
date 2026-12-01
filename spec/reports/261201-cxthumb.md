@@ -3,6 +3,7 @@
 
 ## done
 - task T939: completed · claude/opus@medium (acf237734b33)
+- task T940: completed · claude/opus@medium (9fe0a8db6378)
 
 ## decided
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -201,6 +202,7 @@ Agent acceptance — review missing or incorrect criteria.
 | id / stage / owner | scenario | steps | expected | observed | evidence | status |
 | --- | --- | --- | --- | --- | --- | --- |
 | T939-AC3-batch / integration / host (required) | Shared batch gate for the LLM image-edit port: generated-code diff and full suites | pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen<br>cd backend && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -timeout 30m ./... | no generated-code diff (no proto changed) and full backend suite passes | not run by this unit; only the task tier (vibe check tree 49f308e1, 12 s, all affected packages ok) ran | spec/tasks/done/T939.llm-image-edit.md result | not-run |
+| T940-shared-gate / integration / capable host (shared integration owner) (required) | Shared integration gate for the thumbnail stage: real SQLite boot with migration 0172, generated proto/sqlc code diffs and the full BE/FE suites | pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen<br>pnpm gen:sql && git diff --exit-code -- backend<br>cd backend && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -timeout 30m ./...<br>pnpm --filter ./frontend test | Generated code matches the committed files, migration 0172 boots fresh and upgraded databases, and every suite passes | Not run in this unit; affected unit tests passed through vibe check --tier task (tree 4be75949) | spec/tasks/done/T940.thumbnail-model-stage.md result<br>/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-fc18df23-11f3-4868-82de-1a6fe63ff2fb.log | not-run |
 <!-- gusta:agent-acceptance:end -->
 
 ## next
