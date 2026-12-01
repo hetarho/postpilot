@@ -4,6 +4,7 @@
 ## done
 - planning T953 T954 T955 T956 T957 T958 T959 T960 T961: completed · claude (57ac9102213b)
 - task T953: completed · claude/sonnet@medium (24b4839e16ab)
+- task T954: completed · claude/sonnet@medium (782446a4ec12)
 
 ## decided
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -212,6 +213,13 @@
 - 261201 parked review/test-audit-261119: F3 F6 F7 F9 left open for the owner: F3 drops the local media gates though Deploy backend deploys on push before CI (local batch = only pre-deploy gate); F6 culls 271 class-name assertions, the only jsdom proxy for wrapping, with no screenshot check; F7 retires 83 migration tests / 8458 lines; F9 (F5's deploy-workflow part) step-order/exact-text asserts guard rollout order. Needs: adopt or reject each via /gusta-plan
 
 ## checks
+<!-- gusta:agent-acceptance -->
+Agent acceptance — review missing or incorrect criteria.
+
+| id / stage / owner | scenario | steps | expected | observed | evidence | status |
+| --- | --- | --- | --- | --- | --- | --- |
+| T954-prod-render / integration / host (required) | Production-mode build renders the six-piece 홈 hexagon and the thumbnail row on AI 토너먼트 | Run pnpm build:web at the shared gate<br>Open / and /ai-models in the production build | Six-piece hexagon with 썸네일; the thumbnail StageModelRow is shown | not run in this unit |  | not-run |
+<!-- gusta:agent-acceptance:end -->
 
 ## next
 - continue remaining work
