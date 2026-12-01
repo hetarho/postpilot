@@ -55,7 +55,31 @@ func TestThumbnailMaximumMatchesOneImageReservation(t *testing.T) {
 	if err != nil || !ok || got != want {
 		t.Fatalf("maximum = %d (%v), reservation = %d, err = %v", got, ok, want, err)
 	}
+	imageInfo := llm.ModelInfo{InputUSDPerMillion: "0.5", OutputUSDPerMillion: "3", ImageOutputUSDPerMillion: "60", ImageInputUSD: "0.001"}
+	imageGot, ok := estimate.MaxCredits(context.Background(), imageInfo)
+	micro, priced := usage.ImageCallMicrousd(imageInfo, 0, thumbnail.RunCompletionTokens, thumbnail.RunInputImages)
+	imageWant, err := plan.ChargeAt(micro, rate)
+	if err != nil || !ok || !priced || imageGot != imageWant {
+		t.Fatalf("image maximum = %d (%v), hold = %d, err = %v", imageGot, ok, imageWant, err)
+	}
+	textOnly := llm.ModelInfo{InputUSDPerMillion: "0.5", OutputUSDPerMillion: "3"}
+	textGot, _ := estimate.MaxCredits(context.Background(), textOnly)
+	if imageGot <= textGot {
+		t.Fatalf("image maximum %d is not above the text-priced %d", imageGot, textGot)
+	}
 	if _, ok := estimate.MaxCredits(context.Background(), llm.ModelInfo{}); ok {
 		t.Fatal("a model without prices produced a quote")
+	}
+}
+
+func TestThumbnailRunPlansOneImageCallWithBothInputImages(t *testing.T) {
+	got := thumbnailRunNewJob(thumbnail.RunJob{UserID: "alice", Model: "openrouter/img/edit", CompletionTokens: thumbnail.RunCompletionTokens, InputImages: thumbnail.RunInputImages})
+	if len(got.PricingCalls) != 1 {
+		t.Fatalf("planned calls = %+v", got.PricingCalls)
+	}
+	call := got.PricingCalls[0]
+	if call.Stage != llm.StageNameThumbnail || call.Count != 1 || !call.ImageCall ||
+		call.InputImages != thumbnail.RunInputImages || call.CompletionTokens != thumbnail.RunCompletionTokens {
+		t.Fatalf("planned call = %+v", call)
 	}
 }

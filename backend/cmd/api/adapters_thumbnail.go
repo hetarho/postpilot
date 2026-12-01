@@ -51,7 +51,7 @@ func (a thumbnailRunModels) EditImage(ctx context.Context, req llm.ImageEditRequ
 type thumbnailRunEstimate struct{ rates estimateRates }
 
 func (a thumbnailRunEstimate) MaxCredits(ctx context.Context, model llm.ModelInfo) (int, bool) {
-	cost, ok := catalogPricer(model)(usage.HoldPromptTokenBound(0), thumbnail.RunCompletionTokens)
+	cost, ok := usage.ImageCallMicrousd(model, 0, thumbnail.RunCompletionTokens, thumbnail.RunInputImages)
 	if !ok || cost == 0 {
 		return 0, ok
 	}
@@ -177,11 +177,17 @@ func thumbnailSettlement(entry *usage.ReservationAccounting) (*thumbnail.RunSett
 	return &thumbnail.RunSettlement{MaxCredits: *maxCredits, UsedCredits: *used, ReturnedCredits: *entry.Refund}, nil
 }
 
-func (a thumbnailRunJobs) EnqueueRun(ctx context.Context, run thumbnail.RunJob) (string, error) {
-	id, err := a.queue.Enqueue(ctx, job.NewJob{Kind: thumbnail.RunJobKind, UserID: run.UserID, WriteModel: run.Model, Payload: run.Payload,
+// thumbnailRunNewJob is the job a run enqueues: exactly one declared image call, so the hold
+// prices the same call the shown maximum does (THUMB-8, QUOTA-14).
+func thumbnailRunNewJob(run thumbnail.RunJob) job.NewJob {
+	return job.NewJob{Kind: thumbnail.RunJobKind, UserID: run.UserID, WriteModel: run.Model, Payload: run.Payload,
 		CancellationPolicyVersion: templateRequestCancellationPolicy,
-		PricingCalls:              []job.PlannedCall{{Ref: run.Model, Stage: llm.StageNameThumbnail, Count: 1, CompletionTokens: run.CompletionTokens}},
-	})
+		PricingCalls:              []job.PlannedCall{{Ref: run.Model, Stage: llm.StageNameThumbnail, Count: 1, CompletionTokens: run.CompletionTokens, ImageCall: true, InputImages: run.InputImages}},
+	}
+}
+
+func (a thumbnailRunJobs) EnqueueRun(ctx context.Context, run thumbnail.RunJob) (string, error) {
+	id, err := a.queue.Enqueue(ctx, thumbnailRunNewJob(run))
 	if errors.Is(err, job.ErrActiveConflict) {
 		return "", thumbnail.ErrRunRunning
 	}

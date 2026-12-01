@@ -234,7 +234,7 @@ func TestRunInstructionCarriesTheRulesTheRequestTheWordsAndTheConditions(t *test
 			t.Errorf("instruction lacks %q:\n%s", want, got)
 		}
 	}
-	if job := h.jobs.enqueued[0]; job.CompletionTokens != thumbnail.RunCompletionTokens || job.Model != "openrouter/img/edit" {
+	if job := h.jobs.enqueued[0]; job.CompletionTokens != thumbnail.RunCompletionTokens || job.InputImages != thumbnail.RunInputImages || job.Model != "openrouter/img/edit" {
 		t.Errorf("planned call = %+v", job)
 	}
 	none := thumbnail.Instruction("분홍 네온", "", "")
@@ -272,6 +272,9 @@ func TestRunUsesTheSavedFrameOnTheNewPhoto(t *testing.T) {
 			}
 			if _, err := h.runs.Start(ctx, "alice", start); err != nil {
 				t.Fatal(err)
+			}
+			if got := h.jobs.enqueued[0].InputImages; got != thumbnail.RunInputImages {
+				t.Fatalf("queued input images = %d, want the run maximum %d", got, thumbnail.RunInputImages)
 			}
 			h.models.answer = llm.ImageResponse{Image: llm.EncodedImage{Bytes: frame}}
 			if err := h.runs.Run(ctx, h.input(t), nil); err != nil {

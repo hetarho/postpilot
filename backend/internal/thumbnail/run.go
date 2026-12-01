@@ -26,6 +26,10 @@ const (
 	// RunCompletionTokens is the per-image worst case a run holds (QUOTA-14): one image of up to
 	// 2048 px is at most four 1290-token tiles, with headroom for the prose beside it.
 	RunCompletionTokens = 6_000
+	// RunInputImages is the most a run sends — the chosen photo and the template's saved example
+	// (llm.ImageEditRequest.Photo and .Frame). A run is quoted and held at this maximum, never at
+	// its actual count, because the shown maximum is the reservation (THUMB-8).
+	RunInputImages = 2
 	// ConditionsMaxChars bounds the 광고주 조건 a run carries, so the instruction stays inside
 	// the provider boundary's ceiling whatever the guide holds.
 	ConditionsMaxChars = 400
@@ -148,6 +152,7 @@ type RunJob struct {
 	UserID, Model    string
 	Payload          []byte
 	CompletionTokens int
+	InputImages      int
 }
 
 // RunJobs is the queue as a run needs it.
@@ -273,7 +278,7 @@ func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string
 	if err != nil {
 		return "", err
 	}
-	return r.jobs.EnqueueRun(ctx, RunJob{UserID: userID, Model: info.Ref.String(), Payload: payload, CompletionTokens: RunCompletionTokens})
+	return r.jobs.EnqueueRun(ctx, RunJob{UserID: userID, Model: info.Ref.String(), Payload: payload, CompletionTokens: RunCompletionTokens, InputImages: RunInputImages})
 }
 
 func (r *Runs) photoRef(start RunStart) (runPhoto, error) {
