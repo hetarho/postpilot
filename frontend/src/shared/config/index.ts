@@ -15,12 +15,6 @@ export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ??
 /** Public Toss Payments client key for the hosted card window. */
 export const TOSS_CLIENT_KEY = import.meta.env.VITE_TOSS_CLIENT_KEY?.trim() ?? ''
 
-/** The thumbnail and market prototype (마켓 tab, 썸네일 kit piece, a post's 대표 이미지): its data
- *  is a stand-in held in the browser until the backend exists, so a production build shows it only
- *  when `VITE_THUMBNAIL_MARKET_PREVIEW=1` is set. Off, the app is exactly what it was without it. */
-export const THUMBNAIL_MARKET_PREVIEW =
-  import.meta.env.DEV || import.meta.env.VITE_THUMBNAIL_MARKET_PREVIEW === '1'
-
 /** The raw `VITE_*` mirrors of backend ceilings. This module owns the env READ; the
  *  owning slice names the limit and supplies its default (ARCH-21), the way the backend's
  *  `platform/config` parses env and the context ctor merges it. */

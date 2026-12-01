@@ -1,15 +1,7 @@
 import { CLIP_LIST_PATH } from '@/entities/clip-project'
-import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import type { navigationI18n } from './navigation-i18n'
 
-const PRODUCT_TABS = [
-  { to: '/', labelKey: 'tabs.home' },
-  { to: '/posts', labelKey: 'tabs.posts' },
-  { to: '/clips', labelKey: 'tabs.videos' },
-  { to: '/ai-models', labelKey: 'tabs.tournament' },
-] as const
-
-const PREVIEW_TABS = [
+const TABS = [
   { to: '/', labelKey: 'tabs.home' },
   { to: '/posts', labelKey: 'tabs.posts' },
   { to: '/clips', labelKey: 'tabs.videos' },
@@ -17,21 +9,19 @@ const PREVIEW_TABS = [
   { to: '/ai-models', labelKey: 'tabs.tournamentShort' },
 ] as const
 
-type TabDestination = (typeof PRODUCT_TABS)[number] | (typeof PREVIEW_TABS)[number]
+type TabDestination = (typeof TABS)[number]
 
-/** Guide: four places. 홈 is the owner's writing kit — 말투 · 템플릿 · 지침 · 기억 · 글 쓰는 AI —
+/** Guide: five places. 홈 is the owner's writing kit — 말투 · 템플릿 · 지침 · 기억 · 글 쓰는 AI —
  *  and the one 글쓰기; 글 holds every blog post; 영상 holds every video and the kit that makes one;
  *  AI 토너먼트 pits models against each other and keeps the ones in use. Account, plan and settings
  *  live behind the avatar, not in a tab. The bar is the bottom tab bar on a phone and a floating
  *  pill on the desk, visible at every width (no hamburger).
  *
- *  With the thumbnail and market prototype on (`THUMBNAIL_MARKET_PREVIEW`), five: 마켓 — the quiet
+ *  마켓 — the quiet
  *  library where post structures and thumbnail templates are shared for free — stands before the
- *  tournament, whose tab is then named 토너먼트 (its screen keeps the full name), and 홈's kit has
+ *  tournament, whose tab is named 토너먼트 (its screen keeps the full name), and 홈's kit has
  *  썸네일 beside 템플릿. */
-export const TAB_DESTINATIONS: readonly TabDestination[] = THUMBNAIL_MARKET_PREVIEW
-  ? PREVIEW_TABS
-  : PRODUCT_TABS
+export const TAB_DESTINATIONS: readonly TabDestination[] = TABS
 export type PrimaryDestination = TabDestination['to']
 
 /** Guide: a focused flow hides the tab bar, the way a pushed screen does on a phone — one task

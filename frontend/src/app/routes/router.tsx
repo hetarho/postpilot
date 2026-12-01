@@ -1,7 +1,6 @@
 import { createRouter } from '@tanstack/react-router'
 import type { ClipImportProblem } from '@/features/upload-clip-sources'
 import { transport } from '@/shared/api'
-import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { queryClient } from '../providers/query-client'
 import { RoutePending } from './RoutePending'
 import { scrollRestorationKey } from './scroll-restoration'
@@ -40,8 +39,8 @@ export const routeTree = rootRoute.addChildren([
     ...writingTestRoutes,
     ...channelRoutes,
     ...postRoutes,
-    // The thumbnail and market prototype: absent from a build that has not switched it on.
-    ...(THUMBNAIL_MARKET_PREVIEW ? [...thumbnailRoutes, ...marketRoutes] : []),
+    ...thumbnailRoutes,
+    ...marketRoutes,
     ...voiceRoutes,
     ...templateRoutes,
     voiceLayoutRoute.addChildren(voiceTabRoutes),

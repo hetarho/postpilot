@@ -4,7 +4,6 @@ import { PartyPopper } from 'lucide-react'
 import type { PostDraft } from '@/entities/post'
 import { isEmptyGuide, type AdvertiserGuide } from '@/entities/advertiser-guide'
 import type { PostContent } from '@/shared/api'
-import { THUMBNAIL_MARKET_PREVIEW } from '@/shared/config'
 import { AdvertiserChecklist } from '@/features/check-advertiser-guide'
 import { ExtractMemoriesButton } from '@/features/extract-memories'
 import { PostThumbnailSection } from '@/features/export-thumbnail'
@@ -82,13 +81,11 @@ export function EditorFinishPanel({
       )}
       {/* The post's 대표 이미지: optional, the image AI's square made from its own photo, saved or
           copied for Naver. */}
-      {THUMBNAIL_MARKET_PREVIEW && (
-        <PostThumbnailSection
-          slug={post.slug}
-          title={(liveContent ?? result).title}
-          hasPhotos={post.images.length > 0}
-        />
-      )}
+      <PostThumbnailSection
+        slug={post.slug}
+        title={(liveContent ?? result).title}
+        hasPhotos={post.images.length > 0}
+      />
       {post.contentLanguage ? (
         <ExportPanel
           videos={post.videos}
