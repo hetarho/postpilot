@@ -1344,6 +1344,22 @@
         "(\nset -eu\nverification_sha=\"$(git rev-parse HEAD)\"\ndocker build --platform linux/amd64 --target deployable --build-arg SOURCE_REVISION=\"$verification_sha\" -t postpilot:verify-deploy-api -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-worker-deployable --build-arg SOURCE_REVISION=\"$verification_sha\" -t postpilot:verify-deploy-worker -f backend/Dockerfile .\n)",
         "(\nset -eu\ndocker build --platform linux/amd64 --target production -t postpilot:gate -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-worker-smoke -t postpilot-worker-smoke:ci -f backend/Dockerfile .\ndocker run --rm --cpus=2 --memory=1g postpilot-worker-smoke:ci\ndocker build --platform linux/amd64 --target media-storage -t postpilot:gate-media-storage -f deploy/media/fixture.Dockerfile .\ndocker build --platform linux/amd64 --target media-release-api -t postpilot:gate-media-release -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-release-worker -t postpilot:gate-media-release-worker -f backend/Dockerfile .\npython3 scripts/media-release.py --skip-build --skip-storage-build\n)"
       ]
+    },
+    "a2b139db29afb7b949944af2": {
+      "id": "a2b139db29afb7b949944af2",
+      "owner": "20e1d1bd-df2c-4321-a18e-54413e963889",
+      "tag": "cxup121",
+      "kind": "implementation",
+      "publication": "merge",
+      "host": "DESKTOP-VKPLS8P",
+      "device": "DESKTOP-VKPLS8P",
+      "branch": "chore/gusta-01714-cx1201",
+      "head": "920a67ffcc58e37845aed17d02858bf662e43e9e",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-01T07:53:40.336Z",
+      "agentChecks": [],
+      "verificationCommands": []
     }
   },
   "gate": {
@@ -1354,7 +1370,7 @@
       "host": "DESKTOP-VKPLS8P",
       "pid": 473866
     },
-    "phase": "waiting-agent",
+    "phase": "failed",
     "land": "main",
     "base": "275699a2937778d35a7455e4a9b4de971be2fb80",
     "cohort": [
