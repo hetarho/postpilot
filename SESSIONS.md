@@ -236,6 +236,7 @@
 - 261201 suggest T964 MODEL-96 QUOTA-64: follow-ups outside this request: the /ai-models 썸네일 row credit figure (post_figures.go thumbnail case) still uses the text pair for image+text models; the admin price column shows only the pair; observe-stage holds do not add a vision model's per-input-image price — each could adopt T963's image bound in its own task
 
 ## log
+- 261201 gusta-update-ssot MODEL r49 MODEL-19✎ QUOTA r43 QUOTA-14✎ THUMB r5 THUMB-8✎; gusta-create-task T962 T963 T964 (image prices in the catalog, image-call hold, thumbnail quote)
 - 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
 - 261201 T958 done
 - 261201 T957 done
@@ -255,4 +256,3 @@
 - 261201 T939–T950 implemented; shared candidate b47b5829 passed 15/15; AC-POST-129 browser failure corrected and observed on ready fix 4b92577a5; gate waiting for candidate repair and T942-AC4 owner spend authorization.
 - 261201 T949 done
 - 261201 T945 done
-- 261201 T944 done
