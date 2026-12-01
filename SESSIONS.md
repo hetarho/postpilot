@@ -220,6 +220,7 @@
 - 261201 decided THUMB-15 T956: replacing the one kept sample photo: what happens to examples made from the earlier one? → they keep their own before/after objects (already copied under thumbnails/examples/), only the kept photo row+object is deleted (alt: re-point examples to the new photo / refuse replacing while an example uses it)
 - 261201 decided THUMB-14 T957: where the kept photo appears in the 견본 사진 step → the only tile of the existing PhotoAttachments strip, preselected so 다음 is enabled at once; adding a photo replaces it in place (alt: shown but not preselected / a separate 간직한 사진 tile beside the strip, refused by the UI reuse rule)
 - 261201 decided THUMB-15 T956: enforcing one kept photo → confirm deletes the account's other ready rows in one transaction + a migration that prunes older rows to the newest per account and adds a partial unique index on ready photos; pruned objects stay in storage (pre-alpha, prod UI never exposed them) (alt: service-only enforcement without an index / also delete pruned objects through a one-off job)
+- 261201 decided THUMB-12 T955: is anything server-side dev-only for production release? → no: serve.go:235-238 registers ThumbnailService/MarketService unconditionally, migrations 0176/0177 run at boot, thumbnail sweepers start in serve.go:87-90; only the web build flag gated, so T954/T955 remove it (alt: add a server-side feature flag for a staged rollout)
 
 ## unlanded
 | id | tag | branch | commit | at |
