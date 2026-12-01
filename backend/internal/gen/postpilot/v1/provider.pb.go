@@ -29,6 +29,8 @@ const (
 	Stage_STAGE_OBSERVE     Stage = 1
 	Stage_STAGE_WRITE       Stage = 2
 	Stage_STAGE_ANALYZE     Stage = 3
+	// The 썸네일 image edit (THUMB-9): image-output models that take an input image.
+	Stage_STAGE_THUMBNAIL Stage = 4
 )
 
 // Enum value maps for Stage.
@@ -38,12 +40,14 @@ var (
 		1: "STAGE_OBSERVE",
 		2: "STAGE_WRITE",
 		3: "STAGE_ANALYZE",
+		4: "STAGE_THUMBNAIL",
 	}
 	Stage_value = map[string]int32{
 		"STAGE_UNSPECIFIED": 0,
 		"STAGE_OBSERVE":     1,
 		"STAGE_WRITE":       2,
 		"STAGE_ANALYZE":     3,
+		"STAGE_THUMBNAIL":   4,
 	}
 )
 
@@ -2078,12 +2082,13 @@ const file_postpilot_v1_provider_proto_rawDesc = "" +
 	"\n" +
 	"selections\x18\x02 \x03(\v2\x17.postpilot.v1.SelectionR\n" +
 	"selections\x122\n" +
-	"\x05pairs\x18\x03 \x03(\v2\x1c.postpilot.v1.ComparisonPairR\x05pairs*U\n" +
+	"\x05pairs\x18\x03 \x03(\v2\x1c.postpilot.v1.ComparisonPairR\x05pairs*j\n" +
 	"\x05Stage\x12\x15\n" +
 	"\x11STAGE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSTAGE_OBSERVE\x10\x01\x12\x0f\n" +
 	"\vSTAGE_WRITE\x10\x02\x12\x11\n" +
-	"\rSTAGE_ANALYZE\x10\x03*\xea\x01\n" +
+	"\rSTAGE_ANALYZE\x10\x03\x12\x13\n" +
+	"\x0fSTAGE_THUMBNAIL\x10\x04*\xea\x01\n" +
 	"\rSelectionSlot\x12\x1e\n" +
 	"\x1aSELECTION_SLOT_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15SELECTION_SLOT_ACTIVE\x10\x01\x12\x1e\n" +

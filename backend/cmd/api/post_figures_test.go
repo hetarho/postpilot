@@ -57,7 +57,15 @@ func TestPostFiguresPreferEligibleRecentUsage(t *testing.T) {
 	if _, ok := figures.StageFigure(ctx, provider.StageAnalyze, figureModel); ok {
 		t.Fatal("analyze, which no post runs, got a figure")
 	}
+	// The thumbnail figure is one image edit at the image-token prices, never a post's calls.
+	wantImage, _ := plan.CallCreditsAt(catalogPricer(figureModel), figureRate, thumbnailPromptTokens, thumbnailImageTokens)
+	if got, ok := figures.StageFigure(ctx, provider.StageThumbnail, figureModel); !ok || wantImage <= 0 || got != (plan.PostFigure{Credits: wantImage, Basis: plan.PostCreditsEstimate}) {
+		t.Fatalf("thumbnail = %+v ok=%v, want one image %d", got, ok, wantImage)
+	}
 	unpriced := llm.ModelInfo{Ref: llm.ModelRef{ProviderID: "openrouter", ModelID: "vendor/unpriced"}}
+	if _, ok := figures.StageFigure(ctx, provider.StageThumbnail, unpriced); ok {
+		t.Fatal("an unpriced image model got a thumbnail figure")
+	}
 	if _, ok := figures.StageFigure(ctx, provider.StageWrite, unpriced); ok {
 		t.Fatal("an unpriced model with no sample got a figure")
 	}

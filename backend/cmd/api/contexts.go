@@ -29,6 +29,8 @@ import (
 	guidelinestore "github.com/postpilot/backend/internal/guideline/store"
 	"github.com/postpilot/backend/internal/job"
 	jobstore "github.com/postpilot/backend/internal/job/store"
+	"github.com/postpilot/backend/internal/market"
+	marketstore "github.com/postpilot/backend/internal/market/store"
 	"github.com/postpilot/backend/internal/memory"
 	memorystore "github.com/postpilot/backend/internal/memory/store"
 	modelcatalogapp "github.com/postpilot/backend/internal/modelcatalog/app"
@@ -41,6 +43,8 @@ import (
 	qualitystore "github.com/postpilot/backend/internal/quality/store"
 	"github.com/postpilot/backend/internal/template"
 	templatestore "github.com/postpilot/backend/internal/template/store"
+	"github.com/postpilot/backend/internal/thumbnail"
+	thumbnailstore "github.com/postpilot/backend/internal/thumbnail/store"
 	"github.com/postpilot/backend/internal/tosspay"
 	"github.com/postpilot/backend/internal/usage"
 	usagestore "github.com/postpilot/backend/internal/usage/store"
@@ -91,6 +95,11 @@ type contexts struct {
 	templateHeadings *template.HeadingSuggestions
 	guideline        *guideline.Service
 	memory           *memory.Service
+	thumbnail        *thumbnail.Service
+	thumbnailPhotos  *thumbnail.Photos
+	thumbnailRuns    *thumbnail.Runs
+	thumbnailPosts   *thumbnail.PostThumbnails
+	market           *market.Service
 	provider         *provider.Service
 	voice            *voice.Service
 	voiceCandidates  *voice.CandidateService
@@ -339,10 +348,35 @@ func buildContexts(ctx context.Context, p *platform) (*contexts, error) {
 		},
 	)
 
+	// The thumbnail context stands alone: its own tables and the private bucket. Later tasks
+	// hand it the holders of a stored image through WithReferences.
+	thumbnailStore := thumbnailstore.New(handle.Writer, handle.Reader)
+	c.thumbnail = thumbnail.NewService(thumbnailStore, p.bucket, thumbnail.DefaultLimits())
+	c.thumbnailPhotos = thumbnail.NewPhotos(thumbnailStore, thumbnailPhotoObjects{bucket: p.bucket},
+		thumbnail.PhotoLimits{PutTTL: cfg.PresignPutTTL, GetTTL: cfg.PresignGetTTL, MaxBytes: cfg.MaxImageBytes})
+
+	// The market reads the sharer's own items only while a share is taken; every read after
+	// that is the snapshot in its own tables (MARKET-3). An import creates the importer's own
+	// items through the template and thumbnail contexts (MARKET-7).
+	marketBucket := marketObjects{bucket: p.bucket}
+	c.market = market.NewService(marketstore.New(handle.Writer, handle.Reader),
+		marketStructures{templates: c.template}, marketThumbnails{thumbnails: c.thumbnail}, marketBucket,
+		marketImporter{templates: c.template, thumbnails: c.thumbnail, objects: marketBucket})
+
 	c.provider = provider.NewService(
 		providerstore.New(handle.Writer, handle.Reader), c.metered,
 		providerCredits{ledger: c.ledger, plans: c.auth, budget: cfg.LLMCompletionBudget},
 	).WithModelGrades().WithPostFigures(c.postFigures)
+	// A thumbnail run (THUMB-8): the 썸네일 stage choice, the owner's post and sample photos and
+	// one admitted image job.
+	c.thumbnailRuns = thumbnail.NewRuns(c.thumbnail, thumbnailRunModels{selections: c.provider, registry: c.metered},
+		templateEstimates{rates: c.ledger}, thumbnailPosts{posts: c.post, bucket: p.bucket}, c.thumbnailPhotos,
+		thumbnailRunJobs{queue: c.jobs}, thumbnailRunObjects{bucket: p.bucket})
+	// A post's confirmed 대표 이미지 (THUMB-6) holds its object through References, so a template
+	// edit or delete and the run sweep never remove it (THUMB-11).
+	c.thumbnailPosts = thumbnail.NewPostThumbnails(thumbnailStore, thumbnailPosts{posts: c.post, bucket: p.bucket},
+		c.thumbnailRuns, thumbnailRunObjects{bucket: p.bucket}, c.thumbnail)
+	c.thumbnail.WithReferences(c.thumbnailPosts)
 	// The extraction path: the account's analyze selection, the post it reads, and the
 	// durable job it runs as. Everything else the memory context does needs none of them.
 	c.memory.ConfigureExtraction(

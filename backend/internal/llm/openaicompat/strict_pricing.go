@@ -132,7 +132,9 @@ func (e pricedEndpoint) freeze(call llm.CallPolicy, delivery llm.ExecutionDelive
 	if delivery == llm.ExecutionInlineStatic {
 		inputKeys = append(inputKeys, "audio", "input_audio_cache", "image_token")
 	}
-	// No cache-control, tools, plugins or output modalities exist in strict requests.
+	// No cache-control, tools, plugins or output modalities exist in strict clip requests;
+	// the image-edit call (image.go) is the one request that sends `modalities`, and it
+	// never carries an execution policy, so no frozen price here has to cover image output.
 	// Gemini/Anthropic explicit cache writes are inactive. OpenAI/DeepSeek automatic
 	// token-priced writes replace ordinary input pricing and must be covered.
 	// Unknown write/storage semantics refuse rather than silently ignoring charges.

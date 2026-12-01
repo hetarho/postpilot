@@ -1,0 +1,83 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/postpilot/backend/internal/platform/dbtime"
+	"github.com/postpilot/backend/internal/thumbnail"
+	"github.com/postpilot/backend/internal/thumbnail/store/sqlc"
+)
+
+func (s *Store) InsertPhoto(ctx context.Context, p thumbnail.Photo) error {
+	err := s.write.InsertThumbnailPhoto(ctx, sqlc.InsertThumbnailPhotoParams{
+		ID: p.ID, UserID: p.UserID, Filename: p.Filename, ObjectKey: p.Key, ContentType: p.ContentType,
+		PutExpiresAt: dbtime.Format(p.PutExpires), CreatedAt: dbtime.Format(p.CreatedAt),
+	})
+	if err != nil {
+		return fmt.Errorf("insert thumbnail photo: %w", err)
+	}
+	return nil
+}
+
+func (s *Store) GetPhoto(ctx context.Context, userID, id string) (thumbnail.Photo, error) {
+	row, err := s.read.GetThumbnailPhoto(ctx, sqlc.GetThumbnailPhotoParams{ID: id, UserID: userID})
+	return photoOrNotFound(row, err)
+}
+
+// ConfirmPhoto reads the row back from the writer, so a confirm that changed nothing because
+// the photo was already ready returns what the first confirm stored.
+func (s *Store) ConfirmPhoto(ctx context.Context, userID, id string, bytes, width, height int64, at time.Time) (thumbnail.Photo, error) {
+	if _, err := s.write.ConfirmThumbnailPhoto(ctx, sqlc.ConfirmThumbnailPhotoParams{
+		Bytes: bytes, Width: width, Height: height, ConfirmedAt: sql.NullString{String: dbtime.Format(at), Valid: true},
+		ID: id, UserID: userID,
+	}); err != nil {
+		return thumbnail.Photo{}, fmt.Errorf("confirm thumbnail photo: %w", err)
+	}
+	row, err := s.write.GetThumbnailPhoto(ctx, sqlc.GetThumbnailPhotoParams{ID: id, UserID: userID})
+	return photoOrNotFound(row, err)
+}
+
+func (s *Store) ListReadyPhotos(ctx context.Context, userID string) ([]thumbnail.Photo, error) {
+	rows, err := s.read.ListReadyThumbnailPhotos(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("list thumbnail photos: %w", err)
+	}
+	out := make([]thumbnail.Photo, 0, len(rows))
+	for _, row := range rows {
+		photo, err := toPhoto(row)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, photo)
+	}
+	return out, nil
+}
+
+func photoOrNotFound(row sqlc.ThumbnailPhoto, err error) (thumbnail.Photo, error) {
+	if errors.Is(err, sql.ErrNoRows) {
+		return thumbnail.Photo{}, thumbnail.ErrPhotoNotFound
+	}
+	if err != nil {
+		return thumbnail.Photo{}, fmt.Errorf("read thumbnail photo: %w", err)
+	}
+	return toPhoto(row)
+}
+
+func toPhoto(row sqlc.ThumbnailPhoto) (thumbnail.Photo, error) {
+	expires, err := dbtime.Parse(row.PutExpiresAt)
+	if err != nil {
+		return thumbnail.Photo{}, fmt.Errorf("thumbnail photo put expiry: %w", err)
+	}
+	created, err := dbtime.Parse(row.CreatedAt)
+	if err != nil {
+		return thumbnail.Photo{}, fmt.Errorf("thumbnail photo created_at: %w", err)
+	}
+	return thumbnail.Photo{
+		ID: row.ID, UserID: row.UserID, Filename: row.Filename, Key: row.ObjectKey, ContentType: row.ContentType,
+		Bytes: row.Bytes, Width: row.Width, Height: row.Height, Status: row.Status, PutExpires: expires, CreatedAt: created,
+	}, nil
+}
