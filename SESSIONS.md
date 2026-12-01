@@ -230,6 +230,7 @@
 - 261201 suggest ARCH-24: move task check `pnpm check:task` to the final gate (ARCH batch): it averaged 123s over 5 runs
 - 261201 decided T962 MODEL-19: where do the image prices live? → two new catalog_models columns (image output per million, USD per input image) filled by the refresh and carried into the registry; alternative: read OpenRouter endpoints live at every quote — slower and adds a failure path to every approval
 - 261201 decided T963 QUOTA-14: what does a zero or unpublished image price do? → stored empty and adds nothing to the hold, while the text pair stays the floor; alternative: refuse the quote as unpriced — the source publishes only the charges that apply, so refusing would block every image model that has no per-image fee
+- 261201 decided T963 QUOTA-14: an image+text call's completion mixes prose and image tokens — which price bounds it? → the whole completion budget at the larger of completion and image_output (worst case); alternative: split the budget into text and image shares — the provider reports no split in advance, so any split could under-hold
 
 ## log
 - 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
