@@ -223,6 +223,7 @@
 - 261201 decided THUMB-12 T955: is anything server-side dev-only for production release? → no: serve.go:235-238 registers ThumbnailService/MarketService unconditionally, migrations 0176/0177 run at boot, thumbnail sweepers start in serve.go:87-90; only the web build flag gated, so T954/T955 remove it (alt: add a server-side feature flag for a staged rollout)
 - 261201 decided ARCH-24 T953: repo task command scope → F2's frontend set (changed-file ESLint/Prettier, bounded vitest related, lint:fsd, lint:style) plus changed Go files: gofmt -l and go test of their own packages; reverse deps stay with the batch (alt: frontend only as F2 wrote / also go vet of changed packages)
 - 261201 decided T953: ARCH r31 declares pnpm check:task before the script exists → every task of this request deps on T953 so no vibe check --tier task runs a missing script (alt: no dep and accept failing task checks until T953 lands / declare the command only after T953)
+- 261201 decided review/test-audit-261119 T960: F5 adopted without its deploy-workflow part → split that part out as F9 [?]; T960 deletes only ESLint/lint:style duplicates (moving the tailwind-merge pin to ESLint), keeps step-dock/badge-planes CSS-regex tests (only phone-wrap proxy, like F6) and layout_test.go's RENDER.md wording test (neither linter duplicate nor cross-language) (alt: delete those too under F5)
 
 ## unlanded
 | id | tag | branch | commit | at |
