@@ -3,7 +3,7 @@ import { Link, useSearch } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { ThumbnailTile, useThumbnailTemplates } from '@/entities/thumbnail-template'
 import { thumbnailIllustration } from '@/shared/assets'
-import { ListEmptyState, buttonStyles, pageStyles } from '@/shared/ui'
+import { Button, ListEmptyState, LoadingState, Notice, buttonStyles, pageStyles } from '@/shared/ui'
 import { KitScreenHeader } from '@/widgets/writing-kit'
 
 /** Guide: 썸네일 — the kit screen of the account's thumbnail templates, opened from 홈's ring. The
@@ -13,7 +13,7 @@ import { KitScreenHeader } from '@/widgets/writing-kit'
 export function ThumbnailsPage() {
   const { t } = useTranslation('thumbnails')
   const search = useSearch({ strict: false }) as { empty?: true }
-  const { templates } = useThumbnailTemplates()
+  const { templates, isPending, isError, refetch } = useThumbnailTemplates()
   const shown = search.empty ? [] : templates
   return (
     <main className={pageStyles({ width: 'wide', className: 'flex flex-1 flex-col pt-4 sm:pt-8' })}>
@@ -33,7 +33,20 @@ export function ThumbnailsPage() {
           </>
         }
       />
-      {shown.length === 0 ? (
+      {isPending ? (
+        <LoadingState
+          variant="cards"
+          label={t('state.loading', { ns: 'common' })}
+          className="mt-8"
+        />
+      ) : isError ? (
+        <Notice tone="danger" role="alert" className="mt-8">
+          <span className="min-w-0">{t('list.loadFailed')}</span>
+          <Button variant="ghost" onClick={refetch}>
+            {t('action.retry', { ns: 'common' })}
+          </Button>
+        </Notice>
+      ) : shown.length === 0 ? (
         <ListEmptyState illustration={thumbnailIllustration} className="mt-8">
           {t('list.empty')}
         </ListEmptyState>

@@ -9,7 +9,7 @@ import {
   overlayText,
   photoKeyOf,
   pickExample,
-  thumbnailStore,
+  postThumbnailStore,
   useImageConditions,
   usePostThumbnail,
   useStartingTemplateId,
@@ -126,7 +126,7 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
 
   const use = () => {
     if (!result || !photo || !template) return
-    thumbnailStore.savePostThumbnail({
+    postThumbnailStore.savePostThumbnail({
       slug: post.slug,
       templateId: template.id,
       photoId: photo.id,
@@ -141,7 +141,7 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
   const addCondition = () => {
     const value = condition.trim()
     if (!value) return
-    thumbnailStore.setConditions(post.slug, [
+    postThumbnailStore.setConditions(post.slug, [
       ...conditions,
       { id: `condition-${Date.now().toString(36)}`, text: value, checked: false },
     ])
@@ -287,7 +287,7 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
                         <Checkbox
                           checked={item.checked}
                           onChange={(event) =>
-                            thumbnailStore.setConditions(
+                            postThumbnailStore.setConditions(
                               post.slug,
                               conditions.map((each) =>
                                 each.id === item.id
@@ -305,7 +305,7 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
                       size="icon"
                       aria-label={t('post.removeCondition', { text: item.text })}
                       onClick={() =>
-                        thumbnailStore.setConditions(
+                        postThumbnailStore.setConditions(
                           post.slug,
                           conditions.filter((each) => each.id !== item.id),
                         )
@@ -346,9 +346,11 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
 
         <ThumbnailRun
           request={template?.request ?? ''}
+          templateId={template?.id}
+          runPhoto={photo && { kind: 'post', imageId: photo.id, postSlug: post.slug }}
           photo={photo && { key: photoKey, url: photo.viewUrl }}
+          choice={choice}
           text={words}
-          conditions={conditions.map((item) => item.text)}
           result={result}
           onResult={(run) => setResult({ image: run.image, modelLabel: run.modelLabel })}
           makeLabel={t('post.make')}

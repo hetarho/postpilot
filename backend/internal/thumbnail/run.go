@@ -53,6 +53,9 @@ type RunStart struct {
 	PhotoID     string
 	TemplateID  string
 	Request     string
+	// ListingID tries a market listing on the viewer's own photo (MARKET-8): its snapshot request
+	// and word choice run once, and no template or example is made.
+	ListingID   string
 	Words       Words
 	CustomWords string
 }
@@ -107,6 +110,19 @@ type PostSource interface {
 	PostBrief(ctx context.Context, userID, slug string) (PostBrief, error)
 }
 
+// ListingRun is what a market listing's snapshot contributes to a run: its request and word choice.
+type ListingRun struct {
+	Request     string
+	Words       Words
+	CustomWords string
+}
+
+// RunListings reads a market listing as the viewer may see it; a listing that is gone, hidden or
+// not a thumbnail template is ErrNotFound.
+type RunListings interface {
+	ListingRun(ctx context.Context, viewerID, listingID string) (ListingRun, error)
+}
+
 // SamplePhotos reads the owner's own sample photos (THUMB-5); Photos implements it.
 type SamplePhotos interface {
 	PhotoBytes(ctx context.Context, userID, id string) ([]byte, error)
@@ -144,17 +160,18 @@ type Runs struct {
 	estimator RunEstimator
 	posts     PostSource
 	samples   SamplePhotos
+	listings  RunListings
 	jobs      RunJobs
 	objects   RunObjects
 	limits    Limits
 	newID     func() string
 }
 
-func NewRuns(templates *Service, models RunModels, estimator RunEstimator, posts PostSource, samples SamplePhotos, jobs RunJobs, objects RunObjects) *Runs {
-	if templates == nil || models == nil || estimator == nil || posts == nil || samples == nil || jobs == nil || objects == nil {
-		panic("thumbnail: runs need templates, models, estimator, posts, samples, jobs and objects")
+func NewRuns(templates *Service, models RunModels, estimator RunEstimator, posts PostSource, samples SamplePhotos, listings RunListings, jobs RunJobs, objects RunObjects) *Runs {
+	if templates == nil || models == nil || estimator == nil || posts == nil || samples == nil || listings == nil || jobs == nil || objects == nil {
+		panic("thumbnail: runs need templates, models, estimator, posts, samples, listings, jobs and objects")
 	}
-	return &Runs{templates: templates, models: models, estimator: estimator, posts: posts, samples: samples, jobs: jobs, objects: objects, limits: templates.limits, newID: newID}
+	return &Runs{templates: templates, models: models, estimator: estimator, posts: posts, samples: samples, listings: listings, jobs: jobs, objects: objects, limits: templates.limits, newID: newID}
 }
 
 type runPhoto struct {
@@ -206,6 +223,11 @@ func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string
 	if _, err := r.readPhoto(ctx, userID, photo); err != nil {
 		return "", err
 	}
+	if start.ListingID != "" {
+		if start, err = r.fromListing(ctx, userID, start); err != nil {
+			return "", err
+		}
+	}
 	request, err := r.request(ctx, userID, start)
 	if err != nil {
 		return "", err
@@ -236,6 +258,23 @@ func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string
 		return "", err
 	}
 	return r.jobs.EnqueueRun(ctx, RunJob{UserID: userID, Model: info.Ref.String(), Payload: payload, CompletionTokens: RunCompletionTokens})
+}
+
+// fromListing replaces the request and the word choice with the listing's snapshot; the viewer's
+// own typed words only stand in when the snapshot's 직접 쓰기 carries none.
+func (r *Runs) fromListing(ctx context.Context, userID string, start RunStart) (RunStart, error) {
+	if start.TemplateID != "" || strings.TrimSpace(start.Request) != "" {
+		return start, ErrRunInvalid
+	}
+	l, err := r.listings.ListingRun(ctx, userID, start.ListingID)
+	if err != nil {
+		return start, err
+	}
+	start.ListingID, start.Request, start.Words = "", l.Request, l.Words
+	if strings.TrimSpace(l.CustomWords) != "" {
+		start.CustomWords = l.CustomWords
+	}
+	return start, nil
 }
 
 func (r *Runs) photoRef(start RunStart) (runPhoto, error) {

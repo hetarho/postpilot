@@ -1,26 +1,33 @@
-import { useId, useMemo, useState } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import type { PostImage } from '@/entities/image'
 import {
   TEXT_CHOICES,
+  THUMBNAIL_CUSTOM_WORDS_MAX_CHARS,
+  THUMBNAIL_NAME_MAX_CHARS,
+  THUMBNAIL_REQUEST_MAX_CHARS,
   ThumbnailExampleView,
-  newTemplateId,
-  thumbnailStore,
+  useAddThumbnailExample,
+  useRemoveThumbnailExample,
+  useSaveThumbnailTemplate,
+  useThumbnailPhotoHandshake,
   useThumbnailPhotos,
-  useThumbnailTemplate,
+  useThumbnailTemplateRead,
   type TextChoice,
-  type ThumbnailExample,
   type ThumbnailPhoto,
+  type ThumbnailResult,
   type ThumbnailTemplate,
 } from '@/entities/thumbnail-template'
 import { StageModelRow, useThumbnailModelSource } from '@/features/configure-model-pair'
 import { ThumbnailRun } from '@/features/make-thumbnail'
-import { PhotoAttachments, type PhotoAttachmentsUpload } from '@/features/upload-photos'
+import { PhotoAttachments, useKeyedPhotoUploads } from '@/features/upload-photos'
 import {
+  AppFailureMessage,
   Button,
   FieldLabel,
+  LoadingState,
   Notice,
   PageFrame,
   SegmentedControl,
@@ -54,7 +61,13 @@ type Step = (typeof STEPS)[number]
 export function ThumbnailTemplateEditorPage() {
   const { t } = useTranslation('thumbnails')
   const { templateId } = useParams({ strict: false }) as { templateId?: string }
-  const template = useThumbnailTemplate(templateId)
+  const { template, isPending } = useThumbnailTemplateRead(templateId)
+  if (isPending)
+    return (
+      <PageFrame width="prose" className="py-4 sm:py-8">
+        <LoadingState variant="form" label={t('state.loading', { ns: 'common' })} />
+      </PageFrame>
+    )
   if (templateId && !template)
     return (
       <PageFrame width="prose" className="py-4 sm:py-8">
@@ -78,28 +91,33 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
   const [name, setName] = useState(template?.name ?? '')
   const [request, setRequest] = useState(template?.request ?? '')
   const [text, setText] = useState<TextChoice>(template?.text ?? 'title')
-  const [examples, setExamples] = useState<ThumbnailExample[]>(template?.examples ?? [])
-  const [photoKey, setPhotoKey] = useState(template?.examples[0]?.photo ?? '')
-  const [sample, setSample] = useState(
-    template?.examples.find((example) => example.text)?.text ?? '',
-  )
-  const photos = useThumbnailPhotos()
+  // A kept example the owner took out leaves with the next 저장, like every other edit here.
+  const [removed, setRemoved] = useState<readonly string[]>([])
+  // The result of the 견본 만들기 on the chosen photo, kept as an example only by 저장.
+  const [made, setMade] = useState<ThumbnailResult>()
+  const [photoKey, setPhotoKey] = useState('')
+  const [sample, setSample] = useState(template?.customWords ?? '')
+  const { photos } = useThumbnailPhotos()
   const images = useMemo(() => photos.map(asImage), [photos])
   const photo = photos.find((each) => each.key === photoKey)
-  // A photo added here joins the strip in this tab only and is the one chosen.
-  const upload: PhotoAttachmentsUpload = {
-    items: [],
-    completed: 0,
-    addFiles: (files) =>
-      void thumbnailStore.addPhotos(files).then((added) => {
-        if (added[0]) setPhotoKey(added[0].key)
-      }),
-    retry: () => undefined,
-    dismiss: () => undefined,
-  }
+  // A photo added here is the owner's own, tied to no post, and is the one chosen.
+  const onConfirmed = useCallback((image: PostImage) => setPhotoKey(image.id), [])
+  const upload = useKeyedPhotoUploads({
+    batchKey: 'thumbnail-photos',
+    handshake: useThumbnailPhotoHandshake(),
+    taken: photos.map((each) => each.filename),
+    held: photos.length,
+    onConfirmed,
+  })
+  const saveTemplate = useSaveThumbnailTemplate()
+  const addExample = useAddThumbnailExample()
+  const removeExample = useRemoveThumbnailExample()
+  const [saveFailed, setSaveFailed] = useState(false)
   const words = text === 'none' ? '' : sample.trim()
-  const current = examples.find((example) => example.photo === photoKey)
-  const others = examples.filter((example) => example.photo !== photoKey)
+  const current = made?.photo === photoKey ? made : undefined
+  const others = (template?.examples ?? []).filter(
+    (example) => !example.id || !removed.includes(example.id),
+  )
   const shownName = name.trim() || t('editor.newTitle')
 
   const requestBlocked = !request.trim()
@@ -109,19 +127,23 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
       : undefined
   const nameReason = name.trim() ? undefined : t('editor.needName')
 
-  const save = () => {
+  const save = async () => {
     if (nameReason) return
-    const saved: ThumbnailTemplate = {
-      id: template?.id ?? newTemplateId(),
-      name: name.trim(),
-      request: request.trim(),
-      text,
-      examples,
-      origin: template?.origin ?? 'own',
-      updatedAt: new Date().toISOString(),
+    setSaveFailed(false)
+    try {
+      const saved = await saveTemplate.save(template?.id, {
+        name: name.trim(),
+        request: request.trim(),
+        text,
+        customWords: text === 'none' ? '' : sample.trim(),
+      })
+      if (made) await addExample.add(made.runId, saved.id)
+      for (const id of removed) await removeExample.remove(saved.id, id)
+      void navigate({ to: '/thumbnails/$templateId', params: { templateId: saved.id } })
+    } catch {
+      // The template may already be saved by now: say the rest did not finish, keep the form.
+      setSaveFailed(true)
     }
-    thumbnailStore.saveTemplate(saved)
-    void navigate({ to: '/thumbnails/$templateId', params: { templateId: saved.id } })
   }
 
   const progress = {
@@ -173,6 +195,7 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
                     id={`${id}-request`}
                     value={request}
                     rows={5}
+                    maxLength={THUMBNAIL_REQUEST_MAX_CHARS}
                     placeholder={t('editor.requestPlaceholder')}
                     onChange={(event) => setRequest(event.target.value)}
                   />
@@ -198,6 +221,7 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
                     <TextField
                       id={`${id}-sample`}
                       value={sample}
+                      maxLength={THUMBNAIL_CUSTOM_WORDS_MAX_CHARS}
                       placeholder={t('editor.sampleTextPlaceholder')}
                       onChange={(event) => setSample(event.target.value)}
                     />
@@ -212,43 +236,45 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
             back: back('request'),
             next: {
               label: t('editor.save'),
-              disabled: !!nameReason,
+              disabled: !!nameReason || saveTemplate.isPending,
               reason: nameReason,
-              onClick: save,
+              onClick: () => void save(),
             },
             body: (
               <div className="flex flex-col gap-7">
                 <ThumbnailRun
                   request={request}
+                  runPhoto={photo && { kind: 'sample', photoId: photo.key }}
                   photo={photo && { key: photo.key, url: photo.url }}
+                  choice={text}
                   text={words}
                   makeLabel={t('editor.make')}
                   resultAlt={t('editor.result', { name: shownName })}
-                  result={current && { image: current.after }}
+                  result={current && { image: current.image }}
                   beforeAfter={{ name: shownName }}
                   primary={false}
                   modelRow={<StageModelRow source={modelSource} />}
-                  onResult={(run) =>
-                    setExamples((list) => [
-                      {
-                        photo: run.photo,
-                        before: photo?.url ?? '',
-                        after: run.image,
-                        ...(run.text ? { text: run.text } : {}),
-                      },
-                      ...list.filter((example) => example.photo !== run.photo),
-                    ])
-                  }
+                  onResult={setMade}
                 />
                 <div className="flex flex-col gap-1.5">
                   <FieldLabel htmlFor={`${id}-name`}>{t('editor.name')}</FieldLabel>
                   <TextField
                     id={`${id}-name`}
                     value={name}
+                    maxLength={THUMBNAIL_NAME_MAX_CHARS}
                     placeholder={t('editor.namePlaceholder')}
                     onChange={(event) => setName(event.target.value)}
                   />
                 </div>
+                {(saveTemplate.failure || saveFailed) && (
+                  <Notice tone="danger" role="alert">
+                    {saveTemplate.failure ? (
+                      <AppFailureMessage failure={saveTemplate.failure} />
+                    ) : (
+                      <span className="min-w-0">{t('editor.saveFailed')}</span>
+                    )}
+                  </Notice>
+                )}
                 {others.length > 0 && (
                   <section aria-labelledby={`${id}-others`} className="flex flex-col gap-4">
                     <Typography variant="fieldTitle" as="h3" id={`${id}-others`}>
@@ -256,7 +282,7 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
                     </Typography>
                     <ul className="flex flex-col gap-4">
                       {others.map((example) => (
-                        <li key={example.photo} className="flex items-center gap-2">
+                        <li key={example.id ?? example.photo} className="flex items-center gap-2">
                           <ThumbnailExampleView
                             example={example}
                             name={shownName}
@@ -266,11 +292,9 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
                             variant="ghost"
                             size="icon"
                             aria-label={t('editor.removeExample')}
-                            onClick={() =>
-                              setExamples((list) =>
-                                list.filter((each) => each.photo !== example.photo),
-                              )
-                            }
+                            onClick={() => {
+                              if (example.id) setRemoved((ids) => [...ids, example.id!])
+                            }}
                           >
                             <X aria-hidden="true" className="size-4" />
                           </Button>

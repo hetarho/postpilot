@@ -1,0 +1,135 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, expect, it } from 'vitest'
+import { ProtoPlan, ThumbnailWords, type ThumbnailPhoto } from '@/shared/api'
+import { renderAppAt } from '@/test/app'
+import type { FakeThumbnailsOptions, FakeThumbnailStart } from '@/test/thumbnails'
+
+beforeEach(() => sessionStorage.clear())
+
+const PHOTO = {
+  $typeName: 'postpilot.v1.ThumbnailPhoto',
+  id: 'photo-1',
+  filename: 'cafe.jpg',
+  width: 1200,
+  height: 900,
+  viewUrl: 'https://storage.test/view/cafe.jpg',
+  viewExpiresAt: '2026-12-01T01:00:00Z',
+} as ThumbnailPhoto
+
+/** THUMB-14: three screens — 견본 사진, 느낌 설명, 틀. Returns the calls and the run starts. */
+async function openEditor(
+  user: ReturnType<typeof userEvent.setup>,
+  jobs: Array<{ id: string; status: string; failureReason?: 'MODEL_UNAVAILABLE' }>,
+  extra: { at?: string; thumbnails?: FakeThumbnailsOptions } = {},
+) {
+  const calls: string[] = []
+  const starts: FakeThumbnailStart[] = []
+  const { router } = renderAppAt(extra.at ?? '/thumbnails/new', {
+    user: { id: 'alice', plan: ProtoPlan.PRO },
+    plans: { plan: ProtoPlan.PRO, balance: { credits: 100, unlimited: false } },
+    calls,
+    jobs: { jobs },
+    thumbnails: { photos: [PHOTO], starts, runId: 'run-1', ...extra.thumbnails },
+  })
+  await user.click(await screen.findByRole('button', { name: /cafe\.jpg/ }))
+  await user.click(screen.getByRole('button', { name: '다음' }))
+  await user.type(await screen.findByLabelText('AI에게 할 요청'), '아래쪽에 흰 손글씨 제목')
+  const sample = screen.queryByLabelText('견본 글자')
+  if (sample) await user.type(sample, '성수동 라테')
+  await user.click(screen.getByRole('button', { name: '다음' }))
+  return { calls, starts, router }
+}
+
+it('makes an example on the owner’s sample photo and keeps it as an example on 저장', async () => {
+  const user = userEvent.setup()
+  const { calls, starts, router } = await openEditor(user, [{ id: 'run-1', status: 'done' }])
+
+  // THUMB-8: the approval names the model and the most the run may cost, and nothing runs yet.
+  expect(await screen.findByText(/Nano Banana · 최대 8 크레딧/)).toBeVisible()
+  expect(calls).not.toContain('StartThumbnailRun')
+  await user.click(screen.getByRole('button', { name: '견본 만들기' }))
+
+  // The run draws on the sample photo with the request as typed and the words verbatim.
+  await waitFor(() => expect(starts).toHaveLength(1))
+  expect(starts[0]).toMatchObject({
+    photo: { case: 'thumbnailPhotoId', value: 'photo-1' },
+    source: { case: 'request', value: '아래쪽에 흰 손글씨 제목' },
+    words: ThumbnailWords.TITLE,
+    customWords: '성수동 라테',
+  })
+  // THUMB-13: the picture shown is the run's own result, beside the photo it was made from.
+  const result = await screen.findByRole('img', { name: /결과/ })
+  expect(result).toHaveAttribute('src', 'https://storage.test/runs/run-1.png')
+  // Nothing is saved by making: the example is kept by 저장 alone.
+  expect(calls).not.toContain('CreateThumbnailTemplate')
+  expect(calls).not.toContain('AddThumbnailExample')
+
+  await user.type(screen.getByLabelText('이름'), '손글씨 제목')
+  await user.click(screen.getByRole('button', { name: '저장' }))
+  await waitFor(() => expect(router.state.location.pathname).toBe('/thumbnails/template-1'))
+  const saved = calls.filter((call) => /Thumbnail(Template|Example)$/.test(call))
+  expect(saved).toEqual(expect.arrayContaining(['CreateThumbnailTemplate', 'AddThumbnailExample']))
+  expect(saved.indexOf('CreateThumbnailTemplate')).toBeLessThan(
+    saved.indexOf('AddThumbnailExample'),
+  )
+})
+
+it('shows a failed run as the shared failure and keeps nothing of it', async () => {
+  const user = userEvent.setup()
+  const { calls } = await openEditor(user, [
+    { id: 'run-1', status: 'failed', failureReason: 'MODEL_UNAVAILABLE' },
+  ])
+  await user.click(await screen.findByRole('button', { name: '견본 만들기' }))
+
+  const alert = await screen.findByRole('alert')
+  expect(within(alert).getByText(/AI|모델/)).toBeVisible()
+  expect(screen.queryByRole('img', { name: /결과/ })).toBeNull()
+  expect(calls).not.toContain('GetThumbnailRun')
+
+  await user.type(screen.getByLabelText('이름'), '손글씨 제목')
+  await user.click(screen.getByRole('button', { name: '저장' }))
+  await waitFor(() => expect(calls).toContain('CreateThumbnailTemplate'))
+  expect(calls).not.toContain('AddThumbnailExample')
+})
+
+it('offers no run while the thumbnail stage has no usable model', async () => {
+  const user = userEvent.setup()
+  const { calls } = await openEditor(user, [], { thumbnails: { estimate: { available: false } } })
+  const make = await screen.findByRole('button', { name: '견본 만들기' })
+  await waitFor(() => expect(make).toBeDisabled())
+  expect(screen.getByText(/쓸 수 있는 썸네일 모델이 없어요/)).toBeVisible()
+  expect(calls).not.toContain('StartThumbnailRun')
+})
+
+it('removes a kept example only when the template is saved', async () => {
+  const user = userEvent.setup()
+  const { calls } = await openEditor(user, [], {
+    at: '/thumbnails/t-1/edit',
+    thumbnails: {
+      templates: [
+        {
+          id: 't-1',
+          name: '손글씨 제목',
+          request: '아래쪽에 흰 손글씨',
+          words: ThumbnailWords.NONE,
+          examples: [
+            {
+              $typeName: 'postpilot.v1.ThumbnailExample',
+              id: 'e-1',
+              beforeUrl: 'https://storage.test/view/before.jpg',
+              afterUrl: 'https://storage.test/runs/run-9.png',
+              words: '',
+            },
+          ],
+        },
+      ],
+    },
+  })
+  await user.click(await screen.findByRole('button', { name: '견본 빼기' }))
+  expect(calls).not.toContain('RemoveThumbnailExample')
+  await user.click(screen.getByRole('button', { name: '저장' }))
+  await waitFor(() => expect(calls).toContain('RemoveThumbnailExample'))
+  expect(calls).toContain('UpdateThumbnailTemplate')
+  expect(calls).not.toContain('StartThumbnailRun')
+})

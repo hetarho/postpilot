@@ -1315,12 +1315,15 @@ type StartThumbnailRunRequest struct {
 	//	*StartThumbnailRunRequest_PostImageId
 	//	*StartThumbnailRunRequest_ThumbnailPhotoId
 	Photo isStartThumbnailRunRequest_Photo `protobuf_oneof:"photo"`
-	// A saved template, or the owner's description while the template is not saved yet.
+	// A saved template, the owner's description while the template is not saved yet, or a market
+	// listing tried on the viewer's own photo (MARKET-8): its snapshot request and word choice
+	// run once, charged like any run, and nothing is saved beyond the run.
 	//
 	// Types that are valid to be assigned to Source:
 	//
 	//	*StartThumbnailRunRequest_TemplateId
 	//	*StartThumbnailRunRequest_Request
+	//	*StartThumbnailRunRequest_ListingId
 	Source isStartThumbnailRunRequest_Source `protobuf_oneof:"source"`
 	Words  ThumbnailWords                    `protobuf:"varint,5,opt,name=words,proto3,enum=postpilot.v1.ThumbnailWords" json:"words,omitempty"`
 	// The words drawn verbatim for 제목 and 직접 쓰기; ignored for 글자 없음.
@@ -1411,6 +1414,15 @@ func (x *StartThumbnailRunRequest) GetRequest() string {
 	return ""
 }
 
+func (x *StartThumbnailRunRequest) GetListingId() string {
+	if x != nil {
+		if x, ok := x.Source.(*StartThumbnailRunRequest_ListingId); ok {
+			return x.ListingId
+		}
+	}
+	return ""
+}
+
 func (x *StartThumbnailRunRequest) GetWords() ThumbnailWords {
 	if x != nil {
 		return x.Words
@@ -1460,9 +1472,15 @@ type StartThumbnailRunRequest_Request struct {
 	Request string `protobuf:"bytes,4,opt,name=request,proto3,oneof"`
 }
 
+type StartThumbnailRunRequest_ListingId struct {
+	ListingId string `protobuf:"bytes,8,opt,name=listing_id,json=listingId,proto3,oneof"`
+}
+
 func (*StartThumbnailRunRequest_TemplateId) isStartThumbnailRunRequest_Source() {}
 
 func (*StartThumbnailRunRequest_Request) isStartThumbnailRunRequest_Source() {}
+
+func (*StartThumbnailRunRequest_ListingId) isStartThumbnailRunRequest_Source() {}
 
 type StartThumbnailRunResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -2237,13 +2255,15 @@ const file_postpilot_v1_thumbnail_proto_rawDesc = "" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x12\n" +
 	"\x04free\x18\x02 \x01(\bR\x04free\x12\x18\n" +
 	"\acredits\x18\x03 \x01(\x05R\acredits\x12\x14\n" +
-	"\x05model\x18\x04 \x01(\tR\x05model\"\xb6\x02\n" +
+	"\x05model\x18\x04 \x01(\tR\x05model\"\xd7\x02\n" +
 	"\x18StartThumbnailRunRequest\x12$\n" +
 	"\rpost_image_id\x18\x01 \x01(\tH\x00R\vpostImageId\x12.\n" +
 	"\x12thumbnail_photo_id\x18\x02 \x01(\tH\x00R\x10thumbnailPhotoId\x12!\n" +
 	"\vtemplate_id\x18\x03 \x01(\tH\x01R\n" +
 	"templateId\x12\x1a\n" +
-	"\arequest\x18\x04 \x01(\tH\x01R\arequest\x122\n" +
+	"\arequest\x18\x04 \x01(\tH\x01R\arequest\x12\x1f\n" +
+	"\n" +
+	"listing_id\x18\b \x01(\tH\x01R\tlistingId\x122\n" +
 	"\x05words\x18\x05 \x01(\x0e2\x1c.postpilot.v1.ThumbnailWordsR\x05words\x12!\n" +
 	"\fcustom_words\x18\x06 \x01(\tR\vcustomWords\x12\x1b\n" +
 	"\tpost_slug\x18\a \x01(\tR\bpostSlugB\a\n" +
@@ -2437,6 +2457,7 @@ func file_postpilot_v1_thumbnail_proto_init() {
 		(*StartThumbnailRunRequest_ThumbnailPhotoId)(nil),
 		(*StartThumbnailRunRequest_TemplateId)(nil),
 		(*StartThumbnailRunRequest_Request)(nil),
+		(*StartThumbnailRunRequest_ListingId)(nil),
 	}
 	file_postpilot_v1_thumbnail_proto_msgTypes[35].OneofWrappers = []any{}
 	type x struct{}

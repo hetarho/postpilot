@@ -9,7 +9,7 @@ import {
   ProviderService,
   SelectionSchema,
 } from '@/shared/api'
-import type { ModelRef, StageName } from '../model/types'
+import type { ModelRef, ModelStageName } from '../model/types'
 import { getSelectionsQueryKey, stageToProto } from './catalog-mappers'
 
 /** Records a stage's choice (PRD F-4: the last selection is remembered per account). */
@@ -40,7 +40,7 @@ export function useSaveSelection() {
     ...mutation,
     failure: mutation.error ? appFailureFromConnect(mutation.error) : undefined,
     /** `onSaved` runs once the server has the choice, for a surface that closes on it. */
-    save: (stage: StageName, ref: ModelRef, onSaved?: () => void) =>
+    save: (stage: ModelStageName, ref: ModelRef, onSaved?: () => void) =>
       mutation.mutate(
         {
           stage: stageToProto(stage),

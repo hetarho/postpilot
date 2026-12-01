@@ -6,6 +6,11 @@ import { type ModelPurpose } from '../config'
 /** The three places a model is chosen ([I3]); the app never fills one in. */
 export type StageName = 'observe' | 'write' | 'analyze'
 
+/** A stage a model can serve: the three of [I3] plus 썸네일, the image model that draws a 대표
+ *  이미지's overlay (THUMB-9). Only the catalog's own reads and the stage's selection know it;
+ *  every other surface of the three stages keeps `StageName`. */
+export type ModelStageName = StageName | 'thumbnail'
+
 export const STAGES: readonly StageName[] = ['observe', 'write', 'analyze']
 
 export function stageLabel(stage: StageName): string {
@@ -32,15 +37,15 @@ export interface CatalogModel {
   structuredOutput: boolean
   /** The stages this model is registered to serve (MODEL-14). Each stage's picker lists
    *  exactly its members — fitness is never re-derived from capability flags here. */
-  stages: readonly StageName[]
+  stages: readonly ModelStageName[]
   /** The operator's grade PER STAGE (MODEL-57), for the stages that have one. A stage
    *  absent from this map is ungraded, which is what every registration starts as. */
-  levels: Partial<Record<StageName, LevelName>>
+  levels: Partial<Record<ModelStageName, LevelName>>
   /** Server-owned plan and free-route decision for each listed stage. */
-  access?: Partial<Record<StageName, ModelStageAccess>>
+  access?: Partial<Record<ModelStageName, ModelStageAccess>>
   /** What one post costs each paid stage, in credits (QUOTA-64). A free stage and a stage the
    *  server has no figure for are absent. */
-  postCredits?: Partial<Record<StageName, PostCreditFigure>>
+  postCredits?: Partial<Record<ModelStageName, PostCreditFigure>>
   disabled: boolean
   disabledReason: string
   contextTokens: bigint
@@ -76,7 +81,7 @@ export type LabSelectionSlotName = SelectionSlotName | 'candidateC' | 'candidate
 /** The acting user's saved choice for a stage. `missing`: the model is no longer
  *  registered — the server has already cleared the row; this is shown once. */
 export interface StageSelection {
-  stage: StageName
+  stage: ModelStageName
   ref: ModelRef
   missing: boolean
   slot: LabSelectionSlotName
@@ -353,7 +358,10 @@ export function isRecommendationFieldCause(value: string): value is Recommendati
  *  The result is ORDERED 가성비 → 최고 with ungraded models last (MODEL-44). Ordering here
  *  rather than at each call site is deliberate: three fields across two features ask this
  *  question, and one of them forgetting to sort would look like a catalog bug. */
-export function filterForStage(models: readonly CatalogModel[], stage: StageName): CatalogModel[] {
+export function filterForStage(
+  models: readonly CatalogModel[],
+  stage: ModelStageName,
+): CatalogModel[] {
   return orderModelsForStage(
     models.filter(
       (model) => model.stages.includes(stage) && (!model.access || Boolean(model.access[stage])),

@@ -36,6 +36,7 @@ import { type FakeGuidelinesOptions, registerGuidelineService } from './guidelin
 import { type FakeMemoriesOptions, registerMemoryService } from './memories'
 import { type FakeQualityOptions, registerQualityService } from './quality'
 import { type FakeTemplatesOptions, registerTemplateService } from './templates'
+import { type FakeThumbnailsOptions, registerThumbnailService } from './thumbnails'
 import { type FakeClipsOptions, registerClipService } from './clips'
 import { type FakeModelCatalogOptions, registerModelCatalogService } from './model-catalog'
 import { type FakePlansOptions, registerPlanServices } from './plans'
@@ -97,6 +98,9 @@ export interface FakeAuthOptions {
    *  mounts the selector reads an empty directory rather than an "unimplemented" error. */
   templates?: FakeTemplatesOptions
   clips?: FakeClipsOptions
+  /** The acting account's thumbnail templates, sample photos and runs. Present by default with
+   *  none, so a screen that lists them reads an empty directory. */
+  thumbnails?: FakeThumbnailsOptions
   /** The acting account's 작문 지침. Present by default with none, so a screen that mounts the
    *  list reads an empty one rather than an "unimplemented" error. */
   guidelines?: FakeGuidelinesOptions
@@ -311,6 +315,7 @@ export function createFakeAuthBackend(options: FakeAuthOptions = {}): FakeAuthBa
     registerVoiceService(router, { calls, ...options.voice })
     registerExperimentService(router, { calls, ...options.experiments })
     registerTemplateService(router, { calls, ...options.templates })
+    registerThumbnailService(router, { calls, ...options.thumbnails })
     registerAuthoringService(router, { calls, ...options.authoring }, () => transport)
     registerClipService(router, {
       linkedPost: postReads.linkedPost,
