@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T05:46:53.632Z",
-  "sourceCommit": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
+  "snapshotAt": "2026-12-01T05:47:18.807Z",
+  "sourceCommit": "c027f56a20e5686ffece45fe4cd34a2fa4512140",
   "group": {
     "id": "cxperf01",
     "branch": "gusta-session-self-improve-cxperf01-e2a53915",
@@ -11,6 +11,27 @@
       "workers": 1,
       "reviewers": 1,
       "maxPending": 8
+    },
+    "ready": {
+      "commit": "c027f56a20e5686ffece45fe4cd34a2fa4512140",
+      "at": "2026-12-01T05:47:17.722Z",
+      "verified": false,
+      "owner": {
+        "tag": "cxperf01",
+        "branch": "gusta-session-self-improve-cxperf01-e2a53915"
+      },
+      "checks": [
+        "(\n  set -eu\n  verification_root=\"$PWD\"\n  verification_dir=\"$(mktemp -d)\"\n  trap 'rm -rf \"$verification_dir\"' EXIT\n  mkdir -p \"$verification_dir/deploy/media\"\n  cp \"$verification_root/docker-compose.prod.yml\" \\\n    \"$verification_root/docker-compose.media.colocated.yml\" \\\n    \"$verification_root/docker-compose.media.remote.yml\" \"$verification_dir/\"\n  cp \"$verification_root/.env.production.example\" \"$verification_dir/.env\"\n  cp \"$verification_root/deploy/media/worker.env.example\" \"$verification_dir/worker.env\"\n  cp \"$verification_root/deploy/media/docker-compose.yml\" \"$verification_dir/deploy/media/\"\n  cp \"$verification_root/deploy/media/worker.env.example\" \"$verification_dir/deploy/media/worker.env\"\n  cd \"$verification_dir\"\n  export IMAGE_TAG=validation MEDIA_WORKER_IMAGE_TAG=validation API_UPSTREAM=postpilot-api-validation\n  docker compose --env-file .env --env-file worker.env -f docker-compose.prod.yml -f docker-compose.media.colocated.yml config --quiet --no-env-resolution\n  docker compose --env-file .env --env-file worker.env -f docker-compose.prod.yml -f docker-compose.media.remote.yml config --quiet --no-env-resolution\n  docker compose --env-file worker.env -f deploy/media/docker-compose.yml config --quiet --no-env-resolution\n)",
+        "(\nset -eu\nverification_sha=\"$(git rev-parse HEAD)\"\ndocker build --platform linux/amd64 --target deployable --build-arg SOURCE_REVISION=\"$verification_sha\" -t postpilot:verify-deploy-api -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-worker-deployable --build-arg SOURCE_REVISION=\"$verification_sha\" -t postpilot:verify-deploy-worker -f backend/Dockerfile .\n)",
+        "(\nset -eu\ndocker build --platform linux/amd64 --target production -t postpilot:gate -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-worker-smoke -t postpilot-worker-smoke:ci -f backend/Dockerfile .\ndocker run --rm --cpus=2 --memory=1g postpilot-worker-smoke:ci\ndocker build --platform linux/amd64 --target media-storage -t postpilot:gate-media-storage -f deploy/media/fixture.Dockerfile .\ndocker build --platform linux/amd64 --target media-release-api -t postpilot:gate-media-release -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-release-worker -t postpilot:gate-media-release-worker -f backend/Dockerfile .\npython3 scripts/media-release.py --skip-build --skip-storage-build\n)"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
     },
     "push": null,
     "review": "all",
@@ -49,6 +70,8 @@
       "submittedBase": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
       "submissionId": "16396cd5-6d77-45c4-941e-29e22c9cd02d",
       "submittedAt": "2026-12-01T05:44:05.379Z",
+      "integratedCommit": "c027f56a20e5686ffece45fe4cd34a2fa4512140",
+      "integratedAt": "2026-12-01T05:46:56.513Z",
       "risk": null,
       "review": {
         "id": "9f9c7af0-b9af-41b0-878d-f03b54a165b2",
@@ -103,6 +126,13 @@
           "command": "cd backend && files=$(gofmt -l internal/voice/fingerprint.go internal/voice/fingerprint_test.go) && test -z \"$files\" && go vet ./internal/voice && go test -count=1 ./internal/voice",
           "startedAt": "2026-12-01T05:43:59.027Z",
           "finishedAt": "2026-12-01T05:44:05.277Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "/home/hrlee/.npm/_npx/89474623f59d1e80/node_modules/.bin/gusta lint",
+          "startedAt": "2026-12-01T05:46:55.740Z",
+          "finishedAt": "2026-12-01T05:46:56.121Z"
         }
       ]
     }
@@ -315,6 +345,71 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 94,
+      "at": "2026-12-01T05:46:56.320Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "/home/hrlee/.npm/_npx/89474623f59d1e80/node_modules/.bin/gusta lint",
+            "startedAt": "2026-12-01T05:46:55.740Z",
+            "finishedAt": "2026-12-01T05:46:56.121Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 95,
+      "at": "2026-12-01T05:46:56.513Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "c027f56a20e5686ffece45fe4cd34a2fa4512140",
+        "integratedAt": "2026-12-01T05:46:56.513Z"
+      }
+    },
+    {
+      "sequence": 96,
+      "at": "2026-12-01T05:47:17.725Z",
+      "type": "group",
+      "group": "cxperf01",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "c027f56a20e5686ffece45fe4cd34a2fa4512140",
+          "at": "2026-12-01T05:47:17.722Z",
+          "verified": false,
+          "owner": {
+            "tag": "cxperf01",
+            "branch": "gusta-session-self-improve-cxperf01-e2a53915"
+          },
+          "checks": [
+            "(\n  set -eu\n  verification_root=\"$PWD\"\n  verification_dir=\"$(mktemp -d)\"\n  trap 'rm -rf \"$verification_dir\"' EXIT\n  mkdir -p \"$verification_dir/deploy/media\"\n  cp \"$verification_root/docker-compose.prod.yml\" \\\n    \"$verification_root/docker-compose.media.colocated.yml\" \\\n    \"$verification_root/docker-compose.media.remote.yml\" \"$verification_dir/\"\n  cp \"$verification_root/.env.production.example\" \"$verification_dir/.env\"\n  cp \"$verification_root/deploy/media/worker.env.example\" \"$verification_dir/worker.env\"\n  cp \"$verification_root/deploy/media/docker-compose.yml\" \"$verification_dir/deploy/media/\"\n  cp \"$verification_root/deploy/media/worker.env.example\" \"$verification_dir/deploy/media/worker.env\"\n  cd \"$verification_dir\"\n  export IMAGE_TAG=validation MEDIA_WORKER_IMAGE_TAG=validation API_UPSTREAM=postpilot-api-validation\n  docker compose --env-file .env --env-file worker.env -f docker-compose.prod.yml -f docker-compose.media.colocated.yml config --quiet --no-env-resolution\n  docker compose --env-file .env --env-file worker.env -f docker-compose.prod.yml -f docker-compose.media.remote.yml config --quiet --no-env-resolution\n  docker compose --env-file worker.env -f deploy/media/docker-compose.yml config --quiet --no-env-resolution\n)",
+            "(\nset -eu\nverification_sha=\"$(git rev-parse HEAD)\"\ndocker build --platform linux/amd64 --target deployable --build-arg SOURCE_REVISION=\"$verification_sha\" -t postpilot:verify-deploy-api -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-worker-deployable --build-arg SOURCE_REVISION=\"$verification_sha\" -t postpilot:verify-deploy-worker -f backend/Dockerfile .\n)",
+            "(\nset -eu\ndocker build --platform linux/amd64 --target production -t postpilot:gate -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-worker-smoke -t postpilot-worker-smoke:ci -f backend/Dockerfile .\ndocker run --rm --cpus=2 --memory=1g postpilot-worker-smoke:ci\ndocker build --platform linux/amd64 --target media-storage -t postpilot:gate-media-storage -f deploy/media/fixture.Dockerfile .\ndocker build --platform linux/amd64 --target media-release-api -t postpilot:gate-media-release -f backend/Dockerfile .\ndocker build --platform linux/amd64 --target media-release-worker -t postpilot:gate-media-release-worker -f backend/Dockerfile .\npython3 scripts/media-release.py --skip-build --skip-storage-build\n)"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
       }
     }
   ]
