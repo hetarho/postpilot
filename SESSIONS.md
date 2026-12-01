@@ -238,6 +238,7 @@
 | T951 | work | gusta-session-self-improve-cxperf01-e2a53915 | c027f56a20e5 | 2026-12-01T05:46Z |
 
 ## log
+- 261201 T951 Codex implementation and Claude approval integrated at c027f56a2; report 9c85cb038. First shared gate owned by cxthumb.
 - 261201 T951 integrated
 - 261201 gusta-create-task review/voice-adverb-261201 start
 - 261201 T939–T950 implemented; shared candidate b47b5829 passed 15/15; AC-POST-129 browser failure corrected and observed on ready fix 4b92577a5; gate waiting for candidate repair and T942-AC4 owner spend authorization.
@@ -257,4 +258,3 @@
 - 261201 gusta-create-task THUMB r2: T950 new; T942 T944 updated; THUMB tasks base THUMB@2 (plan-push skipped: push only on request)
 - 261201 gusta-create-task THUMB start (r1..r2)
 - 261201 gusta-update-ssot THUMB r2 (THUMB-5✎ THUMB-13✎ THUMB-14+ THUMB-15+ [?]) documents design 8d245dd74; pending for T941/T942/T944 sample-photo storage
-- 261201 gusta-update-ssot THUMB start
