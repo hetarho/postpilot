@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest'
 import { BLANK_TEXT } from '@/entities/market-item'
-import { fillBlanks } from '@/features/import-market-item'
 import {
   MASK,
   OPEN_TOPIC,
@@ -63,8 +62,3 @@ it('flags address and phone shapes in what is kept, and masks the ones removed',
 })
 
 // A copy taken from 마켓 leaves a blank place out unless its new owner writes their own words.
-it('fills blank places in order and leaves out the empty ones', () => {
-  const body = [BLANK_TEXT, '<slot kind="photo"/>', BLANK_TEXT].join('\n')
-  expect(fillBlanks(body, ['어서 오세요', ''])).toBe('어서 오세요\n<slot kind="photo"/>')
-  expect(fillBlanks(body, [])).toBe('<slot kind="photo"/>')
-})

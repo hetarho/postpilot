@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { Download, Plus, X } from 'lucide-react'
+import { Download } from 'lucide-react'
+import { isEmptyGuide } from '@/entities/advertiser-guide'
 import { usePost, type PostDraft } from '@/entities/post'
 import {
   TEXT_CHOICES,
@@ -9,19 +10,18 @@ import {
   overlayText,
   photoKeyOf,
   pickExample,
-  postThumbnailStore,
-  useImageConditions,
-  usePostThumbnail,
+  useSetPostThumbnail,
   useStartingTemplateId,
   useThumbnailTemplates,
   type TextChoice,
+  type ThumbnailResult,
 } from '@/entities/thumbnail-template'
 import { StageModelRow, useThumbnailModelSource } from '@/features/configure-model-pair'
+import { downloadImage } from '@/features/export-thumbnail'
 import { ThumbnailRun } from '@/features/make-thumbnail'
 import { PhotoAttachments, type PhotoAttachmentsUpload } from '@/features/upload-photos'
 import {
   Button,
-  Checkbox,
   LoadingState,
   Notice,
   PageFrame,
@@ -32,13 +32,11 @@ import {
   StepBarActions,
   StepBarCta,
   StepBarReason,
-  TextField,
   Textarea,
   Typography,
   buttonStyles,
   radioTiles,
   returnControlStyles,
-  typographyStyles,
 } from '@/shared/ui'
 
 /** The photo slot here only chooses: nothing is uploaded from this screen. */
@@ -53,14 +51,16 @@ const NO_UPLOAD: PhotoAttachmentsUpload = {
 /** Guide: 대표 이미지 (1-2) — a focused screen opened from ⑤ 완성. The owner picks one of the
  *  post's own photos from the editor's photo strip and one of their thumbnail templates, each
  *  shown as its square example; chooses the words — the post's title (pre-filled, editable), their
- *  own, or none; and, on a 체험단 post, writes down what the advertiser asked of the image, which
- *  is added to the AI's request. 만들기 goes through the shared credit approval to the image AI,
- *  and its square result can be made again, downloaded, or put on the post with 이 글에 사용. */
+ *  own, or none; and, on a 체험단 post, reads the advertiser's request the server adds to the AI's
+ *  request. 만들기 goes through the shared credit approval to the image AI, and its square result
+ *  can be made again, downloaded, or confirmed as the post's with 이 글에 사용, which returns to ⑤. */
 export function PostThumbnailPage() {
   const { t } = useTranslation(['thumbnails', 'common'])
   const { slug = '' } = useParams({ strict: false }) as { slug?: string }
   const { post, isPending, failure, refetch } = usePost(slug)
-  if (isPending)
+  // The screen opens on the owner's newest template, so it waits for the directory too.
+  const directory = useThumbnailTemplates()
+  if (isPending || directory.isPending)
     return (
       <PageFrame width="prose" className="py-4 sm:py-8">
         <LoadingState variant="form" label={t('state.loading', { ns: 'common' })} />
@@ -84,23 +84,18 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
   const { t } = useTranslation('thumbnails')
   const id = useId()
   const navigate = useNavigate()
-  const saved = usePostThumbnail(post.slug)
   const startingTemplate = useStartingTemplateId()
   const { templates } = useThumbnailTemplates()
-  const conditions = useImageConditions(post.slug)
+  const setThumbnail = useSetPostThumbnail(post.slug)
   const modelSource = useThumbnailModelSource()
   const title = post.content?.title || post.title
-  const [templateId, setTemplateId] = useState(saved?.templateId ?? startingTemplate ?? '')
+  const [templateId, setTemplateId] = useState(startingTemplate ?? '')
   const template = templates.find((each) => each.id === templateId)
-  const [photoId, setPhotoId] = useState(saved?.photoId ?? post.images[0]?.id ?? '')
-  const [choice, setChoice] = useState<TextChoice>(saved?.textChoice ?? template?.text ?? 'title')
-  const [titleText, setTitleText] = useState(saved?.textChoice === 'title' ? saved.text : title)
-  const [customText, setCustomText] = useState(saved?.textChoice === 'custom' ? saved.text : '')
-  const [result, setResult] = useState(
-    saved && { image: saved.image, modelLabel: saved.modelLabel },
-  )
-  const [writing, setWriting] = useState(false)
-  const [condition, setCondition] = useState('')
+  const [photoId, setPhotoId] = useState(post.images[0]?.id ?? '')
+  const [choice, setChoice] = useState<TextChoice>(template?.text ?? 'title')
+  const [titleText, setTitleText] = useState(title)
+  const [customText, setCustomText] = useState(template?.customWords ?? '')
+  const [result, setResult] = useState<ThumbnailResult>()
   const photo = post.images.find((each) => each.id === photoId)
   const photoKey = photo ? photoKeyOf(photo.viewUrl) : ''
   const words = overlayText(choice, { title: titleText, custom: customText })
@@ -125,28 +120,11 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
   )
 
   const use = () => {
-    if (!result || !photo || !template) return
-    postThumbnailStore.savePostThumbnail({
-      slug: post.slug,
-      templateId: template.id,
-      photoId: photo.id,
-      textChoice: choice,
-      text: words,
-      image: result.image,
-      modelLabel: result.modelLabel,
-      updatedAt: new Date().toISOString(),
-    })
-    void navigate({ to: '/posts/$slug', params: { slug: post.slug } })
-  }
-  const addCondition = () => {
-    const value = condition.trim()
-    if (!value) return
-    postThumbnailStore.setConditions(post.slug, [
-      ...conditions,
-      { id: `condition-${Date.now().toString(36)}`, text: value, checked: false },
-    ])
-    setCondition('')
-    setWriting(false)
+    if (!result) return
+    void setThumbnail
+      .confirm(result.runId)
+      .then(() => navigate({ to: '/posts/$slug', params: { slug: post.slug } }))
+      .catch(() => undefined)
   }
 
   return (
@@ -260,86 +238,18 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
           )}
         </div>
 
-        {post.campaign && (
+        {post.campaign && !isEmptyGuide(post.advertiserGuide) && (
           <section aria-labelledby={`${id}-conditions`} className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Typography variant="fieldTitle" as="h2" id={`${id}-conditions`}>
-                {t('post.conditions')}
+            <Typography variant="fieldTitle" as="h2" id={`${id}-conditions`}>
+              {t('post.conditions')}
+            </Typography>
+            <Typography variant="label" as="p">
+              {t('post.conditionsHint')}
+            </Typography>
+            {post.advertiserGuide.text.trim() && (
+              <Typography variant="body" as="p" className="break-words whitespace-pre-line">
+                {post.advertiserGuide.text}
               </Typography>
-              {!writing && (
-                <Button variant="ghost" onClick={() => setWriting(true)}>
-                  <Plus aria-hidden="true" className="size-4" />
-                  {t('post.addCondition')}
-                </Button>
-              )}
-            </div>
-            {conditions.length > 0 && (
-              <ul>
-                {conditions.map((item) => (
-                  <li key={item.id} className="flex items-start gap-2">
-                    <label
-                      className={typographyStyles({
-                        variant: 'body',
-                        className: 'flex min-h-11 flex-1 items-start gap-3 py-2',
-                      })}
-                    >
-                      <span className="mt-1">
-                        <Checkbox
-                          checked={item.checked}
-                          onChange={(event) =>
-                            postThumbnailStore.setConditions(
-                              post.slug,
-                              conditions.map((each) =>
-                                each.id === item.id
-                                  ? { ...each, checked: event.target.checked }
-                                  : each,
-                              ),
-                            )
-                          }
-                        />
-                      </span>
-                      <span className="min-w-0 break-words">{item.text}</span>
-                    </label>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t('post.removeCondition', { text: item.text })}
-                      onClick={() =>
-                        postThumbnailStore.setConditions(
-                          post.slug,
-                          conditions.filter((each) => each.id !== item.id),
-                        )
-                      }
-                    >
-                      <X aria-hidden="true" className="size-4" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {writing && (
-              <form
-                className="flex flex-wrap items-center gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  addCondition()
-                }}
-              >
-                <TextField
-                  autoFocus
-                  aria-label={t('post.addCondition')}
-                  value={condition}
-                  placeholder={t('post.conditionPlaceholder')}
-                  onChange={(event) => setCondition(event.target.value)}
-                  className="min-w-0 flex-1 basis-48"
-                />
-                <Button type="submit" variant="secondary" disabled={!condition.trim()}>
-                  {t('post.conditionAdd')}
-                </Button>
-                <Button variant="ghost" onClick={() => setWriting(false)}>
-                  {t('post.conditionCancel')}
-                </Button>
-              </form>
             )}
           </section>
         )}
@@ -352,29 +262,37 @@ function ThumbnailMaker({ post }: { post: PostDraft }) {
           choice={choice}
           text={words}
           result={result}
-          onResult={(run) => setResult({ image: run.image, modelLabel: run.modelLabel })}
+          onResult={setResult}
           makeLabel={t('post.make')}
           resultAlt={t('post.resultAlt', { title })}
           blocked={blocked}
           modelRow={<StageModelRow source={modelSource} />}
         >
           {result && (
-            <a
-              href={result.image}
-              download={t('finish.fileName', { slug: post.slug })}
-              className={buttonStyles({ variant: 'secondary', className: 'self-start' })}
+            <Button
+              variant="secondary"
+              className="self-start"
+              onClick={() =>
+                void downloadImage(result.image, t('finish.fileName', { slug: post.slug }))
+              }
             >
               <Download aria-hidden="true" className="size-4" />
               {t('post.download')}
-            </a>
+            </Button>
           )}
         </ThumbnailRun>
       </div>
       <StepBar className="mt-auto">
+        {setThumbnail.failure && (
+          <Notice tone="danger" role="alert">
+            {t('post.useFailed')}
+          </Notice>
+        )}
         {reason && <StepBarReason id={reasonId}>{reason}</StepBarReason>}
         <StepBarActions>
           <StepBarCta
             disabled={!!reason}
+            pending={setThumbnail.isPending}
             aria-describedby={reason ? reasonId : undefined}
             onClick={use}
           >

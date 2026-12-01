@@ -1,2 +1,2 @@
 export { PostThumbnailSection } from './ui/PostThumbnailSection'
-export { useThumbnailChecklistNotes } from './model/checklist-notes'
+export { downloadImage } from './model/download-image'

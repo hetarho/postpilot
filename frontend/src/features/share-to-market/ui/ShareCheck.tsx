@@ -2,9 +2,8 @@ import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   MARKET_CATEGORIES,
-  OWN_SHARER,
-  marketStore,
   structureParts,
+  useShareListing,
   type MarketCategory,
   type StructurePart,
 } from '@/entities/market-item'
@@ -17,18 +16,16 @@ import {
 import {
   Checkbox,
   ChipToggle,
-  FieldLabel,
+  Notice,
   SegmentedControl,
   StepBar,
   StepBarActions,
   StepBarCta,
   StepBarReason,
-  TextField,
   Typography,
   typographyStyles,
 } from '@/shared/ui'
 import {
-  MASK,
   findPrivateShapes,
   keptText,
   publicStructure,
@@ -72,11 +69,11 @@ export function ShareCheck({
 }) {
   const { t } = useTranslation('thumbnails')
   const id = useId()
-  const originalName = source.template.name
+  const sharing = useShareListing()
+  // The market shows the original's own name; a name is edited on the original, not here.
+  const name = source.template.name
+  const originalName = name
   const [view, setView] = useState<'original' | 'public'>('public')
-  const [name, setName] = useState(
-    source.kind === 'structure' ? `${originalName} 구조` : originalName,
-  )
   const [category, setCategory] = useState<MarketCategory>(guessCategory(originalName))
   const [topicChoices, setTopicChoices] = useState<Record<string, Choice>>({})
   const [findingChoices, setFindingChoices] = useState<Record<string, Choice>>({})
@@ -100,50 +97,37 @@ export function ShareCheck({
   // A flagged shape is removed unless the owner says to keep it.
   const removedFindings = findings.filter((finding) => findingChoices[finding.key] !== 'keep')
   const copy = original ? publicStructure(original, removedTopics, removedFindings) : undefined
-  const publicName = removedFindings.reduce(
-    (text, finding) => text.split(finding.text).join(MASK),
-    name,
+  // The name and a thumbnail's request reach the market as the original holds them, so a flagged
+  // shape in either can only go by editing the original (MARKET-4).
+  const unmaskable = removedFindings.find((finding) =>
+    [name, ...(source.kind === 'thumbnail' ? [source.template.request] : [])].some((text) =>
+      text.includes(finding.text),
+    ),
   )
+  const publicName = name
   const parts = copy ? structureParts(copy.body) : []
   const examples = source.kind === 'thumbnail' ? source.template.examples : []
   const keptExamples = examples.filter((example) => exampleChoices[example.photo] !== 'remove')
-  const publicRequest =
-    source.kind === 'thumbnail'
-      ? removedFindings.reduce(
-          (text, finding) => text.split(finding.text).join(MASK),
-          source.template.request,
-        )
-      : ''
   const reasonId = `${id}-reason`
-  const reason = !name.trim()
-    ? t('share.needName')
+  const reason = unmaskable
+    ? t('share.needFixOriginal', { text: unmaskable.text })
     : !confirmed
       ? t('share.needConfirm')
       : undefined
 
   const publish = () => {
-    if (reason) return
-    const itemId =
-      source.kind === 'structure' && copy
-        ? marketStore.publish({
-            kind: 'structure',
-            name: publicName.trim(),
-            category,
-            titleArea: copy.titleArea,
-            body: copy.body,
-            targetLength: source.template.targetLength,
-            tagCount: source.template.tagCount,
-          })
-        : marketStore.publish({
-            kind: 'thumbnail',
-            name: publicName.trim(),
-            category,
-            thumbnail:
-              source.kind === 'thumbnail'
-                ? { request: publicRequest, text: source.template.text, examples: keptExamples }
-                : undefined,
-          })
-    onPublished(itemId)
+    if (reason || sharing.isPending) return
+    void sharing
+      .share({
+        kind: source.kind,
+        sourceId: source.template.id,
+        category,
+        titleArea: copy?.titleArea ?? '',
+        body: copy?.body ?? '',
+        keptExampleIds: keptExamples.flatMap((example) => (example.id ? [example.id] : [])),
+      })
+      .then((listing) => onPublished(listing.id))
+      .catch(() => undefined)
   }
 
   return (
@@ -178,7 +162,7 @@ export function ShareCheck({
                   ))}
                 </ul>
                 <Typography variant="body" as="p" className="break-words whitespace-pre-line">
-                  {view === 'original' ? source.template.request : publicRequest}
+                  {source.template.request}
                 </Typography>
               </div>
             )
@@ -265,14 +249,9 @@ export function ShareCheck({
           </Typography>
         </section>
 
-        <div className="flex flex-col gap-1.5">
-          <FieldLabel htmlFor={`${id}-name`}>{t('share.name')}</FieldLabel>
-          <TextField
-            id={`${id}-name`}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </div>
+        <Typography variant="body" as="p">
+          {t('share.shownName', { name: publicName })}
+        </Typography>
         <fieldset>
           <legend className={typographyStyles({ variant: 'label', className: 'mb-1.5' })}>
             {t('share.category')}
@@ -290,7 +269,7 @@ export function ShareCheck({
           </div>
         </fieldset>
         <Typography variant="body" as="p">
-          {t('share.sharer', { sharer: OWN_SHARER })}
+          {t('share.anonymous')}
         </Typography>
         <label
           className={typographyStyles({
@@ -308,9 +287,15 @@ export function ShareCheck({
         </label>
       </div>
       <StepBar className="mt-auto">
+        {sharing.failure && (
+          <Notice tone="danger" role="alert">
+            {t('share.failed')}
+          </Notice>
+        )}
         {reason && <StepBarReason id={reasonId}>{reason}</StepBarReason>}
         <StepBarActions>
           <StepBarCta
+            pending={sharing.isPending}
             disabled={!!reason}
             aria-describedby={reason ? reasonId : undefined}
             onClick={publish}

@@ -8,7 +8,7 @@ export const i18n = {
       missing: '이 항목을 찾지 못했어요. 내려갔거나 숨긴 항목일 수 있어요.',
       backToMarket: '마켓으로',
       published: '공개했어요. 마켓에는 이렇게 보여요.',
-      sharedBy: '{{sharer}} · 받은 사람 {{count}} · {{when}}',
+      sharedBy: '공유자 {{handle}} · 받은 사람 {{count}} · {{when}}',
       structureEmpty: '고정 문구와 소제목은 비어 있어요.',
       examples: '견본',
       request: 'AI에게 할 요청',
@@ -36,6 +36,9 @@ export const i18n = {
       reportBody:
         '다른 사람의 것을 베꼈거나 개인 정보가 남아 있으면 신고해 주세요. 신고한 항목은 내 목록에서 숨겨져요.',
       reportConfirm: '신고하기',
+      reportReason: '신고하는 이유',
+      reportNeedReason: '이유를 한 줄 적어 주세요.',
+      markFailed: '반영하지 못했어요. 다시 시도해 주세요.',
     },
   },
   en: {
@@ -43,7 +46,7 @@ export const i18n = {
       missing: 'This item could not be found. It may have been taken down or hidden.',
       backToMarket: 'Back to the market',
       published: 'Published. This is how it shows in the market.',
-      sharedBy: '{{sharer}} · {{count}} took it · {{when}}',
+      sharedBy: 'Sharer {{handle}} · {{count}} took it · {{when}}',
       structureEmpty: 'Fixed text and headings are blank.',
       examples: 'Examples',
       request: 'What to ask the AI',
@@ -71,6 +74,9 @@ export const i18n = {
       reportBody:
         'Report it if it copies someone else’s work or still holds personal details. A reported item is hidden from your list.',
       reportConfirm: 'Report',
+      reportReason: 'Why you report it',
+      reportNeedReason: 'Write the reason in a line.',
+      markFailed: 'It could not be saved. Try again.',
     },
   },
 } as const satisfies I18nFragment

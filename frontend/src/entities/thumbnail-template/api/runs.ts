@@ -37,8 +37,9 @@ export function useThumbnailRunEstimate(): {
 
 export interface ThumbnailRunRequest {
   photo: ThumbnailRunPhoto
-  /** The saved template to run, or the owner's description while it is not saved yet. */
-  source: { templateId: string } | { request: string }
+  /** The saved template to run, the owner's description while it is not saved yet, or a market
+   *  listing tried on this photo: nothing but the run is saved (MARKET-8). */
+  source: { templateId: string } | { request: string } | { listingId: string }
   choice: TextChoice
   /** The words drawn verbatim for 제목 and 직접 쓰기. */
   words: string
@@ -61,7 +62,9 @@ export function useStartThumbnailRun() {
         source:
           'templateId' in input.source
             ? { case: 'templateId', value: input.source.templateId }
-            : { case: 'request', value: input.source.request },
+            : 'listingId' in input.source
+              ? { case: 'listingId', value: input.source.listingId }
+              : { case: 'request', value: input.source.request },
         words: wordsOf(input.choice),
         customWords: input.choice === 'none' ? '' : input.words,
         postSlug: input.photo.kind === 'post' ? input.photo.postSlug : '',

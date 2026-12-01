@@ -25,6 +25,7 @@ import { useThumbnailRun } from '../model/useThumbnailRun'
 export function ThumbnailRun({
   request,
   templateId,
+  listingId,
   runPhoto,
   photo,
   choice,
@@ -43,6 +44,9 @@ export function ThumbnailRun({
   request: string
   /** The saved template to run; its request and word choice are the server's own. */
   templateId?: string
+  /** A market listing to try instead: its snapshot request and word choice are the server's own
+   *  and nothing but the run is saved (MARKET-8). */
+  listingId?: string
   /** Which of the owner's photos the AI draws on. */
   runPhoto?: ThumbnailRunPhoto
   /** The chosen photo as the screen shows it: its key and where its pixels are. */
@@ -87,6 +91,14 @@ export function ThumbnailRun({
         : balance.unlimited
           ? t('make.quoteUnlimited', { max, model: estimate.model })
           : t('make.quote', { max, balance: available ?? 0, model: estimate.model })
+  // A paid run starts only once the estimate and the balance are both on screen (THUMB-8).
+  const approvable =
+    !!estimate?.available &&
+    !insufficient &&
+    (estimate.free || !!balance) &&
+    !blocked &&
+    !!runPhoto &&
+    !run.running
   const unavailable = run.estimateFailed
     ? t('make.estimateFailed')
     : estimate && !estimate.available
@@ -107,11 +119,11 @@ export function ThumbnailRun({
   }, [run.runId, run.image, onResult, photo?.key, choice, text, estimate?.model])
 
   const make = () => {
-    if (!runPhoto) return
+    if (!runPhoto || !approvable) return
     void run
       .start({
         photo: runPhoto,
-        source: templateId ? { templateId } : { request },
+        source: templateId ? { templateId } : listingId ? { listingId } : { request },
         choice,
         words: text,
       })
@@ -130,9 +142,7 @@ export function ThumbnailRun({
         status={run.running ? t('make.running') : ''}
         approveVariant={primary && !shown ? 'cta' : 'secondary'}
         approveLabel={shown ? t('make.again') : makeLabel}
-        approveDisabled={
-          insufficient || !estimate?.available || !!blocked || !runPhoto || run.running
-        }
+        approveDisabled={!approvable}
         pending={run.running}
         onApprove={make}
         refusal={
@@ -162,7 +172,7 @@ export function ThumbnailRun({
         <FailureNotice
           failure={run.failure}
           message={t('make.failed')}
-          onRetry={runPhoto && !blocked ? make : undefined}
+          onRetry={runPhoto && !blocked && approvable ? make : undefined}
         />
       )}
       {(run.running || shown) && (

@@ -11,6 +11,7 @@ export function ThumbnailImage({
   alt,
   pending = false,
   ref,
+  crossOrigin,
   className,
 }: {
   src?: string
@@ -19,6 +20,9 @@ export function ThumbnailImage({
   pending?: boolean
   /** The painted image, for a copy that must start inside the press that asked for it. */
   ref?: Ref<HTMLImageElement>
+  /** `anonymous` where the pixels are read back (EXPORT-16): a copy of a cross-origin square is
+   *  refused unless the browser loaded it with CORS. */
+  crossOrigin?: 'anonymous'
   className?: string
 }) {
   const { t } = useTranslation('thumbnails')
@@ -34,6 +38,7 @@ export function ThumbnailImage({
           ref={ref}
           src={src}
           alt={pending ? '' : alt}
+          crossOrigin={crossOrigin}
           decoding="async"
           className={clsx('size-full object-cover', pending && 'opacity-40')}
         />

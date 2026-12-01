@@ -1,6 +1,5 @@
 export * from './config'
 export type {
-  ImageCondition,
   PostThumbnail,
   TextChoice,
   ThumbnailEstimate,
@@ -31,11 +30,7 @@ export {
   useThumbnailRunResult,
   type ThumbnailRunRequest,
 } from './api/runs'
-export {
-  postThumbnailStore,
-  useImageConditions,
-  usePostThumbnail,
-} from './api/post-thumbnail-store'
+export { useClearPostThumbnail, usePostThumbnail, useSetPostThumbnail } from './api/post-thumbnail'
 export { ThumbnailImage } from './ui/ThumbnailImage'
 export { ThumbnailExampleView } from './ui/ThumbnailExampleView'
 export { ThumbnailTile } from './ui/ThumbnailTile'

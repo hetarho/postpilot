@@ -38,13 +38,15 @@ export const i18n = {
       noFinding: '주소·전화번호·링크 모양은 보이지 않아요.',
       readYourself: '상호나 개인적인 말이 남았는지 직접 읽어 주세요.',
       readPhotos: '요청과 견본 사진에 상호나 개인적인 것이 남았는지 직접 봐 주세요.',
-      name: '이름',
+      shownName: '마켓에는 “{{name}}”이라는 이름으로 올라가요.',
       category: '분류',
-      sharer: '올린 사람 표시: {{sharer}}',
+      anonymous: '올린 사람은 공유자 번호로만 보여요. 계정 정보는 올라가지 않아요.',
       confirm: '공개본을 읽어 봤고, 다른 사람의 것을 베끼지 않았어요',
       publish: '공개하기',
       needConfirm: '공개본을 읽었다는 확인이 필요해요.',
-      needName: '이름을 적어 주세요.',
+      needFixOriginal:
+        '“{{text}}”는 원본의 이름이나 요청에 있어서 여기서 지울 수 없어요. 원본을 고친 뒤 다시 점검해 주세요.',
+      failed: '공개하지 못했어요. 다시 시도해 주세요.',
       originalLabel: '원본 미리보기',
       publicLabel: '공개본 미리보기',
       pick: {
@@ -91,13 +93,15 @@ export const i18n = {
       readYourself: 'Read it yourself for shop names or personal remarks.',
       readPhotos:
         'Look at the request and the example photos yourself for shop names or anything personal.',
-      name: 'Name',
+      shownName: 'It goes up to the market named “{{name}}”.',
       category: 'Category',
-      sharer: 'Shown as: {{sharer}}',
+      anonymous: 'You show only as a sharer number. No account detail goes up.',
       confirm: 'I read the public copy and did not copy anyone else’s',
       publish: 'Publish',
       needConfirm: 'Confirm you read the public copy.',
-      needName: 'Give it a name.',
+      needFixOriginal:
+        '“{{text}}” is in the original’s name or request and cannot be removed here. Edit the original and check again.',
+      failed: 'It could not be published. Try again.',
       originalLabel: 'Original preview',
       publicLabel: 'Public copy preview',
       pick: {
