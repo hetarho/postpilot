@@ -208,7 +208,20 @@ var adverbLexicon = []string{
 	"그래서", "그리고", "그러니까", "아무튼", "어쨌든", "게다가",
 }
 
-var adverbParticles = []string{"로", "도", "는", "은", "요"}
+var adverbByForm = func() map[string]string {
+	endings := [...]string{"", "로", "도", "는", "은", "요"}
+	forms := make(map[string]string, len(adverbLexicon)*len(endings))
+	for _, word := range adverbLexicon {
+		for _, ending := range endings {
+			form := word + ending
+			// The first lexicon entry wins when two forms overlap.
+			if _, exists := forms[form]; !exists {
+				forms[form] = word
+			}
+		}
+	}
+	return forms
+}()
 
 var personForms = map[string]string{
 	"저": PersonJeo, "저는": PersonJeo, "저도": PersonJeo, "저를": PersonJeo, "저의": PersonJeo, "저한테": PersonJeo, "저에게": PersonJeo, "제가": PersonJeo, "제": PersonJeo,
@@ -854,17 +867,7 @@ func adverbsOf(sentences []sentence) Adverbs {
 
 // lexiconWord is the lexicon word a token is, alone or with one particle, or "".
 func lexiconWord(token string) string {
-	for _, word := range adverbLexicon {
-		if token == word {
-			return word
-		}
-		for _, particle := range adverbParticles {
-			if token == word+particle {
-				return word
-			}
-		}
-	}
-	return ""
+	return adverbByForm[token]
 }
 
 // stripToken drops punctuation, quotes, emoji and jamo around a whitespace token.

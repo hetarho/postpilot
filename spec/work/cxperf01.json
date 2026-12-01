@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-01T05:46:53.632Z",
+  "sourceCommit": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
+  "group": {
+    "id": "cxperf01",
+    "branch": "gusta-session-self-improve-cxperf01-e2a53915",
+    "status": "active",
+    "createdAt": "2026-12-01T05:41:37.119Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T951"
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "group": "cxperf01",
+      "taskId": "T951",
+      "tasks": [
+        "T951"
+      ],
+      "lane": null,
+      "owner": "codex-voice",
+      "contributors": [
+        "codex-voice"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-01T05:41:42.108Z",
+      "startCommit": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
+      "verifiedCommit": "de60a2a7572298c48f598f7688326ee0846faa43",
+      "submittedBase": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
+      "submissionId": "16396cd5-6d77-45c4-941e-29e22c9cd02d",
+      "submittedAt": "2026-12-01T05:44:05.379Z",
+      "risk": null,
+      "review": {
+        "id": "9f9c7af0-b9af-41b0-878d-f03b54a165b2",
+        "owner": "claude-voice-review",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "The reverse index (adverbByForm) is equivalent to the removed nested loop. The old lexiconWord returned the first lexicon word that had a matching bare or particle form, and the ending order inside one word never changed the result. The new index fills forms by walking the lexicon in order, then each ending, and keeps the first word stored for each form. So earliest-match precedence carries over, including for future collisions. Package-var init order guarantees adverbLexicon is ready first, and concurrent reads of the read-only map are safe. Both consumers (adverbsOf, adverbPhrases in habits.go) keep the same stripToken normalization, ranking (SliceStable over lexicon order) and span computation. Only fingerprint.go and the T951 task file changed, so scope holds.\n\nThe evidence meets every AC. The harness and fixture were frozen (voice-frozen.sha256 hashes match voice-results.json). The fixture covers all 246 forms (41 words x 6 endings, no collisions) and 18 misses, including doubled particles, punctuation, zero-width space, emoji and Latin. Its 60-sentence post has a three-way tie at 30/100 that includes the first and last lexicon words, and its multibyte highlight spans were checked by hand (7-9, 26-29, 12-14, 17-20, 22-24). Base and head public outputs are byte-identical (sha 1efe2167...).\n\nMeasurement follows the plan: one warmup and seven alternating pairs on a pinned CPU with GOMAXPROCS=1, and results are kept in package-level sinks under b.Loop. Lookup median fell from 46436 to 172.5 ns/op (99.6% lower, far beyond the 12.7%/15.4% spread). MeasureText median fell from 1.385 to 0.346 ms (no regression), with allocs unchanged at 0 and 719. The roughly 1.04 ms MeasureText saving is consistent with about 360 tokens at the old ~2.9 us per token.\n\nThe task check (gofmt, vet, go test) ran on de60a2a, and Gusta lint passed at 5e803b8. The existing TestFingerprintAdverbs already covers bare and particle forms, lexicon tie order, rates and the example, so leaving the test file unchanged is acceptable. Only minor provenance and evidence notes remain.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "artifacts/cxperf01/voice-results.json runs[pair=4,part=head]",
+            "message": "The recorded wall-clock window is 05:43:38.164 to 05:43:38.307 (0.14 s), but the raw log's iterations need about 1.47 s of benchmark time. This is likely the known VM clock step-back. ns/op comes from Go's monotonic timer and the alternation order is still visible in run sequence, so the result stands. Still, the start/end timestamps should not be cited as evidence of timing or isolation."
+          },
+          {
+            "priority": "P3",
+            "where": "artifacts/cxperf01/voice-final-lint.json",
+            "message": "The task-stage Gusta lint evidence is for 5e803b8 (code-only). The submitted de60a2a adds the T951 [v] marks and result section, and no lint was recorded on that tree. The change is result-only and low-risk, but the result line says 'task-stage Gusta lint passed' for a tree that differs from the submitted one. The shared ARCH-31 gate will re-lint."
+          },
+          {
+            "priority": "P3",
+            "where": "artifacts/cxperf01/voice-run.py:12",
+            "message": "'base' is a hard-coded b8fb06a, while the worktree started at f6c17e58 and no build command or source revision is recorded for voice-base.test or voice-head.test, only their SHA-256. The timings (46 us vs 172 ns) make the old/new identity clear in practice, but recording the build commands and commits would make the differential provenance self-contained."
+          },
+          {
+            "priority": "P3",
+            "where": "backend/internal/voice/fingerprint.go:211-224",
+            "message": "The first-wins rule for future form collisions (an impl-note requirement) is correct by construction, but nothing tests it: the current 41-word lexicon yields 246 distinct forms. Optional: if a word is ever added whose forms can collide, add a small regression, for example by extracting the builder to take a lexicon parameter, so that a change to the dedupe order cannot silently move precedence. Separately, adverbByForm lacks the one-line doc comment its neighbour adverbLexicon has."
+          }
+        ],
+        "commit": "de60a2a7572298c48f598f7688326ee0846faa43",
+        "baseCommit": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
+        "submissionId": "16396cd5-6d77-45c4-941e-29e22c9cd02d",
+        "createdAt": "2026-12-01T05:44:05.809Z",
+        "finishedAt": "2026-12-01T05:46:47.225Z"
+      },
+      "steps": [
+        {
+          "taskId": "T951",
+          "commit": "de60a2a7572298c48f598f7688326ee0846faa43",
+          "at": "2026-12-01T05:44:05.372Z",
+          "verification": [
+            {
+              "command": "cd backend && files=$(gofmt -l internal/voice/fingerprint.go internal/voice/fingerprint_test.go) && test -z \"$files\" && go vet ./internal/voice && go test -count=1 ./internal/voice",
+              "startedAt": "2026-12-01T05:43:59.027Z",
+              "finishedAt": "2026-12-01T05:44:05.277Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "cd backend && files=$(gofmt -l internal/voice/fingerprint.go internal/voice/fingerprint_test.go) && test -z \"$files\" && go vet ./internal/voice && go test -count=1 ./internal/voice",
+          "startedAt": "2026-12-01T05:43:59.027Z",
+          "finishedAt": "2026-12-01T05:44:05.277Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 85,
+      "at": "2026-12-01T05:41:37.146Z",
+      "type": "group",
+      "group": "cxperf01",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "cxperf01",
+        "branch": "gusta-session-self-improve-cxperf01-e2a53915",
+        "status": "preparing",
+        "createdAt": "2026-12-01T05:41:37.119Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T951"
+        ]
+      }
+    },
+    {
+      "sequence": 86,
+      "at": "2026-12-01T05:41:37.176Z",
+      "type": "group",
+      "group": "cxperf01",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 87,
+      "at": "2026-12-01T05:41:42.108Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+        "group": "cxperf01",
+        "taskId": "T951",
+        "tasks": [
+          "T951"
+        ],
+        "lane": null,
+        "owner": "codex-voice",
+        "contributors": [
+          "codex-voice"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T05:41:42.108Z",
+        "startCommit": "f6c17e58c36e2f89d66a0aa0d3088794df433949"
+      }
+    },
+    {
+      "sequence": 88,
+      "at": "2026-12-01T05:41:43.905Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 89,
+      "at": "2026-12-01T05:43:58.932Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 90,
+      "at": "2026-12-01T05:44:05.379Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "de60a2a7572298c48f598f7688326ee0846faa43",
+        "submittedBase": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
+        "submissionId": "16396cd5-6d77-45c4-941e-29e22c9cd02d",
+        "submittedAt": "2026-12-01T05:44:05.379Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T951",
+            "commit": "de60a2a7572298c48f598f7688326ee0846faa43",
+            "at": "2026-12-01T05:44:05.372Z",
+            "verification": [
+              {
+                "command": "cd backend && files=$(gofmt -l internal/voice/fingerprint.go internal/voice/fingerprint_test.go) && test -z \"$files\" && go vet ./internal/voice && go test -count=1 ./internal/voice",
+                "startedAt": "2026-12-01T05:43:59.027Z",
+                "finishedAt": "2026-12-01T05:44:05.277Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "cd backend && files=$(gofmt -l internal/voice/fingerprint.go internal/voice/fingerprint_test.go) && test -z \"$files\" && go vet ./internal/voice && go test -count=1 ./internal/voice",
+            "startedAt": "2026-12-01T05:43:59.027Z",
+            "finishedAt": "2026-12-01T05:44:05.277Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 91,
+      "at": "2026-12-01T05:44:05.809Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "9f9c7af0-b9af-41b0-878d-f03b54a165b2",
+          "owner": "claude-voice-review",
+          "status": "reviewing",
+          "commit": "de60a2a7572298c48f598f7688326ee0846faa43",
+          "baseCommit": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
+          "submissionId": "16396cd5-6d77-45c4-941e-29e22c9cd02d",
+          "createdAt": "2026-12-01T05:44:05.809Z"
+        }
+      }
+    },
+    {
+      "sequence": 92,
+      "at": "2026-12-01T05:46:47.225Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "9f9c7af0-b9af-41b0-878d-f03b54a165b2",
+          "owner": "claude-voice-review",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "The reverse index (adverbByForm) is equivalent to the removed nested loop. The old lexiconWord returned the first lexicon word that had a matching bare or particle form, and the ending order inside one word never changed the result. The new index fills forms by walking the lexicon in order, then each ending, and keeps the first word stored for each form. So earliest-match precedence carries over, including for future collisions. Package-var init order guarantees adverbLexicon is ready first, and concurrent reads of the read-only map are safe. Both consumers (adverbsOf, adverbPhrases in habits.go) keep the same stripToken normalization, ranking (SliceStable over lexicon order) and span computation. Only fingerprint.go and the T951 task file changed, so scope holds.\n\nThe evidence meets every AC. The harness and fixture were frozen (voice-frozen.sha256 hashes match voice-results.json). The fixture covers all 246 forms (41 words x 6 endings, no collisions) and 18 misses, including doubled particles, punctuation, zero-width space, emoji and Latin. Its 60-sentence post has a three-way tie at 30/100 that includes the first and last lexicon words, and its multibyte highlight spans were checked by hand (7-9, 26-29, 12-14, 17-20, 22-24). Base and head public outputs are byte-identical (sha 1efe2167...).\n\nMeasurement follows the plan: one warmup and seven alternating pairs on a pinned CPU with GOMAXPROCS=1, and results are kept in package-level sinks under b.Loop. Lookup median fell from 46436 to 172.5 ns/op (99.6% lower, far beyond the 12.7%/15.4% spread). MeasureText median fell from 1.385 to 0.346 ms (no regression), with allocs unchanged at 0 and 719. The roughly 1.04 ms MeasureText saving is consistent with about 360 tokens at the old ~2.9 us per token.\n\nThe task check (gofmt, vet, go test) ran on de60a2a, and Gusta lint passed at 5e803b8. The existing TestFingerprintAdverbs already covers bare and particle forms, lexicon tie order, rates and the example, so leaving the test file unchanged is acceptable. Only minor provenance and evidence notes remain.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "artifacts/cxperf01/voice-results.json runs[pair=4,part=head]",
+              "message": "The recorded wall-clock window is 05:43:38.164 to 05:43:38.307 (0.14 s), but the raw log's iterations need about 1.47 s of benchmark time. This is likely the known VM clock step-back. ns/op comes from Go's monotonic timer and the alternation order is still visible in run sequence, so the result stands. Still, the start/end timestamps should not be cited as evidence of timing or isolation."
+            },
+            {
+              "priority": "P3",
+              "where": "artifacts/cxperf01/voice-final-lint.json",
+              "message": "The task-stage Gusta lint evidence is for 5e803b8 (code-only). The submitted de60a2a adds the T951 [v] marks and result section, and no lint was recorded on that tree. The change is result-only and low-risk, but the result line says 'task-stage Gusta lint passed' for a tree that differs from the submitted one. The shared ARCH-31 gate will re-lint."
+            },
+            {
+              "priority": "P3",
+              "where": "artifacts/cxperf01/voice-run.py:12",
+              "message": "'base' is a hard-coded b8fb06a, while the worktree started at f6c17e58 and no build command or source revision is recorded for voice-base.test or voice-head.test, only their SHA-256. The timings (46 us vs 172 ns) make the old/new identity clear in practice, but recording the build commands and commits would make the differential provenance self-contained."
+            },
+            {
+              "priority": "P3",
+              "where": "backend/internal/voice/fingerprint.go:211-224",
+              "message": "The first-wins rule for future form collisions (an impl-note requirement) is correct by construction, but nothing tests it: the current 41-word lexicon yields 246 distinct forms. Optional: if a word is ever added whose forms can collide, add a small regression, for example by extracting the builder to take a lexicon parameter, so that a change to the dedupe order cannot silently move precedence. Separately, adverbByForm lacks the one-line doc comment its neighbour adverbLexicon has."
+            }
+          ],
+          "commit": "de60a2a7572298c48f598f7688326ee0846faa43",
+          "baseCommit": "f6c17e58c36e2f89d66a0aa0d3088794df433949",
+          "submissionId": "16396cd5-6d77-45c4-941e-29e22c9cd02d",
+          "createdAt": "2026-12-01T05:44:05.809Z",
+          "finishedAt": "2026-12-01T05:46:47.225Z"
+        }
+      }
+    },
+    {
+      "sequence": 93,
+      "at": "2026-12-01T05:46:52.302Z",
+      "type": "attempt",
+      "group": "cxperf01",
+      "attemptId": "bcf7ad66-2da3-4113-bd30-e76718552be2",
+      "taskId": "T951",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
