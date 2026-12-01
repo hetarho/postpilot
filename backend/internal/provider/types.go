@@ -23,17 +23,23 @@ import (
 	"github.com/postpilot/backend/internal/plan"
 )
 
-// Stage is one of the three places a model is chosen ([I3]).
+// Stage is one of the places a model is chosen: the three generation stages ([I3]) and the
+// 썸네일 stage's image edit (THUMB-9).
 type Stage string
 
 const (
-	StageObserve Stage = "observe"
-	StageWrite   Stage = "write"
-	StageAnalyze Stage = "analyze"
+	StageObserve   Stage = "observe"
+	StageWrite     Stage = "write"
+	StageAnalyze   Stage = "analyze"
+	StageThumbnail Stage = "thumbnail"
 )
 
 // Stages in display order.
-var Stages = []Stage{StageObserve, StageWrite, StageAnalyze}
+var Stages = []Stage{StageObserve, StageWrite, StageAnalyze, StageThumbnail}
+
+// DefaultStages are the stages first-use initialization fills (MODEL-87); the thumbnail
+// stage is chosen only by the owner.
+var DefaultStages = []Stage{StageObserve, StageWrite, StageAnalyze}
 
 // HasPair reports whether a stage keeps an A/B comparison pair. Analyze keeps its active
 // selection alone: the model lab compares observe and write only (MODEL-23, MODEL-30).

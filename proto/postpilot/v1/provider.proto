@@ -45,6 +45,8 @@ enum Stage {
   STAGE_OBSERVE = 1;
   STAGE_WRITE = 2;
   STAGE_ANALYZE = 3;
+  // The 썸네일 image edit (THUMB-9): image-output models that take an input image.
+  STAGE_THUMBNAIL = 4;
 }
 
 enum SelectionSlot {

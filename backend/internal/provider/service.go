@@ -72,8 +72,11 @@ func (s *Service) access(ctx context.Context, tier plan.Plan, stage Stage, info 
 		return access
 	}
 	path := llm.FreeText
-	if stage == StageObserve {
+	switch stage {
+	case StageObserve:
 		path = llm.FreeImageInput
+	case StageThumbnail:
+		path = llm.FreeImageOutput
 	}
 	if !live {
 		ctx = llm.AllowCachedEndpoints(ctx)
@@ -226,7 +229,7 @@ func (s *Service) InitializeDefaultSelections(ctx context.Context, userID string
 	for _, selection := range existing {
 		present[selection.Stage] = true
 	}
-	if len(present) == len(Stages) {
+	if !slices.ContainsFunc(DefaultStages, func(stage Stage) bool { return !present[stage] }) {
 		return s.GetSelections(ctx, userID)
 	}
 	sets, err := s.RecommendationSets(ctx)
@@ -234,8 +237,8 @@ func (s *Service) InitializeDefaultSelections(ctx context.Context, userID string
 		return nil, err
 	}
 	models := s.catalog.Models()
-	defaults := make([]Selection, 0, len(Stages))
-	for _, stage := range Stages {
+	defaults := make([]Selection, 0, len(DefaultStages))
+	for _, stage := range DefaultStages {
 		if present[stage] {
 			continue
 		}

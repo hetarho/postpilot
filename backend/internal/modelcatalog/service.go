@@ -386,7 +386,7 @@ func stagesOf(row Model) []string {
 	stages := make([]string, 0, len(row.Purposes))
 	for _, purpose := range row.Purposes {
 		stage := purpose.Stage()
-		if stage != "" && purpose.EligibleFor(row) && !slices.Contains(stages, stage) {
+		if stage != "" && purpose.EligibleFor(row) && (!purpose.RequiresImageInput() || row.Vision) && !slices.Contains(stages, stage) {
 			stages = append(stages, stage)
 		}
 	}

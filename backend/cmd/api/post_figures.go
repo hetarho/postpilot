@@ -17,6 +17,14 @@ import (
 // user can see and keeps the aggregate off every model-list read.
 const postFigureCacheTTL = time.Hour
 
+// The thumbnail stage's figure is one image edit (THUMB-9, QUOTA-64): the owner's photo and the
+// request in, one square image out, both priced at the catalog's image-token rates. 1290 tokens
+// is what the source bills for one image of up to 1024 px; the request adds a few hundred.
+const (
+	thumbnailPromptTokens = 1_290 + 500
+	thumbnailImageTokens  = 1_290
+)
+
 type recentPostFigures interface {
 	RecentPostFigures(ctx context.Context) (map[usage.StageModel]usage.RecentPostFigure, error)
 }
@@ -65,8 +73,9 @@ func (p *postFigures) recentFigure(ctx context.Context, stage string, ref llm.Mo
 	return figure, ok && figure.Eligible()
 }
 
-// estimate prices one post from the catalog at the default item conditions. Only observe and
-// write run in a post; with no eligible rate or no bounded price there is no figure.
+// estimate prices one post from the catalog at the default item conditions — only observe and
+// write run in a post — and the thumbnail stage at one image; with no eligible rate or no
+// bounded price there is no figure.
 func (p *postFigures) estimate(ctx context.Context, stage provider.Stage, info llm.ModelInfo) (plan.PostFigure, bool) {
 	rate, err := p.rates.SelectRate(ctx)
 	if err != nil {
@@ -80,6 +89,8 @@ func (p *postFigures) estimate(ctx context.Context, stage provider.Stage, info l
 		credits, ok = plan.ObservePostCreditsAt(pricer, rate, plan.EstimatorDefaultPhotos)
 	case provider.StageWrite:
 		credits, ok = plan.WritePostCreditsAt(pricer, rate, plan.EstimatorDefaultChars)
+	case provider.StageThumbnail:
+		credits, ok = plan.CallCreditsAt(pricer, rate, thumbnailPromptTokens, thumbnailImageTokens)
 	}
 	if !ok {
 		return plan.PostFigure{}, false

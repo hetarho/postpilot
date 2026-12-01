@@ -27,9 +27,10 @@ const DisabledReasonDelisted = "the provider no longer lists this model"
 // either side of the port spell them identically — the strings are a cross-package
 // contract a typo would break with no compile error.
 const (
-	StageNameObserve = "observe"
-	StageNameWrite   = "write"
-	StageNameAnalyze = "analyze"
+	StageNameObserve   = "observe"
+	StageNameWrite     = "write"
+	StageNameAnalyze   = "analyze"
+	StageNameThumbnail = "thumbnail"
 )
 
 // ModelRef names one model of one provider. It is what a job records and what the
