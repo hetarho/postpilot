@@ -30,13 +30,13 @@
 | POST | 58 | 58 | - | 0 |
 | VOICE | 23 | 23 | - | 0 |
 | GEN | 35 | 35 | - | 0 |
-| MODEL | 49 | 49 | - | 0 |
+| MODEL | 50 | 50 | - | 0 |
 | TMPL | 37 | 37 | - | 0 |
 | GUIDE | 30 | 30 | - | 0 |
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
 | THEME | 51 | 51 | - | 2 |
-| THUMB | 5 | 5 | - | 0 |
+| THUMB | 6 | 6 | - | 0 |
 | MARKET | 1 | 1 | - | 1 |
 | MKT | 13 | 13 | - | 0 |
 | VIDEO | 9 | 9 | - | 0 |
@@ -88,6 +88,10 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
+| T965 | Store each model's call endpoints and offer 썸네일 only models one of them serves | MODEL THUMB | - | todo |
+| T966 | Store each model's input-image limit from the images model list | MODEL | T965 | todo |
+| T967 | Call images-only models on the images endpoint for 썸네일 image edits | MODEL THUMB QUOTA | T965 T966 | todo |
+| T968 | Let the model-recommendation tool offer images-endpoint 썸네일 models again | MODEL THUMB | T967 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -98,7 +102,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- no runnable task: resolve blocked, parked or deps
+- gusta-implement-task T965
 - owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
 - gusta-update-ssot MARKET-13 and ideation thumbnail-marketplace: the open questions left (sharer identity, report handling, free-plan image models, Clip covers)
