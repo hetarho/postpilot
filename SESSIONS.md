@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| imgapi | ihaelam-ui-MacBookPro | autopilot | 2026-12-01T15:18Z | 2026-12-01T15:36Z | T965 | gusta-session-start-imgapi-6b42b535 | 2570e9de0c90 | c345dea86f43afa77936eb7e |
+| imgapi | ihaelam-ui-MacBookPro | autopilot | 2026-12-01T15:18Z | 2026-12-01T15:36Z | - | gusta-session-start-imgapi-6b42b535 | 2570e9de0c90 | c345dea86f43afa77936eb7e |
 
 ## inbox
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -242,7 +242,13 @@
 - 261201 decided MODEL-14 THUMB-9 T965 T968: what does the 썸네일 stage and the recomend-models tool do with a model on neither endpoint? → the stage does not offer it (stagesOf adds chat_endpoint or images_endpoint beside vision) while its registration row stays for the operator (MODEL-14, MODEL-15, THUMB-9; T965); the tool lists chat or images models as 썸네일 candidates again and its checker refuses only image_endpoint_missing, replacing chat_endpoint_missing (T968, runs after T967 so it never proposes a model the app cannot call yet).
 - 261201 parked QUOTA-14 MODEL-102: billing, owner's call: an images-only model whose /models entry publishes no token price (prompt / image_token / image_output) cannot be quoted, so under the existing rule (missing pricing is not a free price, QUOTA-10, QUOTA-14) it stays unusable for 썸네일 even after T967. Pricing its hold from GET /images/models/{author}/{slug}/endpoints (per image / per megapixel / per token billables) would be a new price source for holds — not planned; decide with /gusta-plan if such a model is wanted.
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T965 | imgapi | gusta-session-start-imgapi-6b42b535 | 2570e9de0c90 | 2026-12-01T15:36Z |
+
 ## log
+- 261201 T965 done
 - 261201 MODEL r50 (MODEL-14/18 edit, MODEL-102/103 new) THUMB r6 (THUMB-2/9 edit); gusta-create-task T965 T966 T967 T968
 - 261201 gusta-update-ssot MODEL THUMB start (imgapi: /api/v1/images image calls)
 - 261201 T964 done
@@ -262,4 +268,3 @@
 - 261201 gusta-create-task THUMB@4 THEME@51 MODEL@48 ARCH@31 review/test-audit-261119 → T953-T961
 - 261201 ARCH r31 ARCH-26✎ no-op (reason wording, no code impact)
 - 261201 gusta-update-ssot THUMB THEME MODEL ARCH start (request 261201)
-- 261201 T951 Codex implementation and Claude approval integrated at c027f56a2; report 9c85cb038. First shared gate owned by cxthumb.
