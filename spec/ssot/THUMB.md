@@ -1,5 +1,5 @@
 # THUMB thumbnails (대표 이미지)
-> r4 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
+> r5 | A post's 대표 이미지 is one square image that an image-generation model draws onto one of the owner's own photos, following a reusable thumbnail template (an overlay request); words on it are optional.
 
 ## decisions
 - THUMB-1 [o] a 대표 이미지 is one square (1:1) image per post — the tile Naver Blog's grid view (앨범형) shows — and every thumbnail template example, preview and result is shown square ← the grid tile is what lists and search show
@@ -24,6 +24,7 @@
   - 만들기 → making → the square result → 다시 만들기 (a new run) | 이 글에 사용 (confirms it as the post's 대표 이미지 and returns to ⑤) | 내려받기
 - THUMB-8 [o] a model runs only on an explicit action — 만들기, 다시 만들기, 견본 만들기 and the market's 내 사진으로 미리보기 (→MARKET-8) — each charged in credits through the shared approval: the model, the run's maximum credits and the balance before; the actual use and the returned difference after
   - admission, reservation, settlement and failure compensation follow the AI-job rules (→!QUOTA-13 →!QUOTA-60); there is no automatic retry
+  - the run's maximum credits are its reservation: one image call with both input images a run may send — the chosen photo and the template's saved example — priced as QUOTA-14's image-generation call (→!QUOTA-14)
   - opening a screen, choosing a photo or a template, editing words, saving, copying and importing never call a model
 - THUMB-9 [o] the model is the 썸네일 stage's choice under AI 토너먼트 (→MODEL-14); only image models that take an input image are offered ← the result must be the owner's photo, edited
 - THUMB-10 [o] 이미지 저장 and 이미지 복사 hand over the square image; 복사 follows the photo clipboard rules (→!EXPORT-13 →!EXPORT-14); the app never claims the image is set as 대표 in Naver ← the app cannot see Naver
@@ -48,6 +49,7 @@
 - the model must accept an input image and return a square image of at least 768 px; a model that only generates from text is never offered
 
 ## chg
+- r5 261201 THUMB-8✎ maximum credits at the catalog's text completion price→the reservation itself: one image call with the photo and the saved example, priced as QUOTA-14's image-generation call
 - r4 261201 THUMB-12✎ shown only in development or with `VITE_THUMBNAIL_MARKET_PREVIEW=1` (four-tab, five-piece app elsewhere)→shipped in every build, production included, no flag; THUMB-15✎ [?] retention of added photos→[o] one kept 견본 사진 per account, no expiry, replaced by the next upload, offered in every template's 견본 사진 step; THUMB-14✎ 견본 사진 step +the kept photo first
 - r3 261201 THUMB-2✎ request alone → request with the saved frame on subsequent photos
 - r1 261201 initial
