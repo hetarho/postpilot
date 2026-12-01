@@ -228,6 +228,7 @@
 - 261201 parked review/test-audit-261119: F3 F6 F7 F9 left open for the owner: F3 drops the local media gates though Deploy backend deploys on push before CI (local batch = only pre-deploy gate); F6 culls 271 class-name assertions, the only jsdom proxy for wrapping, with no screenshot check; F7 retires 83 migration tests / 8458 lines; F9 (F5's deploy-workflow part) step-order/exact-text asserts guard rollout order. Needs: adopt or reject each via /gusta-plan
 - 261201 suggest THUMB-9 T955: after the production release, check that the production model catalog has an image-generation model that takes an input image (THUMB-9); without one the 썸네일 stage has nothing to run — an admin catalog action, not code
 - 261201 suggest ARCH-24: move task check `pnpm check:task` to the final gate (ARCH batch): it averaged 123s over 5 runs
+- 261201 decided T962 MODEL-19: where do the image prices live? → two new catalog_models columns (image output per million, USD per input image) filled by the refresh and carried into the registry; alternative: read OpenRouter endpoints live at every quote — slower and adds a failure path to every approval
 
 ## log
 - 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
