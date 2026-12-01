@@ -9,6 +9,7 @@
 - task T959: completed · claude/sonnet@medium (2580bc8395a1)
 - task T960: completed · claude/sonnet@medium (4b2a79471335)
 - task T961: completed · claude/sonnet@high (df6d03f3a02a)
+- task T956: completed · claude/sonnet@high (71977325822f)
 
 ## decided
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
