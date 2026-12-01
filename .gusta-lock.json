@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "packageName": "@haeram/gusta",
-  "packageVersion": "0.17.13",
-  "installedAt": "2026-12-01T05:25:21.707Z",
+  "packageVersion": "0.17.14",
+  "installedAt": "2026-12-01T07:52:57.691Z",
   "agents": [
     "claude",
     "codex"
@@ -183,7 +183,7 @@
       "sha256": "04526bdb35ef4e52520fea314ce95d01b7cceaceeac05768342a0bfaafa49eee"
     },
     ".claude/skills/gusta-start/references/verification.md": {
-      "sha256": "806f52c94f4d933d0138771310dfae8cad23d1d907075660e34e06a634b4217e"
+      "sha256": "6bd783d8197b5c32301536213c2761f949ea740ba7aaf7ddcf04a171c309be1a"
     },
     ".claude/skills/gusta-start/SKILL.md": {
       "sha256": "958ab67f59ae491f402ec84473c77f56a828416119d4f0b69ca8eb55facb06cf"
@@ -195,7 +195,7 @@
       "sha256": "ec42bcb98661c8a19016e014dae77bf0bc0cc023fb57fdf5027a08c329c1bd7e"
     },
     ".claude/skills/gusta-update/SKILL.md": {
-      "sha256": "8d3dc89c84045d85299cd55902b5bffaf889fd6fd061282f5f3616b4bc69569f"
+      "sha256": "a4f10a31cdc3c8f7d4dbcda5d686658c815538c177e7e11557044c521b52e687"
     },
     ".codex/skills/gusta-create-architecture/agents/openai.yaml": {
       "sha256": "0e4499fbed6e5f9c2e440560a132cf9e0f63c506a5f5dbe005ae6e4e567bdaa2"
@@ -432,7 +432,7 @@
       "sha256": "04526bdb35ef4e52520fea314ce95d01b7cceaceeac05768342a0bfaafa49eee"
     },
     ".codex/skills/gusta-start/references/verification.md": {
-      "sha256": "806f52c94f4d933d0138771310dfae8cad23d1d907075660e34e06a634b4217e"
+      "sha256": "6bd783d8197b5c32301536213c2761f949ea740ba7aaf7ddcf04a171c309be1a"
     },
     ".codex/skills/gusta-start/SKILL.md": {
       "sha256": "958ab67f59ae491f402ec84473c77f56a828416119d4f0b69ca8eb55facb06cf"
@@ -450,7 +450,7 @@
       "sha256": "ec42bcb98661c8a19016e014dae77bf0bc0cc023fb57fdf5027a08c329c1bd7e"
     },
     ".codex/skills/gusta-update/SKILL.md": {
-      "sha256": "8d3dc89c84045d85299cd55902b5bffaf889fd6fd061282f5f3616b4bc69569f"
+      "sha256": "a4f10a31cdc3c8f7d4dbcda5d686658c815538c177e7e11557044c521b52e687"
     }
   }
 }
