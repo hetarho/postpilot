@@ -94,7 +94,7 @@ export function ClipLinkedPost({
             }
           >
             {open && (
-              <div className="mt-4">
+              <div>
                 <PostPicker
                   initialQuery={project.title}
                   pending={pending || disabled}
