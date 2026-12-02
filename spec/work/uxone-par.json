@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T07:51:49.503Z",
-  "sourceCommit": "e2450ec400cdac793b81e9a26bf4d6b8e1e6c7cc",
+  "snapshotAt": "2026-12-02T07:51:59.226Z",
+  "sourceCommit": "68dffa45ed94fd7a67019fcfe5ddec807c9b82c8",
   "group": {
     "id": "uxone-par",
     "branch": "work/uxone-par",
@@ -243,7 +243,7 @@
       "T984",
       "T985"
     ],
-    "runner": {
+    "lastRun": {
       "id": "feb0b352-ec49-45b0-89c8-f71271ac49af",
       "adapter": "builtin",
       "providers": {
@@ -266,40 +266,59 @@
         }
       ],
       "startedAt": "2026-12-02T07:02:10.198Z",
-      "autopilot": true,
-      "decisionWaitMs": 900000
-    },
-    "lastRun": {
-      "id": "363495ea-5d1f-4419-b080-b830e1c1500f",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-02T06:43:54.758Z",
-      "stoppedAt": "2026-12-02T06:43:55.212Z",
-      "dispatched": 0,
+      "stoppedAt": "2026-12-02T07:51:58.206Z",
+      "dispatched": 12,
       "outcome": "needs-attention",
       "failures": [
         {
           "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
           "role": "worker",
-          "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+          "error": "T974: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+          "role": "worker",
+          "error": "T972: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+          "role": "worker",
+          "error": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "880b8933-0369-4f54-84a9-b836a3d85827",
+          "role": "worker",
+          "error": "T971: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+          "role": "worker",
+          "error": "검증 실패: pnpm check:task"
+        },
+        {
+          "attempt": "f377bb54-9572-49dd-a726-274bff47befe",
+          "role": "worker",
+          "error": "T985: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+          "role": "worker",
+          "error": "검증 실패: pnpm check:task"
+        },
+        {
+          "attempt": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+          "role": "worker",
+          "error": "검증 실패: pnpm check:task"
+        },
+        {
+          "attempt": "880b8933-0369-4f54-84a9-b836a3d85827",
+          "role": "worker",
+          "error": "에이전트 실행 중 HEAD가 변경됐습니다. 자동 커밋 전에 확인하세요."
+        },
+        {
+          "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+          "role": "worker",
+          "error": "검증 실패: pnpm check:task"
         }
       ],
       "autopilot": true,
@@ -635,7 +654,7 @@
         "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-4"
       ],
       "status": "released",
-      "reason": "T973 was completed by the uxone serial loop (4dba6847f); this duplicate attempt is dropped",
+      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
       "createdAt": "2026-12-02T05:57:18.730Z",
       "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
       "releasedAt": "2026-12-02T07:01:43.335Z",
@@ -792,6 +811,9 @@
       "submittedBase": "e2450ec400cdac793b81e9a26bf4d6b8e1e6c7cc",
       "submissionId": "35459e59-809f-4b9d-8a1c-3a0ca0f317ca",
       "submittedAt": "2026-12-02T07:46:39.058Z",
+      "integratedCommit": "68dffa45ed94fd7a67019fcfe5ddec807c9b82c8",
+      "integratedAt": "2026-12-02T07:51:52.388Z",
+      "cleanedAt": "2026-12-02T07:51:58.192Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -881,6 +903,13 @@
           "command": "pnpm check:task",
           "startedAt": "2026-12-02T07:46:38.382Z",
           "finishedAt": "2026-12-02T07:46:38.854Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm check:task",
+          "startedAt": "2026-12-02T07:51:51.583Z",
+          "finishedAt": "2026-12-02T07:51:52.087Z"
         }
       ]
     }
@@ -5775,6 +5804,186 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 253,
+      "at": "2026-12-02T07:51:52.222Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "f377bb54-9572-49dd-a726-274bff47befe",
+      "taskId": "T985",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm check:task",
+            "startedAt": "2026-12-02T07:51:51.583Z",
+            "finishedAt": "2026-12-02T07:51:52.087Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 254,
+      "at": "2026-12-02T07:51:52.388Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "f377bb54-9572-49dd-a726-274bff47befe",
+      "taskId": "T985",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "68dffa45ed94fd7a67019fcfe5ddec807c9b82c8",
+        "integratedAt": "2026-12-02T07:51:52.388Z"
+      }
+    },
+    {
+      "sequence": 255,
+      "at": "2026-12-02T07:51:56.497Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "released",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 256,
+      "at": "2026-12-02T07:51:56.582Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "cleaning",
+      "status": "released",
+      "changes": {
+        "status": "released",
+        "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+      }
+    },
+    {
+      "sequence": 257,
+      "at": "2026-12-02T07:51:56.600Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "f377bb54-9572-49dd-a726-274bff47befe",
+      "taskId": "T985",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 258,
+      "at": "2026-12-02T07:51:58.192Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "f377bb54-9572-49dd-a726-274bff47befe",
+      "taskId": "T985",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-02T07:51:58.192Z"
+      }
+    },
+    {
+      "sequence": 259,
+      "at": "2026-12-02T07:51:58.206Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "feb0b352-ec49-45b0-89c8-f71271ac49af",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-02T07:02:10.198Z",
+          "stoppedAt": "2026-12-02T07:51:58.206Z",
+          "dispatched": 12,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+              "role": "worker",
+              "error": "T974: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+              "role": "worker",
+              "error": "T972: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+              "role": "worker",
+              "error": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "880b8933-0369-4f54-84a9-b836a3d85827",
+              "role": "worker",
+              "error": "T971: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+              "role": "worker",
+              "error": "검증 실패: pnpm check:task"
+            },
+            {
+              "attempt": "f377bb54-9572-49dd-a726-274bff47befe",
+              "role": "worker",
+              "error": "T985: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+              "role": "worker",
+              "error": "검증 실패: pnpm check:task"
+            },
+            {
+              "attempt": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+              "role": "worker",
+              "error": "검증 실패: pnpm check:task"
+            },
+            {
+              "attempt": "880b8933-0369-4f54-84a9-b836a3d85827",
+              "role": "worker",
+              "error": "에이전트 실행 중 HEAD가 변경됐습니다. 자동 커밋 전에 확인하세요."
+            },
+            {
+              "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+              "role": "worker",
+              "error": "검증 실패: pnpm check:task"
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
       }
     }
   ]
