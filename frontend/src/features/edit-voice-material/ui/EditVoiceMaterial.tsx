@@ -192,7 +192,11 @@ function ScopedEditor({
       height: photo.photo.height,
       state: 'saved',
     })
-  if (photo.mode === 'keep' && context.baseline.photoUrl)
+  // A saved photo whose preview cannot be loaded still stands as an item (an empty tile saying
+  // so), so the slot keeps offering its removal.
+  const keptUnavailable =
+    photo.mode === 'keep' && detail.sample.hasPhoto && !context.baseline.photoUrl
+  if (photo.mode === 'keep' && (context.baseline.photoUrl || detail.sample.hasPhoto))
     photoItems.push({
       id: 'keep',
       kind: 'photo',
@@ -217,7 +221,7 @@ function ScopedEditor({
     remove: () => t('removePhoto'),
     dismiss: photoName,
     failedCount: () => photoName,
-    empty: t('photoEmpty'),
+    empty: keptUnavailable ? t('photoUnavailable') : t('photoEmpty'),
   }
   const removable = detail.sample.hasPhoto && prompt !== undefined && !prompt.photo
   const send = (type: 'SAVE' | 'CANCEL' | 'RELOAD' | 'RETRY') => actor.send({ type, scopeKey })
@@ -285,11 +289,6 @@ function ScopedEditor({
             }
             notices={
               <>
-                {photo.mode === 'keep' && detail.sample.hasPhoto && !context.baseline.photoUrl && (
-                  <Typography variant="label" as="p">
-                    {t('photoUnavailable')}
-                  </Typography>
-                )}
                 {converting && (
                   <Typography variant="label" role="status" className="sr-only">
                     {t('preparingPhoto')}
