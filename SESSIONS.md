@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| uxone | DESKTOP-VKPLS8P | autopilot | 2026-12-02T04:51Z | 2026-12-02T06:31Z | T970 | gusta-session-start-uxone-0674d2cb | b07c887277f8 | a9414f1ce120e472df39ef87 |
+| uxone | DESKTOP-VKPLS8P | autopilot | 2026-12-02T04:51Z | 2026-12-02T06:50Z | - | gusta-session-start-uxone-0674d2cb | b07c887277f8 | a9414f1ce120e472df39ef87 |
 
 ## inbox
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -256,8 +256,10 @@
 | id | tag | branch | commit | at |
 |---|---|---|---|---|
 | T969 | uxone | gusta-session-start-uxone-0674d2cb | 0f664c9ccaa7 | 2026-12-02T06:31Z |
+| T970 | uxone | gusta-session-start-uxone-0674d2cb | b07c887277f8 | 2026-12-02T06:50Z |
 
 ## log
+- 261202 T970 done
 - 261202 T969 done
 - 261202 gusta-create-task T985 split from T969 (task check timeouts + computer-use row AC)
 - 261202 uxone planning: THEME r53 CLIP r85 DUB r6 MARKET r2 -> T969-T984 (plan-push 94fd5c3c)
@@ -277,4 +279,3 @@
 - 261201 gusta-update-ssot MODEL r49 MODEL-19✎ QUOTA r43 QUOTA-14✎ THUMB r5 THUMB-8✎; gusta-create-task T962 T963 T964 (image prices in the catalog, image-call hold, thumbnail quote)
 - 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
 - 261201 T958 done
-- 261201 T957 done
