@@ -12,6 +12,7 @@ function fixture(): ComponentProps<typeof ClipSourcePicker>['upload'] {
     acceptSoundBatch: vi.fn(),
     acceptSourceOrder: vi.fn(),
     ensurePlayback: vi.fn(async () => 'blob:test'),
+    retryPlayback: vi.fn(async () => 'blob:test'),
     refreshRetained: vi.fn(async () => {}),
     entries: ['one.mp4', 'two.mp4', 'three.mp4'].map((filename, index) => ({
       file: new File(['video'], filename),
@@ -44,10 +45,19 @@ describe('horizontal clip source picker', () => {
     const { rerender } = render(<ClipSourcePicker upload={upload} />)
     const strip = screen.getByRole('list', { name: '선택한 원본 영상' })
     expect(strip).toHaveClass('overflow-x-auto')
-    // Readiness per tile: the ones still uploading say how far, and only a ready one opens.
-    expect(within(strip).getAllByText('업로드 25%')).toHaveLength(2)
-    expect(screen.queryByRole('button', { name: 'two.mp4 선택' })).not.toBeInTheDocument()
+    // Each tile names its file and says how it stands: confirmed, or how far its upload is.
+    const first = within(strip).getAllByRole('listitem')[0]!
+    expect(within(first).getByText('one.mp4')).toBeVisible()
+    expect(within(first).getByText('업로드 확인 완료')).toBeVisible()
+    expect(within(strip).getAllByText('업로드 25%').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByLabelText('one.mp4')).toHaveAttribute('src', 'blob:one.mp4')
+    // A pick still uploading already plays from this device, its progress kept beside it.
+    await user.click(screen.getByRole('button', { name: 'two.mp4 선택' }))
+    expect(screen.getByLabelText('two.mp4', { selector: 'video' })).toHaveAttribute(
+      'src',
+      'blob:two.mp4',
+    )
+    expect(screen.getByRole('progressbar', { name: 'two.mp4' })).toBeInTheDocument()
 
     const ready = fixture()
     ready.entries = ready.entries.map((entry) => ({ ...entry, percent: 100, confirmed: true }))
@@ -94,13 +104,45 @@ describe('horizontal clip source picker', () => {
       playbackError: i === 0 ? 'expired' : i === 1 ? 'unavailable' : undefined,
       previewURL: i === 2 ? 'https://private.test/three.mp4' : '',
     }))
-    render(<ClipSourcePicker upload={upload} />)
-    expect(screen.getByText('보관 기한 지남')).toBeVisible()
-    expect(screen.getByText('재생할 수 없음')).toBeVisible()
+    const order = { change: vi.fn() }
+    render(<ClipSourcePicker upload={upload} order={order} />)
+    expect(screen.getAllByText('보관 기한 지남')[0]).toBeVisible()
+    expect(screen.getAllByText('재생할 수 없음')[0]).toBeVisible()
     expect(screen.getByRole('alert')).toHaveTextContent('지금 열 수 없는 원본이 2개 있어요')
+    // A thumbnail that could not be fetched keeps the source's place in the order.
+    expect(screen.getByRole('button', { name: 'two.mp4 옮기기' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
-    expect(upload.ensurePlayback).toHaveBeenCalledWith('two.mp4', true)
-    expect(upload.ensurePlayback).not.toHaveBeenCalledWith('one.mp4', true)
+    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    // Every press is the owner's own retry, never the bounded automatic refresh.
+    expect(upload.retryPlayback).toHaveBeenCalledTimes(2)
+    expect(upload.retryPlayback).toHaveBeenCalledWith('two.mp4')
+    expect(upload.retryPlayback).not.toHaveBeenCalledWith('one.mp4')
+  })
+
+  it('still plays a held local file once its retained original has expired', async () => {
+    const upload = fixture()
+    upload.phase = 'ready'
+    upload.entries = upload.entries.map((entry, i) => ({
+      ...entry,
+      sourceId: `s${i}`,
+      confirmed: true,
+      percent: 100,
+      availability: i === 1 ? 'expired' : 'available',
+    }))
+    render(<ClipSourcePicker upload={upload} />)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('보관 기한 지남')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'two.mp4 선택' }))
+    expect(screen.getByLabelText('two.mp4')).toHaveAttribute('src', 'blob:two.mp4')
+  })
+
+  it('reads the CLIP-22 disclosure with both file inputs', () => {
+    const { container } = render(<ClipSourcePicker upload={fixture()} />)
+    const disclosure = container.querySelector('[id$="-disclosure"]')!
+    expect(disclosure.textContent).not.toBe('')
+    const inputs = container.querySelectorAll('input[type=file]')
+    expect(inputs).toHaveLength(2)
+    for (const input of inputs) expect(input).toHaveAttribute('aria-describedby', disclosure.id)
   })
 
   it('keeps failures outside the scroller and terminal summaries without any source pixels', () => {

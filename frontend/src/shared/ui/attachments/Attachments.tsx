@@ -39,8 +39,12 @@ export interface AttachmentItem {
   status?: ReactNode
   /** A failure a retry can fix. */
   retryable?: boolean
-  /** Takes part in the reorder (`onMove`). */
+  /** Takes part in the reorder (`onMove`): a saved item, or a failed one whose failure leaves
+   *  its place in the order standing (a picture that could not be fetched). */
   movable?: boolean
+  /** Opens large (`onView`) although it is not simply saved: a clip still uploading whose local
+   *  file already plays, its status staying over the tile. */
+  viewable?: boolean
   /** Its delete is in flight: the tile dims and its controls hold. */
   deleting?: boolean
   /** Its turn is in flight: 회전 holds. */
@@ -76,6 +80,8 @@ export interface AttachmentsAdd {
   disabled?: boolean
   label: string
   cameraLabel: string
+  /** The id of the text that describes what picking does, read with both file inputs. */
+  describedBy?: string
 }
 
 export interface AttachmentsProps {
@@ -182,6 +188,7 @@ export function AttachmentPicker({
   disabled,
   label,
   cameraLabel,
+  describedBy,
   multiple = true,
 }: AttachmentsAdd & { multiple?: boolean }) {
   const galleryId = useId()
@@ -201,6 +208,7 @@ export function AttachmentPicker({
         multiple={multiple}
         accept={accept}
         disabled={disabled}
+        aria-describedby={describedBy}
         className="peer/gallery sr-only"
         onChange={pick}
       />
@@ -226,6 +234,7 @@ export function AttachmentPicker({
         accept={accept}
         capture="environment"
         disabled={disabled}
+        aria-describedby={describedBy}
         className="peer/camera sr-only"
         onChange={pick}
       />
@@ -337,7 +346,7 @@ function AttachmentStrip({
   const [movingId, setMovingId] = useState<string>()
   // A choosing strip never deletes, turns or moves.
   const editable = !readOnly && !selection
-  const order = items.filter((item) => item.movable && item.state === 'saved')
+  const order = items.filter((item) => item.movable && item.state !== 'pending')
   const movable = editable && onMove !== undefined && order.length > 1
   const movingIndex = movable ? order.findIndex((item) => item.id === movingId) : -1
   const moving = movingIndex >= 0
@@ -394,6 +403,7 @@ function AttachmentStrip({
           const index = order.indexOf(item)
           const inOrder = movable && index >= 0
           const saved = item.state === 'saved'
+          const viewable = saved || !!item.viewable
           // While one is picked up, the movable items' own controls stand aside.
           const offerControls =
             editable && !(moving && inOrder) && (saved || item.state === 'processing')
@@ -427,14 +437,15 @@ function AttachmentStrip({
                       onSelect={() => selection.onSelect(item)}
                     />
                   ) : (
-                    saved &&
+                    viewable &&
                     onView &&
                     item.previewUrl && (
                       <ViewTarget label={labels.open(item.name)} onView={() => onView(item)} />
                     )
                   )}
                   {item.state !== 'saved' && (
-                    <Overlay>
+                    // A viewable tile's status lets the press through to the tile under it.
+                    <Overlay passThrough={viewable && !(item.state === 'failed' && onDismiss)}>
                       <Typography variant="body" as="div">
                         {item.status}
                       </Typography>
@@ -546,7 +557,7 @@ function AttachmentTile({
       rotation={item.rotation}
       durationMs={item.durationMs}
       contentType={item.contentType}
-      controls={!(onView && item.state === 'saved')}
+      controls={!(onView && (item.state === 'saved' || item.viewable))}
       dimmed={item.state !== 'saved' || !!item.deleting}
     >
       {children}
@@ -633,9 +644,14 @@ function MoveTarget({
   )
 }
 
-function Overlay({ children }: { children: ReactNode }) {
+function Overlay({ children, passThrough }: { children: ReactNode; passThrough?: boolean }) {
   return (
-    <div className="bg-media-scrim-bg/90 text-media-scrim-fg absolute inset-0 flex flex-col items-center justify-center gap-2 p-2 text-center">
+    <div
+      className={clsx(
+        'bg-media-scrim-bg/90 text-media-scrim-fg absolute inset-0 flex flex-col items-center justify-center gap-2 p-2 text-center',
+        passThrough && 'pointer-events-none',
+      )}
+    >
       {children}
     </div>
   )

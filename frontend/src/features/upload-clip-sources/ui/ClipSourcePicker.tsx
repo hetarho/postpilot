@@ -187,16 +187,21 @@ export function ClipSourcePicker({
   }
   const entryOf = (item: AttachmentItem) =>
     upload.entries.find((entry) => entry.metadata.fingerprint === item.id)
-  const lost = (entry: LocalClipSource) =>
+  // The retained original is gone (CLIP-23); the tile still plays while this device holds the
+  // matching file, which the session prefers to the retained copy.
+  const retainedLost = (entry: LocalClipSource) =>
     LOST.includes(entry.availability ?? '') ||
-    (!!entry.retentionExpiresAt && Date.parse(entry.retentionExpiresAt) <= now) ||
-    (!!entry.playbackError && !entry.file)
+    (!!entry.retentionExpiresAt && Date.parse(entry.retentionExpiresAt) <= now)
+  const lost = (entry: LocalClipSource) =>
+    !entry.file && (retainedLost(entry) || !!entry.playbackError)
+  const reasonOf = (entry: LocalClipSource) =>
+    entry.playbackError ?? (entry.availability === 'missing' ? 'missing' : 'expired')
   const reorderable = !readOnly && !!order && !order.disabled && !busy && !upload.attempt
   const items = upload.entries.map((entry): AttachmentItem => {
     const failed = lost(entry)
     // A read-only view during a run shows the originals, never their upload progress.
     const state = failed ? 'failed' : !readOnly && !entry.confirmed ? 'pending' : 'saved'
-    const reason = entry.playbackError ?? (entry.availability === 'missing' ? 'missing' : 'expired')
+    const reason = reasonOf(entry)
     return {
       id: entry.metadata.fingerprint,
       kind: 'video',
@@ -207,6 +212,8 @@ export function ClipSourcePicker({
       durationMs: entry.metadata.durationMs,
       contentType: entry.metadata.contentType,
       state,
+      // A pick still uploading already plays from this device (CLIP-47).
+      viewable: state === 'pending' && !!entry.previewURL,
       status:
         state === 'failed'
           ? t(`source.tileState.${reason}`)
@@ -216,12 +223,13 @@ export function ClipSourcePicker({
       // Only a passing access failure is worth asking again; an expired or missing original
       // needs the file itself (CLIP-23).
       retryable: failed && reason === 'unavailable' && !LOST.includes(entry.availability ?? ''),
+      // A picture that could not be fetched leaves the source's place in the order standing.
       movable: reorderable && !!entry.sourceId,
     }
   })
   const move = (from: number, to: number) => {
     if (!order) return
-    const movable = items.filter((item) => item.movable && item.state === 'saved')
+    const movable = items.filter((item) => item.movable && item.state !== 'pending')
     const ids = movable.map((item) => item.id)
     const [moved] = ids.splice(from, 1)
     if (moved === undefined) return
@@ -282,15 +290,39 @@ export function ClipSourcePicker({
     !entry.retentionExpiresAt ||
     Date.parse(entry.retentionExpiresAt) <= now
   // The clip's own choices about one source, under its tile (CLIP-18, CLIP-123).
+  // The tile's own words name the source and how it stands (CLIP-47): its filename, then its
+  // upload readiness, or why its retained original cannot be played.
+  const readiness = (entry: LocalClipSource) =>
+    lost(entry) || retainedLost(entry)
+      ? t(`source.tileState.${reasonOf(entry)}`)
+      : readOnly
+        ? undefined
+        : entry.confirmed
+          ? t('source.confirmed')
+          : t('source.uploadProgress', { percent: entry.percent })
   const extra = (item: AttachmentItem) => {
     const entry = entryOf(item)
-    if (!entry || readOnly) return null
-    const showBinding = !!binding?.items.length && !!entry.sourceId
-    if (!sound && !showBinding) return null
+    if (!entry) return null
+    const state = readiness(entry)
+    const caption = (
+      <div className="min-w-0 pt-1">
+        <Typography variant="label" as="p" className="truncate" title={entry.metadata.filename}>
+          {entry.metadata.filename}
+        </Typography>
+        {state && (
+          <Typography variant="meta" as="p" className="break-words">
+            {state}
+          </Typography>
+        )}
+      </div>
+    )
+    const showBinding = !readOnly && !!binding?.items.length && !!entry.sourceId
+    if (readOnly || (!sound && !showBinding)) return <div className="w-32 min-w-0">{caption}</div>
     const fingerprint = entry.metadata.fingerprint
     const fieldId = `${inputId}-item-${fingerprint}`
     return (
       <div className="w-40 min-w-0">
+        {caption}
         {binding && showBinding && (
           <div className="min-w-0 py-2">
             <FieldLabel htmlFor={fieldId}>{t('source.boundItem')}</FieldLabel>
@@ -417,6 +449,7 @@ export function ClipSourcePicker({
               disabled={locked || busy}
               label={t(upload.entries.length ? 'source.replace' : 'source.select')}
               cameraLabel={t('source.record')}
+              describedBy={`${inputId}-disclosure`}
             />
           )
         }
@@ -437,7 +470,7 @@ export function ClipSourcePicker({
         onView={(item) => setSelected(item.id)}
         onMove={reorderable ? move : undefined}
         onRetry={(item) =>
-          void upload.ensurePlayback(item.id, true).catch(() => {
+          void upload.retryPlayback(item.id).catch(() => {
             // The entry records the reason; its tile says it.
           })
         }
