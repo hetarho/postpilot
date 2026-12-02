@@ -1748,10 +1748,11 @@
       "branch": "gusta-session-start-uxone-0674d2cb",
       "head": "9dcb5bbc181a4b1f3202c160320049f8a79c7c60",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-02T07:00:32.083Z",
+      "status": "paused",
+      "at": "2026-12-02T07:00:36.386Z",
       "agentChecks": [],
-      "verificationCommands": []
+      "verificationCommands": [],
+      "reason": "session-ended"
     },
     "050556c46f9a00b6063a136a": {
       "id": "050556c46f9a00b6063a136a",
