@@ -101,7 +101,6 @@
 | T982 | Extract the photo slot's presentational strip into one domain-free primitive | THEME POST | - | todo |
 | T983 | Draw the clip's sources through the shared photo slot | THEME CLIP | T982 T969 | todo |
 | T984 | Draw the voice learning photos through the shared photo slot | THEME VOICE | T982 | todo |
-| T985 | Settle the task check and row acceptance left after T969's guided row | THEME CLIP | T969 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -110,9 +109,10 @@
 | tidy-261116 | 3 | 14 | 14 | 0 | 0 | 0 | 0 | 2026-11-16T08:07:39.788Z | [history](work/tidy-261116.json) |
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
-| uxone-par | 4 | 11 | 0 | 11 | 3 | 0 | 1 | 2026-12-02T06:43:56.300Z | [history](work/uxone-par.json) |
+| uxone-par | 4 | 14 | 1 | 13 | 0 | 0 | 4 | 2026-12-02T07:51:49.503Z | [history](work/uxone-par.json) |
 
 ## next
+- inspect work board for remaining tasks
 - gusta-implement-task T974
 - gusta-implement-task T971 T972
 - gusta-implement-task T985 (uxone: the task check and row acceptance left after T969; one guided row and one UX across screens, T969–T985)
