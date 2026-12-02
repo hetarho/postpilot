@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T06:43:01.449Z",
-  "sourceCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
+  "snapshotAt": "2026-12-02T06:43:56.300Z",
+  "sourceCommit": "e1bb6582c3bd2f224fe45aee73d1377875893eb9",
   "group": {
     "id": "uxone-par",
     "branch": "work/uxone-par",
@@ -152,7 +152,7 @@
       "T984"
     ],
     "lastRun": {
-      "id": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+      "id": "363495ea-5d1f-4419-b080-b830e1c1500f",
       "adapter": "builtin",
       "providers": {
         "worker": {
@@ -173,40 +173,15 @@
           "version": null
         }
       ],
-      "startedAt": "2026-12-02T05:56:40.052Z",
-      "stoppedAt": "2026-12-02T06:42:59.908Z",
-      "dispatched": 4,
+      "startedAt": "2026-12-02T06:43:54.758Z",
+      "stoppedAt": "2026-12-02T06:43:55.212Z",
+      "dispatched": 0,
       "outcome": "needs-attention",
       "failures": [
         {
-          "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
-          "role": "worker",
-          "error": "T972: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
-        },
-        {
-          "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
-          "role": "worker",
-          "error": "T974: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
-        },
-        {
-          "attempt": "e8054d57-98cf-4763-859e-9d82f4762e4a",
-          "role": "worker",
-          "error": "T973: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
-        },
-        {
           "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
           "role": "worker",
           "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
-        },
-        {
-          "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
-          "role": "worker",
-          "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
-        },
-        {
-          "attempt": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
-          "role": "worker",
-          "error": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
         }
       ],
       "autopilot": true,
@@ -217,9 +192,9 @@
     "total": 11,
     "completed": 0,
     "remaining": 11,
-    "running": 0,
+    "running": 3,
     "review": 0,
-    "blocked": 4,
+    "blocked": 1,
     "unassigned": 7
   },
   "tasks": [
@@ -227,13 +202,13 @@
       "id": "T972",
       "title": "Gather 말투's 기본으로 설정 and 삭제 in the record screen's ⋯ menu",
       "dep": [],
-      "status": "blocked"
+      "status": "doing"
     },
     {
       "id": "T973",
       "title": "Apply the record-screen ⋯ rule to the template and thumbnail-template screens",
       "dep": [],
-      "status": "blocked"
+      "status": "doing"
     },
     {
       "id": "T974",
@@ -293,7 +268,7 @@
       "id": "T982",
       "title": "Extract the photo slot's presentational strip into one domain-free primitive",
       "dep": [],
-      "status": "blocked"
+      "status": "doing"
     },
     {
       "id": "T984",
@@ -313,9 +288,10 @@
         "T974"
       ],
       "lane": null,
-      "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-1",
+      "owner": "363495ea-5d1f-4419-b080-b830e1c1500f/worker-1",
       "contributors": [
-        "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-1"
+        "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-1",
+        "363495ea-5d1f-4419-b080-b830e1c1500f/worker-1"
       ],
       "status": "blocked",
       "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
@@ -369,8 +345,8 @@
       "contributors": [
         "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-2"
       ],
-      "status": "blocked",
-      "reason": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+      "status": "doing",
+      "reason": null,
       "createdAt": "2026-12-02T05:56:57.500Z",
       "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
       "agentChecks": [
@@ -444,8 +420,8 @@
       "contributors": [
         "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-3"
       ],
-      "status": "blocked",
-      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
+      "status": "doing",
+      "reason": null,
       "createdAt": "2026-12-02T05:57:08.635Z",
       "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
       "agentChecks": [
@@ -516,8 +492,8 @@
       "contributors": [
         "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-4"
       ],
-      "status": "blocked",
-      "reason": "T973: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+      "status": "doing",
+      "reason": null,
       "createdAt": "2026-12-02T05:57:18.730Z",
       "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
       "agentChecks": [
@@ -1829,6 +1805,176 @@
               "attempt": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
               "role": "worker",
               "error": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 141,
+      "at": "2026-12-02T06:43:44.188Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 142,
+      "at": "2026-12-02T06:43:45.212Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 143,
+      "at": "2026-12-02T06:43:46.166Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 144,
+      "at": "2026-12-02T06:43:47.132Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 145,
+      "at": "2026-12-02T06:43:54.768Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "363495ea-5d1f-4419-b080-b830e1c1500f",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-02T06:43:54.758Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 146,
+      "at": "2026-12-02T06:43:54.785Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "owner": "363495ea-5d1f-4419-b080-b830e1c1500f/worker-1",
+        "contributors": [
+          "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-1",
+          "363495ea-5d1f-4419-b080-b830e1c1500f/worker-1"
+        ]
+      }
+    },
+    {
+      "sequence": 147,
+      "at": "2026-12-02T06:43:54.829Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+      }
+    },
+    {
+      "sequence": 148,
+      "at": "2026-12-02T06:43:55.212Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "363495ea-5d1f-4419-b080-b830e1c1500f",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-02T06:43:54.758Z",
+          "stoppedAt": "2026-12-02T06:43:55.212Z",
+          "dispatched": 0,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+              "role": "worker",
+              "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
             }
           ],
           "autopilot": true,
