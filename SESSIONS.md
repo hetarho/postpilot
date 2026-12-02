@@ -278,8 +278,10 @@
 | T975 | work | work/uxmac | c5e88e53cfb6 | 2026-12-02T14:59Z |
 | T976 | work | work/uxmac | a89c390f76d8 | 2026-12-02T15:04Z |
 | T981 | work | work/uxmac | 4da83a513b00 | 2026-12-02T15:07Z |
+| T983 | work | work/uxmac | c5b21db961f7 | 2026-12-02T15:16Z |
 
 ## log
+- 261202 T983 integrated
 - 261202 T981 integrated
 - 261202 T976 integrated
 - 261202 T975 integrated
@@ -299,4 +301,3 @@
 - 261202 T973 done
 - 261202 T970 done
 - 261202 T969 done
-- 261202 gusta-create-task T985 split from T969 (task check timeouts + computer-use row AC)
