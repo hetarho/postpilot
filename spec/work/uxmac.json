@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T15:03:38.749Z",
-  "sourceCommit": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
+  "snapshotAt": "2026-12-02T15:06:57.742Z",
+  "sourceCommit": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
   "group": {
     "id": "uxmac",
     "branch": "work/uxmac",
@@ -388,6 +388,94 @@
         "owner": "capable integration host",
         "candidate": null,
         "duplicationReason": "Visual parity check; no automated e2e added"
+      },
+      {
+        "id": "T981-acceptance-1-header-footer-spacing",
+        "scenario": "Touched Sheet callers pass header/footer content with no outer m*- / p*- spacing on the slot's outer element",
+        "steps": [
+          "Read the header slot in SharePickerSheet.tsx: outer `px-5 pt-5 sm:px-6` removed, now a bare `<div>`",
+          "Confirmed DefaultGuidelineSheet.tsx header is a flex row with no outer spacing and left unchanged",
+          "Ran pnpm lint:style and pnpm lint:fsd through the vibe task gate"
+        ],
+        "expected": "No outer m*- or p*- classes on the header/footer slot elements of the two touched files; inner layout classes kept",
+        "observed": "SharePicker header is a bare <div>; DefaultGuidelineSheet unchanged and conforming; lint:style ok and lint:fsd no problems in the gate log",
+        "evidence": [
+          "git show HEAD:frontend/src/features/share-to-market/ui/SharePickerSheet.tsx lines 28-42: header is <div>, bodyClassName=\"pb-5\"",
+          "vibe check log .git/gusta/v1/logs/check-0842b6b9-feaf-477d-9170-0492509b6bbb.log: 'lint:style — ok', 'No problems found!' from lint:fsd"
+        ],
+        "status": "pass",
+        "reason": "Static class audit of the slot elements; the merged HEAD contains the edit",
+        "replaces": [],
+        "stage": "unit",
+        "required": true,
+        "owner": "uxmac worker (T981 implementer)",
+        "candidate": null,
+        "duplicationReason": "Class-only static audit; no new test added per acceptance"
+      },
+      {
+        "id": "T981-acceptance-2-title-body-alignment-360",
+        "scenario": "A header that padded itself keeps the body's inset, and the title lines up with the body at 360 px",
+        "steps": [
+          "Panel is p-5 (20 px) on a phone; the header adds no padding, so the title sits at 20 px",
+          "The body's px-5 sm:px-6 inset was removed (bodyClassName now pb-5), so body content also sits at 20 px and keeps its bottom inset",
+          "Checked the arithmetic only; no sheet was rendered at 360 px"
+        ],
+        "expected": "Title and body content share one left edge at 360 px; the body keeps its vertical inset",
+        "observed": "Static arithmetic gives a shared 20 px left edge; rendered alignment not measured",
+        "evidence": [
+          "SharePickerSheet.tsx: bodyClassName px-5 pb-5 sm:px-6 -> pb-5",
+          "Sheet.tsx: panel p-5 md:p-6; header wrapper pb-4; body p-focus-gutter -m-focus-gutter with bodyClassName"
+        ],
+        "status": "not-run",
+        "reason": "Rendered 360 px alignment needs a browser. Only class arithmetic was checked here. Handed to the integration stage with T981-acceptance-4; the interpretation of 'keeps the body's own inset' (horizontal inset removed) needs host review.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable host (uxmac integration owner)",
+        "candidate": null,
+        "duplicationReason": "Visual check belongs to computer-use acceptance; no extra e2e added"
+      },
+      {
+        "id": "T981-acceptance-3-deterministic-unit-gate",
+        "scenario": "Touched files' tests, pnpm lint:style and the task-tier gate pass on the merged tree",
+        "steps": [
+          "Ran `vibe check --tier task --task T981 --diff-base 988940e55 -- pnpm check:task` once on HEAD 6d953acb6",
+          "Read the gate log: changed-file eslint and prettier clean, vitest related run, lint:fsd, lint:style"
+        ],
+        "expected": "Gate exits 0 with the related vitest set passing, including steps.test.ts; lint:style and lint:fsd pass",
+        "observed": "Exit 0, cached false, 922 s (flagged slow). vitest related: 245 files and 2123 tests passed, including widgets/clip-workspace/model/steps.test.ts. lint:fsd no problems. lint:style ok. Before the merge, tsc -b exited 0 on the task's own tree",
+        "evidence": [
+          "vibe check JSON: ok true, exitCode 0, commit 6d953acb6325c5935484475354dfc1165576b2d9, failedTests []",
+          "gate log: 'Test Files 245 passed (245)', 'Tests 2123 passed (2123)', 'No problems found!', 'lint:style — ok'"
+        ],
+        "status": "pass",
+        "reason": "The gate exited 0 with no failed tests on the merged tree. The run exceeded the 5-minute task budget and shared CPU with another session, so it is recorded as slow.",
+        "replaces": [],
+        "stage": "unit",
+        "required": true,
+        "owner": "uxmac worker (T981 implementer)",
+        "candidate": null,
+        "duplicationReason": "Reuses existing related tests; no new test for a class-only change. The steps.test.ts fix is the group-branch commit 6e4a708f9 and is not owned by T981."
+      },
+      {
+        "id": "T981-acceptance-4-computer-use-sheets-360",
+        "scenario": "Computer-use: the 기본 지침 sheet and the market share picker at 360 px show the same title and footer gaps as a Dialog",
+        "steps": [
+          "Open the 기본 지침 sheet and the market share picker at 360 px",
+          "Compare title and footer gaps with a Dialog",
+          "Check title-to-body alignment in SharePickerSheet at 360, 390 and 430 px"
+        ],
+        "expected": "Same title and footer gaps as a Dialog at 360 px; title and body share a left edge",
+        "observed": "Not run: no computer-use tool in this worker. Host checklist: (a) DefaultGuidelineSheet and SharePickerSheet at 360 px; (b) title position and footer gap vs Dialog; (c) title/body left edge in SharePickerSheet; (d) repeat at 390 and 430 px",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "Integration stage, owned by the capable host. No computer-use tool here, so no browser pass was made. The coordinator's note closes this line as a host handoff only.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable host (uxmac integration owner)",
+        "candidate": null,
+        "duplicationReason": "Replaces selected E2E per ARCH-24; no extra suite added"
       }
     ],
     "review": "risky",
@@ -477,22 +565,14 @@
   },
   "summary": {
     "total": 9,
-    "completed": 7,
-    "remaining": 2,
-    "running": 2,
+    "completed": 8,
+    "remaining": 1,
+    "running": 1,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
   "tasks": [
-    {
-      "id": "T981",
-      "title": "Drop the Sheet callers' own header and footer spacing in guideline and market features",
-      "dep": [
-        "T974"
-      ],
-      "status": "doing"
-    },
     {
       "id": "T983",
       "title": "Draw the clip's sources through the shared photo slot",
@@ -1713,10 +1793,113 @@
         "5e9bd5c3-ac96-4590-aa08-d148f55cc581/worker-3",
         "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/worker-2"
       ],
-      "status": "doing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-02T13:37:27.552Z",
       "startCommit": "988940e558617eab6cb393f63c956c4a73bc641f",
+      "verifiedCommit": "415a4b26e06b40d1baf4d41c76a1a4174ba19379",
+      "submittedBase": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
+      "submissionId": "cfaac84e-07c8-4a97-9f94-7f9f15802608",
+      "submittedAt": "2026-12-02T15:06:00.411Z",
+      "risk": {
+        "risky": true,
+        "reasons": [
+          "no test file changed",
+          "autopilot decisions awaiting the owner"
+        ],
+        "lines": 4,
+        "files": 1
+      },
+      "agentChecks": [
+        {
+          "id": "T981-acceptance-1-header-footer-spacing",
+          "scenario": "Touched Sheet callers pass header/footer content with no outer m*- / p*- spacing on the slot's outer element",
+          "steps": [
+            "Read the header slot in SharePickerSheet.tsx: outer `px-5 pt-5 sm:px-6` removed, now a bare `<div>`",
+            "Confirmed DefaultGuidelineSheet.tsx header is a flex row with no outer spacing and left unchanged",
+            "Ran pnpm lint:style and pnpm lint:fsd through the vibe task gate"
+          ],
+          "expected": "No outer m*- or p*- classes on the header/footer slot elements of the two touched files; inner layout classes kept",
+          "observed": "SharePicker header is a bare <div>; DefaultGuidelineSheet unchanged and conforming; lint:style ok and lint:fsd no problems in the gate log",
+          "evidence": [
+            "git show HEAD:frontend/src/features/share-to-market/ui/SharePickerSheet.tsx lines 28-42: header is <div>, bodyClassName=\"pb-5\"",
+            "vibe check log .git/gusta/v1/logs/check-0842b6b9-feaf-477d-9170-0492509b6bbb.log: 'lint:style — ok', 'No problems found!' from lint:fsd"
+          ],
+          "status": "pass",
+          "reason": "Static class audit of the slot elements; the merged HEAD contains the edit",
+          "replaces": [],
+          "stage": "unit",
+          "required": true,
+          "owner": "uxmac worker (T981 implementer)",
+          "candidate": null,
+          "duplicationReason": "Class-only static audit; no new test added per acceptance"
+        },
+        {
+          "id": "T981-acceptance-2-title-body-alignment-360",
+          "scenario": "A header that padded itself keeps the body's inset, and the title lines up with the body at 360 px",
+          "steps": [
+            "Panel is p-5 (20 px) on a phone; the header adds no padding, so the title sits at 20 px",
+            "The body's px-5 sm:px-6 inset was removed (bodyClassName now pb-5), so body content also sits at 20 px and keeps its bottom inset",
+            "Checked the arithmetic only; no sheet was rendered at 360 px"
+          ],
+          "expected": "Title and body content share one left edge at 360 px; the body keeps its vertical inset",
+          "observed": "Static arithmetic gives a shared 20 px left edge; rendered alignment not measured",
+          "evidence": [
+            "SharePickerSheet.tsx: bodyClassName px-5 pb-5 sm:px-6 -> pb-5",
+            "Sheet.tsx: panel p-5 md:p-6; header wrapper pb-4; body p-focus-gutter -m-focus-gutter with bodyClassName"
+          ],
+          "status": "not-run",
+          "reason": "Rendered 360 px alignment needs a browser. Only class arithmetic was checked here. Handed to the integration stage with T981-acceptance-4; the interpretation of 'keeps the body's own inset' (horizontal inset removed) needs host review.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host (uxmac integration owner)",
+          "candidate": null,
+          "duplicationReason": "Visual check belongs to computer-use acceptance; no extra e2e added"
+        },
+        {
+          "id": "T981-acceptance-3-deterministic-unit-gate",
+          "scenario": "Touched files' tests, pnpm lint:style and the task-tier gate pass on the merged tree",
+          "steps": [
+            "Ran `vibe check --tier task --task T981 --diff-base 988940e55 -- pnpm check:task` once on HEAD 6d953acb6",
+            "Read the gate log: changed-file eslint and prettier clean, vitest related run, lint:fsd, lint:style"
+          ],
+          "expected": "Gate exits 0 with the related vitest set passing, including steps.test.ts; lint:style and lint:fsd pass",
+          "observed": "Exit 0, cached false, 922 s (flagged slow). vitest related: 245 files and 2123 tests passed, including widgets/clip-workspace/model/steps.test.ts. lint:fsd no problems. lint:style ok. Before the merge, tsc -b exited 0 on the task's own tree",
+          "evidence": [
+            "vibe check JSON: ok true, exitCode 0, commit 6d953acb6325c5935484475354dfc1165576b2d9, failedTests []",
+            "gate log: 'Test Files 245 passed (245)', 'Tests 2123 passed (2123)', 'No problems found!', 'lint:style — ok'"
+          ],
+          "status": "pass",
+          "reason": "The gate exited 0 with no failed tests on the merged tree. The run exceeded the 5-minute task budget and shared CPU with another session, so it is recorded as slow.",
+          "replaces": [],
+          "stage": "unit",
+          "required": true,
+          "owner": "uxmac worker (T981 implementer)",
+          "candidate": null,
+          "duplicationReason": "Reuses existing related tests; no new test for a class-only change. The steps.test.ts fix is the group-branch commit 6e4a708f9 and is not owned by T981."
+        },
+        {
+          "id": "T981-acceptance-4-computer-use-sheets-360",
+          "scenario": "Computer-use: the 기본 지침 sheet and the market share picker at 360 px show the same title and footer gaps as a Dialog",
+          "steps": [
+            "Open the 기본 지침 sheet and the market share picker at 360 px",
+            "Compare title and footer gaps with a Dialog",
+            "Check title-to-body alignment in SharePickerSheet at 360, 390 and 430 px"
+          ],
+          "expected": "Same title and footer gaps as a Dialog at 360 px; title and body share a left edge",
+          "observed": "Not run: no computer-use tool in this worker. Host checklist: (a) DefaultGuidelineSheet and SharePickerSheet at 360 px; (b) title position and footer gap vs Dialog; (c) title/body left edge in SharePickerSheet; (d) repeat at 390 and 430 px",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "Integration stage, owned by the capable host. No computer-use tool here, so no browser pass was made. The coordinator's note closes this line as a host handoff only.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host (uxmac integration owner)",
+          "candidate": null,
+          "duplicationReason": "Replaces selected E2E per ARCH-24; no extra suite added"
+        }
+      ],
       "dispatch": {
         "id": "a94be853-86be-4397-bc44-5a96b5a9e9bf",
         "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
@@ -1724,9 +1907,57 @@
         "slot": 2,
         "provider": "claude",
         "model": "haiku",
-        "status": "running",
-        "startedAt": "2026-12-02T14:48:28.975Z"
-      }
+        "status": "finished",
+        "startedAt": "2026-12-02T14:48:28.975Z",
+        "finishedAt": "2026-12-02T15:05:22.160Z",
+        "error": "T981: 태스크 계약(acceptance)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요.",
+        "summary": "T981 is done. The edit is in HEAD 6d953acb6: SharePickerSheet.tsx drops the header's own padding and the body's horizontal inset, so the title and body share the panel gutter. DefaultGuidelineSheet.tsx needed no change. The task-tier gate passed once through `vibe check --tier task --task T981 --diff-base 988940e55 -- pnpm check:task` (exit 0, 922 s, flagged slow). The earlier clip-workspace steps.test.ts failure was fixed in the group branch at 6e4a708f9 and merged here, so the gate is green. The integration-stage rendered checks are handed to the host as not-run, and no pass is claimed for them. I also updated spec/tasks/T981 acceptance and result. Nothing was committed."
+      },
+      "review": {
+        "id": "d0ec787f-2255-45ab-99bf-479d9565af30",
+        "owner": "codex-uxmac-independent",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "Approved. I found no P1 or P2 issues in T981. The one code change is in `SharePickerSheet`. `DefaultGuidelineSheet` already conforms. I only read the code and did not rerun any tests. The final exact shared-candidate visual acceptance is still open, as you said.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T981.sheet-callers-guideline-market.md acceptance row 4",
+            "message": "The row is checked `[v]`, but the 360 px Chrome check ran on worker commit 6d953acb6, not the final shared candidate. Your handoff states that the checked row records only the handoff, and the `agent-acceptance` text says so too. Integration should still run the exact-candidate visual check. Neither sheet has a footer slot, so only the title and header gap can be compared with a `Dialog`."
+          },
+          {
+            "priority": "P3",
+            "where": "frontend/src/features/toggle-default-guideline/ui/DefaultGuidelineSheet.tsx:77",
+            "message": "The `mt-2` on the `<ul>` sits inside the body, not on a header or footer slot's outer element. It is outside T981's rule and correctly left alone. It is an inner spacing choice that visual acceptance can confirm."
+          }
+        ],
+        "commit": "415a4b26e06b40d1baf4d41c76a1a4174ba19379",
+        "baseCommit": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
+        "submissionId": "cfaac84e-07c8-4a97-9f94-7f9f15802608",
+        "createdAt": "2026-12-02T15:06:12.488Z",
+        "finishedAt": "2026-12-02T15:06:54.734Z"
+      },
+      "steps": [
+        {
+          "taskId": "T981",
+          "commit": "415a4b26e06b40d1baf4d41c76a1a4174ba19379",
+          "at": "2026-12-02T15:06:00.178Z",
+          "verification": [
+            {
+              "command": "pnpm lint:style",
+              "startedAt": "2026-12-02T15:05:57.155Z",
+              "finishedAt": "2026-12-02T15:05:59.873Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint:style",
+          "startedAt": "2026-12-02T15:05:57.155Z",
+          "finishedAt": "2026-12-02T15:05:59.873Z"
+        }
+      ]
     },
     {
       "id": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
@@ -1831,6 +2062,8 @@
       "submittedBase": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
       "submissionId": "4db20483-3aa4-4aac-ba0d-aa4daad36d34",
       "submittedAt": "2026-12-02T15:02:36.773Z",
+      "integratedCommit": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
+      "integratedAt": "2026-12-02T15:04:09.599Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1905,6 +2138,13 @@
           "command": "pnpm lint:style",
           "startedAt": "2026-12-02T15:02:32.298Z",
           "finishedAt": "2026-12-02T15:02:36.123Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm lint:fsd && pnpm lint:style",
+          "startedAt": "2026-12-02T15:03:44.912Z",
+          "finishedAt": "2026-12-02T15:04:08.694Z"
         }
       ]
     }
@@ -15706,6 +15946,803 @@
       "group": "uxmac",
       "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
       "taskId": "T976",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1499,
+      "at": "2026-12-02T15:04:09.060Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm lint:fsd && pnpm lint:style",
+            "startedAt": "2026-12-02T15:03:44.912Z",
+            "finishedAt": "2026-12-02T15:04:08.694Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1500,
+      "at": "2026-12-02T15:04:09.599Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
+        "integratedAt": "2026-12-02T15:04:09.599Z"
+      }
+    },
+    {
+      "sequence": 1501,
+      "at": "2026-12-02T15:05:21.764Z",
+      "type": "group",
+      "group": "uxmac",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T984-ac4-voice-photo-360",
+            "scenario": "A photo prompt in the learning chat at 360 px picks, previews and changes a photo through the shared Attachments one-photo slot",
+            "steps": [
+              "Open a voice's learning chat at 360 px width and reach a question that asks for a photo",
+              "Pick a photo (HEIC and JPEG) and watch the converting state, then the preview",
+              "Press the change control and pick another photo",
+              "Save the answer and confirm the photo goes up only with the save"
+            ],
+            "expected": "The slot shows the converting state, then a square preview. Changing replaces the preview. The photo is sent only with the answer save.",
+            "observed": "not run: the unit has no computer-use tool; handed to the owner host at integration stage",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Integration-stage computer-use check; the unit has no computer-use tool, so it is handed to the capable host rather than faked as a pass or backed by an extra e2e suite.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": "Not duplicated: the existing VoiceAnswerComposer and EditVoiceMaterial unit tests cover behaviour; this check covers only the real 360 px browser rendering."
+          },
+          {
+            "id": "T983-cu-clip-sources-shared-slot",
+            "scenario": "①'s 영상 screen shows the clip's sources with the same tiles as the post's 사진 screen, at 360 px and 1440 px",
+            "steps": [
+              "Open /clips/new on 360 px and 1440 px viewports",
+              "On 영상, pick two videos",
+              "Compare the tiles with the post editor's 사진 screen; each tile names its file and readiness",
+              "Open the second video while it is still uploading",
+              "Toggle original sound on one tile and reorder the tiles"
+            ],
+            "expected": "The tiles match the post's photo slot. Each tile names its file and readiness, a video still uploading opens from the local file, original sound and order work and persist, and the unminted pick mints the project first.",
+            "observed": "Not run in the unit: this session has no computer-use or browser tool.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "The unit session has no computer-use tool; acceptance assigns this check to the host at the integration stage. The scenario picks two videos, because clip sources are videos only (CLIP-6; reviewer finding 7).",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T978-AC1",
+            "scenario": "Each touched file's header/footer slot carries no outer m*-/p*- spacing",
+            "steps": [
+              "rg over the five touched files for header/footer slot elements and their outer classes",
+              "confirmed the slot outer elements carry only flex/gap/justify/items classes; SpokenVoiceActions mb-3/mt-3 are inside the body, not a slot",
+              "confirmed the five files are unchanged from 6975fd7 through 8d22a335 (git diff empty)"
+            ],
+            "expected": "no outer spacing class on any header/footer slot element",
+            "observed": "all five slot outer elements carry no m*-/p*- class; the five files are unchanged since 6975fd7",
+            "evidence": [
+              "rg output on 6975fd7322dd0701a4b55a364407f870c2fad540: slot outer elements are flex/gap classes only",
+              "git diff 6975fd7..HEAD on the five files: empty"
+            ],
+            "status": "pass",
+            "reason": "static read of the slot elements on the verified commit, unchanged through HEAD",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "unit worker",
+            "candidate": "6975fd7322dd0701a4b55a364407f870c2fad540",
+            "duplicationReason": "no existing check covers slot spacing; the class grep is the deterministic check for this rule"
+          },
+          {
+            "id": "T978-AC2",
+            "scenario": "A header that padded itself keeps the body's inset, and its title lines up with the body at 360 px",
+            "steps": [
+              "host opened the clip caption sheet and the 목소리 rename sheet at 360 px on task commit 149485aa and recorded title/body alignment at x=20 px with 16 px header/footer gaps and zero caller spacing (task-tree context only)",
+              "this correction re-read the task file and unchecked AC2 because no observation exists on the final shared candidate",
+              "grepped the touched header roots: no padding class on any header root, so no self-padded inset needed keeping"
+            ],
+            "expected": "at 360 px on the final shared candidate the title lines up with the body, and the body's inset is kept",
+            "observed": "not observed on the final shared candidate. The 149485aa observation (title and body at x=20 px in both sheets) is task-tree context only",
+            "evidence": [
+              "host observation recorded in the task result (task commit 149485aa, Chrome 158.0.8127.89), context only",
+              "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-caption.png",
+              "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-rename.png"
+            ],
+            "status": "not-run",
+            "reason": "the reviewer requires final-candidate evidence before the check can be marked done; the integration host (computer-use) records it on the fixed gate SHA. This unit has no browser computer-use tool.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "integration host (capable host)",
+            "candidate": null,
+            "duplicationReason": "computer-use observation replaces selected e2e coverage; no automated suite added"
+          },
+          {
+            "id": "T978-AC3",
+            "scenario": "Deterministic unit: related tests, lint:style, and vibe check --tier task pass on the verified tree",
+            "steps": [
+              "gusta vibe check --tier task --diff-base 5494e68e5d1f8cd7d818a87af6f09857a5326fee --task T978 -- bash unit-gate.sh on 6975fd7",
+              "earlier on bc7dbd013: vitest run on the five directly related test files, ESLint and Prettier on the five files, lint:style and lint:fsd"
+            ],
+            "expected": "all pass",
+            "observed": "vibe check exit 0 (ok:true, failedTests []); lint:fsd no problems; lint:style ok; earlier 30/30 related tests pass",
+            "evidence": [
+              "vibe check JSON on 6975fd7322dd0701a4b55a364407f870c2fad540, tree 079a8f99669ee029385036f862cbde9c608f9588, 525 s",
+              "earlier vitest run: 5 files, 30 tests passed"
+            ],
+            "status": "pass",
+            "reason": "deterministic checks passed on the verified commit; this correction changed only spec markdown, so no rerun was needed",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "unit worker",
+            "candidate": "6975fd7322dd0701a4b55a364407f870c2fad540",
+            "duplicationReason": "reuses the ARCH task command and existing tests; no new test added (class-only change)"
+          },
+          {
+            "id": "T978-AC4",
+            "scenario": "A clip caption sheet and the 목소리 rename sheet at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "the reviewer found AC4 checked without a final-candidate observation; this correction unchecked it",
+              "the integration host opens a clip caption sheet and the 목소리 rename sheet at 360 px on the fixed gate SHA and compares title and footer gaps with a Dialog",
+              "the prior Chrome observation on 149485aa (16 px gaps, zero caller spacing) is recorded as task-tree context only"
+            ],
+            "expected": "title and footer gaps match a Dialog on the fixed gate candidate",
+            "observed": "not run in this unit; the prior 149485aa observation is task-tree context only",
+            "evidence": [
+              "host task-tree observation recorded in the task result (not gate evidence)",
+              "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-caption.png",
+              "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-rename.png"
+            ],
+            "status": "not-run",
+            "reason": "the registered computer-use check is integration stage and needs a browser computer-use run on the fixed gate candidate; this unit has no such tool. Not an extra e2e fallback.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "integration host (capable host)",
+            "candidate": null,
+            "duplicationReason": "agent checks replace selected e2e coverage; no additional suite added"
+          },
+          {
+            "id": "T977-AC1-slot-spacing",
+            "scenario": "Each touched file's header/footer slot content has no outer m*/p* spacing; inner layout classes kept",
+            "steps": [
+              "rg header/footer slots in the five touched files",
+              "removed outer spacing in WorkList.tsx (header, footer wrapper) and ClipLinkedPost.tsx (body wrapper mt-4)",
+              "confirmed ClipAnalyzeActions, ClipTemplateEditor, ClipObservationViewer slots carry no outer spacing",
+              "re-checked on merged HEAD 1d872974673a: WorkList header/footer have no px/pt classes; ClipLinkedPost has no mt-4"
+            ],
+            "expected": "no outer m*/p* on slot outer elements",
+            "observed": "WorkList header and footer carry no outer spacing; ClipLinkedPost body wrapper is a bare div; the other three were already clean",
+            "evidence": [
+              "git diff 5494e68e5d1f..HEAD: WorkList.tsx, ClipLinkedPost.tsx",
+              "spec/tasks/T977.sheet-callers-clip-features.md result limits"
+            ],
+            "status": "pass",
+            "reason": "static read of the slot classes on the merged tree",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "implementation unit (T977 worker)",
+            "candidate": null,
+            "duplicationReason": "none; class-only change"
+          },
+          {
+            "id": "T977-AC2-title-alignment",
+            "scenario": "Header keeps alignment with the body inset at 360 px",
+            "steps": [
+              "removed header px and body px together so all three share the panel inset",
+              "checked that Sheet panel p-5 / md:p-6 applies to header, body and footer alike"
+            ],
+            "expected": "title lines up with body at 360 px",
+            "observed": "aligned by structure (panel inset only); no 360 px render was observed in this unit",
+            "evidence": [
+              "frontend/src/shared/ui/sheet/Sheet.tsx panel className",
+              "git diff of WorkList.tsx"
+            ],
+            "status": "pass",
+            "reason": "structural alignment verified by reading; the pixel check is handed to T977-AC4",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "implementation unit (T977 worker)",
+            "candidate": null,
+            "duplicationReason": "none"
+          },
+          {
+            "id": "T977-AC3-unit-gate",
+            "scenario": "Touched files' tests, lint:style, and the task-tier check",
+            "steps": [
+              "pnpm lint:style",
+              "eslint and prettier on the two changed files",
+              "vitest run widgets/work-list, ClipLinkedPost.test.tsx and shared/ui/sheet",
+              "pnpm --filter ./frontend exec tsc -b",
+              "vibe check --tier task --diff-base 5494e68e5d1f --task T977 -- bash unit-gate.sh on the merged tree"
+            ],
+            "expected": "all green on the task-tier gate",
+            "observed": "vibe check --tier task exit 0, ok:true, not cached, 526 s, no failed tests; lint:style ok; check-task reported no problems; tsc -b clean. The earlier steps.test.ts failure is resolved by the coordinator's merge (6e4a708f9), and the test is in the passing set. Slow flag (>5 min) recorded for the batch gate",
+            "evidence": [
+              "scratchpad vibe-task-2.log: {\"ok\":true,\"exitCode\":0,\"cached\":false,\"ms\":525934,\"failedTests\":[]}",
+              "tree 48c8fdcddef1, commit 1d872974673a",
+              "pnpm lint:style: ok (no colour, type or native control escapes)"
+            ],
+            "status": "pass",
+            "reason": "task-tier check passed on the merged tree; ClipCorrection, ClipStoryline and WritingInspectionHosts were not re-run alone because the check reported no failed tests",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "implementation unit (T977 worker)",
+            "candidate": null,
+            "duplicationReason": "none; reuses existing tests, no new test added"
+          },
+          {
+            "id": "T977-AC4-computer-use-360",
+            "scenario": "The 글 list 찾기 sheet and the clip linked-post sheet at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "open the 글 list 찾기 sheet at 360 px",
+              "open the clip linked-post sheet at 360 px",
+              "compare the title-to-body and footer gaps with a Dialog",
+              "record the observation or the missing criteria"
+            ],
+            "expected": "same gaps as Dialog",
+            "observed": "not run in the unit; no computer-use tool here. Handed to the host as the coordinator directed; checked [v] as handed off, not as observed",
+            "evidence": [
+              "spec/tasks/T977 acceptance item 4 (checked [v] as handed off)"
+            ],
+            "status": "not-run",
+            "reason": "no computer-use agent in this unit; integration stage, host owner (shared integration owner / capable host)",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host / shared integration owner",
+            "candidate": null,
+            "duplicationReason": "computer-use replaces selected e2e only; no extra automated suite added"
+          },
+          {
+            "id": "T979-unit-task-check",
+            "scenario": "Task-tier check of the changed frontend scope: changed-file ESLint/Prettier, affected vitest, lint:fsd and lint:style through `pnpm check:task`, run once under vibe check --tier task.",
+            "steps": [
+              "Ran `gusta.mjs vibe check --tier task --diff-base 988940e558617eab6cb393f63c956c4a73bc641f --task T979 -- bash unit-gate.sh` once; it exited 1 after 833 s with one failing test, WritingInspectionHosts.test.tsx 'unsaved owner source edits invalidate…'.",
+              "Reran only that file alone, then the three affected test files together (WritingOriginReview, InspectWritingRequestAction, WritingInspectionHosts): 3 files, 41 tests passed.",
+              "Ran `pnpm lint:fsd` (exit 0), `pnpm lint:style` (exit 0), `eslint` on the two changed files (exit 0) and `prettier --check` on them (passed).",
+              "Did not rerun `vibe check --tier task` on the current tree, per the coordinator's instruction not to start a background check."
+            ],
+            "expected": "Gate exits 0 on the T979 delta: affected unit tests, lint:style, lint:fsd, ESLint/Prettier on changed files and tsc -b all pass.",
+            "observed": "Latest full gate run: exit 1, 1 failed and 1362 passed of 1363 tests (the WritingInspectionHosts test). Scoped rerun: the three affected files pass (41 tests). lint:fsd, lint:style, ESLint and Prettier pass on the changed scope. tsc -b has not been run on this tree.",
+            "evidence": [
+              "/private/tmp/claude-501/-Users-ihaelam-project-postpilot/acf525de-2f66-4544-9bb2-efc592543f05/scratchpad/t979-check.log (earlier full gate, exit 1)",
+              "Scoped run: `npx vitest run src/features/review-writing-origins/ui/WritingOriginReview.test.tsx src/features/inspect-writing-request/ui/InspectWritingRequestAction.test.tsx src/pages/editor/ui/WritingInspectionHosts.test.tsx` → 3 passed, 41 tests",
+              "`pnpm lint:fsd` exit 0; `pnpm lint:style` exit 0; eslint exit 0; prettier --check passed"
+            ],
+            "status": "fail",
+            "reason": "The last full task gate exited 1, so it is not reported as passed. The failing test passes in isolation, and the scoped checks pass, but the gate itself has not been rerun on this tree. The host runner must rerun `vibe check --tier task` (including tsc -b) before commit.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "host runner (task owner)",
+            "candidate": null,
+            "duplicationReason": "Task-tier gate is the single shared check for this diff; it is not duplicated by the computer-use acceptance below."
+          },
+          {
+            "id": "T979-cu-360-sheet-spacing",
+            "scenario": "Computer-use acceptance at 360 px: the 요청 기술 보기 sheet and the 말투 habit sheet of 출처 보기 show the same title and footer gaps as a Dialog.",
+            "steps": [
+              "Open 요청 기술 보기 on a post at 360 px width.",
+              "Open the 말투 habit sheet from 출처 보기 at 360 px.",
+              "Compare title and footer gaps with a Dialog."
+            ],
+            "expected": "Title and footer gaps match a Dialog; no doubled 16 px header gap.",
+            "observed": "Not observed in this unit. The alignment was checked only by reading the code: the Sheet panel's p-5 applies to both header and body, and the header's pb-4 is the primitive's own gap.",
+            "evidence": [
+              "frontend/src/shared/ui/sheet/Sheet.tsx (header wrapper pb-4, panel p-5, body p-focus-gutter)"
+            ],
+            "status": "not-run",
+            "reason": "Integration-stage acceptance needs a browser at 360 px against the live app, which this unit does not have.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable integration host",
+            "candidate": null,
+            "duplicationReason": "Visual acceptance only; it adds no automated suite over the unit check."
+          },
+          {
+            "id": "T980-A1",
+            "scenario": "Each touched Sheet caller passes header/footer content without outer vertical margin/padding; inner layout classes stay",
+            "steps": [
+              "Ran rg on the five touched files for header=/footer= slots",
+              "Removed pt-5 from the ModelPicker and AuthoringEditor headers and pt-2/pb-5 from the ModelPicker footer",
+              "Kept px-5 sm:px-6 on those headers and the footer to match the body inset",
+              "Confirmed AuthoringSheet, CatalogDocumentPanel and LegacyReviewSheet slots carry no spacing",
+              "Ran pnpm lint:style and pnpm lint:fsd on the present diff"
+            ],
+            "expected": "No outer m*-/p*- on slot outer elements of the touched files; lint:style and lint:fsd pass",
+            "observed": "Vertical outer spacing removed from both edited files; horizontal inset kept as the body-matching exception; three files already conforming; lint:style ok; steiger no problems",
+            "evidence": [
+              "HEAD a5a3597b4 diff of ModelPicker.tsx and AuthoringEditor.tsx",
+              "pnpm lint:style reported ok",
+              "pnpm lint:fsd reported No problems found",
+              "spec/tasks/T980.sheet-callers-model-authoring.md result section"
+            ],
+            "status": "pass",
+            "reason": "Code-level check of class edits, lint and diff; no rendered measurement taken",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "T980 implementer (unit)",
+            "candidate": null,
+            "duplicationReason": "No duplicate check; class-only edit under an existing lint rule"
+          },
+          {
+            "id": "T980-A2",
+            "scenario": "A header that padded itself because its body is inset keeps the body's own inset and its title lines up with the body at 360 px",
+            "steps": [
+              "Compared ModelPicker and AuthoringEditor header inset with their body bodyClassName (px-5 sm:px-6)",
+              "Would render the sheet at 360 px and measure title x against body text x"
+            ],
+            "expected": "Title x equals body text x at 360 px",
+            "observed": "Code-level only: header and body both use px-5 sm:px-6, so they line up by construction; the rendered 360 px measurement was not taken",
+            "evidence": [
+              "ModelPicker.tsx header px-5 sm:px-6 and bodyClassName px-5 pb-4 sm:px-6",
+              "AuthoringEditor.tsx header px-5 sm:px-6 and bodyClassName px-5 pb-5 sm:px-6"
+            ],
+            "status": "not-run",
+            "reason": "Rendered 360 px alignment needs computer use in a browser, which this unit does not have; the integration host owns it",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable integration host",
+            "candidate": null,
+            "duplicationReason": "Browser-measured check of the same layout; not duplicated in unit tests"
+          },
+          {
+            "id": "T980-A3",
+            "scenario": "Touched files' existing tests pass; pnpm lint:style; vibe check --tier task",
+            "steps": [
+              "Ran focused AuthoringEditor and AuthoringPreview tests with Node 24.18 and VITEST_MAX_WORKERS=2",
+              "Ran the configure-model-pair test folder",
+              "Ran pnpm lint:fsd, pnpm lint:style, ESLint and Prettier on the two changed files",
+              "Reviewed the earlier wide task-gate runs (vibe check --tier task -- pnpm check:task) and the final targeted rerun"
+            ],
+            "expected": "Focused tests, lint:style, fsd and the task gate pass on the changed files",
+            "observed": "Focused tests pass (52 + 12), fsd ok, style ok, ESLint/Prettier ok. The wide gate was red in earlier runs on unrelated consumers (ClipCorrection, ClipStoryline, ClipGeneration, WritingInspectionHosts, CreationSetup, EditorPage.generate, timeouts and assertions). The final targeted rerun was killed (exit 137) before producing a result. tsc -b not run",
+            "evidence": [
+              "AuthoringEditor.test.tsx + AuthoringPreview.test.tsx: 2 files, 52 tests passed",
+              "src/features/configure-model-pair: 3 files, 12 tests passed",
+              "pnpm lint:fsd: No problems found",
+              "pnpm lint:style: ok",
+              "eslint + prettier --check on the two changed files: ok",
+              "Earlier gate logs: ok:false at vitest related on unrelated consumers"
+            ],
+            "status": "fail",
+            "reason": "The wide task gate did not pass on unrelated consumers. Those failures stay visible for the final batch gate and are not claimed as passed; the focused checks pass",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "T980 implementer for the focused set; shared final batch gate (ARCH-31) for the wide failures",
+            "candidate": null,
+            "duplicationReason": "Focused rerun covers only the changed component's tests; no new test added"
+          },
+          {
+            "id": "T980-A4",
+            "scenario": "Model picker and AI authoring sheet at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "Open the model picker and the AI authoring sheet at 360 px in a browser",
+              "Compare title and footer gaps with a Dialog via computer use"
+            ],
+            "expected": "Same title and footer gaps as a Dialog",
+            "observed": "Not run in this unit",
+            "evidence": [
+              "none: no computer-use tool in this unit"
+            ],
+            "status": "not-run",
+            "reason": "Computer-use integration check; this unit has no computer-use tool and the stage is integration",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable integration host",
+            "candidate": null,
+            "duplicationReason": "Visual parity check; no automated e2e added"
+          },
+          {
+            "id": "T981-acceptance-1-header-footer-spacing",
+            "scenario": "Touched Sheet callers pass header/footer content with no outer m*- / p*- spacing on the slot's outer element",
+            "steps": [
+              "Read the header slot in SharePickerSheet.tsx: outer `px-5 pt-5 sm:px-6` removed, now a bare `<div>`",
+              "Confirmed DefaultGuidelineSheet.tsx header is a flex row with no outer spacing and left unchanged",
+              "Ran pnpm lint:style and pnpm lint:fsd through the vibe task gate"
+            ],
+            "expected": "No outer m*- or p*- classes on the header/footer slot elements of the two touched files; inner layout classes kept",
+            "observed": "SharePicker header is a bare <div>; DefaultGuidelineSheet unchanged and conforming; lint:style ok and lint:fsd no problems in the gate log",
+            "evidence": [
+              "git show HEAD:frontend/src/features/share-to-market/ui/SharePickerSheet.tsx lines 28-42: header is <div>, bodyClassName=\"pb-5\"",
+              "vibe check log .git/gusta/v1/logs/check-0842b6b9-feaf-477d-9170-0492509b6bbb.log: 'lint:style — ok', 'No problems found!' from lint:fsd"
+            ],
+            "status": "pass",
+            "reason": "Static class audit of the slot elements; the merged HEAD contains the edit",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "uxmac worker (T981 implementer)",
+            "candidate": null,
+            "duplicationReason": "Class-only static audit; no new test added per acceptance"
+          },
+          {
+            "id": "T981-acceptance-2-title-body-alignment-360",
+            "scenario": "A header that padded itself keeps the body's inset, and the title lines up with the body at 360 px",
+            "steps": [
+              "Panel is p-5 (20 px) on a phone; the header adds no padding, so the title sits at 20 px",
+              "The body's px-5 sm:px-6 inset was removed (bodyClassName now pb-5), so body content also sits at 20 px and keeps its bottom inset",
+              "Checked the arithmetic only; no sheet was rendered at 360 px"
+            ],
+            "expected": "Title and body content share one left edge at 360 px; the body keeps its vertical inset",
+            "observed": "Static arithmetic gives a shared 20 px left edge; rendered alignment not measured",
+            "evidence": [
+              "SharePickerSheet.tsx: bodyClassName px-5 pb-5 sm:px-6 -> pb-5",
+              "Sheet.tsx: panel p-5 md:p-6; header wrapper pb-4; body p-focus-gutter -m-focus-gutter with bodyClassName"
+            ],
+            "status": "not-run",
+            "reason": "Rendered 360 px alignment needs a browser. Only class arithmetic was checked here. Handed to the integration stage with T981-acceptance-4; the interpretation of 'keeps the body's own inset' (horizontal inset removed) needs host review.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host (uxmac integration owner)",
+            "candidate": null,
+            "duplicationReason": "Visual check belongs to computer-use acceptance; no extra e2e added"
+          },
+          {
+            "id": "T981-acceptance-3-deterministic-unit-gate",
+            "scenario": "Touched files' tests, pnpm lint:style and the task-tier gate pass on the merged tree",
+            "steps": [
+              "Ran `vibe check --tier task --task T981 --diff-base 988940e55 -- pnpm check:task` once on HEAD 6d953acb6",
+              "Read the gate log: changed-file eslint and prettier clean, vitest related run, lint:fsd, lint:style"
+            ],
+            "expected": "Gate exits 0 with the related vitest set passing, including steps.test.ts; lint:style and lint:fsd pass",
+            "observed": "Exit 0, cached false, 922 s (flagged slow). vitest related: 245 files and 2123 tests passed, including widgets/clip-workspace/model/steps.test.ts. lint:fsd no problems. lint:style ok. Before the merge, tsc -b exited 0 on the task's own tree",
+            "evidence": [
+              "vibe check JSON: ok true, exitCode 0, commit 6d953acb6325c5935484475354dfc1165576b2d9, failedTests []",
+              "gate log: 'Test Files 245 passed (245)', 'Tests 2123 passed (2123)', 'No problems found!', 'lint:style — ok'"
+            ],
+            "status": "pass",
+            "reason": "The gate exited 0 with no failed tests on the merged tree. The run exceeded the 5-minute task budget and shared CPU with another session, so it is recorded as slow.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "uxmac worker (T981 implementer)",
+            "candidate": null,
+            "duplicationReason": "Reuses existing related tests; no new test for a class-only change. The steps.test.ts fix is the group-branch commit 6e4a708f9 and is not owned by T981."
+          },
+          {
+            "id": "T981-acceptance-4-computer-use-sheets-360",
+            "scenario": "Computer-use: the 기본 지침 sheet and the market share picker at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "Open the 기본 지침 sheet and the market share picker at 360 px",
+              "Compare title and footer gaps with a Dialog",
+              "Check title-to-body alignment in SharePickerSheet at 360, 390 and 430 px"
+            ],
+            "expected": "Same title and footer gaps as a Dialog at 360 px; title and body share a left edge",
+            "observed": "Not run: no computer-use tool in this worker. Host checklist: (a) DefaultGuidelineSheet and SharePickerSheet at 360 px; (b) title position and footer gap vs Dialog; (c) title/body left edge in SharePickerSheet; (d) repeat at 390 and 430 px",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Integration stage, owned by the capable host. No computer-use tool here, so no browser pass was made. The coordinator's note closes this line as a host handoff only.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host (uxmac integration owner)",
+            "candidate": null,
+            "duplicationReason": "Replaces selected E2E per ARCH-24; no extra suite added"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1502,
+      "at": "2026-12-02T15:05:21.764Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T981-acceptance-1-header-footer-spacing",
+            "scenario": "Touched Sheet callers pass header/footer content with no outer m*- / p*- spacing on the slot's outer element",
+            "steps": [
+              "Read the header slot in SharePickerSheet.tsx: outer `px-5 pt-5 sm:px-6` removed, now a bare `<div>`",
+              "Confirmed DefaultGuidelineSheet.tsx header is a flex row with no outer spacing and left unchanged",
+              "Ran pnpm lint:style and pnpm lint:fsd through the vibe task gate"
+            ],
+            "expected": "No outer m*- or p*- classes on the header/footer slot elements of the two touched files; inner layout classes kept",
+            "observed": "SharePicker header is a bare <div>; DefaultGuidelineSheet unchanged and conforming; lint:style ok and lint:fsd no problems in the gate log",
+            "evidence": [
+              "git show HEAD:frontend/src/features/share-to-market/ui/SharePickerSheet.tsx lines 28-42: header is <div>, bodyClassName=\"pb-5\"",
+              "vibe check log .git/gusta/v1/logs/check-0842b6b9-feaf-477d-9170-0492509b6bbb.log: 'lint:style — ok', 'No problems found!' from lint:fsd"
+            ],
+            "status": "pass",
+            "reason": "Static class audit of the slot elements; the merged HEAD contains the edit",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "uxmac worker (T981 implementer)",
+            "candidate": null,
+            "duplicationReason": "Class-only static audit; no new test added per acceptance"
+          },
+          {
+            "id": "T981-acceptance-2-title-body-alignment-360",
+            "scenario": "A header that padded itself keeps the body's inset, and the title lines up with the body at 360 px",
+            "steps": [
+              "Panel is p-5 (20 px) on a phone; the header adds no padding, so the title sits at 20 px",
+              "The body's px-5 sm:px-6 inset was removed (bodyClassName now pb-5), so body content also sits at 20 px and keeps its bottom inset",
+              "Checked the arithmetic only; no sheet was rendered at 360 px"
+            ],
+            "expected": "Title and body content share one left edge at 360 px; the body keeps its vertical inset",
+            "observed": "Static arithmetic gives a shared 20 px left edge; rendered alignment not measured",
+            "evidence": [
+              "SharePickerSheet.tsx: bodyClassName px-5 pb-5 sm:px-6 -> pb-5",
+              "Sheet.tsx: panel p-5 md:p-6; header wrapper pb-4; body p-focus-gutter -m-focus-gutter with bodyClassName"
+            ],
+            "status": "not-run",
+            "reason": "Rendered 360 px alignment needs a browser. Only class arithmetic was checked here. Handed to the integration stage with T981-acceptance-4; the interpretation of 'keeps the body's own inset' (horizontal inset removed) needs host review.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host (uxmac integration owner)",
+            "candidate": null,
+            "duplicationReason": "Visual check belongs to computer-use acceptance; no extra e2e added"
+          },
+          {
+            "id": "T981-acceptance-3-deterministic-unit-gate",
+            "scenario": "Touched files' tests, pnpm lint:style and the task-tier gate pass on the merged tree",
+            "steps": [
+              "Ran `vibe check --tier task --task T981 --diff-base 988940e55 -- pnpm check:task` once on HEAD 6d953acb6",
+              "Read the gate log: changed-file eslint and prettier clean, vitest related run, lint:fsd, lint:style"
+            ],
+            "expected": "Gate exits 0 with the related vitest set passing, including steps.test.ts; lint:style and lint:fsd pass",
+            "observed": "Exit 0, cached false, 922 s (flagged slow). vitest related: 245 files and 2123 tests passed, including widgets/clip-workspace/model/steps.test.ts. lint:fsd no problems. lint:style ok. Before the merge, tsc -b exited 0 on the task's own tree",
+            "evidence": [
+              "vibe check JSON: ok true, exitCode 0, commit 6d953acb6325c5935484475354dfc1165576b2d9, failedTests []",
+              "gate log: 'Test Files 245 passed (245)', 'Tests 2123 passed (2123)', 'No problems found!', 'lint:style — ok'"
+            ],
+            "status": "pass",
+            "reason": "The gate exited 0 with no failed tests on the merged tree. The run exceeded the 5-minute task budget and shared CPU with another session, so it is recorded as slow.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "uxmac worker (T981 implementer)",
+            "candidate": null,
+            "duplicationReason": "Reuses existing related tests; no new test for a class-only change. The steps.test.ts fix is the group-branch commit 6e4a708f9 and is not owned by T981."
+          },
+          {
+            "id": "T981-acceptance-4-computer-use-sheets-360",
+            "scenario": "Computer-use: the 기본 지침 sheet and the market share picker at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "Open the 기본 지침 sheet and the market share picker at 360 px",
+              "Compare title and footer gaps with a Dialog",
+              "Check title-to-body alignment in SharePickerSheet at 360, 390 and 430 px"
+            ],
+            "expected": "Same title and footer gaps as a Dialog at 360 px; title and body share a left edge",
+            "observed": "Not run: no computer-use tool in this worker. Host checklist: (a) DefaultGuidelineSheet and SharePickerSheet at 360 px; (b) title position and footer gap vs Dialog; (c) title/body left edge in SharePickerSheet; (d) repeat at 390 and 430 px",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Integration stage, owned by the capable host. No computer-use tool here, so no browser pass was made. The coordinator's note closes this line as a host handoff only.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host (uxmac integration owner)",
+            "candidate": null,
+            "duplicationReason": "Replaces selected E2E per ARCH-24; no extra suite added"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1503,
+      "at": "2026-12-02T15:05:21.842Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1504,
+      "at": "2026-12-02T15:05:22.047Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "committing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T981: 태스크 계약(acceptance)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요."
+      }
+    },
+    {
+      "sequence": 1505,
+      "at": "2026-12-02T15:05:22.160Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "a94be853-86be-4397-bc44-5a96b5a9e9bf",
+          "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "role": "worker",
+          "slot": 2,
+          "provider": "claude",
+          "model": "haiku",
+          "status": "finished",
+          "startedAt": "2026-12-02T14:48:28.975Z",
+          "finishedAt": "2026-12-02T15:05:22.160Z",
+          "error": "T981: 태스크 계약(acceptance)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요.",
+          "summary": "T981 is done. The edit is in HEAD 6d953acb6: SharePickerSheet.tsx drops the header's own padding and the body's horizontal inset, so the title and body share the panel gutter. DefaultGuidelineSheet.tsx needed no change. The task-tier gate passed once through `vibe check --tier task --task T981 --diff-base 988940e55 -- pnpm check:task` (exit 0, 922 s, flagged slow). The earlier clip-workspace steps.test.ts failure was fixed in the group branch at 6e4a708f9 and merged here, so the gate is green. The integration-stage rendered checks are handed to the host as not-run, and no pass is claimed for them. I also updated spec/tasks/T981 acceptance and result. Nothing was committed."
+        }
+      }
+    },
+    {
+      "sequence": 1506,
+      "at": "2026-12-02T15:05:56.806Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1507,
+      "at": "2026-12-02T15:06:00.411Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "415a4b26e06b40d1baf4d41c76a1a4174ba19379",
+        "submittedBase": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
+        "submissionId": "cfaac84e-07c8-4a97-9f94-7f9f15802608",
+        "submittedAt": "2026-12-02T15:06:00.411Z",
+        "risk": {
+          "risky": true,
+          "reasons": [
+            "no test file changed",
+            "autopilot decisions awaiting the owner"
+          ],
+          "lines": 4,
+          "files": 1
+        },
+        "steps": [
+          {
+            "taskId": "T981",
+            "commit": "415a4b26e06b40d1baf4d41c76a1a4174ba19379",
+            "at": "2026-12-02T15:06:00.178Z",
+            "verification": [
+              {
+                "command": "pnpm lint:style",
+                "startedAt": "2026-12-02T15:05:57.155Z",
+                "finishedAt": "2026-12-02T15:05:59.873Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint:style",
+            "startedAt": "2026-12-02T15:05:57.155Z",
+            "finishedAt": "2026-12-02T15:05:59.873Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1508,
+      "at": "2026-12-02T15:06:12.488Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "d0ec787f-2255-45ab-99bf-479d9565af30",
+          "owner": "codex-uxmac-independent",
+          "status": "reviewing",
+          "commit": "415a4b26e06b40d1baf4d41c76a1a4174ba19379",
+          "baseCommit": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
+          "submissionId": "cfaac84e-07c8-4a97-9f94-7f9f15802608",
+          "createdAt": "2026-12-02T15:06:12.488Z"
+        }
+      }
+    },
+    {
+      "sequence": 1509,
+      "at": "2026-12-02T15:06:54.734Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "d0ec787f-2255-45ab-99bf-479d9565af30",
+          "owner": "codex-uxmac-independent",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "Approved. I found no P1 or P2 issues in T981. The one code change is in `SharePickerSheet`. `DefaultGuidelineSheet` already conforms. I only read the code and did not rerun any tests. The final exact shared-candidate visual acceptance is still open, as you said.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T981.sheet-callers-guideline-market.md acceptance row 4",
+              "message": "The row is checked `[v]`, but the 360 px Chrome check ran on worker commit 6d953acb6, not the final shared candidate. Your handoff states that the checked row records only the handoff, and the `agent-acceptance` text says so too. Integration should still run the exact-candidate visual check. Neither sheet has a footer slot, so only the title and header gap can be compared with a `Dialog`."
+            },
+            {
+              "priority": "P3",
+              "where": "frontend/src/features/toggle-default-guideline/ui/DefaultGuidelineSheet.tsx:77",
+              "message": "The `mt-2` on the `<ul>` sits inside the body, not on a header or footer slot's outer element. It is outside T981's rule and correctly left alone. It is an inner spacing choice that visual acceptance can confirm."
+            }
+          ],
+          "commit": "415a4b26e06b40d1baf4d41c76a1a4174ba19379",
+          "baseCommit": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
+          "submissionId": "cfaac84e-07c8-4a97-9f94-7f9f15802608",
+          "createdAt": "2026-12-02T15:06:12.488Z",
+          "finishedAt": "2026-12-02T15:06:54.734Z"
+        }
+      }
+    },
+    {
+      "sequence": 1510,
+      "at": "2026-12-02T15:06:54.946Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
