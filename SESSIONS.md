@@ -260,6 +260,7 @@
 - 261202 decided T983: Apply the existing shared UI rule to both clip source selection callers in T983. Use the same Attachments strip in preparation and observation. Preserve observation selection when playback is unavailable and keep duration visible with a retryable thumbnail failure. No storage or upload contract change.
 
 ## log
+- 261202 Completed uxmac T969–T985 on origin/main at 1aac0f7bc. All 13 deterministic checks and 20 Chrome acceptance items passed. GitHub CI run 46917658268 succeeded.
 - 261202 T983 integrated
 - 261202 T981 integrated
 - 261202 T976 integrated
@@ -279,4 +280,3 @@
 - 261202 T985 integrated
 - 261202 T973 done
 - 261202 T970 done
-- 261202 T969 done
