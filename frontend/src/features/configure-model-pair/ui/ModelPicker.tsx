@@ -217,13 +217,13 @@ export function StageModelRow({
         labelledBy={headingId}
         onClose={() => setOpen(false)}
         header={
-          <Typography variant="title" as="h2" id={headingId} className="px-5 pt-5 sm:px-6">
+          <Typography variant="title" as="h2" id={headingId} className="px-5 sm:px-6">
             {t('picker.title', { stage: stageName })}
           </Typography>
         }
         bodyClassName="px-5 pb-4 sm:px-6"
         footer={
-          <div className="px-5 pt-2 pb-5 sm:px-6">
+          <div className="px-5 sm:px-6">
             <Button variant="cta" size="hero" className="w-full" onClick={() => setOpen(false)}>
               {t('picker.done')}
             </Button>
