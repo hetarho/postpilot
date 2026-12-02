@@ -275,8 +275,10 @@
 | T978 | work | work/uxmac | 25c00be5c5df | 2026-12-02T14:55Z |
 | T979 | work | work/uxmac | f203ac3a1fa3 | 2026-12-02T14:57Z |
 | T980 | work | work/uxmac | c34dbfbfac31 | 2026-12-02T14:58Z |
+| T975 | work | work/uxmac | c5e88e53cfb6 | 2026-12-02T14:59Z |
 
 ## log
+- 261202 T975 integrated
 - 261202 T980 integrated
 - 261202 T979 integrated
 - 261202 T978 integrated
@@ -296,4 +298,3 @@
 - 261202 gusta-create-task T985 split from T969 (task check timeouts + computer-use row AC)
 - 261202 uxone planning: THEME r53 CLIP r85 DUB r6 MARKET r2 -> T969-T984 (plan-push 94fd5c3c)
 - 261202 uxone: re-filed with DUB-32 (DUB-28 was a numbering clash)
-- 261202 gusta-update-ssot THEME CLIP VOICE start (request uxone)
