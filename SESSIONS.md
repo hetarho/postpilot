@@ -252,6 +252,7 @@
 - 261202 decided T969 T985: split T969 after repeated unit cuts: what stays and what moves? -> T969 keeps the verified implementation (row, jumps, later-of opening, shared step memory, unit tests run directly) and closes next; T985 (dep T969) takes the widened task check whose nine 30-60 s timeouts are unattributed, plus the host-owned computer-use row AC (alt: keep everything in T969 and retry the full related run in one unit, which already overran twice)
 
 ## log
+- 261202 gusta-create-task T985 split from T969 (task check timeouts + computer-use row AC)
 - 261202 uxone planning: THEME r53 CLIP r85 DUB r6 MARKET r2 -> T969-T984 (plan-push 94fd5c3c)
 - 261202 uxone: re-filed with DUB-32 (DUB-28 was a numbering clash)
 - 261202 gusta-update-ssot THEME CLIP VOICE start (request uxone)
@@ -271,4 +272,3 @@
 - 261201 T958 done
 - 261201 T957 done
 - 261201 T956 done
-- 261201 T961 done
