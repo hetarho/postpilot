@@ -221,7 +221,6 @@ export function StageModelRow({
             {t('picker.title', { stage: stageName })}
           </Typography>
         }
-        bodyClassName="px-5 pb-4 sm:px-6"
         footer={
           <div className="px-5 sm:px-6">
             <Button variant="cta" size="hero" className="w-full" onClick={() => setOpen(false)}>
@@ -230,7 +229,9 @@ export function StageModelRow({
           </div>
         }
       >
-        {source ? <ModelPicker source={source} /> : <ModelPicker stage={stage} />}
+        <div className="px-5 sm:px-6">
+          {source ? <ModelPicker source={source} /> : <ModelPicker stage={stage} />}
+        </div>
       </Sheet>
     </div>
   )
