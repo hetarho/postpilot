@@ -261,8 +261,10 @@
 | T972 | work | work/uxone-par | 43d237be3046 | 2026-12-02T08:49Z |
 | T974 | work | work/uxone-par | 05c6dd028623 | 2026-12-02T09:08Z |
 | T971 | work | work/uxone-par | 57308613f606 | 2026-12-02T11:17Z |
+| T982 | work | work/uxone-par | 5ad83024e4f3 | 2026-12-02T11:24Z |
 
 ## log
+- 261202 T982 integrated
 - 261202 T971 integrated
 - 261202 T974 integrated
 - 261202 T972 integrated
@@ -282,4 +284,3 @@
 - 261201 T965 done
 - 261201 MODEL r50 (MODEL-14/18 edit, MODEL-102/103 new) THUMB r6 (THUMB-2/9 edit); gusta-create-task T965 T966 T967 T968
 - 261201 gusta-update-ssot MODEL THUMB start (imgapi: /api/v1/images image calls)
-- 261201 T964 done
