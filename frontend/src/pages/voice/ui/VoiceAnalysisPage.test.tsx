@@ -46,6 +46,13 @@ const ANALYSIS = {
 }
 
 const DEFAULT = '/voices/voice-default'
+
+type User = ReturnType<typeof userEvent.setup>
+/** Opens the top row's ⋯ menu and returns it. */
+async function openMenu(user: User) {
+  await user.click(screen.getByRole('button', { name: '말투 메뉴' }))
+  return screen.findByRole('menu', { name: '말투 메뉴' })
+}
 const initialViewport = window.innerWidth
 
 afterEach(() => {
@@ -242,8 +249,8 @@ describe('the voice title row', () => {
     expect(back).toHaveAttribute('href', '/voices')
     expect(screen.queryByRole('link', { name: '← 말투 목록' })).toBeNull()
     const content = screen.getByRole('region', { name: '분석 항목' })
-    const management = screen.getByRole('button', { name: '기본 해제' })
-    const remove = screen.getByRole('button', { name: '기본 말투 삭제' })
+    const management = screen.getByRole('button', { name: '말투 메뉴' })
+    const remove = management
     const tests = screen.getByRole('link', { name: '글쓰기 테스트' })
     // The return, the title and management share one row, which holds none of the content.
     let row = title.parentElement
@@ -283,20 +290,28 @@ describe('the voice title row', () => {
     renderAppAt('/voices/voice-review', { user: { id: 'alice' }, calls, voice: { voices: VOICES } })
 
     await screen.findByRole('heading', { level: 1, name: '리뷰' })
-    await user.click(screen.getByRole('button', { name: '기본으로 설정' }))
+    await openMenu(user)
+    await user.click(screen.getByRole('menuitem', { name: '기본으로 설정' }))
     await waitFor(() => expect(calls).toContain('SetDefaultVoice'))
-    await user.click(await screen.findByRole('button', { name: '기본 해제' }))
+    await openMenu(user)
+    await user.click(await screen.findByRole('menuitem', { name: '기본 해제' }))
     await waitFor(() => expect(calls.filter((call) => call === 'SetDefaultVoice')).toHaveLength(2))
-    expect(await screen.findByRole('button', { name: '기본으로 설정' })).toBeInTheDocument()
+    await openMenu(user)
+    expect(await screen.findByRole('menuitem', { name: '기본으로 설정' })).toBeInTheDocument()
   })
 
   it('offers no 기본 on a voice not yet made, but still deletes it', async () => {
+    const user = userEvent.setup()
     renderAppAt('/voices/voice-new', { user: { id: 'alice' }, voice: { voices: VOICES } })
 
     await screen.findByRole('heading', { level: 1, name: '새 말투' })
-    expect(screen.queryByRole('button', { name: '기본으로 설정' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '기본 해제' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '새 말투 삭제' })).toBeInTheDocument()
+    await openMenu(user)
+    // The refusing state keeps its row, disabled, saying why.
+    expect(screen.getByRole('menuitem', { name: '기본으로 설정' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('menuitem', { name: '삭제' })).not.toHaveAttribute('aria-disabled')
     // No language badge anywhere on the title row (VOICE-10).
     expect(screen.queryByText('한국어')).not.toBeInTheDocument()
   })
@@ -307,8 +322,9 @@ describe('the voice title row', () => {
     renderAppAt(DEFAULT, { user: { id: 'alice' }, calls, voice: { voices: VOICES } })
 
     await screen.findByRole('heading', { level: 1, name: '기본 말투' })
-    expect(screen.getByRole('button', { name: '기본 해제' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '기본 말투 삭제' }))
+    await openMenu(user)
+    expect(screen.getByRole('menuitem', { name: '기본 해제' })).toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: '삭제' }))
     const sheet = await screen.findByRole('dialog')
     expect(sheet).toHaveTextContent(
       '글은 그대로 남고 이 말투는 삭제된 말투로 표시돼요. 학습 글과 분석은 함께 보관되고, 복원하면 다시 쓸 수 있어요.',
@@ -317,7 +333,7 @@ describe('the voice title row', () => {
 
     await waitFor(() => expect(calls).toContain('DeleteVoice'))
     expect(await screen.findByRole('button', { name: '복원' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '기본 해제' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '말투 메뉴' })).not.toBeInTheDocument()
   })
 
   it('explains a refused delete instead of erasing anything', async () => {
@@ -327,7 +343,9 @@ describe('the voice title row', () => {
       voice: { voices: VOICES, busyVoices: ['voice-review'] },
     })
 
-    await user.click(await screen.findByRole('button', { name: '리뷰 삭제' }))
+    await screen.findByRole('heading', { level: 1, name: '리뷰' })
+    await openMenu(user)
+    await user.click(screen.getByRole('menuitem', { name: '삭제' }))
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: '삭제' }),
     )
