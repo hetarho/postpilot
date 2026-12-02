@@ -96,7 +96,6 @@
 | T980 | Drop the Sheet callers' own header and footer spacing in model and authoring features | THEME | T974 | todo |
 | T981 | Drop the Sheet callers' own header and footer spacing in guideline and market features | THEME | T974 | todo |
 | T983 | Draw the clip's sources through the shared photo slot | THEME CLIP | T982 T969 | todo |
-| T984 | Draw the voice learning photos through the shared photo slot | THEME VOICE | T982 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -106,7 +105,7 @@
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
-| uxmac | 3 | 9 | 0 | 9 | 3 | 0 | 0 | 2026-12-02T12:52:03.920Z | [history](work/uxmac.json) |
+| uxmac | 3 | 9 | 1 | 8 | 0 | 0 | 6 | 2026-12-02T13:50:28.480Z | [history](work/uxmac.json) |
 
 ## next
 - inspect work board for remaining tasks
