@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T15:06:57.742Z",
-  "sourceCommit": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
+  "snapshotAt": "2026-12-02T15:12:57.331Z",
+  "sourceCommit": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
   "group": {
     "id": "uxmac",
     "branch": "work/uxmac",
@@ -36,19 +36,18 @@
       },
       {
         "id": "T983-cu-clip-sources-shared-slot",
-        "scenario": "①'s 영상 screen shows the clip's sources with the same tiles as the post's 사진 screen, at 360 px and 1440 px",
+        "scenario": "On a 360 px and 1440 px browser, open a clip's ① 영상 screen, pick two videos, and compare the source tiles with the post editor's 사진 screen; then open ②'s observation viewer and switch sources with and without playback access.",
         "steps": [
-          "Open /clips/new on 360 px and 1440 px viewports",
-          "On 영상, pick two videos",
-          "Compare the tiles with the post editor's 사진 screen; each tile names its file and readiness",
-          "Open the second video while it is still uploading",
-          "Toggle original sound on one tile and reorder the tiles"
+          "Open /clips/<id> ① 영상 at 360 px and 1440 px",
+          "Pick two videos; confirm the tiles, readiness captions, move, the ring on the viewed tile and the duration on failed and uploading tiles",
+          "Open the post editor's 사진 screen at the same widths and compare tile parity",
+          "Open ②'s observation viewer and switch sources through the shared strip"
         ],
-        "expected": "The tiles match the post's photo slot. Each tile names its file and readiness, a video still uploading opens from the local file, original sound and order work and persist, and the unminted pick mints the project first.",
-        "observed": "Not run in the unit: this session has no computer-use or browser tool.",
+        "expected": "The clip sources and observation sources are drawn by the same Attachments strip as the post's photos, with each clip's duration still readable on failed tiles",
+        "observed": "Not run: the unit stage has no browser tool",
         "evidence": [],
         "status": "not-run",
-        "reason": "The unit session has no computer-use tool; acceptance assigns this check to the host at the integration stage. The scenario picks two videos, because clip sources are videos only (CLIP-6; reviewer finding 7).",
+        "reason": "integration stage, owner host",
         "replaces": [],
         "stage": "integration",
         "required": true,
@@ -490,7 +489,7 @@
       "T983",
       "T984"
     ],
-    "runner": {
+    "lastRun": {
       "id": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
       "adapter": "builtin",
       "providers": {
@@ -513,48 +512,32 @@
         }
       ],
       "startedAt": "2026-12-02T14:42:52.759Z",
-      "autopilot": true,
-      "decisionWaitMs": 900000
-    },
-    "lastRun": {
-      "id": "5e9bd5c3-ac96-4590-aa08-d148f55cc581",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-02T14:25:23.224Z",
-      "stoppedAt": "2026-12-02T14:42:25.286Z",
-      "dispatched": 5,
+      "stoppedAt": "2026-12-02T15:12:56.050Z",
+      "dispatched": 11,
       "outcome": "interrupted",
       "failures": [
         {
           "attempt": "50225f5e-7090-4b95-a971-40305cf3118a",
           "role": "worker",
-          "error": "adapter exited SIGTERM: claude 실행 실패 (interrupted)"
+          "error": "T979: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
         },
         {
           "attempt": "cd8f9138-5184-4765-8f4f-8234879a96a3",
           "role": "worker",
-          "error": "adapter exited 1: claude 실행 실패 (interrupted)"
+          "error": "T980: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "8c3a1c1a-6e91-4254-8b32-62e5dfc3df5e",
+          "role": "worker",
+          "error": "T978: 태스크 계약(acceptance)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요."
         },
         {
           "attempt": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+          "role": "worker",
+          "error": "T981: 태스크 계약(acceptance)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요."
+        },
+        {
+          "attempt": "5cf2ffb7-4302-483f-becb-63423a097234",
           "role": "worker",
           "error": "adapter exited 1: claude 실행 실패 (interrupted)"
         }
@@ -567,9 +550,9 @@
     "total": 9,
     "completed": 8,
     "remaining": 1,
-    "running": 1,
+    "running": 0,
     "review": 0,
-    "blocked": 0,
+    "blocked": 1,
     "unassigned": 0
   },
   "tasks": [
@@ -580,7 +563,7 @@
         "T982",
         "T969"
       ],
-      "status": "doing"
+      "status": "blocked"
     }
   ],
   "attempts": [
@@ -673,40 +656,39 @@
         "f1fdbbb4-fd77-4062-8e0c-26cb8cf6ecfe/worker-1",
         "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/worker-1"
       ],
-      "status": "doing",
-      "reason": "T983 커밋 cda0b035은 원본 선택 UI의 재사용과 실패 표시를 수정해야 합니다. 작업자의 관련 테스트 3,278개 통과 기록을 확인했으며, 브라우저 인수 검증과 최종 게이트는 코디네이터 호스트에 남아 있습니다.",
+      "status": "blocked",
+      "reason": "adapter exited 1: claude 실행 실패 (interrupted)",
       "createdAt": "2026-12-02T12:53:13.762Z",
       "startCommit": "988940e558617eab6cb393f63c956c4a73bc641f",
-      "submittedBase": "0976b24d0f2a61e0161352fb2e284bff68bcc141",
-      "submissionId": "84f053e0-2bb4-4f4d-8f90-edd9c2668cee",
-      "submittedAt": "2026-12-02T14:20:19.333Z",
+      "submittedBase": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+      "submissionId": "fe09ab4d-d83e-4322-9ba9-3f29a4986140",
+      "submittedAt": "2026-12-02T15:08:21.675Z",
       "risk": {
         "risky": true,
         "reasons": [
-          "869 changed lines (limit 300)",
-          "outside touches: frontend/src/features/upload-clip-sources/config/i18n.ts frontend/src/features/upload-clip-sources/model/retained-session.test.ts frontend/src/features/upload-clip-sources/model/session.ts frontend/src/features/upload-clip-sources/model/useClipSourceUpload.ts frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.test.tsx",
+          "1313 changed lines (limit 300)",
+          "outside touches: frontend/src/entities/clip-project/index.ts frontend/src/entities/clip-project/model/source-order.test.ts frontend/src/entities/clip-project/model/source-order.ts frontend/src/entities/clip-project/ui/ClipSourceStrip.tsx frontend/src/features/inspect-clip-observations/ui/ClipObservationViewer.test.tsx",
           "reworked after a review or integration failure",
           "autopilot decisions awaiting the owner"
         ],
-        "lines": 869,
-        "files": 11
+        "lines": 1313,
+        "files": 17
       },
       "agentChecks": [
         {
           "id": "T983-cu-clip-sources-shared-slot",
-          "scenario": "①'s 영상 screen shows the clip's sources with the same tiles as the post's 사진 screen, at 360 px and 1440 px",
+          "scenario": "On a 360 px and 1440 px browser, open a clip's ① 영상 screen, pick two videos, and compare the source tiles with the post editor's 사진 screen; then open ②'s observation viewer and switch sources with and without playback access.",
           "steps": [
-            "Open /clips/new on 360 px and 1440 px viewports",
-            "On 영상, pick two videos",
-            "Compare the tiles with the post editor's 사진 screen; each tile names its file and readiness",
-            "Open the second video while it is still uploading",
-            "Toggle original sound on one tile and reorder the tiles"
+            "Open /clips/<id> ① 영상 at 360 px and 1440 px",
+            "Pick two videos; confirm the tiles, readiness captions, move, the ring on the viewed tile and the duration on failed and uploading tiles",
+            "Open the post editor's 사진 screen at the same widths and compare tile parity",
+            "Open ②'s observation viewer and switch sources through the shared strip"
           ],
-          "expected": "The tiles match the post's photo slot. Each tile names its file and readiness, a video still uploading opens from the local file, original sound and order work and persist, and the unminted pick mints the project first.",
-          "observed": "Not run in the unit: this session has no computer-use or browser tool.",
+          "expected": "The clip sources and observation sources are drawn by the same Attachments strip as the post's photos, with each clip's duration still readable on failed tiles",
+          "observed": "Not run: the unit stage has no browser tool",
           "evidence": [],
           "status": "not-run",
-          "reason": "The unit session has no computer-use tool; acceptance assigns this check to the host at the integration stage. The scenario picks two videos, because clip sources are videos only (CLIP-6; reviewer finding 7).",
+          "reason": "integration stage, owner host",
           "replaces": [],
           "stage": "integration",
           "required": true,
@@ -716,14 +698,17 @@
         }
       ],
       "dispatch": {
-        "id": "c517c363-f519-49a8-8b73-137ffe9f49e3",
+        "id": "958bcdbb-f56d-4e8c-9c29-fab7d6d511b6",
         "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
         "role": "worker",
         "slot": 1,
         "provider": "claude",
         "model": "opus",
-        "status": "running",
-        "startedAt": "2026-12-02T14:42:55.522Z"
+        "status": "finished",
+        "startedAt": "2026-12-02T15:11:09.647Z",
+        "finishedAt": "2026-12-02T15:12:02.903Z",
+        "error": "adapter exited 1: claude 실행 실패 (interrupted)",
+        "summary": null
       },
       "reviewHistory": [
         {
@@ -849,13 +834,39 @@
           "finishedAt": "2026-12-02T14:29:47.846Z",
           "invalidatedAt": "2026-12-02T14:42:53.450Z",
           "invalidationReason": "correction assigned"
+        },
+        {
+          "id": "39be5af7-43a4-4c79-83b2-29d37dca96eb",
+          "owner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T983 커밋 503fa548은 공유 스트립을 적용했지만, 썸네일 재시도와 글쓰기 화면의 영상 업로드 표시에 수정이 필요합니다. 작업자 로그에서 관련 테스트 3,279개 통과를 확인했습니다. 브라우저 인수 검증과 최종 게이트는 코디네이터 호스트에 남아 있습니다.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:490",
+              "message": "T983: 로컬 영상의 썸네일 로드가 실패한 뒤 다시 시도하면 실패 표시를 즉시 지우지만, retryPlayback은 같은 blob URL을 반환하고 기존 video 요소를 다시 로드하지 않습니다. 따라서 재생이 복구되지 않았는데 타일은 업로드 확인 완료로 돌아갑니다. 보관 원본의 재발급 URL이 이전과 같을 때도 같은 문제가 생길 수 있습니다. 동일 URL도 다시 로드하고 실제 로드 성공 전에는 실패 상태를 유지하도록 수정한 뒤 해당 경계를 검증하세요."
+            },
+            {
+              "priority": "P2",
+              "where": "frontend/src/shared/ui/attachments/Attachments.tsx:469",
+              "message": "T983: 이 상태 표시 변경은 글쓰기 화면에서 업로드 중인 영상에도 적용됩니다. PhotoStrip은 미완료 영상에 durationMs를 전달하지 않으므로 실제 길이와 무관하게 타일에 0:00이 표시되고, 상단 밴드가 클릭을 통과시켜 128px 타일의 네이티브 영상 컨트롤도 노출됩니다. 업로드 중인 게시물 영상에는 정확한 길이가 있을 때만 길이를 보여 주고, 기존의 업로드 상태와 조작 제한을 유지하세요."
+            }
+          ],
+          "commit": "503fa548fe985d73e7204b9c1be00a4ac7dfd989",
+          "baseCommit": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+          "submissionId": "fe09ab4d-d83e-4322-9ba9-3f29a4986140",
+          "createdAt": "2026-12-02T15:08:22.220Z",
+          "finishedAt": "2026-12-02T15:11:09.434Z",
+          "invalidatedAt": "2026-12-02T15:11:09.523Z",
+          "invalidationReason": "correction assigned"
         }
       ],
       "steps": [
         {
           "taskId": "T983",
-          "commit": "cda0b0357baba88d37abd038ac3f6c61a62692ec",
-          "at": "2026-12-02T14:20:19.020Z",
+          "commit": "503fa548fe985d73e7204b9c1be00a4ac7dfd989",
+          "at": "2026-12-02T15:08:21.496Z",
           "verification": []
         }
       ],
@@ -876,7 +887,7 @@
         "a3e1e646-326f-4b33-900c-38c4c2f31d2f/worker-1"
       ],
       "status": "integrated",
-      "reason": "interrupted cleanup recovered; inspect retained candidates",
+      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
       "createdAt": "2026-12-02T12:53:23.748Z",
       "startCommit": "988940e558617eab6cb393f63c956c4a73bc641f",
       "verifiedCommit": "e904050f097ab62ae9588c688b842c6d87cedf08",
@@ -1011,6 +1022,7 @@
       "submittedAt": "2026-12-02T14:50:01.991Z",
       "integratedCommit": "25c00be5c5df2c10e58cf1f5599851259ae436e6",
       "integratedAt": "2026-12-02T14:55:29.600Z",
+      "cleanedAt": "2026-12-02T15:12:15.107Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1468,6 +1480,7 @@
       "submittedAt": "2026-12-02T14:49:24.844Z",
       "integratedCommit": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
       "integratedAt": "2026-12-02T14:57:02.919Z",
+      "cleanedAt": "2026-12-02T15:12:23.117Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1610,6 +1623,7 @@
       "submittedAt": "2026-12-02T14:49:05.278Z",
       "integratedCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
       "integratedAt": "2026-12-02T14:58:18.518Z",
+      "cleanedAt": "2026-12-02T15:12:31.170Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1801,6 +1815,9 @@
       "submittedBase": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
       "submissionId": "cfaac84e-07c8-4a97-9f94-7f9f15802608",
       "submittedAt": "2026-12-02T15:06:00.411Z",
+      "integratedCommit": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+      "integratedAt": "2026-12-02T15:07:19.571Z",
+      "cleanedAt": "2026-12-02T15:12:39.714Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1957,6 +1974,13 @@
           "startedAt": "2026-12-02T15:05:57.155Z",
           "finishedAt": "2026-12-02T15:05:59.873Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm lint:fsd && pnpm lint:style",
+          "startedAt": "2026-12-02T15:07:02.883Z",
+          "finishedAt": "2026-12-02T15:07:19.128Z"
+        }
       ]
     },
     {
@@ -1981,6 +2005,7 @@
       "submittedAt": "2026-12-02T14:53:09.684Z",
       "integratedCommit": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
       "integratedAt": "2026-12-02T14:59:20.421Z",
+      "cleanedAt": "2026-12-02T15:12:47.527Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -2064,6 +2089,7 @@
       "submittedAt": "2026-12-02T15:02:36.773Z",
       "integratedCommit": "a89c390f76d8972edb89f4e8b3f367244cc7eccc",
       "integratedAt": "2026-12-02T15:04:09.599Z",
+      "cleanedAt": "2026-12-02T15:12:56.013Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -16747,6 +16773,1364 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1511,
+      "at": "2026-12-02T15:07:19.313Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm lint:fsd && pnpm lint:style",
+            "startedAt": "2026-12-02T15:07:02.883Z",
+            "finishedAt": "2026-12-02T15:07:19.128Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1512,
+      "at": "2026-12-02T15:07:19.572Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+        "integratedAt": "2026-12-02T15:07:19.571Z"
+      }
+    },
+    {
+      "sequence": 1513,
+      "at": "2026-12-02T15:08:20.721Z",
+      "type": "group",
+      "group": "uxmac",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T984-ac4-voice-photo-360",
+            "scenario": "A photo prompt in the learning chat at 360 px picks, previews and changes a photo through the shared Attachments one-photo slot",
+            "steps": [
+              "Open a voice's learning chat at 360 px width and reach a question that asks for a photo",
+              "Pick a photo (HEIC and JPEG) and watch the converting state, then the preview",
+              "Press the change control and pick another photo",
+              "Save the answer and confirm the photo goes up only with the save"
+            ],
+            "expected": "The slot shows the converting state, then a square preview. Changing replaces the preview. The photo is sent only with the answer save.",
+            "observed": "not run: the unit has no computer-use tool; handed to the owner host at integration stage",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Integration-stage computer-use check; the unit has no computer-use tool, so it is handed to the capable host rather than faked as a pass or backed by an extra e2e suite.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": "Not duplicated: the existing VoiceAnswerComposer and EditVoiceMaterial unit tests cover behaviour; this check covers only the real 360 px browser rendering."
+          },
+          {
+            "id": "T983-cu-clip-sources-shared-slot",
+            "scenario": "On a 360 px and 1440 px browser, open a clip's ① 영상 screen, pick two videos, and compare the source tiles with the post editor's 사진 screen; then open ②'s observation viewer and switch sources with and without playback access.",
+            "steps": [
+              "Open /clips/<id> ① 영상 at 360 px and 1440 px",
+              "Pick two videos; confirm the tiles, readiness captions, move, the ring on the viewed tile and the duration on failed and uploading tiles",
+              "Open the post editor's 사진 screen at the same widths and compare tile parity",
+              "Open ②'s observation viewer and switch sources through the shared strip"
+            ],
+            "expected": "The clip sources and observation sources are drawn by the same Attachments strip as the post's photos, with each clip's duration still readable on failed tiles",
+            "observed": "Not run: the unit stage has no browser tool",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "integration stage, owner host",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T978-AC1",
+            "scenario": "Each touched file's header/footer slot carries no outer m*-/p*- spacing",
+            "steps": [
+              "rg over the five touched files for header/footer slot elements and their outer classes",
+              "confirmed the slot outer elements carry only flex/gap/justify/items classes; SpokenVoiceActions mb-3/mt-3 are inside the body, not a slot",
+              "confirmed the five files are unchanged from 6975fd7 through 8d22a335 (git diff empty)"
+            ],
+            "expected": "no outer spacing class on any header/footer slot element",
+            "observed": "all five slot outer elements carry no m*-/p*- class; the five files are unchanged since 6975fd7",
+            "evidence": [
+              "rg output on 6975fd7322dd0701a4b55a364407f870c2fad540: slot outer elements are flex/gap classes only",
+              "git diff 6975fd7..HEAD on the five files: empty"
+            ],
+            "status": "pass",
+            "reason": "static read of the slot elements on the verified commit, unchanged through HEAD",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "unit worker",
+            "candidate": "6975fd7322dd0701a4b55a364407f870c2fad540",
+            "duplicationReason": "no existing check covers slot spacing; the class grep is the deterministic check for this rule"
+          },
+          {
+            "id": "T978-AC2",
+            "scenario": "A header that padded itself keeps the body's inset, and its title lines up with the body at 360 px",
+            "steps": [
+              "host opened the clip caption sheet and the 목소리 rename sheet at 360 px on task commit 149485aa and recorded title/body alignment at x=20 px with 16 px header/footer gaps and zero caller spacing (task-tree context only)",
+              "this correction re-read the task file and unchecked AC2 because no observation exists on the final shared candidate",
+              "grepped the touched header roots: no padding class on any header root, so no self-padded inset needed keeping"
+            ],
+            "expected": "at 360 px on the final shared candidate the title lines up with the body, and the body's inset is kept",
+            "observed": "not observed on the final shared candidate. The 149485aa observation (title and body at x=20 px in both sheets) is task-tree context only",
+            "evidence": [
+              "host observation recorded in the task result (task commit 149485aa, Chrome 158.0.8127.89), context only",
+              "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-caption.png",
+              "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-rename.png"
+            ],
+            "status": "not-run",
+            "reason": "the reviewer requires final-candidate evidence before the check can be marked done; the integration host (computer-use) records it on the fixed gate SHA. This unit has no browser computer-use tool.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "integration host (capable host)",
+            "candidate": null,
+            "duplicationReason": "computer-use observation replaces selected e2e coverage; no automated suite added"
+          },
+          {
+            "id": "T978-AC3",
+            "scenario": "Deterministic unit: related tests, lint:style, and vibe check --tier task pass on the verified tree",
+            "steps": [
+              "gusta vibe check --tier task --diff-base 5494e68e5d1f8cd7d818a87af6f09857a5326fee --task T978 -- bash unit-gate.sh on 6975fd7",
+              "earlier on bc7dbd013: vitest run on the five directly related test files, ESLint and Prettier on the five files, lint:style and lint:fsd"
+            ],
+            "expected": "all pass",
+            "observed": "vibe check exit 0 (ok:true, failedTests []); lint:fsd no problems; lint:style ok; earlier 30/30 related tests pass",
+            "evidence": [
+              "vibe check JSON on 6975fd7322dd0701a4b55a364407f870c2fad540, tree 079a8f99669ee029385036f862cbde9c608f9588, 525 s",
+              "earlier vitest run: 5 files, 30 tests passed"
+            ],
+            "status": "pass",
+            "reason": "deterministic checks passed on the verified commit; this correction changed only spec markdown, so no rerun was needed",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "unit worker",
+            "candidate": "6975fd7322dd0701a4b55a364407f870c2fad540",
+            "duplicationReason": "reuses the ARCH task command and existing tests; no new test added (class-only change)"
+          },
+          {
+            "id": "T978-AC4",
+            "scenario": "A clip caption sheet and the 목소리 rename sheet at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "the reviewer found AC4 checked without a final-candidate observation; this correction unchecked it",
+              "the integration host opens a clip caption sheet and the 목소리 rename sheet at 360 px on the fixed gate SHA and compares title and footer gaps with a Dialog",
+              "the prior Chrome observation on 149485aa (16 px gaps, zero caller spacing) is recorded as task-tree context only"
+            ],
+            "expected": "title and footer gaps match a Dialog on the fixed gate candidate",
+            "observed": "not run in this unit; the prior 149485aa observation is task-tree context only",
+            "evidence": [
+              "host task-tree observation recorded in the task result (not gate evidence)",
+              "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-caption.png",
+              "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-rename.png"
+            ],
+            "status": "not-run",
+            "reason": "the registered computer-use check is integration stage and needs a browser computer-use run on the fixed gate candidate; this unit has no such tool. Not an extra e2e fallback.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "integration host (capable host)",
+            "candidate": null,
+            "duplicationReason": "agent checks replace selected e2e coverage; no additional suite added"
+          },
+          {
+            "id": "T977-AC1-slot-spacing",
+            "scenario": "Each touched file's header/footer slot content has no outer m*/p* spacing; inner layout classes kept",
+            "steps": [
+              "rg header/footer slots in the five touched files",
+              "removed outer spacing in WorkList.tsx (header, footer wrapper) and ClipLinkedPost.tsx (body wrapper mt-4)",
+              "confirmed ClipAnalyzeActions, ClipTemplateEditor, ClipObservationViewer slots carry no outer spacing",
+              "re-checked on merged HEAD 1d872974673a: WorkList header/footer have no px/pt classes; ClipLinkedPost has no mt-4"
+            ],
+            "expected": "no outer m*/p* on slot outer elements",
+            "observed": "WorkList header and footer carry no outer spacing; ClipLinkedPost body wrapper is a bare div; the other three were already clean",
+            "evidence": [
+              "git diff 5494e68e5d1f..HEAD: WorkList.tsx, ClipLinkedPost.tsx",
+              "spec/tasks/T977.sheet-callers-clip-features.md result limits"
+            ],
+            "status": "pass",
+            "reason": "static read of the slot classes on the merged tree",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "implementation unit (T977 worker)",
+            "candidate": null,
+            "duplicationReason": "none; class-only change"
+          },
+          {
+            "id": "T977-AC2-title-alignment",
+            "scenario": "Header keeps alignment with the body inset at 360 px",
+            "steps": [
+              "removed header px and body px together so all three share the panel inset",
+              "checked that Sheet panel p-5 / md:p-6 applies to header, body and footer alike"
+            ],
+            "expected": "title lines up with body at 360 px",
+            "observed": "aligned by structure (panel inset only); no 360 px render was observed in this unit",
+            "evidence": [
+              "frontend/src/shared/ui/sheet/Sheet.tsx panel className",
+              "git diff of WorkList.tsx"
+            ],
+            "status": "pass",
+            "reason": "structural alignment verified by reading; the pixel check is handed to T977-AC4",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "implementation unit (T977 worker)",
+            "candidate": null,
+            "duplicationReason": "none"
+          },
+          {
+            "id": "T977-AC3-unit-gate",
+            "scenario": "Touched files' tests, lint:style, and the task-tier check",
+            "steps": [
+              "pnpm lint:style",
+              "eslint and prettier on the two changed files",
+              "vitest run widgets/work-list, ClipLinkedPost.test.tsx and shared/ui/sheet",
+              "pnpm --filter ./frontend exec tsc -b",
+              "vibe check --tier task --diff-base 5494e68e5d1f --task T977 -- bash unit-gate.sh on the merged tree"
+            ],
+            "expected": "all green on the task-tier gate",
+            "observed": "vibe check --tier task exit 0, ok:true, not cached, 526 s, no failed tests; lint:style ok; check-task reported no problems; tsc -b clean. The earlier steps.test.ts failure is resolved by the coordinator's merge (6e4a708f9), and the test is in the passing set. Slow flag (>5 min) recorded for the batch gate",
+            "evidence": [
+              "scratchpad vibe-task-2.log: {\"ok\":true,\"exitCode\":0,\"cached\":false,\"ms\":525934,\"failedTests\":[]}",
+              "tree 48c8fdcddef1, commit 1d872974673a",
+              "pnpm lint:style: ok (no colour, type or native control escapes)"
+            ],
+            "status": "pass",
+            "reason": "task-tier check passed on the merged tree; ClipCorrection, ClipStoryline and WritingInspectionHosts were not re-run alone because the check reported no failed tests",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "implementation unit (T977 worker)",
+            "candidate": null,
+            "duplicationReason": "none; reuses existing tests, no new test added"
+          },
+          {
+            "id": "T977-AC4-computer-use-360",
+            "scenario": "The 글 list 찾기 sheet and the clip linked-post sheet at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "open the 글 list 찾기 sheet at 360 px",
+              "open the clip linked-post sheet at 360 px",
+              "compare the title-to-body and footer gaps with a Dialog",
+              "record the observation or the missing criteria"
+            ],
+            "expected": "same gaps as Dialog",
+            "observed": "not run in the unit; no computer-use tool here. Handed to the host as the coordinator directed; checked [v] as handed off, not as observed",
+            "evidence": [
+              "spec/tasks/T977 acceptance item 4 (checked [v] as handed off)"
+            ],
+            "status": "not-run",
+            "reason": "no computer-use agent in this unit; integration stage, host owner (shared integration owner / capable host)",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host / shared integration owner",
+            "candidate": null,
+            "duplicationReason": "computer-use replaces selected e2e only; no extra automated suite added"
+          },
+          {
+            "id": "T979-unit-task-check",
+            "scenario": "Task-tier check of the changed frontend scope: changed-file ESLint/Prettier, affected vitest, lint:fsd and lint:style through `pnpm check:task`, run once under vibe check --tier task.",
+            "steps": [
+              "Ran `gusta.mjs vibe check --tier task --diff-base 988940e558617eab6cb393f63c956c4a73bc641f --task T979 -- bash unit-gate.sh` once; it exited 1 after 833 s with one failing test, WritingInspectionHosts.test.tsx 'unsaved owner source edits invalidate…'.",
+              "Reran only that file alone, then the three affected test files together (WritingOriginReview, InspectWritingRequestAction, WritingInspectionHosts): 3 files, 41 tests passed.",
+              "Ran `pnpm lint:fsd` (exit 0), `pnpm lint:style` (exit 0), `eslint` on the two changed files (exit 0) and `prettier --check` on them (passed).",
+              "Did not rerun `vibe check --tier task` on the current tree, per the coordinator's instruction not to start a background check."
+            ],
+            "expected": "Gate exits 0 on the T979 delta: affected unit tests, lint:style, lint:fsd, ESLint/Prettier on changed files and tsc -b all pass.",
+            "observed": "Latest full gate run: exit 1, 1 failed and 1362 passed of 1363 tests (the WritingInspectionHosts test). Scoped rerun: the three affected files pass (41 tests). lint:fsd, lint:style, ESLint and Prettier pass on the changed scope. tsc -b has not been run on this tree.",
+            "evidence": [
+              "/private/tmp/claude-501/-Users-ihaelam-project-postpilot/acf525de-2f66-4544-9bb2-efc592543f05/scratchpad/t979-check.log (earlier full gate, exit 1)",
+              "Scoped run: `npx vitest run src/features/review-writing-origins/ui/WritingOriginReview.test.tsx src/features/inspect-writing-request/ui/InspectWritingRequestAction.test.tsx src/pages/editor/ui/WritingInspectionHosts.test.tsx` → 3 passed, 41 tests",
+              "`pnpm lint:fsd` exit 0; `pnpm lint:style` exit 0; eslint exit 0; prettier --check passed"
+            ],
+            "status": "fail",
+            "reason": "The last full task gate exited 1, so it is not reported as passed. The failing test passes in isolation, and the scoped checks pass, but the gate itself has not been rerun on this tree. The host runner must rerun `vibe check --tier task` (including tsc -b) before commit.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "host runner (task owner)",
+            "candidate": null,
+            "duplicationReason": "Task-tier gate is the single shared check for this diff; it is not duplicated by the computer-use acceptance below."
+          },
+          {
+            "id": "T979-cu-360-sheet-spacing",
+            "scenario": "Computer-use acceptance at 360 px: the 요청 기술 보기 sheet and the 말투 habit sheet of 출처 보기 show the same title and footer gaps as a Dialog.",
+            "steps": [
+              "Open 요청 기술 보기 on a post at 360 px width.",
+              "Open the 말투 habit sheet from 출처 보기 at 360 px.",
+              "Compare title and footer gaps with a Dialog."
+            ],
+            "expected": "Title and footer gaps match a Dialog; no doubled 16 px header gap.",
+            "observed": "Not observed in this unit. The alignment was checked only by reading the code: the Sheet panel's p-5 applies to both header and body, and the header's pb-4 is the primitive's own gap.",
+            "evidence": [
+              "frontend/src/shared/ui/sheet/Sheet.tsx (header wrapper pb-4, panel p-5, body p-focus-gutter)"
+            ],
+            "status": "not-run",
+            "reason": "Integration-stage acceptance needs a browser at 360 px against the live app, which this unit does not have.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable integration host",
+            "candidate": null,
+            "duplicationReason": "Visual acceptance only; it adds no automated suite over the unit check."
+          },
+          {
+            "id": "T980-A1",
+            "scenario": "Each touched Sheet caller passes header/footer content without outer vertical margin/padding; inner layout classes stay",
+            "steps": [
+              "Ran rg on the five touched files for header=/footer= slots",
+              "Removed pt-5 from the ModelPicker and AuthoringEditor headers and pt-2/pb-5 from the ModelPicker footer",
+              "Kept px-5 sm:px-6 on those headers and the footer to match the body inset",
+              "Confirmed AuthoringSheet, CatalogDocumentPanel and LegacyReviewSheet slots carry no spacing",
+              "Ran pnpm lint:style and pnpm lint:fsd on the present diff"
+            ],
+            "expected": "No outer m*-/p*- on slot outer elements of the touched files; lint:style and lint:fsd pass",
+            "observed": "Vertical outer spacing removed from both edited files; horizontal inset kept as the body-matching exception; three files already conforming; lint:style ok; steiger no problems",
+            "evidence": [
+              "HEAD a5a3597b4 diff of ModelPicker.tsx and AuthoringEditor.tsx",
+              "pnpm lint:style reported ok",
+              "pnpm lint:fsd reported No problems found",
+              "spec/tasks/T980.sheet-callers-model-authoring.md result section"
+            ],
+            "status": "pass",
+            "reason": "Code-level check of class edits, lint and diff; no rendered measurement taken",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "T980 implementer (unit)",
+            "candidate": null,
+            "duplicationReason": "No duplicate check; class-only edit under an existing lint rule"
+          },
+          {
+            "id": "T980-A2",
+            "scenario": "A header that padded itself because its body is inset keeps the body's own inset and its title lines up with the body at 360 px",
+            "steps": [
+              "Compared ModelPicker and AuthoringEditor header inset with their body bodyClassName (px-5 sm:px-6)",
+              "Would render the sheet at 360 px and measure title x against body text x"
+            ],
+            "expected": "Title x equals body text x at 360 px",
+            "observed": "Code-level only: header and body both use px-5 sm:px-6, so they line up by construction; the rendered 360 px measurement was not taken",
+            "evidence": [
+              "ModelPicker.tsx header px-5 sm:px-6 and bodyClassName px-5 pb-4 sm:px-6",
+              "AuthoringEditor.tsx header px-5 sm:px-6 and bodyClassName px-5 pb-5 sm:px-6"
+            ],
+            "status": "not-run",
+            "reason": "Rendered 360 px alignment needs computer use in a browser, which this unit does not have; the integration host owns it",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable integration host",
+            "candidate": null,
+            "duplicationReason": "Browser-measured check of the same layout; not duplicated in unit tests"
+          },
+          {
+            "id": "T980-A3",
+            "scenario": "Touched files' existing tests pass; pnpm lint:style; vibe check --tier task",
+            "steps": [
+              "Ran focused AuthoringEditor and AuthoringPreview tests with Node 24.18 and VITEST_MAX_WORKERS=2",
+              "Ran the configure-model-pair test folder",
+              "Ran pnpm lint:fsd, pnpm lint:style, ESLint and Prettier on the two changed files",
+              "Reviewed the earlier wide task-gate runs (vibe check --tier task -- pnpm check:task) and the final targeted rerun"
+            ],
+            "expected": "Focused tests, lint:style, fsd and the task gate pass on the changed files",
+            "observed": "Focused tests pass (52 + 12), fsd ok, style ok, ESLint/Prettier ok. The wide gate was red in earlier runs on unrelated consumers (ClipCorrection, ClipStoryline, ClipGeneration, WritingInspectionHosts, CreationSetup, EditorPage.generate, timeouts and assertions). The final targeted rerun was killed (exit 137) before producing a result. tsc -b not run",
+            "evidence": [
+              "AuthoringEditor.test.tsx + AuthoringPreview.test.tsx: 2 files, 52 tests passed",
+              "src/features/configure-model-pair: 3 files, 12 tests passed",
+              "pnpm lint:fsd: No problems found",
+              "pnpm lint:style: ok",
+              "eslint + prettier --check on the two changed files: ok",
+              "Earlier gate logs: ok:false at vitest related on unrelated consumers"
+            ],
+            "status": "fail",
+            "reason": "The wide task gate did not pass on unrelated consumers. Those failures stay visible for the final batch gate and are not claimed as passed; the focused checks pass",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "T980 implementer for the focused set; shared final batch gate (ARCH-31) for the wide failures",
+            "candidate": null,
+            "duplicationReason": "Focused rerun covers only the changed component's tests; no new test added"
+          },
+          {
+            "id": "T980-A4",
+            "scenario": "Model picker and AI authoring sheet at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "Open the model picker and the AI authoring sheet at 360 px in a browser",
+              "Compare title and footer gaps with a Dialog via computer use"
+            ],
+            "expected": "Same title and footer gaps as a Dialog",
+            "observed": "Not run in this unit",
+            "evidence": [
+              "none: no computer-use tool in this unit"
+            ],
+            "status": "not-run",
+            "reason": "Computer-use integration check; this unit has no computer-use tool and the stage is integration",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable integration host",
+            "candidate": null,
+            "duplicationReason": "Visual parity check; no automated e2e added"
+          },
+          {
+            "id": "T981-acceptance-1-header-footer-spacing",
+            "scenario": "Touched Sheet callers pass header/footer content with no outer m*- / p*- spacing on the slot's outer element",
+            "steps": [
+              "Read the header slot in SharePickerSheet.tsx: outer `px-5 pt-5 sm:px-6` removed, now a bare `<div>`",
+              "Confirmed DefaultGuidelineSheet.tsx header is a flex row with no outer spacing and left unchanged",
+              "Ran pnpm lint:style and pnpm lint:fsd through the vibe task gate"
+            ],
+            "expected": "No outer m*- or p*- classes on the header/footer slot elements of the two touched files; inner layout classes kept",
+            "observed": "SharePicker header is a bare <div>; DefaultGuidelineSheet unchanged and conforming; lint:style ok and lint:fsd no problems in the gate log",
+            "evidence": [
+              "git show HEAD:frontend/src/features/share-to-market/ui/SharePickerSheet.tsx lines 28-42: header is <div>, bodyClassName=\"pb-5\"",
+              "vibe check log .git/gusta/v1/logs/check-0842b6b9-feaf-477d-9170-0492509b6bbb.log: 'lint:style — ok', 'No problems found!' from lint:fsd"
+            ],
+            "status": "pass",
+            "reason": "Static class audit of the slot elements; the merged HEAD contains the edit",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "uxmac worker (T981 implementer)",
+            "candidate": null,
+            "duplicationReason": "Class-only static audit; no new test added per acceptance"
+          },
+          {
+            "id": "T981-acceptance-2-title-body-alignment-360",
+            "scenario": "A header that padded itself keeps the body's inset, and the title lines up with the body at 360 px",
+            "steps": [
+              "Panel is p-5 (20 px) on a phone; the header adds no padding, so the title sits at 20 px",
+              "The body's px-5 sm:px-6 inset was removed (bodyClassName now pb-5), so body content also sits at 20 px and keeps its bottom inset",
+              "Checked the arithmetic only; no sheet was rendered at 360 px"
+            ],
+            "expected": "Title and body content share one left edge at 360 px; the body keeps its vertical inset",
+            "observed": "Static arithmetic gives a shared 20 px left edge; rendered alignment not measured",
+            "evidence": [
+              "SharePickerSheet.tsx: bodyClassName px-5 pb-5 sm:px-6 -> pb-5",
+              "Sheet.tsx: panel p-5 md:p-6; header wrapper pb-4; body p-focus-gutter -m-focus-gutter with bodyClassName"
+            ],
+            "status": "not-run",
+            "reason": "Rendered 360 px alignment needs a browser. Only class arithmetic was checked here. Handed to the integration stage with T981-acceptance-4; the interpretation of 'keeps the body's own inset' (horizontal inset removed) needs host review.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host (uxmac integration owner)",
+            "candidate": null,
+            "duplicationReason": "Visual check belongs to computer-use acceptance; no extra e2e added"
+          },
+          {
+            "id": "T981-acceptance-3-deterministic-unit-gate",
+            "scenario": "Touched files' tests, pnpm lint:style and the task-tier gate pass on the merged tree",
+            "steps": [
+              "Ran `vibe check --tier task --task T981 --diff-base 988940e55 -- pnpm check:task` once on HEAD 6d953acb6",
+              "Read the gate log: changed-file eslint and prettier clean, vitest related run, lint:fsd, lint:style"
+            ],
+            "expected": "Gate exits 0 with the related vitest set passing, including steps.test.ts; lint:style and lint:fsd pass",
+            "observed": "Exit 0, cached false, 922 s (flagged slow). vitest related: 245 files and 2123 tests passed, including widgets/clip-workspace/model/steps.test.ts. lint:fsd no problems. lint:style ok. Before the merge, tsc -b exited 0 on the task's own tree",
+            "evidence": [
+              "vibe check JSON: ok true, exitCode 0, commit 6d953acb6325c5935484475354dfc1165576b2d9, failedTests []",
+              "gate log: 'Test Files 245 passed (245)', 'Tests 2123 passed (2123)', 'No problems found!', 'lint:style — ok'"
+            ],
+            "status": "pass",
+            "reason": "The gate exited 0 with no failed tests on the merged tree. The run exceeded the 5-minute task budget and shared CPU with another session, so it is recorded as slow.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "uxmac worker (T981 implementer)",
+            "candidate": null,
+            "duplicationReason": "Reuses existing related tests; no new test for a class-only change. The steps.test.ts fix is the group-branch commit 6e4a708f9 and is not owned by T981."
+          },
+          {
+            "id": "T981-acceptance-4-computer-use-sheets-360",
+            "scenario": "Computer-use: the 기본 지침 sheet and the market share picker at 360 px show the same title and footer gaps as a Dialog",
+            "steps": [
+              "Open the 기본 지침 sheet and the market share picker at 360 px",
+              "Compare title and footer gaps with a Dialog",
+              "Check title-to-body alignment in SharePickerSheet at 360, 390 and 430 px"
+            ],
+            "expected": "Same title and footer gaps as a Dialog at 360 px; title and body share a left edge",
+            "observed": "Not run: no computer-use tool in this worker. Host checklist: (a) DefaultGuidelineSheet and SharePickerSheet at 360 px; (b) title position and footer gap vs Dialog; (c) title/body left edge in SharePickerSheet; (d) repeat at 390 and 430 px",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Integration stage, owned by the capable host. No computer-use tool here, so no browser pass was made. The coordinator's note closes this line as a host handoff only.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host (uxmac integration owner)",
+            "candidate": null,
+            "duplicationReason": "Replaces selected E2E per ARCH-24; no extra suite added"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1514,
+      "at": "2026-12-02T15:08:20.721Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T983-cu-clip-sources-shared-slot",
+            "scenario": "On a 360 px and 1440 px browser, open a clip's ① 영상 screen, pick two videos, and compare the source tiles with the post editor's 사진 screen; then open ②'s observation viewer and switch sources with and without playback access.",
+            "steps": [
+              "Open /clips/<id> ① 영상 at 360 px and 1440 px",
+              "Pick two videos; confirm the tiles, readiness captions, move, the ring on the viewed tile and the duration on failed and uploading tiles",
+              "Open the post editor's 사진 screen at the same widths and compare tile parity",
+              "Open ②'s observation viewer and switch sources through the shared strip"
+            ],
+            "expected": "The clip sources and observation sources are drawn by the same Attachments strip as the post's photos, with each clip's duration still readable on failed tiles",
+            "observed": "Not run: the unit stage has no browser tool",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "integration stage, owner host",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1515,
+      "at": "2026-12-02T15:08:20.770Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1516,
+      "at": "2026-12-02T15:08:21.249Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1517,
+      "at": "2026-12-02T15:08:21.297Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1518,
+      "at": "2026-12-02T15:08:21.675Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submittedBase": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+        "submissionId": "fe09ab4d-d83e-4322-9ba9-3f29a4986140",
+        "submittedAt": "2026-12-02T15:08:21.675Z",
+        "risk": {
+          "risky": true,
+          "reasons": [
+            "1313 changed lines (limit 300)",
+            "outside touches: frontend/src/entities/clip-project/index.ts frontend/src/entities/clip-project/model/source-order.test.ts frontend/src/entities/clip-project/model/source-order.ts frontend/src/entities/clip-project/ui/ClipSourceStrip.tsx frontend/src/features/inspect-clip-observations/ui/ClipObservationViewer.test.tsx",
+            "reworked after a review or integration failure",
+            "autopilot decisions awaiting the owner"
+          ],
+          "lines": 1313,
+          "files": 17
+        },
+        "steps": [
+          {
+            "taskId": "T983",
+            "commit": "503fa548fe985d73e7204b9c1be00a4ac7dfd989",
+            "at": "2026-12-02T15:08:21.496Z",
+            "verification": []
+          }
+        ],
+        "verifiedCommit": "503fa548fe985d73e7204b9c1be00a4ac7dfd989"
+      }
+    },
+    {
+      "sequence": 1519,
+      "at": "2026-12-02T15:08:21.712Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "c517c363-f519-49a8-8b73-137ffe9f49e3",
+          "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-02T14:42:55.522Z",
+          "finishedAt": "2026-12-02T15:08:21.712Z",
+          "error": null,
+          "summary": "I fixed all three P2 findings from review 5f723597, and the task-tier `vibe check` passed. The changes are uncommitted on top of 5d80254c4.\n\n1. **Observation strip uses the shared slot.** `ClipObservationViewer` now picks its source from the shared `Attachments` strip, the same one the 영상 screen uses. Under each tile it shows the filename and the observed-range count (관찰 구간 N개), and the source being viewed is ringed and `aria-pressed`. A video tile can now be selected before its thumbnail loads, so observation picking works with no local file and no playback access. I deleted `ClipSourceStrip` (its only remaining caller was this viewer), its `source-order` model and test, and the five strings only it used (`moveEarlier*`, `moveLater*`, `source.position`). The viewer test no longer checks the old \"선택 N / M\" line; it now checks the shared list, its two tiles, and the pressed state before and after switching with no playback.\n2. **A thumbnail that fails to load becomes a failure you can retry.** `Attachments` has a new optional `onMediaError` prop, passed through to `MediaTile`. In `ClipSourcePicker`, when a tile can't load the playback URL it was given, that source shows 재생할 수 없음, counts in the strip's failure notice and offers 다시 시도. Retrying clears the mark and calls `retryPlayback`, and a newer URL also clears it. A new regression test fires a load error on the second tile, which is not the one in the player, and checks the failure text, the 0:10 duration, the notice count, the retry call and the tile returning to ready.\n3. **Failed clip tiles keep their duration visible.** A failed video tile's reason now shows as a band across the top, the same way an uploading tile's status does, so the duration badge stays readable. Photo failures keep the full overlay and their dismiss button. A test checks this on the expired and unavailable tiles.\n\nThere is no new upload or storage behaviour.\n\n**Checks:** `vibe check --tier task --diff-base 5494e68e5 --task T983` passed on tree 99b2c0c0 (log check-6ff4b3c7). That covers lint and formatting on the changed files, the related tests (383 files, 3279 tests), `tsc -b`, `lint:fsd` and `lint:style`. It took 1135 s because another session's T981 check was running on the same machine. The first attempt was killed by an outside SIGTERM at 112 s with no failing test (log check-a0063687). Before the gate, I also ran the focused tests: 165 in the upload and attachment folders, and 8 for `ClipObservationViewer`, all passing.\n\nThe task result records all of this. The acceptance wording is unchanged, and the integration-stage browser check stays not-run.\n\nKnown limit: if a local file's own thumbnail fails, retrying can return the same blob URL, and that tile won't reload. Expired or revoked remote URLs are the case this fix covers."
+        }
+      }
+    },
+    {
+      "sequence": 1520,
+      "at": "2026-12-02T15:08:22.220Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "39be5af7-43a4-4c79-83b2-29d37dca96eb",
+          "owner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/reviewer-1",
+          "status": "reviewing",
+          "commit": "503fa548fe985d73e7204b9c1be00a4ac7dfd989",
+          "baseCommit": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+          "submissionId": "fe09ab4d-d83e-4322-9ba9-3f29a4986140",
+          "createdAt": "2026-12-02T15:08:22.220Z"
+        }
+      }
+    },
+    {
+      "sequence": 1521,
+      "at": "2026-12-02T15:08:23.682Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "75b32e78-539a-4b96-a8a0-57fdc23f8741",
+          "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-02T15:08:23.682Z"
+        }
+      }
+    },
+    {
+      "sequence": 1522,
+      "at": "2026-12-02T15:08:23.714Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "75b32e78-539a-4b96-a8a0-57fdc23f8741",
+          "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-02T15:08:23.682Z"
+        }
+      }
+    },
+    {
+      "sequence": 1523,
+      "at": "2026-12-02T15:11:09.434Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T983 커밋 503fa548은 공유 스트립을 적용했지만, 썸네일 재시도와 글쓰기 화면의 영상 업로드 표시에 수정이 필요합니다. 작업자 로그에서 관련 테스트 3,279개 통과를 확인했습니다. 브라우저 인수 검증과 최종 게이트는 코디네이터 호스트에 남아 있습니다.",
+        "review": {
+          "id": "39be5af7-43a4-4c79-83b2-29d37dca96eb",
+          "owner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T983 커밋 503fa548은 공유 스트립을 적용했지만, 썸네일 재시도와 글쓰기 화면의 영상 업로드 표시에 수정이 필요합니다. 작업자 로그에서 관련 테스트 3,279개 통과를 확인했습니다. 브라우저 인수 검증과 최종 게이트는 코디네이터 호스트에 남아 있습니다.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:490",
+              "message": "T983: 로컬 영상의 썸네일 로드가 실패한 뒤 다시 시도하면 실패 표시를 즉시 지우지만, retryPlayback은 같은 blob URL을 반환하고 기존 video 요소를 다시 로드하지 않습니다. 따라서 재생이 복구되지 않았는데 타일은 업로드 확인 완료로 돌아갑니다. 보관 원본의 재발급 URL이 이전과 같을 때도 같은 문제가 생길 수 있습니다. 동일 URL도 다시 로드하고 실제 로드 성공 전에는 실패 상태를 유지하도록 수정한 뒤 해당 경계를 검증하세요."
+            },
+            {
+              "priority": "P2",
+              "where": "frontend/src/shared/ui/attachments/Attachments.tsx:469",
+              "message": "T983: 이 상태 표시 변경은 글쓰기 화면에서 업로드 중인 영상에도 적용됩니다. PhotoStrip은 미완료 영상에 durationMs를 전달하지 않으므로 실제 길이와 무관하게 타일에 0:00이 표시되고, 상단 밴드가 클릭을 통과시켜 128px 타일의 네이티브 영상 컨트롤도 노출됩니다. 업로드 중인 게시물 영상에는 정확한 길이가 있을 때만 길이를 보여 주고, 기존의 업로드 상태와 조작 제한을 유지하세요."
+            }
+          ],
+          "commit": "503fa548fe985d73e7204b9c1be00a4ac7dfd989",
+          "baseCommit": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+          "submissionId": "fe09ab4d-d83e-4322-9ba9-3f29a4986140",
+          "createdAt": "2026-12-02T15:08:22.220Z",
+          "finishedAt": "2026-12-02T15:11:09.434Z"
+        }
+      }
+    },
+    {
+      "sequence": 1524,
+      "at": "2026-12-02T15:11:09.465Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "75b32e78-539a-4b96-a8a0-57fdc23f8741",
+          "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-02T15:08:23.682Z",
+          "finishedAt": "2026-12-02T15:11:09.465Z",
+          "error": null,
+          "summary": "T983 커밋 503fa548은 공유 스트립을 적용했지만, 썸네일 재시도와 글쓰기 화면의 영상 업로드 표시에 수정이 필요합니다. 작업자 로그에서 관련 테스트 3,279개 통과를 확인했습니다. 브라우저 인수 검증과 최종 게이트는 코디네이터 호스트에 남아 있습니다."
+        }
+      }
+    },
+    {
+      "sequence": 1525,
+      "at": "2026-12-02T15:11:09.523Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "c4191b6a-d825-4350-99db-8b592eab5d57",
+            "owner": "a3e1e646-326f-4b33-900c-38c4c2f31d2f/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T983 commit b91c71e needs changes to preserve source preview, ordering, retry, and accessibility behavior. The worker’s related-test run passed 1,612 of 1,613 tests; the failing test passed on an isolated rerun. Browser acceptance and the final gate remain with the coordinator host.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:203",
+                "message": "T983: The shared video tile does not visibly render item.name, and this mapping also removes the confirmed-upload text. On the 영상 screen, owners can no longer identify clips by filename or see their confirmed state as required by CLIP-47; failed and pending tiles are especially hard to distinguish. Restore the filename and per-source readiness through the shared slot."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:198",
+                "message": "T983: While a batch is uploading, every unconfirmed entry is marked pending, and Attachments only offers the large-view action for saved entries. With two local videos, the second cannot be selected for preview until its upload finishes even though its local preview URL exists; the previous picker allowed this. Preserve selection of a local preview during upload while continuing to show its progress."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:190",
+                "message": "T983: If a matching local file is still held after its retained original expires or becomes missing, lost() marks the tile failed and removes its selection action. The session deliberately gives local files precedence, so an owner can no longer switch to playable local footage, including in the running view. Distinguish retained-storage availability from local playback availability and verify this boundary."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:439",
+                "message": "T983: The new Retry button calls ensurePlayback(id, true), but the session allows that forced refresh only once per source. If the automatic refresh or the first explicit retry fails during an outage, later presses are rejected without another network request, even after connectivity returns. Make an explicit user retry capable of starting another acquisition without removing the bound on automatic retries."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:224",
+                "message": "T983: A transient playback-access error marks an otherwise available source as failed, and the shared slot excludes failed items from its movable order. With two ready sources, one failed thumbnail removes all move controls, although the retained batch remains ready and its order can still be saved. Keep source ordering available independently of thumbnail playback failures."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:414",
+                "message": "T983: The previous file input associated the CLIP-22 disclosure using aria-describedby. AttachmentPicker does not receive or apply that association, so a screen-reader user navigating directly to either file input no longer hears the disclosure. Add a shared picker description prop and connect both inputs to the disclosure."
+              },
+              {
+                "priority": "P2",
+                "where": "spec/tasks/T983.clip-sources-shared-slot.md:11",
+                "message": "T983: The host acceptance scenario asks for two videos and a photo on 영상, but the picker accepts video containers only, and a forced mixed pick fails the whole batch in checkSourceFiles. CLIP-6 also describes video sources. The coordinator and planning owner need to reconcile the scenario with the SSOT before the host can perform the required check; adding photo-source support would require a product decision."
+              }
+            ],
+            "commit": "b91c71eab327f8077138b1663f42e62c45d9376b",
+            "baseCommit": "988940e558617eab6cb393f63c956c4a73bc641f",
+            "submissionId": "2f251100-80c4-4b61-a321-b77bc7767882",
+            "createdAt": "2026-12-02T13:10:20.102Z",
+            "finishedAt": "2026-12-02T13:13:39.021Z",
+            "invalidatedAt": "2026-12-02T13:19:26.938Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "c1e273ca-1738-4b73-8b66-323deb0bce84",
+            "owner": "f1fdbbb4-fd77-4062-8e0c-26cb8cf6ecfe/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T983 commit 8987da4 needs changes to preserve source identification and duration during preview. The worker’s related-test run passed 3,278 tests; browser acceptance and the final gate remain with the coordinator host.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:470",
+                "message": "T983: With multiple sources, selecting a tile changes the large player but does not mark that tile as selected. The previous strip showed a selected state and position and exposed aria-pressed; the shared ViewTarget provides neither, so owners cannot tell which source the player represents, including during a run. Pass the selected source into the shared tile and restore visible and accessible selection feedback without disabling reordering."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:309",
+                "message": "T983: Filenames are truncated to one line in the narrow tile caption. Clips with a long common prefix can therefore appear identical, and the full name is available only through the title tooltip, which is not reliably accessible on touch. Preserve a way to read and distinguish complete filenames on the video screen, such as wrapping or a touch-accessible disclosure."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/shared/ui/attachments/Attachments.tsx:448",
+                "message": "T983: Every unconfirmed clip is rendered as pending, so the nearly opaque status overlay covers its thumbnail and duration badge throughout upload. The badge is also aria-hidden in MediaTile, leaving its duration unavailable to screen readers even after confirmation. CLIP-47 requires a thumbnail and duration per source; make both legible during upload and expose the duration accessibly through the shared tile."
+              }
+            ],
+            "commit": "8987da4081575a2ccfd66f1c852d7d1537f8c049",
+            "baseCommit": "5494e68e5d1f8cd7d818a87af6f09857a5326fee",
+            "submissionId": "f04449bb-85d7-4700-8f34-0d7e1d09cad0",
+            "createdAt": "2026-12-02T14:05:48.157Z",
+            "finishedAt": "2026-12-02T14:09:09.998Z",
+            "invalidatedAt": "2026-12-02T14:09:10.059Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "5df60ab8-a311-4565-a7f7-5c1105696091",
+            "owner": "f1fdbbb4-fd77-4062-8e0c-26cb8cf6ecfe/reviewer-1",
+            "status": "reviewing",
+            "commit": "cda0b0357baba88d37abd038ac3f6c61a62692ec",
+            "baseCommit": "0976b24d0f2a61e0161352fb2e284bff68bcc141",
+            "submissionId": "84f053e0-2bb4-4f4d-8f90-edd9c2668cee",
+            "createdAt": "2026-12-02T14:20:20.183Z",
+            "invalidatedAt": "2026-12-02T14:21:26.246Z",
+            "invalidationReason": "adapter exited 1: codex 실행 실패 (interrupted)"
+          },
+          {
+            "id": "5f723597-989f-4bc9-9084-8d263a057f44",
+            "owner": "5e9bd5c3-ac96-4590-aa08-d148f55cc581/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T983 커밋 cda0b035은 원본 선택 UI의 재사용과 실패 표시를 수정해야 합니다. 작업자의 관련 테스트 3,278개 통과 기록을 확인했으며, 브라우저 인수 검증과 최종 게이트는 코디네이터 호스트에 남아 있습니다.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:442",
+                "message": "T983: 영상 화면의 원본 선택은 Attachments로 옮겼지만 관찰 화면은 같은 원본을 썸네일, 파일명, 길이로 선택하는 기존 ClipSourceStrip을 계속 사용합니다. 이전에 공유하던 원본 선택 UI가 두 구현으로 갈라져 THEME-84와 프로젝트의 동일 작업 단일 컴포넌트 규칙을 위반합니다. 관찰 화면도 공유 스트립에 연결하고, 원본 영상을 재생할 수 없더라도 관찰을 선택하는 동작을 유지하세요."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/shared/ui/attachments/Attachments.tsx:560",
+                "message": "T983: 보관 원본의 재생 URL 발급은 성공했지만 비선택 타일의 비디오 로드가 실패하면 MediaTile의 오류가 세션에 전달되지 않습니다. 해당 타일은 빈 화면인데도 업로드 확인 완료 상태로 남고 실패 안내나 다시 시도가 나타나지 않습니다. 타일의 미디어 로드 실패를 원본별 상태에 반영하고 복구할 수 있게 하세요."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/shared/ui/attachments/Attachments.tsx:457",
+                "message": "T983: 보관 원본이 만료, 누락 또는 재생 실패 상태가 되면 전체 타일을 덮는 불투명한 오버레이가 하단의 길이 배지까지 가립니다. 길이 메타데이터는 남아 있지만 사용자는 해당 원본의 길이를 읽기 어렵습니다. CLIP-47에 따라 실패 상태에서도 길이와 실패 안내가 모두 보이게 하세요."
+              }
+            ],
+            "commit": "cda0b0357baba88d37abd038ac3f6c61a62692ec",
+            "baseCommit": "eed765c302940fdd9619bf6cfa432e014258ae7e",
+            "submissionId": "84f053e0-2bb4-4f4d-8f90-edd9c2668cee",
+            "createdAt": "2026-12-02T14:25:27.924Z",
+            "finishedAt": "2026-12-02T14:29:47.846Z",
+            "invalidatedAt": "2026-12-02T14:42:53.450Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "39be5af7-43a4-4c79-83b2-29d37dca96eb",
+            "owner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T983 커밋 503fa548은 공유 스트립을 적용했지만, 썸네일 재시도와 글쓰기 화면의 영상 업로드 표시에 수정이 필요합니다. 작업자 로그에서 관련 테스트 3,279개 통과를 확인했습니다. 브라우저 인수 검증과 최종 게이트는 코디네이터 호스트에 남아 있습니다.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "frontend/src/features/upload-clip-sources/ui/ClipSourcePicker.tsx:490",
+                "message": "T983: 로컬 영상의 썸네일 로드가 실패한 뒤 다시 시도하면 실패 표시를 즉시 지우지만, retryPlayback은 같은 blob URL을 반환하고 기존 video 요소를 다시 로드하지 않습니다. 따라서 재생이 복구되지 않았는데 타일은 업로드 확인 완료로 돌아갑니다. 보관 원본의 재발급 URL이 이전과 같을 때도 같은 문제가 생길 수 있습니다. 동일 URL도 다시 로드하고 실제 로드 성공 전에는 실패 상태를 유지하도록 수정한 뒤 해당 경계를 검증하세요."
+              },
+              {
+                "priority": "P2",
+                "where": "frontend/src/shared/ui/attachments/Attachments.tsx:469",
+                "message": "T983: 이 상태 표시 변경은 글쓰기 화면에서 업로드 중인 영상에도 적용됩니다. PhotoStrip은 미완료 영상에 durationMs를 전달하지 않으므로 실제 길이와 무관하게 타일에 0:00이 표시되고, 상단 밴드가 클릭을 통과시켜 128px 타일의 네이티브 영상 컨트롤도 노출됩니다. 업로드 중인 게시물 영상에는 정확한 길이가 있을 때만 길이를 보여 주고, 기존의 업로드 상태와 조작 제한을 유지하세요."
+              }
+            ],
+            "commit": "503fa548fe985d73e7204b9c1be00a4ac7dfd989",
+            "baseCommit": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+            "submissionId": "fe09ab4d-d83e-4322-9ba9-3f29a4986140",
+            "createdAt": "2026-12-02T15:08:22.220Z",
+            "finishedAt": "2026-12-02T15:11:09.434Z",
+            "invalidatedAt": "2026-12-02T15:11:09.523Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1526,
+      "at": "2026-12-02T15:11:09.647Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "958bcdbb-f56d-4e8c-9c29-fab7d6d511b6",
+          "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-02T15:11:09.647Z"
+        }
+      }
+    },
+    {
+      "sequence": 1527,
+      "at": "2026-12-02T15:11:10.152Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "958bcdbb-f56d-4e8c-9c29-fab7d6d511b6",
+          "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-02T15:11:09.647Z"
+        }
+      }
+    },
+    {
+      "sequence": 1528,
+      "at": "2026-12-02T15:12:02.873Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "adapter exited 1: claude 실행 실패 (interrupted)"
+      }
+    },
+    {
+      "sequence": 1529,
+      "at": "2026-12-02T15:12:02.903Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "958bcdbb-f56d-4e8c-9c29-fab7d6d511b6",
+          "runner": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-02T15:11:09.647Z",
+          "finishedAt": "2026-12-02T15:12:02.903Z",
+          "error": "adapter exited 1: claude 실행 실패 (interrupted)",
+          "summary": null
+        }
+      }
+    },
+    {
+      "sequence": 1530,
+      "at": "2026-12-02T15:12:03.035Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "ebf8f19e-f39c-4805-9db8-4f61fbc0d82b",
+      "taskId": "T983",
+      "previousStatus": "released",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1531,
+      "at": "2026-12-02T15:12:03.234Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "ebf8f19e-f39c-4805-9db8-4f61fbc0d82b",
+      "taskId": "T983",
+      "previousStatus": "cleaning",
+      "status": "released",
+      "changes": {
+        "status": "released"
+      }
+    },
+    {
+      "sequence": 1532,
+      "at": "2026-12-02T15:12:03.283Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5425865b-5d1e-4341-afb5-67cf0a27d82e",
+      "taskId": "T978",
+      "previousStatus": "released",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1533,
+      "at": "2026-12-02T15:12:03.463Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5425865b-5d1e-4341-afb5-67cf0a27d82e",
+      "taskId": "T978",
+      "previousStatus": "cleaning",
+      "status": "released",
+      "changes": {
+        "status": "released"
+      }
+    },
+    {
+      "sequence": 1534,
+      "at": "2026-12-02T15:12:03.511Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "3171988e-6d18-47c1-bcac-5c19ccd68423",
+      "taskId": "T984",
+      "previousStatus": "released",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1535,
+      "at": "2026-12-02T15:12:03.698Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "3171988e-6d18-47c1-bcac-5c19ccd68423",
+      "taskId": "T984",
+      "previousStatus": "cleaning",
+      "status": "released",
+      "changes": {
+        "status": "released"
+      }
+    },
+    {
+      "sequence": 1536,
+      "at": "2026-12-02T15:12:03.747Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "dc432f78-29aa-4aee-840e-55a24ad45b59",
+      "taskId": "T984",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1537,
+      "at": "2026-12-02T15:12:03.866Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "dc432f78-29aa-4aee-840e-55a24ad45b59",
+      "taskId": "T984",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+      }
+    },
+    {
+      "sequence": 1538,
+      "at": "2026-12-02T15:12:03.912Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "8c3a1c1a-6e91-4254-8b32-62e5dfc3df5e",
+      "taskId": "T978",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1539,
+      "at": "2026-12-02T15:12:15.107Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "8c3a1c1a-6e91-4254-8b32-62e5dfc3df5e",
+      "taskId": "T978",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-02T15:12:15.107Z"
+      }
+    },
+    {
+      "sequence": 1540,
+      "at": "2026-12-02T15:12:15.163Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "50225f5e-7090-4b95-a971-40305cf3118a",
+      "taskId": "T979",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1541,
+      "at": "2026-12-02T15:12:23.117Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "50225f5e-7090-4b95-a971-40305cf3118a",
+      "taskId": "T979",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-02T15:12:23.117Z"
+      }
+    },
+    {
+      "sequence": 1542,
+      "at": "2026-12-02T15:12:23.166Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cd8f9138-5184-4765-8f4f-8234879a96a3",
+      "taskId": "T980",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1543,
+      "at": "2026-12-02T15:12:31.170Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cd8f9138-5184-4765-8f4f-8234879a96a3",
+      "taskId": "T980",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-02T15:12:31.170Z"
+      }
+    },
+    {
+      "sequence": 1544,
+      "at": "2026-12-02T15:12:31.222Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1545,
+      "at": "2026-12-02T15:12:39.714Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+      "taskId": "T981",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-02T15:12:39.714Z"
+      }
+    },
+    {
+      "sequence": 1546,
+      "at": "2026-12-02T15:12:39.765Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
+      "taskId": "T975",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1547,
+      "at": "2026-12-02T15:12:47.527Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
+      "taskId": "T975",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-02T15:12:47.527Z"
+      }
+    },
+    {
+      "sequence": 1548,
+      "at": "2026-12-02T15:12:47.575Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1549,
+      "at": "2026-12-02T15:12:56.013Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-02T15:12:56.013Z"
+      }
+    },
+    {
+      "sequence": 1550,
+      "at": "2026-12-02T15:12:56.050Z",
+      "type": "group",
+      "group": "uxmac",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "8c7151d3-af56-4ef4-82d4-8e04913dc9b2",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-02T14:42:52.759Z",
+          "stoppedAt": "2026-12-02T15:12:56.050Z",
+          "dispatched": 11,
+          "outcome": "interrupted",
+          "failures": [
+            {
+              "attempt": "50225f5e-7090-4b95-a971-40305cf3118a",
+              "role": "worker",
+              "error": "T979: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "cd8f9138-5184-4765-8f4f-8234879a96a3",
+              "role": "worker",
+              "error": "T980: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "8c3a1c1a-6e91-4254-8b32-62e5dfc3df5e",
+              "role": "worker",
+              "error": "T978: 태스크 계약(acceptance)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요."
+            },
+            {
+              "attempt": "5139f2f4-52ee-4bd1-b8b0-14e87420b14e",
+              "role": "worker",
+              "error": "T981: 태스크 계약(acceptance)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요."
+            },
+            {
+              "attempt": "5cf2ffb7-4302-483f-becb-63423a097234",
+              "role": "worker",
+              "error": "adapter exited 1: claude 실행 실패 (interrupted)"
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
       }
     }
   ]
