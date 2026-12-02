@@ -249,6 +249,7 @@
 - 261202 suggest ARCH-24: move task check `sh -c 'pnpm check:task'` to the final gate (ARCH batch): it averaged 781s over 2 runs
 - 261202 decided T974: uxone-par unit integration verify pnpm check:task -> pnpm --filter ./frontend exec tsc -b: submit already runs check:task per task and the final integration gate runs the whole frontend suite, so the second run per task only added 10 min and load flakes (alt: keep both | drop the submit run instead)
 - 261202 decided T971: uxone-par task verify pnpm check:task -> tsc -b + lint:fsd + lint:style: every worker tree merges the group branch, so check:task (diff vs origin/main) re-ran the whole suite and timed out at 15 min; the full frontend suite stays in the final integration gate (alt: keep check:task with a 40 min timeout | narrow GUSTA_DIFF_BASE to the group branch)
+- 261202 decided T982: T982 Attachments copies the square tile face of entities Thumbnail and VideoTile -> expand T982 touches to entities/image/ui/Thumbnail.tsx and entities/video/ui/VideoTile.tsx, move the face into one domain-free shared/ui face beside Attachments, Thumbnail and VideoTile become thin bindings so their callers stay unchanged (alt: follow-up task with a temporary copy | face as a required render slot)
 
 ## unlanded
 | id | tag | branch | commit | at |
