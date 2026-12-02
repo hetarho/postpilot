@@ -244,6 +244,7 @@
 - 261202 decided THEME-29 T971: remove SegmentedControl's steps shape once no lifecycle uses it? → removed with its WorkspaceHeader steps slot in T971 (a shape with no job is dead code; THEME-29 says SegmentedControl never draws a sequence) (alt: keep it for a future non-lifecycle use)
 - 261202 decided THEME-75 T972 T973: when do a child screen's secondary top-row actions gather in ⋯? → a workspace (post editor, clip) gathers every one, even a single one; a record screen shows one as its labelled button and gathers two or more; the record's own edit entry is no secondary action (THEME-75; 말투 → ⋯ in T972, 템플릿 → ⋯ and 썸네일's 공유 → button in T973, MARKET flow synced) (alt: always ⋯ | never ⋯ on record screens)
 - 261202 decided DUB-28 T971: 목소리 만들기's details/audition/saved steps? → one GuideProgress row with reached-only jumps from the persisted draft (DUB-28, T971) (alt: keep SegmentedControl tabs because its panels are independent)
+- 261202 decided THEME-29 T974: Sheet header/footer spacing values? → the primitive puts 16 px under a header and 16 px over a footer, only when that slot is given; callers carry no outer spacing (THEME-29; T974 primitive, T975–T981 callers split by slice to keep five touches each) (alt: per-caller spacing)
 
 ## log
 - 261202 gusta-update-ssot THEME CLIP VOICE start (request uxone)
