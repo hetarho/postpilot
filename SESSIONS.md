@@ -243,13 +243,13 @@
 - 261201 parked QUOTA-14 MODEL-102: billing, owner's call: an images-only model whose /models entry publishes no token price (prompt / image_token / image_output) cannot be quoted, so under the existing rule (missing pricing is not a free price, QUOTA-10, QUOTA-14) it stays unusable for 썸네일 even after T967. Pricing its hold from GET /images/models/{author}/{slug}/endpoints (per image / per megapixel / per token billables) would be a new price source for holds — not planned; decide with /gusta-plan if such a model is wanted.
 - 261202 decided THEME-29 T971: remove SegmentedControl's steps shape once no lifecycle uses it? → removed with its WorkspaceHeader steps slot in T971 (a shape with no job is dead code; THEME-29 says SegmentedControl never draws a sequence) (alt: keep it for a future non-lifecycle use)
 - 261202 decided THEME-75 T972 T973: when do a child screen's secondary top-row actions gather in ⋯? → a workspace (post editor, clip) gathers every one, even a single one; a record screen shows one as its labelled button and gathers two or more; the record's own edit entry is no secondary action (THEME-75; 말투 → ⋯ in T972, 템플릿 → ⋯ and 썸네일's 공유 → button in T973, MARKET flow synced) (alt: always ⋯ | never ⋯ on record screens)
-- 261202 decided DUB-28 T971: 목소리 만들기's details/audition/saved steps? → one GuideProgress row with reached-only jumps from the persisted draft (DUB-28, T971) (alt: keep SegmentedControl tabs because its panels are independent)
 - 261202 decided THEME-29 T974: Sheet header/footer spacing values? → the primitive puts 16 px under a header and 16 px over a footer, only when that slot is given; callers carry no outer spacing (THEME-29; T974 primitive, T975–T981 callers split by slice to keep five touches each) (alt: per-caller spacing)
 - 261202 decided THEME-84 T982: where does the shared photo slot live so the clip sources and voice photos can draw it? → a domain-free shared/ui Attachments primitive with PhotoAttachments kept as the post binding (T982), because the voice photo slots sit inside features that may not import features/upload-photos (alt: compose PhotoAttachments in the clip widget and thread render props through VoiceLearningChat/VoiceSetup | leave the voice photos hand-rolled)
 - 261202 decided THEME-84 T969: audit "다른 곳들도 다 보고 하나로" (measured 261202 by rg over frontend/src): SegmentedControl steps only in the clip workspace and 목소리 만들기 (T969, T971); no hand-rolled step list; every list creation already goes through CreationDock/ChannelActions; every confirm already uses Dialog/ConfirmedAction; photo slots outside PhotoAttachments: ClipSourcePicker, VoiceAnswerComposer, EditVoiceMaterial (T982–T984); Sheet header/footer spacing set by 32 callers (T974–T981); top-row actions: 말투 two buttons, 템플릿 body-row actions, 썸네일 one-row menu (T972, T973). No data, billing, deletion, privacy or security change found → nothing parked (alt: -)
 - 261202 suggest T969: gusta-doc-review THEME and CLIP: briefs of the uxone tasks run 320k-470k chars (T969 over the brief budget), from the two domains size, not the tasks
 
 ## log
+- 261202 uxone: re-filed with DUB-32 (DUB-28 was a numbering clash)
 - 261202 gusta-update-ssot THEME CLIP VOICE start (request uxone)
 - 261202 gusta-update-ssot THEME r52 POST r59 GUIDE r31 MODEL r51 THUMB r7 from design ui1202 (impl dedcf5379), tasked=rev
 - 261202 design writing flow, kit lists, AI models, thumbnails: one step row, docked creations, AI 모델, 수정하기 and optional test photo
@@ -269,4 +269,3 @@
 - 261201 T956 done
 - 261201 T961 done
 - 261201 T960 done
-- 261201 T959 done
