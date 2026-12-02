@@ -248,6 +248,7 @@
 - 261202 decided T974: uxone-par workers stalled uncommitted: pnpm check:task fans out to most of the suite and cannot finish in a headless worker under four parallel workers -> workers commit first and verify with the directly affected vitest files, the runner runs check:task at submit (alt: serial units | a lighter task-verify for the group)
 - 261202 suggest ARCH-24: move task check `sh -c 'pnpm check:task'` to the final gate (ARCH batch): it averaged 781s over 2 runs
 - 261202 decided T974: uxone-par unit integration verify pnpm check:task -> pnpm --filter ./frontend exec tsc -b: submit already runs check:task per task and the final integration gate runs the whole frontend suite, so the second run per task only added 10 min and load flakes (alt: keep both | drop the submit run instead)
+- 261202 decided T971: uxone-par task verify pnpm check:task -> tsc -b + lint:fsd + lint:style: every worker tree merges the group branch, so check:task (diff vs origin/main) re-ran the whole suite and timed out at 15 min; the full frontend suite stays in the final integration gate (alt: keep check:task with a 40 min timeout | narrow GUSTA_DIFF_BASE to the group branch)
 
 ## unlanded
 | id | tag | branch | commit | at |
