@@ -270,8 +270,10 @@
 | T971 | work | work/uxone-par | 57308613f606 | 2026-12-02T11:17Z |
 | T982 | work | work/uxone-par | 5ad83024e4f3 | 2026-12-02T11:24Z |
 | T984 | work | work/uxmac | 5494e68e5d1f | 2026-12-02T13:54Z |
+| T977 | work | work/uxmac | 0976b24d0f2a | 2026-12-02T14:16Z |
 
 ## log
+- 261202 T977 integrated
 - 261202 T984 integrated
 - 261202 T982 integrated
 - 261202 T971 integrated
@@ -291,4 +293,3 @@
 - 261201 T967 done
 - 261201 T966 done
 - 261201 T965 done
-- 261201 MODEL r50 (MODEL-14/18 edit, MODEL-102/103 new) THUMB r6 (THUMB-2/9 edit); gusta-create-task T965 T966 T967 T968
