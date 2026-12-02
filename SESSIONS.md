@@ -272,8 +272,10 @@
 | T982 | work | work/uxone-par | 5ad83024e4f3 | 2026-12-02T11:24Z |
 | T984 | work | work/uxmac | 5494e68e5d1f | 2026-12-02T13:54Z |
 | T977 | work | work/uxmac | 0976b24d0f2a | 2026-12-02T14:16Z |
+| T978 | work | work/uxmac | 25c00be5c5df | 2026-12-02T14:55Z |
 
 ## log
+- 261202 T978 integrated
 - 261202 T984 Chrome acceptance reproduced a valid HEIC failure. libheif-js 1.19.8 is_primary references an undefined binding while the module export works. Repair the existing ARCH-19 and POST-32 decoder behavior and retry HEIC/JPEG picks.
 - 261202 T973 browser acceptance reproduced a 360px thumbnail title squeezed between its actions. Repair the existing THEME-75 title row in PageFrame and recheck the final candidate.
 - 261202 Resume uxmac from preserved Claude worker commits and recover the stopped runner; use repository-relative gates and Chrome evidence on the fixed candidate.
@@ -293,4 +295,3 @@
 - 261202 gusta-update-ssot THEME CLIP VOICE start (request uxone)
 - 261202 gusta-update-ssot THEME r52 POST r59 GUIDE r31 MODEL r51 THUMB r7 from design ui1202 (impl dedcf5379), tasked=rev
 - 261202 design writing flow, kit lists, AI models, thumbnails: one step row, docked creations, AI 모델, 수정하기 and optional test photo
-- 261201 T968 done
