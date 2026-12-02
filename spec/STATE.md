@@ -89,7 +89,6 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T971 | Show 목소리 만들기 on GuideProgress and retire SegmentedControl's steps shape | DUB THEME | T969 | todo |
-| T974 | Let Sheet own its header and footer spacing | THEME | - | todo |
 | T975 | Drop the Sheet callers' own header and footer spacing in entities and pages | THEME | T974 | todo |
 | T976 | Drop the Sheet callers' own header and footer spacing in widgets | THEME | T974 T970 | todo |
 | T977 | Drop the Sheet callers' own header and footer spacing in the work list and clip features | THEME | T974 | todo |
@@ -108,11 +107,10 @@
 | tidy-261116 | 3 | 14 | 14 | 0 | 0 | 0 | 0 | 2026-11-16T08:07:39.788Z | [history](work/tidy-261116.json) |
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
-| uxone-par | 4 | 14 | 2 | 12 | 2 | 1 | 0 | 2026-12-02T08:40:07.451Z | [history](work/uxone-par.json) |
+| uxone-par | 4 | 14 | 3 | 11 | 0 | 2 | 0 | 2026-12-02T09:07:49.501Z | [history](work/uxone-par.json) |
 
 ## next
 - inspect work board for remaining tasks
-- gusta-implement-task T974
 - gusta-implement-task T971
 - gusta-implement-task T985 (uxone: the task check and row acceptance left after T969; one guided row and one UX across screens, T969–T985)
 - owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)

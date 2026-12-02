@@ -40,13 +40,13 @@ export function Dialog({
           {title}
         </h2>
       }
-      bodyClassName="text-content-secondary mt-3 text-sm leading-relaxed"
+      bodyClassName="text-content-secondary text-sm leading-relaxed"
       footer={
         /* Keep the 3 : 7 phone row when its container has enough room. At increased
            text size, stack the actions before labels collapse to one letter per line.
            The committing action stays last; the desktop keeps its natural-width row. */
         <div className="@container">
-          <div className="mt-6 grid grid-cols-1 gap-2 md:flex md:justify-end @3xs:grid-cols-[3fr_7fr]">
+          <div className="grid grid-cols-1 gap-2 md:flex md:justify-end @3xs:grid-cols-[3fr_7fr]">
             <Button variant="ghost" onClick={onClose} disabled={pending}>
               {cancelLabel ?? t('dialog.cancel')}
             </Button>

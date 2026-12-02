@@ -258,7 +258,7 @@ export const Popover = forwardRef<
             /* A visible way out, beside the name of what is open: on a phone the scrim is a
                narrow strip above a full-bleed sheet, and Escape is not a gesture a touch user
                has (THEME-29). */
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <h2 id={headingId} className="min-w-0 truncate text-lg font-semibold tracking-tight">
                 {label}
               </h2>
