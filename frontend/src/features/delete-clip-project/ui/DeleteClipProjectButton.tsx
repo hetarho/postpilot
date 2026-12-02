@@ -25,6 +25,7 @@ export function DeleteClipProjectButton({
   disabled = false,
   onDeleted,
   onReturn,
+  openSignal,
 }: {
   ownerId: string
   project: Pick<ClipProject, 'id'>
@@ -35,6 +36,9 @@ export function DeleteClipProjectButton({
   onDeleted?: () => void
   /** Contextual navigation after confirmed deletion and queue cleanup. Leaving never cancels work. */
   onReturn?: () => void | Promise<void>
+  /** Asked from elsewhere — the top row's ⋯ menu row (CLIP-37) — instead of its own button: every
+   *  change of the number raises the confirmation once, and no button is drawn. */
+  openSignal?: number
 }) {
   const { t } = useTranslation('clips')
   const navigate = useNavigate()
@@ -73,17 +77,21 @@ export function DeleteClipProjectButton({
 
   return (
     <>
-      {/* The glyph carries it on a phone, where the row also holds the step bar (CLIP-37); the
-          word comes back from `sm:`. The name is the word at every width. */}
-      <Button
-        variant="danger"
-        aria-label={t('project.delete')}
-        disabled={disabled || remove.isPending}
-        onClick={() => setConfirming(true)}
-      >
-        <Trash2 aria-hidden="true" className="size-5" />
-        <span className="hidden sm:inline">{t('project.delete')}</span>
-      </Button>
+      {openSignal !== undefined ? (
+        <OpenOnSignal signal={openSignal} open={() => setConfirming(true)} />
+      ) : (
+        // The glyph carries it on a phone, where the row also holds the step bar; the word comes
+        // back from `sm:`. The name is the word at every width.
+        <Button
+          variant="danger"
+          aria-label={t('project.delete')}
+          disabled={disabled || remove.isPending}
+          onClick={() => setConfirming(true)}
+        >
+          <Trash2 aria-hidden="true" className="size-5" />
+          <span className="hidden sm:inline">{t('project.delete')}</span>
+        </Button>
+      )}
       {/* `w-full` inside the wrapping top row, so a refusal takes its own line under the trigger
           instead of squeezing the row it was pressed from (THEME-24). */}
       {remove.isError && (
@@ -103,4 +111,15 @@ export function DeleteClipProjectButton({
       </Dialog>
     </>
   )
+}
+
+/** Raises the confirmation each time the signal changes, never on the first paint. */
+function OpenOnSignal({ signal, open }: { signal: number; open: () => void }) {
+  const seen = useRef(signal)
+  useEffect(() => {
+    if (seen.current === signal) return
+    seen.current = signal
+    open()
+  }, [signal, open])
+  return null
 }

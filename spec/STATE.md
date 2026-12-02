@@ -88,7 +88,6 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
-| T970 | Gather the clip's top-row actions in ⋯ and hold 내용 while a required answer is empty | CLIP THEME | T969 | todo |
 | T971 | Show 목소리 만들기 on GuideProgress and retire SegmentedControl's steps shape | DUB THEME | T969 | todo |
 | T972 | Gather 말투's 기본으로 설정 and 삭제 in the record screen's ⋯ menu | THEME VOICE | - | todo |
 | T973 | Apply the record-screen ⋯ rule to the template and thumbnail-template screens | THEME TMPL MARKET | - | todo |
@@ -114,7 +113,8 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- gusta-implement-task T970 T971 T972
+- gusta-implement-task T973
+- gusta-implement-task T971 T972
 - gusta-implement-task T985 (uxone: the task check and row acceptance left after T969; one guided row and one UX across screens, T969–T985)
 - owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open

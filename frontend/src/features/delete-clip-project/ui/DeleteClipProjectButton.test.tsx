@@ -24,6 +24,7 @@ function renderButton(
     gate?: Promise<void>
     onDeleted?: () => void
     onReturn?: () => void | Promise<void>
+    openSignal?: number
   } = {},
 ) {
   const calls: string[] = []
@@ -42,6 +43,7 @@ function renderButton(
       disabled={options.disabled}
       onDeleted={options.onDeleted}
       onReturn={options.onReturn}
+      openSignal={options.openSignal}
     />,
     { wrapper: withProviders(transport, createTestQueryClient()) },
   )
@@ -135,4 +137,24 @@ it('a late confirmed deletion cleans the old queues but cannot navigate after it
   await waitFor(() => expect(cleanup).toHaveBeenCalledTimes(1))
   expect(returned).not.toHaveBeenCalled()
   expect(navigate).not.toHaveBeenCalled()
+})
+
+it('draws no trigger when driven by the menu, and opens the same dialog on each signal', async () => {
+  navigate.mockClear()
+  const transport = createRouterTransport(({ rpc }) => {
+    rpc(ClipGenerationService.method.deleteClipProject, () =>
+      create(DeleteClipProjectResponseSchema, {}),
+    )
+  })
+  const wrapper = withProviders(transport, createTestQueryClient())
+  const ui = (signal: number) => (
+    <DeleteClipProjectButton ownerId="alice" project={{ id: 'clip' }} openSignal={signal} />
+  )
+  const view = render(ui(0), { wrapper })
+  expect(screen.queryByRole('button', { name: '삭제' })).toBeNull()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  view.rerender(ui(1))
+  expect(await screen.findByText(/분석과 편집 내용, 생성된 영상이 함께 삭제돼요/)).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: '취소', hidden: true }))
+  await waitFor(() => expect(screen.queryByText(/함께 삭제돼요/)).toBeNull())
 })

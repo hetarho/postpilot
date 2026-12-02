@@ -4,7 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { ClipPreparationScreen } from '@/features/edit-clip-project'
 import { Button, GuideProgress, TextField } from '@/shared/ui'
-import { clipFlowSteps, isPreparationScreen, preparationOpening } from '../model/steps'
+import {
+  canEnterClipFlowStep,
+  clipFlowSteps,
+  isPreparationScreen,
+  preparationOpening,
+} from '../model/steps'
 import { ClipObserveBar } from './ClipObserveBar'
 import { ClipPreparationGuide } from './ClipPreparationGuide'
 
@@ -51,7 +56,9 @@ function Fixture({
   onSubmit = () => {},
   onNext = () => {},
   mounted = () => {},
+  required = false,
 }: {
+  required?: boolean
   active?: boolean
   campaign?: boolean
   onSubmit?: () => void
@@ -63,6 +70,8 @@ function Fixture({
   const [note, write] = useState('')
   // The workspace draws the one row; the guide's screens are its first segments (CLIP-36).
   const flow = clipFlowSteps(campaign, (screen) => GUIDE_LABELS[screen])
+  // A required answer standing empty holds 내용's 다음 and every jump past it (CLIP-225).
+  const [held, hold] = useState<string>()
   return (
     <form
       hidden={!active}
@@ -75,6 +84,14 @@ function Fixture({
         steps={flow}
         current={isPreparationScreen(campaign, step) ? step : 'sources'}
         onSelect={(value) => isPreparationScreen(campaign, value) && select(value)}
+        canEnter={(value) =>
+          canEnterClipFlowStep(
+            flow,
+            isPreparationScreen(campaign, step) ? step : 'sources',
+            value,
+            { minted: true, held: { content: held } },
+          )
+        }
         ariaLabel="클립 단계"
       />
       <ClipPreparationGuide
@@ -96,6 +113,8 @@ function Fixture({
             : undefined
         }
         noteEmpty={!note.trim()}
+        missing={required && !value ? ['장소'] : []}
+        onHeld={hold}
         screens={{
           ...EMPTY,
           kind: <p>종류 선택</p>,
@@ -232,6 +251,25 @@ describe('retained clip preparation questions', () => {
     expect(screen.getByText(/업로드 문구에서 필수 해시태그를 확인해요: #성수/)).toBeVisible()
     await userEvent.click(within(tracker()!).getByRole('button', { name: '광고주 요청 바꾸기' }))
     expect(screen.getByText('2 / 12')).toBeVisible()
+  })
+
+  it('holds 내용 and every jump past it while a required answer is empty, then releases both', async () => {
+    render(<Fixture required />)
+    await go('내용')
+    const next = screen.getByRole('button', { name: '다음' })
+    expect(next).toBeDisabled()
+    const reason = screen.getByText('위의 필수 답변 장소을(를) 채우면 다음으로 갈 수 있어요.')
+    expect(next).toHaveAccessibleDescription(reason.textContent!)
+    // Neither the next screen nor a station is a jump while the answer is missing.
+    expect(jumps()).not.toContain('스타일')
+    expect(jumps()).not.toContain('관찰')
+    // Screens before 내용 stay reachable.
+    expect(jumps()).toContain('영상')
+    await userEvent.type(screen.getByRole('textbox', { name: '제목' }), '제주')
+    expect(screen.getByRole('button', { name: '다음' })).toBeEnabled()
+    expect(screen.queryByText(/필수 답변/)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: '다음' }))
+    expect(screen.getByText('5 / 11')).toBeVisible()
   })
 
   it('reads 건너뛰고 확인 on an empty note and 확인하기 once it holds text', async () => {

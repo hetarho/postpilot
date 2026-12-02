@@ -1,6 +1,7 @@
 import { ClipBrowserPreparationStatus } from '@/features/prepare-clip-browser'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { Ellipsis } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { isTerminal } from '@/entities/generation-job'
 import { useTranslation } from 'react-i18next'
@@ -49,6 +50,7 @@ import { StageModelSelect } from '@/features/select-model'
 import { ClipSourcePicker } from '@/features/upload-clip-sources'
 import { ClipObservationViewer, ClipAttemptInspection } from '@/features/inspect-clip-observations'
 import {
+  ActionMenu,
   Button,
   GuideProgress,
   Sheet,
@@ -212,8 +214,16 @@ export function ClipWorkspace({
     } else setStep(value)
     window.scrollTo(0, 0)
   }
+  // A required template answer still empty holds 내용's 다음 and every jump past it (CLIP-225); the
+  // guide reads the form's latest draft and lifts its reason here for the row.
+  const [heldContent, setHeldContent] = useState<string>()
   const canEnterFlowStep = (value: ClipFlowStep) =>
-    canEnterClipFlowStep(flowSteps, flowCurrent, value, { minted: true })
+    canEnterClipFlowStep(flowSteps, flowCurrent, value, {
+      minted: true,
+      held: { content: heldContent },
+    })
+  // 영상 삭제하기 sits in the top row's ⋯ menu (CLIP-37); its row raises the confirmation once.
+  const [deleteSignal, setDeleteSignal] = useState(0)
 
   // 관찰하기 analyzes every selected source lacking a stored observation of its footage; with none
   // missing, ① moves on to ② without a call (CLIP-234, CLIP-40).
@@ -469,6 +479,8 @@ export function ClipWorkspace({
                   onSelect={setGuide}
                   rowTotal={flowSteps.length}
                   onCampaign={setFormCampaign}
+                  missing={content.missingRequired}
+                  onHeld={setHeldContent}
                   onNext={() => goStep('observe')}
                   // ① holds the run's reason and refusal only while it is on screen: ②'s bar
                   // says the same, and one reason is read once.
@@ -1046,19 +1058,34 @@ export function ClipWorkspace({
         }
         actions={
           !run.focused && (
-            <DeleteClipProjectButton
-              ownerId={ownerId}
-              project={project}
-              disabled={pending}
-              onReturn={() => returnTo.onReturn(true)}
-              // A queue outlives its form, so a retry left running would keep saving an id the
-              // server no longer has. Stopped before the navigation unmounts the page.
-              onDeleted={() => {
-                discardClipDraftQueue(project.id)
-                discardClipRegionQueue(project.id)
-                discardClipStorylineQueue(project.id)
-              }}
-            />
+            <>
+              <ActionMenu
+                label={t('project.menu')}
+                triggerVariant="ghost"
+                triggerGlyph={<Ellipsis aria-hidden="true" className="size-5" />}
+                items={[
+                  {
+                    id: 'delete',
+                    label: t('project.deleteRow'),
+                    disabledReason: pending ? t('project.deleteBusy') : undefined,
+                    onSelect: () => setDeleteSignal((count) => count + 1),
+                  },
+                ]}
+              />
+              <DeleteClipProjectButton
+                ownerId={ownerId}
+                project={project}
+                openSignal={deleteSignal}
+                onReturn={() => returnTo.onReturn(true)}
+                // A queue outlives its form, so a retry left running would keep saving an id the
+                // server no longer has. Stopped before the navigation unmounts the page.
+                onDeleted={() => {
+                  discardClipDraftQueue(project.id)
+                  discardClipRegionQueue(project.id)
+                  discardClipStorylineQueue(project.id)
+                }}
+              />
+            </>
           )
         }
       />

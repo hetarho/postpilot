@@ -41,6 +41,8 @@ export function ClipPreparationGuide({
   noteEmpty,
   rowTotal,
   onCampaign,
+  missing = [],
+  onHeld,
 }: {
   screen: ClipPreparationScreen
   onSelect: (screen: ClipPreparationScreen) => void
@@ -60,6 +62,12 @@ export function ClipPreparationGuide({
   rowTotal: number
   /** The 체험단 글 answer as the form holds it now, for the row's 요청 segment. */
   onCampaign?: (campaign: boolean) => void
+  /** The selected template's required answers still empty, by label: 내용's 다음 is held while
+   *  any is, with the reason naming them above it (CLIP-225). */
+  missing?: readonly string[]
+  /** The reason as the workspace's row needs it, to refuse every jump past 내용 for the same cause
+   *  (THEME-56); absent once the answers are filled. */
+  onHeld?: (reason: string | undefined) => void
   rows: readonly ClipPreparationRow[]
   models: ReactNode
   refusal?: ReactNode
@@ -71,6 +79,7 @@ export function ClipPreparationGuide({
   const { t } = useTranslation('clips')
   const ownReasonId = useId()
   const id = reasonId ?? ownReasonId
+  const heldReasonId = useId()
   const SCREENS = clipPreparationScreens(campaign)
   // 요청 leaves with 체험단 글: a cursor still on it reads as the screen that took its place.
   const current = SCREENS.includes(screen) ? screen : 'sources'
@@ -90,6 +99,11 @@ export function ClipPreparationGuide({
     window.scrollTo(0, 0)
     if (focusInvalid) focusPreparationField(next)
   }
+  const held = missing.length ? t('guide.requiredHeld', { fields: missing.join(', ') }) : undefined
+  const holding = current === 'content' && !!held
+  useEffect(() => {
+    onHeld?.(held)
+  }, [held, onHeld])
   const tracked = campaign && requirements && index > SCREENS.indexOf('requirements')
   const back = (target: ClipPreparationScreen) => (
     <StepBarBack
@@ -163,9 +177,16 @@ export function ClipPreparationGuide({
         </StepScreen>
       ))}
       <StepBar ariaLabel={t('guide.actions')}>
+        {holding && <StepBarReason id={heldReasonId}>{held}</StepBarReason>}
         {current !== 'review' && (
           <StepBarActions back={index > 0 ? back(SCREENS[index - 1]!) : undefined}>
-            <StepBarCta type="button" forward onClick={() => go(SCREENS[index + 1]!)}>
+            <StepBarCta
+              type="button"
+              forward
+              disabled={holding}
+              aria-describedby={holding ? heldReasonId : undefined}
+              onClick={() => go(SCREENS[index + 1]!)}
+            >
               {current !== 'note'
                 ? t('guide.next')
                 : noteEmpty

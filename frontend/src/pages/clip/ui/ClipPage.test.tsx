@@ -85,7 +85,8 @@ describe('clip directory and setup', () => {
     const user = userEvent.setup()
     const updates: ClipProjectDraft[] = []
     // The retained disclosure is offered on a project with no outline snapshot.
-    const bare = { ...project, composition: undefined, compositionInputs: undefined }
+    // It names no template: an unanswered required field would hold 내용 and the way to 스타일.
+    const bare = { ...project, composition: undefined, videoTemplateId: '' }
     const { router } = mount('/clips/project', { projectWrites: updates, projects: [bare] })
     await clipGuideTo('style')
     const toggle = await screen.findByRole('checkbox', { name: '영상에 광고·협찬 표시' })
@@ -227,10 +228,15 @@ describe('clip directory and setup', () => {
     const back = screen.getByRole('link', { name: '영상으로 돌아가기' })
     expect(back).toHaveAttribute('href', '/clips')
     const steps = screen.getByRole('navigation', { name: '클립 단계' })
-    const remove = screen.getByRole('button', { name: '삭제' })
-    expect(back.parentElement).toBe(remove.parentElement!.parentElement)
+    // The row's one secondary action is the ⋯ menu, never a bare delete button (CLIP-37).
+    expect(screen.queryByRole('button', { name: '삭제' })).not.toBeInTheDocument()
+    const menu = screen.getByRole('button', { name: '영상 메뉴' })
+    expect(back.parentElement).toBe(menu.parentElement!.parentElement!.parentElement)
     expect(back.parentElement!.contains(steps)).toBe(false)
-    expect(remove.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(menu.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await userEvent.click(menu)
+    await userEvent.click(await screen.findByRole('menuitem', { name: '영상 삭제하기' }))
+    expect(await screen.findByRole('dialog')).toBeVisible()
   })
   it('gives /clips/new the workspace top row and no lifecycle', async () => {
     mount('/clips/new')
@@ -249,7 +255,11 @@ describe('clip directory and setup', () => {
           name: station,
         }),
       ).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '삭제' })).not.toBeInTheDocument()
+    // The same ⋯ row stands, its delete row disabled saying nothing is saved yet (CLIP-37).
+    await userEvent.click(screen.getByRole('button', { name: '영상 메뉴' }))
+    const remove = await screen.findByRole('menuitem', { name: /영상 삭제하기/ })
+    expect(remove).toHaveAttribute('aria-disabled', 'true')
+    expect(remove).toHaveTextContent('아직 저장된 것이 없어요')
     expect(screen.queryByRole('button', { name: '클립 만들기' })).not.toBeInTheDocument()
   })
   it('keeps every local value after a refused mint and offers the save again', async () => {
