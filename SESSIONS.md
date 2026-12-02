@@ -248,6 +248,7 @@
 - 261202 decided THEME-84 T969: audit "다른 곳들도 다 보고 하나로" (measured 261202 by rg over frontend/src): SegmentedControl steps only in the clip workspace and 목소리 만들기 (T969, T971); no hand-rolled step list; every list creation already goes through CreationDock/ChannelActions; every confirm already uses Dialog/ConfirmedAction; photo slots outside PhotoAttachments: ClipSourcePicker, VoiceAnswerComposer, EditVoiceMaterial (T982–T984); Sheet header/footer spacing set by 32 callers (T974–T981); top-row actions: 말투 two buttons, 템플릿 body-row actions, 썸네일 one-row menu (T972, T973). No data, billing, deletion, privacy or security change found → nothing parked (alt: -)
 - 261202 suggest T969: gusta-doc-review THEME and CLIP: briefs of the uxone tasks run 320k-470k chars (T969 over the brief budget), from the two domains size, not the tasks
 - 261202 decided DUB-32 T971: 목소리 만들기's details/audition/saved steps? → one GuideProgress row with reached-only jumps from the persisted draft (DUB-32, T971) (alt: keep SegmentedControl tabs because its panels are independent)
+- 261202 decided T969 CLIP-36: how does /clips/new draw the one row when ClipPreparationGuide drops its own? -> NewClipWorkspace (outside touches) draws the same GuideProgress over clipFlowSteps with stations never reached; the live sponsored answer reaches both workspaces through the guide's onCampaign effect (alt: keep a row inside the guide for the unminted page only, a second row shape)
 
 ## log
 - 261202 uxone planning: THEME r53 CLIP r85 DUB r6 MARKET r2 -> T969-T984 (plan-push 94fd5c3c)
