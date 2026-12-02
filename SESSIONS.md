@@ -250,6 +250,7 @@
 - 261202 decided DUB-32 T971: 목소리 만들기's details/audition/saved steps? → one GuideProgress row with reached-only jumps from the persisted draft (DUB-32, T971) (alt: keep SegmentedControl tabs because its panels are independent)
 
 ## log
+- 261202 uxone planning: THEME r53 CLIP r85 DUB r6 MARKET r2 -> T969-T984 (plan-push 94fd5c3c)
 - 261202 uxone: re-filed with DUB-32 (DUB-28 was a numbering clash)
 - 261202 gusta-update-ssot THEME CLIP VOICE start (request uxone)
 - 261202 gusta-update-ssot THEME r52 POST r59 GUIDE r31 MODEL r51 THUMB r7 from design ui1202 (impl dedcf5379), tasked=rev
@@ -269,4 +270,3 @@
 - 261201 T957 done
 - 261201 T956 done
 - 261201 T961 done
-- 261201 T960 done
