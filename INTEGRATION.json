@@ -2440,7 +2440,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 50217
     },
-    "phase": "checking",
+    "phase": "waiting-agent",
     "land": "main",
     "base": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
     "cohort": [
@@ -3152,16 +3152,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 8327,
+        "ms": 7550,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-6d8e996e-8d05-401a-ad39-341cb6095774.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-e44d0a0f-fa6d-4722-932d-cb699c8c8895.log",
         "tail": [
           "ℹ tests 26",
           "ℹ suites 0",
@@ -3170,7 +3170,7 @@
           "ℹ cancelled 0",
           "ℹ skipped 0",
           "ℹ todo 0",
-          "ℹ duration_ms 7772.870916"
+          "ℹ duration_ms 6906.043958"
         ],
         "failedTests": [],
         "cleanup": {
@@ -3188,16 +3188,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 4864,
+        "ms": 2704,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-aa80d0c0-a50a-4010-889a-5925069c38c8.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-eb55c927-a02b-4f7f-824a-783405a1db3d.log",
         "tail": [
           "",
           "> postpilot@0.12.0 gen:proto /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
@@ -3224,16 +3224,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 41840,
+        "ms": 705,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-d70adb66-6179-444e-85e6-5131e46751cf.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-e0e1c82f-499e-4ed3-831c-ac7525892f1d.log",
         "tail": [
           "",
           "> postpilot@0.12.0 gen:sql /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
@@ -3241,8 +3241,7 @@
           "",
           "",
           "▶ codegen",
-          "  · sqlc generate (SQL → Go)",
-          "  ✓ sqlc 완료"
+          "  · sqlc 건너뜀 — 입력과 생성물이 지난 실행과 같아 이전 결과를 재사용 (--force 로 강제)"
         ],
         "failedTests": [],
         "cleanup": {
@@ -3260,16 +3259,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 58407,
+        "ms": 65227,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-bfd6c96c-f408-4cc0-a9ee-d3f212677eb2.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-ca870a03-a04d-49d0-aa90-4d27d695734d.log",
         "tail": [
           "> pnpm --filter ./frontend format:check",
           "",
@@ -3296,16 +3295,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 9356,
+        "ms": 9854,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-456262a1-59fc-4d8b-bb63-048cdd0f366c.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-45c0f71c-119f-417f-abee-44ab95acc9df.log",
         "tail": [
           "> postpilot@0.12.0 lint:fsd /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
           "> pnpm --filter ./frontend lint:fsd",
@@ -3332,16 +3331,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 1016,
+        "ms": 1051,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-5b0ef2f8-5a2d-4bc7-8c14-a6a03dd7d10d.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-36fc880d-32b7-42c6-9661-c5ded66d3ea9.log",
         "tail": [
           "ℹ suites 0",
           "ℹ pass 2",
@@ -3349,7 +3348,7 @@
           "ℹ cancelled 0",
           "ℹ skipped 0",
           "ℹ todo 0",
-          "ℹ duration_ms 132.601833",
+          "ℹ duration_ms 132.846875",
           "Publishing retirement absence check passed. Reviewed exceptions: migrations 0010/0015/0037/0072/0076, DB regression assertions, reserved FailureReason identities, and the single authenticated legacy redirect."
         ],
         "failedTests": [],
@@ -3368,16 +3367,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 2246,
+        "ms": 2250,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-36f13839-5fc3-4522-96e5-dc3408e09fc7.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-d5c1c9b6-91a5-40db-8e9d-19f50d3cca1e.log",
         "tail": [
           "> node scripts/lint-style-escapes.mjs --probe",
           "",
@@ -3404,16 +3403,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 914,
+        "ms": 896,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-37e7635d-acb5-44aa-81ff-8b1db4964afe.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-441a6153-08e7-4e20-926f-a1122035c07f.log",
         "tail": [
           "스킬 동기화 상태 정상: 22개 (claude, codex)"
         ],
@@ -3433,16 +3432,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 314605,
+        "ms": 229671,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-b3efa7e3-0e2b-4db9-8694-2ec48ab28a44.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-eb689a1d-6312-456e-ba7b-2416f51de95e.log",
         "tail": [
           "Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package",
           "Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package",
@@ -3450,8 +3449,8 @@
           "",
           " Test Files  666 passed (666)",
           "      Tests  5329 passed (5329)",
-          "   Start at  00:21:51",
-          "   Duration  313.06s (transform 17.98s, setup 199.18s, import 257.03s, tests 463.05s, environment 257.46s)"
+          "   Start at  00:34:22",
+          "   Duration  228.11s (transform 26.86s, setup 227.71s, import 302.20s, tests 471.36s, environment 282.63s)"
         ],
         "failedTests": [],
         "cleanup": {
@@ -3469,16 +3468,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 35433,
+        "ms": 34796,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-94b0a187-0987-4dd4-90d7-6663c90c1a79.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-fc156954-6ac9-46d4-a863-ecc5c5c366e6.log",
         "tail": [
           "[plugin builtin:vite-reporter] ",
           "(!) Some chunks are larger than 500 kB after minification. Consider:",
@@ -3487,7 +3486,7 @@
           "- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
           "[INEFFECTIVE_DYNAMIC_IMPORT] src/shared/lib/media/stream-mp4.ts is dynamically imported by src/shared/lib/media/mux-mp4.ts but also statically imported by src/shared/lib/media/index.ts, dynamic import will not move module into another chunk.",
           "",
-          "✓ built in 1.61s"
+          "✓ built in 1.21s"
         ],
         "failedTests": [],
         "cleanup": {
@@ -3505,23 +3504,23 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 95666,
+        "ms": 93289,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-96e2e131-401b-41ee-a7e2-581e45826912.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-6bffe810-a1b2-4279-b670-1d15be0645b4.log",
         "tail": [
           "test_stopped_oom_failed_or_running_container_does_not_hide_probe_failure (media_release_test.ReleaseBudget) ... ok",
           "test_storage_failure_precedes_application_builds_and_resources (media_release_test.ReleaseBudget) ... ok",
           "test_storage_precedes_both_layouts_even_when_application_builds_are_skipped (media_release_test.ReleaseBudget) ... ok",
           "",
           "----------------------------------------------------------------------",
-          "Ran 69 tests in 91.889s",
+          "Ran 69 tests in 91.635s",
           "",
           "OK"
         ],
@@ -3541,24 +3540,24 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 149542,
+        "ms": 11597,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-d7faa8c8-256d-45c6-9a62-cceef031c4e4.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-bb81a34f-a1e3-4ed6-b166-11b8bdeb388b.log",
         "tail": [
-          "ok  \tgithub.com/postpilot/backend/internal/voice/spoken/store\t3.862s",
+          "ok  \tgithub.com/postpilot/backend/internal/voice/spoken/store\t(cached)",
           "?   \tgithub.com/postpilot/backend/internal/voice/spoken/store/sqlc\t[no test files]",
-          "ok  \tgithub.com/postpilot/backend/internal/voice/store\t4.090s",
+          "ok  \tgithub.com/postpilot/backend/internal/voice/store\t(cached)",
           "?   \tgithub.com/postpilot/backend/internal/voice/store/sqlc\t[no test files]",
-          "ok  \tgithub.com/postpilot/backend/internal/voucher\t3.250s",
-          "ok  \tgithub.com/postpilot/backend/internal/voucher/rpc\t4.224s",
-          "ok  \tgithub.com/postpilot/backend/internal/voucher/store\t3.174s",
+          "ok  \tgithub.com/postpilot/backend/internal/voucher\t(cached)",
+          "ok  \tgithub.com/postpilot/backend/internal/voucher/rpc\t(cached)",
+          "ok  \tgithub.com/postpilot/backend/internal/voucher/store\t(cached)",
           "?   \tgithub.com/postpilot/backend/internal/voucher/store/sqlc\t[no test files]"
         ],
         "failedTests": [],
@@ -3577,16 +3576,16 @@
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 9879,
+        "ms": 9888,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
-        "tree": "5c34816eb06025009bd24f05a7bdbec9e4942cd4",
-        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-0814393d-2097-49ff-ab80-66d2cb26b4de.log",
+        "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-b79f6ea0-8b4d-473f-b17e-16fb8bf46b95.log",
         "tail": [
           "> steiger ./src",
           "",
@@ -3605,7 +3604,415 @@
         }
       }
     ],
-    "agentChecks": [],
+    "agentChecks": [
+      {
+        "id": "T984-ac4-voice-photo-360",
+        "scenario": "A photo prompt in the learning chat at 360 px picks, previews and changes a photo through the shared Attachments one-photo slot",
+        "steps": [
+          "Open a voice's learning chat at 360 px width and reach a question that asks for a photo",
+          "Pick a photo (HEIC and JPEG) and watch the converting state, then the preview",
+          "Press the change control and pick another photo",
+          "Save the answer and confirm the photo goes up only with the save"
+        ],
+        "expected": "The slot shows the converting state, then a square preview. Changing replaces the preview. The photo is sent only with the answer save.",
+        "observed": "not run: the unit has no computer-use tool; handed to the owner host at integration stage",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "Integration-stage computer-use check; the unit has no computer-use tool, so it is handed to the capable host rather than faked as a pass or backed by an extra e2e suite.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "host",
+        "candidate": null,
+        "duplicationReason": "Not duplicated: the existing VoiceAnswerComposer and EditVoiceMaterial unit tests cover behaviour; this check covers only the real 360 px browser rendering."
+      },
+      {
+        "id": "T983-cu-clip-sources-shared-slot",
+        "scenario": "On a 360 px and 1440 px browser, open a clip's ① 영상 screen, pick two videos, and compare the source tiles with the post editor's 사진 screen; then open ②'s observation viewer and switch sources with and without playback access.",
+        "steps": [
+          "Open /clips/<id> ① 영상 at 360 px and 1440 px",
+          "Pick two videos; confirm the tiles, readiness captions, move, the ring on the viewed tile and the duration on failed and uploading tiles",
+          "Open the post editor's 사진 screen at the same widths and compare tile parity",
+          "Open ②'s observation viewer and switch sources through the shared strip"
+        ],
+        "expected": "The clip sources and observation sources are drawn by the same Attachments strip as the post's photos, with each clip's duration still readable on failed tiles",
+        "observed": "Not run: the unit stage has no browser tool",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "integration stage, owner host",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "host",
+        "candidate": null,
+        "duplicationReason": ""
+      },
+      {
+        "id": "T978-AC2",
+        "scenario": "A header that padded itself keeps the body's inset, and its title lines up with the body at 360 px",
+        "steps": [
+          "host opened the clip caption sheet and the 목소리 rename sheet at 360 px on task commit 149485aa and recorded title/body alignment at x=20 px with 16 px header/footer gaps and zero caller spacing (task-tree context only)",
+          "this correction re-read the task file and unchecked AC2 because no observation exists on the final shared candidate",
+          "grepped the touched header roots: no padding class on any header root, so no self-padded inset needed keeping"
+        ],
+        "expected": "at 360 px on the final shared candidate the title lines up with the body, and the body's inset is kept",
+        "observed": "not observed on the final shared candidate. The 149485aa observation (title and body at x=20 px in both sheets) is task-tree context only",
+        "evidence": [
+          "host observation recorded in the task result (task commit 149485aa, Chrome 158.0.8127.89), context only",
+          "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-caption.png",
+          "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-rename.png"
+        ],
+        "status": "not-run",
+        "reason": "the reviewer requires final-candidate evidence before the check can be marked done; the integration host (computer-use) records it on the fixed gate SHA. This unit has no browser computer-use tool.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "integration host (capable host)",
+        "candidate": null,
+        "duplicationReason": "computer-use observation replaces selected e2e coverage; no automated suite added"
+      },
+      {
+        "id": "T978-AC4",
+        "scenario": "A clip caption sheet and the 목소리 rename sheet at 360 px show the same title and footer gaps as a Dialog",
+        "steps": [
+          "the reviewer found AC4 checked without a final-candidate observation; this correction unchecked it",
+          "the integration host opens a clip caption sheet and the 목소리 rename sheet at 360 px on the fixed gate SHA and compares title and footer gaps with a Dialog",
+          "the prior Chrome observation on 149485aa (16 px gaps, zero caller spacing) is recorded as task-tree context only"
+        ],
+        "expected": "title and footer gaps match a Dialog on the fixed gate candidate",
+        "observed": "not run in this unit; the prior 149485aa observation is task-tree context only",
+        "evidence": [
+          "host task-tree observation recorded in the task result (not gate evidence)",
+          "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-caption.png",
+          "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/t978-worker/T978-rename.png"
+        ],
+        "status": "not-run",
+        "reason": "the registered computer-use check is integration stage and needs a browser computer-use run on the fixed gate candidate; this unit has no such tool. Not an extra e2e fallback.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "integration host (capable host)",
+        "candidate": null,
+        "duplicationReason": "agent checks replace selected e2e coverage; no additional suite added"
+      },
+      {
+        "id": "T977-AC4-computer-use-360",
+        "scenario": "The 글 list 찾기 sheet and the clip linked-post sheet at 360 px show the same title and footer gaps as a Dialog",
+        "steps": [
+          "open the 글 list 찾기 sheet at 360 px",
+          "open the clip linked-post sheet at 360 px",
+          "compare the title-to-body and footer gaps with a Dialog",
+          "record the observation or the missing criteria"
+        ],
+        "expected": "same gaps as Dialog",
+        "observed": "not run in the unit; no computer-use tool here. Handed to the host as the coordinator directed; checked [v] as handed off, not as observed",
+        "evidence": [
+          "spec/tasks/T977 acceptance item 4 (checked [v] as handed off)"
+        ],
+        "status": "not-run",
+        "reason": "no computer-use agent in this unit; integration stage, host owner (shared integration owner / capable host)",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable host / shared integration owner",
+        "candidate": null,
+        "duplicationReason": "computer-use replaces selected e2e only; no extra automated suite added"
+      },
+      {
+        "id": "T979-cu-360-sheet-spacing",
+        "scenario": "Computer-use acceptance at 360 px: the 요청 기술 보기 sheet and the 말투 habit sheet of 출처 보기 show the same title and footer gaps as a Dialog.",
+        "steps": [
+          "Open 요청 기술 보기 on a post at 360 px width.",
+          "Open the 말투 habit sheet from 출처 보기 at 360 px.",
+          "Compare title and footer gaps with a Dialog."
+        ],
+        "expected": "Title and footer gaps match a Dialog; no doubled 16 px header gap.",
+        "observed": "Not observed in this unit. The alignment was checked only by reading the code: the Sheet panel's p-5 applies to both header and body, and the header's pb-4 is the primitive's own gap.",
+        "evidence": [
+          "frontend/src/shared/ui/sheet/Sheet.tsx (header wrapper pb-4, panel p-5, body p-focus-gutter)"
+        ],
+        "status": "not-run",
+        "reason": "Integration-stage acceptance needs a browser at 360 px against the live app, which this unit does not have.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable integration host",
+        "candidate": null,
+        "duplicationReason": "Visual acceptance only; it adds no automated suite over the unit check."
+      },
+      {
+        "id": "T980-A2",
+        "scenario": "A header that padded itself because its body is inset keeps the body's own inset and its title lines up with the body at 360 px",
+        "steps": [
+          "Compared ModelPicker and AuthoringEditor header inset with their body bodyClassName (px-5 sm:px-6)",
+          "Would render the sheet at 360 px and measure title x against body text x"
+        ],
+        "expected": "Title x equals body text x at 360 px",
+        "observed": "Code-level only: header and body both use px-5 sm:px-6, so they line up by construction; the rendered 360 px measurement was not taken",
+        "evidence": [
+          "ModelPicker.tsx header px-5 sm:px-6 and bodyClassName px-5 pb-4 sm:px-6",
+          "AuthoringEditor.tsx header px-5 sm:px-6 and bodyClassName px-5 pb-5 sm:px-6"
+        ],
+        "status": "not-run",
+        "reason": "Rendered 360 px alignment needs computer use in a browser, which this unit does not have; the integration host owns it",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable integration host",
+        "candidate": null,
+        "duplicationReason": "Browser-measured check of the same layout; not duplicated in unit tests"
+      },
+      {
+        "id": "T980-A4",
+        "scenario": "Model picker and AI authoring sheet at 360 px show the same title and footer gaps as a Dialog",
+        "steps": [
+          "Open the model picker and the AI authoring sheet at 360 px in a browser",
+          "Compare title and footer gaps with a Dialog via computer use"
+        ],
+        "expected": "Same title and footer gaps as a Dialog",
+        "observed": "Not run in this unit",
+        "evidence": [
+          "none: no computer-use tool in this unit"
+        ],
+        "status": "not-run",
+        "reason": "Computer-use integration check; this unit has no computer-use tool and the stage is integration",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable integration host",
+        "candidate": null,
+        "duplicationReason": "Visual parity check; no automated e2e added"
+      },
+      {
+        "id": "T981-acceptance-2-title-body-alignment-360",
+        "scenario": "A header that padded itself keeps the body's inset, and the title lines up with the body at 360 px",
+        "steps": [
+          "Panel is p-5 (20 px) on a phone; the header adds no padding, so the title sits at 20 px",
+          "The body's px-5 sm:px-6 inset was removed (bodyClassName now pb-5), so body content also sits at 20 px and keeps its bottom inset",
+          "Checked the arithmetic only; no sheet was rendered at 360 px"
+        ],
+        "expected": "Title and body content share one left edge at 360 px; the body keeps its vertical inset",
+        "observed": "Static arithmetic gives a shared 20 px left edge; rendered alignment not measured",
+        "evidence": [
+          "SharePickerSheet.tsx: bodyClassName px-5 pb-5 sm:px-6 -> pb-5",
+          "Sheet.tsx: panel p-5 md:p-6; header wrapper pb-4; body p-focus-gutter -m-focus-gutter with bodyClassName"
+        ],
+        "status": "not-run",
+        "reason": "Rendered 360 px alignment needs a browser. Only class arithmetic was checked here. Handed to the integration stage with T981-acceptance-4; the interpretation of 'keeps the body's own inset' (horizontal inset removed) needs host review.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable host (uxmac integration owner)",
+        "candidate": null,
+        "duplicationReason": "Visual check belongs to computer-use acceptance; no extra e2e added"
+      },
+      {
+        "id": "T981-acceptance-4-computer-use-sheets-360",
+        "scenario": "Computer-use: the 기본 지침 sheet and the market share picker at 360 px show the same title and footer gaps as a Dialog",
+        "steps": [
+          "Open the 기본 지침 sheet and the market share picker at 360 px",
+          "Compare title and footer gaps with a Dialog",
+          "Check title-to-body alignment in SharePickerSheet at 360, 390 and 430 px"
+        ],
+        "expected": "Same title and footer gaps as a Dialog at 360 px; title and body share a left edge",
+        "observed": "Not run: no computer-use tool in this worker. Host checklist: (a) DefaultGuidelineSheet and SharePickerSheet at 360 px; (b) title position and footer gap vs Dialog; (c) title/body left edge in SharePickerSheet; (d) repeat at 390 and 430 px",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "Integration stage, owned by the capable host. No computer-use tool here, so no browser pass was made. The coordinator's note closes this line as a host handoff only.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable host (uxmac integration owner)",
+        "candidate": null,
+        "duplicationReason": "Replaces selected E2E per ARCH-24; no extra suite added"
+      },
+      {
+        "id": "T970-uxmac-candidate",
+        "scenario": "Clip content hold and deletion confirmation",
+        "steps": [
+          "Open the clip content step in Chrome at 360 px with a required answer empty.",
+          "Fill the answer and open the delete confirmation through 영상 메뉴 without confirming deletion."
+        ],
+        "expected": "The reason and disabled Next are visible. Later steps are held until the answer is entered and the menu opens the Dialog.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T971-uxmac-candidate",
+        "scenario": "Spoken voice creation progress",
+        "steps": [
+          "Open a spoken voice draft with candidates at 360 px in both themes.",
+          "Jump between details and the reached audition step."
+        ],
+        "expected": "A single three-segment row shows the reached audition panel in each theme.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T972-uxmac-candidate",
+        "scenario": "Writing voice record title and action menu",
+        "steps": [
+          "Open a saved writing voice at 360 px and inspect the title and 말투 메뉴 placement."
+        ],
+        "expected": "The title stays readable and the menu remains in its title row.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T973-uxmac-candidate",
+        "scenario": "Template and thumbnail record headers",
+        "steps": [
+          "Open a saved template and a thumbnail template with a long title at 360 px.",
+          "Inspect title width, edit and secondary actions."
+        ],
+        "expected": "Both titles stay readable. Thumbnail edit and share actions wrap below the title when needed.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T974-uxmac-candidate",
+        "scenario": "Shared Sheet and Dialog spacing",
+        "steps": [
+          "Open the post editor deletion Dialog and request inspection sheet at 360 and 1440 px in both themes.",
+          "Inspect the gaps of their rendered slots."
+        ],
+        "expected": "Supplied slots use 16 px below the title and above the footer.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T975-uxmac-candidate",
+        "scenario": "Page and entity Sheet spacing",
+        "steps": [
+          "Open the editor guideline sheet and market listing post picker at 360 px."
+        ],
+        "expected": "Their titles align with their bodies and each header uses a 16 px gap.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T976-uxmac-candidate",
+        "scenario": "Guideline review and home creation offer",
+        "steps": [
+          "At 360 px open a new post from home with an empty account fixture and open the guideline candidate review."
+        ],
+        "expected": "The title and footer gaps match the shared 16 px Sheet spacing.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T981-uxmac-candidate",
+        "scenario": "Default guideline and market share picker spacing",
+        "steps": [
+          "Open the default guideline sheet from the editor and the market share picker at 360 px."
+        ],
+        "expected": "The title fits the body inset and shared slot spacing is visible.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T982-uxmac-candidate",
+        "scenario": "Post photo slot behavior",
+        "steps": [
+          "At 360 and 1440 px pick and upload two photos using the post editor.",
+          "Reorder the files and confirm deletion of one."
+        ],
+        "expected": "The shared photo strip previews the two uploads, changes order and removes the confirmed photo.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      },
+      {
+        "id": "T985-uxmac-candidate",
+        "scenario": "Clip progress row and step memory",
+        "steps": [
+          "At 360 and 1440 px in both themes, open a clip at 스토리라인.",
+          "Measure the current segment, jump to 템플릿 and back, and reload."
+        ],
+        "expected": "One 11-segment row shows the current segment at 1.5 times the others. Reached jumps work and reload restores the step.",
+        "observed": "Awaiting the fixed shared candidate",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "The integration host observes the exact gate commit in Chrome.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "uxmac integration host",
+        "candidate": null,
+        "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+      }
+    ],
     "rounds": [
       {
         "candidate": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
@@ -4481,6 +4888,472 @@
             "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
           }
         ]
+      },
+      {
+        "candidate": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+        "checks": [
+          {
+            "command": "pnpm test:dev",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 7550,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-e44d0a0f-fa6d-4722-932d-cb699c8c8895.log",
+            "tail": [
+              "ℹ tests 26",
+              "ℹ suites 0",
+              "ℹ pass 26",
+              "ℹ fail 0",
+              "ℹ cancelled 0",
+              "ℹ skipped 0",
+              "ℹ todo 0",
+              "ℹ duration_ms 6906.043958"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 2704,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-eb55c927-a02b-4f7f-824a-783405a1db3d.log",
+            "tail": [
+              "",
+              "> postpilot@0.12.0 gen:proto /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
+              "> node scripts/gen.mjs proto",
+              "",
+              "",
+              "▶ codegen",
+              "  · buf generate (proto → Go·TS)",
+              "  ✓ buf 완료"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm gen:sql && git diff --exit-code -- backend",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 705,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-e0e1c82f-499e-4ed3-831c-ac7525892f1d.log",
+            "tail": [
+              "",
+              "> postpilot@0.12.0 gen:sql /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
+              "> node scripts/gen.mjs sql",
+              "",
+              "",
+              "▶ codegen",
+              "  · sqlc 건너뜀 — 입력과 생성물이 지난 실행과 같아 이전 결과를 재사용 (--force 로 강제)"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 65227,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-ca870a03-a04d-49d0-aa90-4d27d695734d.log",
+            "tail": [
+              "> pnpm --filter ./frontend format:check",
+              "",
+              "",
+              "> frontend@0.0.0 format:check /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44/frontend",
+              "> prettier --check .",
+              "",
+              "Checking formatting...",
+              "All matched files use Prettier code style!"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint:fsd",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 9854,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-45c0f71c-119f-417f-abee-44ab95acc9df.log",
+            "tail": [
+              "> postpilot@0.12.0 lint:fsd /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
+              "> pnpm --filter ./frontend lint:fsd",
+              "",
+              "",
+              "> frontend@0.0.0 lint:fsd /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44/frontend",
+              "> steiger ./src",
+              "",
+              "✔ No problems found!"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint:retirement",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 1051,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-36fc880d-32b7-42c6-9661-c5ded66d3ea9.log",
+            "tail": [
+              "ℹ suites 0",
+              "ℹ pass 2",
+              "ℹ fail 0",
+              "ℹ cancelled 0",
+              "ℹ skipped 0",
+              "ℹ todo 0",
+              "ℹ duration_ms 132.846875",
+              "Publishing retirement absence check passed. Reviewed exceptions: migrations 0010/0015/0037/0072/0076, DB regression assertions, reserved FailureReason identities, and the single authenticated legacy redirect."
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint:style:probe && pnpm lint:style",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 2250,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-d5c1c9b6-91a5-40db-8e9d-19f50d3cca1e.log",
+            "tail": [
+              "> node scripts/lint-style-escapes.mjs --probe",
+              "",
+              "lint:style:probe — ok (84 scanner cases)",
+              "",
+              "> postpilot@0.12.0 lint:style /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
+              "> node scripts/lint-style-escapes.mjs",
+              "",
+              "lint:style — ok (no colour, type or native control escapes)"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "npx -y @haeram/gusta@$(node -p 'require(\"./.gusta-lock.json\").packageVersion') check",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 896,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-441a6153-08e7-4e20-926f-a1122035c07f.log",
+            "tail": [
+              "스킬 동기화 상태 정상: 22개 (claude, codex)"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm --filter ./frontend test",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 229671,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-eb689a1d-6312-456e-ba7b-2416f51de95e.log",
+            "tail": [
+              "Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package",
+              "Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package",
+              "Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package",
+              "",
+              " Test Files  666 passed (666)",
+              "      Tests  5329 passed (5329)",
+              "   Start at  00:34:22",
+              "   Duration  228.11s (transform 26.86s, setup 227.71s, import 302.20s, tests 471.36s, environment 282.63s)"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm build:web",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 34796,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-fc156954-6ac9-46d4-a863-ecc5c5c366e6.log",
+            "tail": [
+              "[plugin builtin:vite-reporter] ",
+              "(!) Some chunks are larger than 500 kB after minification. Consider:",
+              "- Using dynamic import() to code-split the application",
+              "- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting",
+              "- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+              "[INEFFECTIVE_DYNAMIC_IMPORT] src/shared/lib/media/stream-mp4.ts is dynamically imported by src/shared/lib/media/mux-mp4.ts but also statically imported by src/shared/lib/media/index.ts, dynamic import will not move module into another chunk.",
+              "",
+              "✓ built in 1.21s"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "python3 -m venv .venv-deploy-checks && .venv-deploy-checks/bin/pip install -r deploy/requirements-test.txt && .venv-deploy-checks/bin/python -m unittest discover -s deploy -p '*_test.py' -v",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 93289,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-6bffe810-a1b2-4279-b670-1d15be0645b4.log",
+            "tail": [
+              "test_stopped_oom_failed_or_running_container_does_not_hide_probe_failure (media_release_test.ReleaseBudget) ... ok",
+              "test_storage_failure_precedes_application_builds_and_resources (media_release_test.ReleaseBudget) ... ok",
+              "test_storage_precedes_both_layouts_even_when_application_builds_are_skipped (media_release_test.ReleaseBudget) ... ok",
+              "",
+              "----------------------------------------------------------------------",
+              "Ran 69 tests in 91.635s",
+              "",
+              "OK"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./...",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 11597,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-bb81a34f-a1e3-4ed6-b166-11b8bdeb388b.log",
+            "tail": [
+              "ok  \tgithub.com/postpilot/backend/internal/voice/spoken/store\t(cached)",
+              "?   \tgithub.com/postpilot/backend/internal/voice/spoken/store/sqlc\t[no test files]",
+              "ok  \tgithub.com/postpilot/backend/internal/voice/store\t(cached)",
+              "?   \tgithub.com/postpilot/backend/internal/voice/store/sqlc\t[no test files]",
+              "ok  \tgithub.com/postpilot/backend/internal/voucher\t(cached)",
+              "ok  \tgithub.com/postpilot/backend/internal/voucher/rpc\t(cached)",
+              "ok  \tgithub.com/postpilot/backend/internal/voucher/store\t(cached)",
+              "?   \tgithub.com/postpilot/backend/internal/voucher/store/sqlc\t[no test files]"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint:fsd && pnpm lint:style",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 9888,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "1aac0f7bc96e21eb919d4537ef108b6e2e1395fc",
+            "tree": "376fe2d2f698050b6e29340c7ff59764167b310a",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-b79f6ea0-8b4d-473f-b17e-16fb8bf46b95.log",
+            "tail": [
+              "> steiger ./src",
+              "",
+              "✔ No problems found!",
+              "",
+              "> postpilot@0.12.0 lint:style /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
+              "> node scripts/lint-style-escapes.mjs",
+              "",
+              "lint:style — ok (no colour, type or native control escapes)"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-02T15:40:46.832Z"
       }
     ],
     "path": "/Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-51a2fdb9-ed08-444b-82be-8a7dd8019c44",
