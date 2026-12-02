@@ -10,6 +10,8 @@ import {
 } from '@/entities/voice'
 import {
   AppFailureMessage,
+  AttachmentPicker,
+  Attachments,
   Button,
   FieldLabel,
   FieldMessage,
@@ -17,6 +19,8 @@ import {
   Textarea,
   TextField,
   Typography,
+  type AttachmentItem,
+  type AttachmentsLabels,
 } from '@/shared/ui'
 import {
   materialDraftChanged,
@@ -98,7 +102,6 @@ function ScopedEditor({
   const busy = snapshot.hasTag('busy')
   const [converting, setConverting] = useState(false)
   const [photoFailed, setPhotoFailed] = useState(false)
-  const file = useRef<HTMLInputElement>(null)
   const lifetime = useRef({ mounted: true, sequence: 0 })
   useEffect(() => {
     const active = lifetime.current
@@ -167,11 +170,56 @@ function ScopedEditor({
       : problem === 'photo'
         ? 'photoRequired'
         : problem
-  const showPhoto = context.draft.photo.mode === 'keep' ? context.baseline.photoUrl : preview
-  const dimensions =
-    photo.mode === 'replace'
-      ? photo.photo
-      : { width: context.baseline.photoWidth, height: context.baseline.photoHeight }
+  // The material's one photo through the shared slot's one-photo shape: a pick on its way or
+  // chosen stands first, the saved photo after it.
+  const photoName = t('photo')
+  const photoItems: AttachmentItem[] = []
+  if (converting)
+    photoItems.push({
+      id: 'converting',
+      kind: 'photo',
+      name: photoName,
+      state: 'pending',
+      status: t('preparingPhoto'),
+    })
+  if (photo.mode === 'replace')
+    photoItems.push({
+      id: 'replace',
+      kind: 'photo',
+      name: photoName,
+      previewUrl: preview,
+      width: photo.photo.width,
+      height: photo.photo.height,
+      state: 'saved',
+    })
+  if (photo.mode === 'keep' && context.baseline.photoUrl)
+    photoItems.push({
+      id: 'keep',
+      kind: 'photo',
+      name: photoName,
+      previewUrl: context.baseline.photoUrl,
+      width: context.baseline.photoWidth,
+      height: context.baseline.photoHeight,
+      state: 'saved',
+    })
+  // A one-photo slot has nothing to open, choose, turn or move; those words stay unused.
+  const photoLabels: AttachmentsLabels = {
+    list: photoName,
+    open: () => photoName,
+    choose: () => photoName,
+    chosen: photoName,
+    move: () => photoName,
+    moveCancel: () => photoName,
+    moveHere: photoName,
+    moveBefore: () => photoName,
+    moveLast: photoName,
+    rotate: () => photoName,
+    remove: () => t('removePhoto'),
+    dismiss: photoName,
+    failedCount: () => photoName,
+    empty: t('photoEmpty'),
+  }
+  const removable = detail.sample.hasPhoto && prompt !== undefined && !prompt.photo
   const send = (type: 'SAVE' | 'CANCEL' | 'RELOAD' | 'RETRY') => actor.send({ type, scopeKey })
   return (
     <div className="space-y-4">
@@ -214,42 +262,43 @@ function ScopedEditor({
       </div>
       {(detail.sample.hasPhoto || prompt?.photo) && (
         <div>
-          {showPhoto ? (
-            <img
-              src={showPhoto}
-              width={dimensions.width}
-              height={dimensions.height}
-              alt={t('photo')}
-              className="max-h-field h-auto w-full rounded-md object-contain"
-            />
-          ) : photo.mode === 'keep' && detail.sample.hasPhoto ? (
-            <Typography variant="label" as="p">
-              {t('photoUnavailable')}
-            </Typography>
-          ) : null}
-          <input
-            ref={file}
-            type="file"
-            accept="image/*,.heic,.heif"
-            aria-label={t('replacePhoto')}
-            className="sr-only"
-            tabIndex={-1}
-            onChange={(event) => {
-              const selected = event.target.files?.[0]
-              event.target.value = ''
-              void pick(selected)
-            }}
-          />
-          <div className="mt-2 flex flex-wrap gap-2">
-            {prompt?.photo && (
-              <Button
-                variant="secondary"
-                disabled={busy || converting || blocked}
-                onClick={() => file.current?.click()}
-              >
-                {t('replacePhoto')}
-              </Button>
-            )}
+          <Attachments
+            single
+            items={photoItems}
+            labels={photoLabels}
+            add={
+              prompt?.photo && (
+                <AttachmentPicker
+                  multiple={false}
+                  accept="image/*,.heic,.heif"
+                  disabled={busy || converting || blocked}
+                  label={t('replacePhoto')}
+                  cameraLabel={t('camera')}
+                  onFiles={(files) => void pick(files[0])}
+                />
+              )
+            }
+            onDelete={
+              removable && !busy && !converting && !blocked
+                ? () => change({ photo: { mode: 'remove' } })
+                : undefined
+            }
+            notices={
+              <>
+                {photo.mode === 'keep' && detail.sample.hasPhoto && !context.baseline.photoUrl && (
+                  <Typography variant="label" as="p">
+                    {t('photoUnavailable')}
+                  </Typography>
+                )}
+                {converting && (
+                  <Typography variant="label" role="status" className="sr-only">
+                    {t('preparingPhoto')}
+                  </Typography>
+                )}
+                {photoFailed && <FieldMessage>{t('photoFailed')}</FieldMessage>}
+              </>
+            }
+          >
             {photo.mode !== 'keep' && (
               <Button
                 variant="ghost"
@@ -259,22 +308,7 @@ function ScopedEditor({
                 {t('keepPhoto')}
               </Button>
             )}
-            {detail.sample.hasPhoto && prompt !== undefined && !prompt.photo && (
-              <Button
-                variant="danger"
-                disabled={busy || converting || blocked}
-                onClick={() => change({ photo: { mode: 'remove' } })}
-              >
-                {t('removePhoto')}
-              </Button>
-            )}
-          </div>
-          {converting && (
-            <Typography variant="label" role="status">
-              {t('preparingPhoto')}
-            </Typography>
-          )}
-          {photoFailed && <FieldMessage>{t('photoFailed')}</FieldMessage>}
+          </Attachments>
         </div>
       )}
       {context.latest && (
