@@ -1737,7 +1737,57 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "671cffe8-144f-413a-81c6-ed61c831e64c",
+    "owner": "ui1202",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 106626
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "88986585c1ce3d3b55f9fb9a5c96422ee4692412",
+    "cohort": [
+      {
+        "id": "004d780d5a42ba0c565d944d",
+        "tag": "ui1202",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "design/ui-1202",
+        "head": "a2e1fdbf4ff76299bc1ee1ed68ce3fa52795215f",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "cc4c22ea189dc973ea6dab6a",
+        "tag": "cx1119",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-cx1119-7a331011",
+        "status": "paused",
+        "at": "2026-11-19T02:50:21.065Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "1ad0a646fffbca6c42863aaa",
+        "tag": "thumbrel",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-thumbrel-3564c6e1",
+        "status": "paused",
+        "at": "2026-12-01T13:38:25.118Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-02T04:03:38.516Z",
+    "deadline": "2026-12-02T05:03:23.534Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "aa157d97-ac24-435b-b5a3-ec20dc94bb13",
