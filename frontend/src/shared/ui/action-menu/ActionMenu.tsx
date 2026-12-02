@@ -192,7 +192,7 @@ export function ActionMenu({
           labelledBy={headingId}
           onClose={() => close(true)}
           header={
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <h2 id={headingId} className="min-w-0 truncate text-lg font-semibold tracking-tight">
                 {label}
               </h2>

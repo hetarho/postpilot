@@ -27,6 +27,30 @@ describe('Sheet', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
+  it('wraps a header and a footer in 16 px gap slots only when they are given', () => {
+    const { rerender } = render(
+      <Sheet
+        open
+        label="옵션"
+        header={<h2>머리</h2>}
+        footer={<button>꼬리</button>}
+        onClose={() => undefined}
+      >
+        <p>내용</p>
+      </Sheet>,
+    )
+    expect(screen.getByText('머리').parentElement).toHaveClass('pb-4')
+    expect(screen.getByText('꼬리').parentElement).toHaveClass('pt-4')
+
+    rerender(
+      <Sheet open label="옵션" onClose={() => undefined}>
+        <p>내용</p>
+      </Sheet>,
+    )
+    const panel = screen.getByRole('dialog', { name: '옵션' })
+    expect(panel.children).toHaveLength(1)
+  })
+
   it('is a form’s width from md: up, and a wider one for something looked at', () => {
     const { rerender } = render(
       <Sheet open label="옵션" onClose={() => undefined}>
