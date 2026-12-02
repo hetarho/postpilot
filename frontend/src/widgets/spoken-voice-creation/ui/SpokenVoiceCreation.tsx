@@ -1,5 +1,5 @@
 import { ReturnIcon } from '@/shared/ui'
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,12 +13,13 @@ import {
   Button,
   Dialog,
   RadioGroup,
-  SegmentedControl,
+  GuideProgress,
   TitleRow,
   Typography,
   buttonStyles,
 } from '@/shared/ui'
 type Panel = 'details' | 'audition' | 'saved'
+const PANELS: readonly Panel[] = ['details', 'audition', 'saved']
 export function SpokenVoiceCreation({
   ownerId,
   address,
@@ -35,8 +36,7 @@ export function SpokenVoiceCreation({
 }) {
   const { t } = useTranslation('spokenCreation'),
     { t: action } = useTranslation('createSpokenVoice'),
-    c = useVoiceCreation(ownerId, address, onAddress, initialInput),
-    id = useId()
+    c = useVoiceCreation(ownerId, address, onAddress, initialInput)
   const [view, setView] = useState<Panel | null>(null),
     [cancelOpen, setCancelOpen] = useState(false)
   const persisted: Panel = c.draft?.confirmedVoiceId
@@ -78,16 +78,13 @@ export function SpokenVoiceCreation({
         <Typography variant="display">{c.draft?.name || t('title')}</Typography>
       </TitleRow>
       <div className="bg-surface-base top-top-chrome sticky z-10 mt-4 pb-3">
-        <SegmentedControl
-          variant="steps"
-          value={panel}
+        <GuideProgress
+          steps={PANELS.map((value) => ({ value, label: t(value) }))}
+          current={panel}
+          reached={persisted}
+          canEnter={(value) => PANELS.indexOf(value) <= PANELS.indexOf(persisted)}
           ariaLabel={t('steps')}
-          controls={id}
-          options={(['details', 'audition', 'saved'] as const).map((value) => ({
-            value,
-            label: t(value),
-          }))}
-          onChange={setView}
+          onSelect={setView}
         />
         <Typography
           variant="meta"
@@ -115,7 +112,7 @@ export function SpokenVoiceCreation({
           </Button>
         )}
       </div>
-      <div id={id} role="tabpanel" aria-label={t(panel)} className="mt-6 min-w-0">
+      <div role="region" aria-label={t(panel)} className="mt-6 min-w-0">
         {panel === 'details' && (
           <>
             <VoiceDefinition
