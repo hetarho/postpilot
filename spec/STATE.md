@@ -106,6 +106,7 @@
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
+| uxmac | 3 | 9 | 0 | 9 | 3 | 0 | 0 | 2026-12-02T12:52:03.920Z | [history](work/uxmac.json) |
 
 ## next
 - inspect work board for remaining tasks

@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-02T12:52:03.920Z",
+  "sourceCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f",
+  "group": {
+    "id": "uxmac",
+    "branch": "work/uxmac",
+    "status": "active",
+    "createdAt": "2026-12-02T12:49:26.345Z",
+    "limits": {
+      "workers": 3,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "review": "risky",
+    "taskScope": [
+      "T975",
+      "T976",
+      "T977",
+      "T978",
+      "T979",
+      "T980",
+      "T981",
+      "T983",
+      "T984"
+    ],
+    "lastRun": {
+      "id": "ec810acd-886a-44eb-a617-ffb90dd22304",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-02T12:51:52.661Z",
+      "stoppedAt": "2026-12-02T12:51:59.891Z",
+      "dispatched": 0,
+      "outcome": "needs-attention",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 9,
+    "completed": 0,
+    "remaining": 9,
+    "running": 3,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 6
+  },
+  "tasks": [
+    {
+      "id": "T975",
+      "title": "Drop the Sheet callers' own header and footer spacing in entities and pages",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T976",
+      "title": "Drop the Sheet callers' own header and footer spacing in widgets",
+      "dep": [
+        "T974",
+        "T970"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T977",
+      "title": "Drop the Sheet callers' own header and footer spacing in the work list and clip features",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T978",
+      "title": "Drop the Sheet callers' own header and footer spacing in clip corrections and voices",
+      "dep": [
+        "T974"
+      ],
+      "status": "doing"
+    },
+    {
+      "id": "T979",
+      "title": "Drop the Sheet callers' own header and footer spacing in writing features",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T980",
+      "title": "Drop the Sheet callers' own header and footer spacing in model and authoring features",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T981",
+      "title": "Drop the Sheet callers' own header and footer spacing in guideline and market features",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T983",
+      "title": "Draw the clip's sources through the shared photo slot",
+      "dep": [
+        "T982",
+        "T969"
+      ],
+      "status": "doing"
+    },
+    {
+      "id": "T984",
+      "title": "Draw the voice learning photos through the shared photo slot",
+      "dep": [
+        "T982"
+      ],
+      "status": "doing"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "ebf8f19e-f39c-4805-9db8-4f61fbc0d82b",
+      "group": "uxmac",
+      "taskId": "T983",
+      "tasks": [
+        "T983"
+      ],
+      "lane": null,
+      "owner": "coordinator/carry",
+      "contributors": [
+        "coordinator/carry"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-02T12:49:36.987Z",
+      "startCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f"
+    },
+    {
+      "id": "e12c9cf8-d867-4147-8855-8b0a9ba186a2",
+      "group": "uxmac",
+      "taskId": "T977",
+      "tasks": [
+        "T977"
+      ],
+      "lane": null,
+      "owner": "coordinator/carry",
+      "contributors": [
+        "coordinator/carry"
+      ],
+      "status": "released",
+      "reason": "carry slot moved to T984 (T977 WIP is 2 lines; a fresh worker redoes it)",
+      "createdAt": "2026-12-02T12:50:01.614Z",
+      "startCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f",
+      "releasedAt": "2026-12-02T12:50:48.860Z",
+      "cleanedAt": "2026-12-02T12:51:59.858Z"
+    },
+    {
+      "id": "5425865b-5d1e-4341-afb5-67cf0a27d82e",
+      "group": "uxmac",
+      "taskId": "T978",
+      "tasks": [
+        "T978"
+      ],
+      "lane": null,
+      "owner": "coordinator/carry",
+      "contributors": [
+        "coordinator/carry"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-02T12:50:12.620Z",
+      "startCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f"
+    },
+    {
+      "id": "3171988e-6d18-47c1-bcac-5c19ccd68423",
+      "group": "uxmac",
+      "taskId": "T984",
+      "tasks": [
+        "T984"
+      ],
+      "lane": null,
+      "owner": "coordinator/carry",
+      "contributors": [
+        "coordinator/carry"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-02T12:50:53.170Z",
+      "startCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f"
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1135,
+      "at": "2026-12-02T12:49:26.407Z",
+      "type": "group",
+      "group": "uxmac",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "uxmac",
+        "branch": "work/uxmac",
+        "status": "preparing",
+        "createdAt": "2026-12-02T12:49:26.345Z",
+        "limits": {
+          "workers": 3,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "review": "risky",
+        "taskScope": [
+          "T975",
+          "T976",
+          "T977",
+          "T978",
+          "T979",
+          "T980",
+          "T981",
+          "T983",
+          "T984"
+        ]
+      }
+    },
+    {
+      "sequence": 1136,
+      "at": "2026-12-02T12:49:32.494Z",
+      "type": "group",
+      "group": "uxmac",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1137,
+      "at": "2026-12-02T12:49:36.987Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "ebf8f19e-f39c-4805-9db8-4f61fbc0d82b",
+      "taskId": "T983",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ebf8f19e-f39c-4805-9db8-4f61fbc0d82b",
+        "group": "uxmac",
+        "taskId": "T983",
+        "tasks": [
+          "T983"
+        ],
+        "lane": null,
+        "owner": "coordinator/carry",
+        "contributors": [
+          "coordinator/carry"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T12:49:36.987Z",
+        "startCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f"
+      }
+    },
+    {
+      "sequence": 1138,
+      "at": "2026-12-02T12:49:42.619Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "ebf8f19e-f39c-4805-9db8-4f61fbc0d82b",
+      "taskId": "T983",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1139,
+      "at": "2026-12-02T12:50:01.614Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "e12c9cf8-d867-4147-8855-8b0a9ba186a2",
+      "taskId": "T977",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "e12c9cf8-d867-4147-8855-8b0a9ba186a2",
+        "group": "uxmac",
+        "taskId": "T977",
+        "tasks": [
+          "T977"
+        ],
+        "lane": null,
+        "owner": "coordinator/carry",
+        "contributors": [
+          "coordinator/carry"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T12:50:01.614Z",
+        "startCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f"
+      }
+    },
+    {
+      "sequence": 1140,
+      "at": "2026-12-02T12:50:10.674Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "e12c9cf8-d867-4147-8855-8b0a9ba186a2",
+      "taskId": "T977",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1141,
+      "at": "2026-12-02T12:50:12.620Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5425865b-5d1e-4341-afb5-67cf0a27d82e",
+      "taskId": "T978",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "5425865b-5d1e-4341-afb5-67cf0a27d82e",
+        "group": "uxmac",
+        "taskId": "T978",
+        "tasks": [
+          "T978"
+        ],
+        "lane": null,
+        "owner": "coordinator/carry",
+        "contributors": [
+          "coordinator/carry"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T12:50:12.620Z",
+        "startCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f"
+      }
+    },
+    {
+      "sequence": 1142,
+      "at": "2026-12-02T12:50:20.252Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5425865b-5d1e-4341-afb5-67cf0a27d82e",
+      "taskId": "T978",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1143,
+      "at": "2026-12-02T12:50:48.860Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "e12c9cf8-d867-4147-8855-8b0a9ba186a2",
+      "taskId": "T977",
+      "previousStatus": "doing",
+      "status": "released",
+      "changes": {
+        "status": "released",
+        "reason": "carry slot moved to T984 (T977 WIP is 2 lines; a fresh worker redoes it)",
+        "releasedAt": "2026-12-02T12:50:48.860Z"
+      }
+    },
+    {
+      "sequence": 1144,
+      "at": "2026-12-02T12:50:53.170Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "3171988e-6d18-47c1-bcac-5c19ccd68423",
+      "taskId": "T984",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "3171988e-6d18-47c1-bcac-5c19ccd68423",
+        "group": "uxmac",
+        "taskId": "T984",
+        "tasks": [
+          "T984"
+        ],
+        "lane": null,
+        "owner": "coordinator/carry",
+        "contributors": [
+          "coordinator/carry"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T12:50:53.170Z",
+        "startCommit": "9f81026fe965b405503fe9140ddd36f0e332c68f"
+      }
+    },
+    {
+      "sequence": 1145,
+      "at": "2026-12-02T12:51:01.489Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "3171988e-6d18-47c1-bcac-5c19ccd68423",
+      "taskId": "T984",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1146,
+      "at": "2026-12-02T12:51:52.681Z",
+      "type": "group",
+      "group": "uxmac",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "ec810acd-886a-44eb-a617-ffb90dd22304",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-02T12:51:52.661Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1147,
+      "at": "2026-12-02T12:51:53.299Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "e12c9cf8-d867-4147-8855-8b0a9ba186a2",
+      "taskId": "T977",
+      "previousStatus": "released",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1148,
+      "at": "2026-12-02T12:51:59.858Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "e12c9cf8-d867-4147-8855-8b0a9ba186a2",
+      "taskId": "T977",
+      "previousStatus": "cleaning",
+      "status": "released",
+      "changes": {
+        "status": "released",
+        "cleanedAt": "2026-12-02T12:51:59.858Z"
+      }
+    },
+    {
+      "sequence": 1149,
+      "at": "2026-12-02T12:51:59.891Z",
+      "type": "group",
+      "group": "uxmac",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "ec810acd-886a-44eb-a617-ffb90dd22304",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-02T12:51:52.661Z",
+          "stoppedAt": "2026-12-02T12:51:59.891Z",
+          "dispatched": 0,
+          "outcome": "needs-attention",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}
