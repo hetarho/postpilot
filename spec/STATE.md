@@ -112,6 +112,7 @@
 | tidy-261116 | 3 | 14 | 14 | 0 | 0 | 0 | 0 | 2026-11-16T08:07:39.788Z | [history](work/tidy-261116.json) |
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
+| uxone-par | 4 | 11 | 0 | 11 | 0 | 0 | 4 | 2026-12-02T06:43:01.449Z | [history](work/uxone-par.json) |
 
 ## next
 - gusta-implement-task T969 (uxone: one guided row and one UX across screens, T969–T984)

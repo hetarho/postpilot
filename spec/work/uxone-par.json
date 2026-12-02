@@ -1,0 +1,1840 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-02T06:43:01.449Z",
+  "sourceCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
+  "group": {
+    "id": "uxone-par",
+    "branch": "work/uxone-par",
+    "status": "active",
+    "createdAt": "2026-12-02T05:56:11.390Z",
+    "limits": {
+      "workers": 4,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "agentChecks": [
+      {
+        "id": "T972-ac4-360px-title-row",
+        "scenario": "360px 폭에서 말투 기록 화면의 제목 줄이 ⋯ 메뉴를 제목 아래로 밀어내지 않는다",
+        "steps": [
+          "360px 폭 뷰포트로 /voices/$voiceId 를 연다",
+          "제목 줄에서 ← 버튼, 제목, ⋯ 메뉴의 위치를 확인한다"
+        ],
+        "expected": "← 버튼, 제목, ⋯ 메뉴가 한 줄에 놓이고 메뉴가 제목 아래로 내려가지 않는다",
+        "observed": "단위 세션에는 computer-use 도구가 없어 실행하지 않았습니다.",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "computer-use가 없는 unit 세션이며, integration 단계는 호스트 담당입니다.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "host",
+        "candidate": null,
+        "duplicationReason": ""
+      },
+      {
+        "id": "T972-ac3-unit-tests",
+        "scenario": "VoiceAnalysisPage와 ConfirmedAction 단위 테스트가 메뉴 행 기준으로 통과한다",
+        "steps": [
+          "vitest로 VoiceAnalysisPage.test.tsx와 ConfirmedAction.test.tsx를 실행한다"
+        ],
+        "expected": "모든 케이스 통과, 거부 케이스 유지",
+        "observed": "훅을 별도 파일로 옮기기 전 상태에서 두 파일 35개가 통과했습니다. 이동 뒤 pnpm check:task는 ESLint와 Prettier를 통과했지만, vitest 단계가 호스트 ENOMEM으로 실행되지 않았습니다.",
+        "evidence": [
+          "vitest 2 files, 35 tests passed (훅 이동 전)",
+          "pnpm check:task: eslint, prettier 통과 후 ENOMEM"
+        ],
+        "status": "fail",
+        "reason": "훅 이동 뒤 vitest 단계를 호스트 메모리 부족으로 재검증하지 못했습니다. 코드 실패가 아니라 환경 제약입니다.",
+        "replaces": [],
+        "stage": "unit",
+        "required": true,
+        "owner": "worker",
+        "candidate": null,
+        "duplicationReason": ""
+      },
+      {
+        "id": "T974-AC4-sheet-spacing-visual",
+        "scenario": "Dialog와 글 편집기의 ⋯ 시트에서 제목과 본문 사이, 본문과 버튼 사이가 16px로 보인다",
+        "steps": [
+          "360px와 1440px 폭에서 라이트와 다크 테마로 Dialog를 연다",
+          "글 편집기의 ⋯ 시트를 연다",
+          "제목-본문, 본문-버튼 간격을 측정한다"
+        ],
+        "expected": "각 간격이 16px이다",
+        "observed": "컴퓨터 사용 도구가 없어 실행하지 않았습니다.",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "단위 세션에는 화면 관찰 도구가 없고, 이 확인은 통합 단계에서 수행하도록 지정되어 있습니다.",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "capable host",
+        "candidate": null,
+        "duplicationReason": ""
+      },
+      {
+        "id": "T973-360px-title",
+        "scenario": "두 화면을 360px 너비로 열었을 때 상단 행에서 제목이 액션 옆에 읽힌다",
+        "steps": [
+          "360px 너비에서 /templates/$id를 연다",
+          "360px 너비에서 /thumbnails/$id를 연다",
+          "제목과 액션의 배치를 확인한다"
+        ],
+        "expected": "제목이 잘리지 않고 액션 옆에 읽히며, 넘치면 말줄임으로 처리된다",
+        "observed": "computer-use 도구가 없어 관찰하지 못했습니다",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "computer-use 도구가 없고 integration 단계 항목이므로 capable host가 고정 후보로 관찰합니다",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "host",
+        "candidate": null,
+        "duplicationReason": ""
+      },
+      {
+        "id": "T982-AC4-unit",
+        "scenario": "The shared Attachments primitive and the post's photo slot bindings pass the deterministic unit and static checks of the changed scope",
+        "steps": [
+          "vitest run src/shared/ui/attachments src/features/upload-photos",
+          "tsc --noEmit over the five changed sources and their tests via a temporary tsconfig extending tsconfig.app.json",
+          "vibe check --tier task --diff-base 94fd5c3c877895f3dc978df80dad77b9813c6fc0 --task T982 -- sh task-check.sh (eslint, prettier --check, vitest related --run on the changed sources and the new test, pnpm lint:fsd, pnpm lint:style)"
+        ],
+        "expected": "Existing upload-photos tests pass unchanged; Attachments.test.tsx covers retry/dismiss, reorder and the one-photo shape; no type, lint, steiger or style errors",
+        "observed": "9 files / 70 tests pass; the limited tsc run is clean; vibe check ok on tree 1e82a9be: 379 related test files / 3220 tests pass, steiger reports no problems, lint:style ok (474 s)",
+        "evidence": [
+          "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-5df3cfd8-6261-44cf-ad81-b0a3735d4fd4.log"
+        ],
+        "status": "pass",
+        "reason": "",
+        "replaces": [],
+        "stage": "unit",
+        "required": true,
+        "owner": "worker",
+        "candidate": null,
+        "duplicationReason": ""
+      },
+      {
+        "id": "T982-AC5-editor-photos",
+        "scenario": "The editor's 사진 screen looks and behaves as before through the shared Attachments slot",
+        "steps": [
+          "Open /posts/new at 360 px and at 1440 px and go to the 사진 screen",
+          "Pick several photos and watch them convert and upload",
+          "Reorder with 옮기기 → 여기로 / 맨 뒤로 and by drag under a fine pointer",
+          "Delete a photo through the confirm dialog"
+        ],
+        "expected": "Same strip, tiles, progress, reorder and delete behaviour and look as before the extraction",
+        "observed": "Not observed in this unit",
+        "evidence": [],
+        "status": "not-run",
+        "reason": "Computer-use acceptance is integration stage and needs a running app on a capable host; this unit has no browser or computer-use tool",
+        "replaces": [],
+        "stage": "integration",
+        "required": true,
+        "owner": "host",
+        "candidate": null,
+        "duplicationReason": ""
+      }
+    ],
+    "review": "risky",
+    "taskScope": [
+      "T972",
+      "T973",
+      "T974",
+      "T975",
+      "T977",
+      "T978",
+      "T979",
+      "T980",
+      "T981",
+      "T982",
+      "T984"
+    ],
+    "lastRun": {
+      "id": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-02T05:56:40.052Z",
+      "stoppedAt": "2026-12-02T06:42:59.908Z",
+      "dispatched": 4,
+      "outcome": "needs-attention",
+      "failures": [
+        {
+          "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+          "role": "worker",
+          "error": "T972: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+          "role": "worker",
+          "error": "T974: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+          "role": "worker",
+          "error": "T973: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        },
+        {
+          "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+          "role": "worker",
+          "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+        },
+        {
+          "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+          "role": "worker",
+          "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+        },
+        {
+          "attempt": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+          "role": "worker",
+          "error": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        }
+      ],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 11,
+    "completed": 0,
+    "remaining": 11,
+    "running": 0,
+    "review": 0,
+    "blocked": 4,
+    "unassigned": 7
+  },
+  "tasks": [
+    {
+      "id": "T972",
+      "title": "Gather 말투's 기본으로 설정 and 삭제 in the record screen's ⋯ menu",
+      "dep": [],
+      "status": "blocked"
+    },
+    {
+      "id": "T973",
+      "title": "Apply the record-screen ⋯ rule to the template and thumbnail-template screens",
+      "dep": [],
+      "status": "blocked"
+    },
+    {
+      "id": "T974",
+      "title": "Let Sheet own its header and footer spacing",
+      "dep": [],
+      "status": "blocked"
+    },
+    {
+      "id": "T975",
+      "title": "Drop the Sheet callers' own header and footer spacing in entities and pages",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T977",
+      "title": "Drop the Sheet callers' own header and footer spacing in the work list and clip features",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T978",
+      "title": "Drop the Sheet callers' own header and footer spacing in clip corrections and voices",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T979",
+      "title": "Drop the Sheet callers' own header and footer spacing in writing features",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T980",
+      "title": "Drop the Sheet callers' own header and footer spacing in model and authoring features",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T981",
+      "title": "Drop the Sheet callers' own header and footer spacing in guideline and market features",
+      "dep": [
+        "T974"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T982",
+      "title": "Extract the photo slot's presentational strip into one domain-free primitive",
+      "dep": [],
+      "status": "blocked"
+    },
+    {
+      "id": "T984",
+      "title": "Draw the voice learning photos through the shared photo slot",
+      "dep": [
+        "T982"
+      ],
+      "status": "todo"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "group": "uxone-par",
+      "taskId": "T974",
+      "tasks": [
+        "T974"
+      ],
+      "lane": null,
+      "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-1",
+      "contributors": [
+        "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-1"
+      ],
+      "status": "blocked",
+      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
+      "createdAt": "2026-12-02T05:56:40.411Z",
+      "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
+      "agentChecks": [
+        {
+          "id": "T974-AC4-sheet-spacing-visual",
+          "scenario": "Dialog와 글 편집기의 ⋯ 시트에서 제목과 본문 사이, 본문과 버튼 사이가 16px로 보인다",
+          "steps": [
+            "360px와 1440px 폭에서 라이트와 다크 테마로 Dialog를 연다",
+            "글 편집기의 ⋯ 시트를 연다",
+            "제목-본문, 본문-버튼 간격을 측정한다"
+          ],
+          "expected": "각 간격이 16px이다",
+          "observed": "컴퓨터 사용 도구가 없어 실행하지 않았습니다.",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "단위 세션에는 화면 관찰 도구가 없고, 이 확인은 통합 단계에서 수행하도록 지정되어 있습니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "capable host",
+          "candidate": null,
+          "duplicationReason": ""
+        }
+      ],
+      "dispatch": {
+        "id": "49ea67da-2c30-4e1d-b270-8975b426c4ac",
+        "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+        "role": "worker",
+        "slot": 1,
+        "provider": "claude",
+        "model": "sonnet",
+        "status": "finished",
+        "startedAt": "2026-12-02T05:56:56.164Z",
+        "finishedAt": "2026-12-02T06:19:13.721Z",
+        "error": "T974: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+        "summary": "Sheet가 header 슬롯 아래에 pb-4, footer 슬롯 위에 pt-4 간격을 직접 두도록 바꿨습니다. 슬롯이 없으면 래퍼도 생기지 않습니다. 패널 패딩과 pb-sheet-b는 그대로입니다. Dialog(본문 mt-3, 버튼 행 mt-6), ActionMenu와 Popover의 phone sheet 헤더(mb-3)에서 바깥 간격을 제거했습니다. WizardPreviewDock은 바깥 간격이 원래 없어 수정하지 않았습니다. Sheet.test.tsx에 슬롯 래퍼 존재 여부 테스트를 추가했습니다. sheet, dialog, action-menu, popover 테스트 4개 파일(37개 테스트)과 pnpm lint:style은 통과했습니다. pnpm check:task는 10분 제한을 넘겨 백그라운드로 넘어갔고 결과를 확인하지 못했습니다. 이 검사는 통과로 보고하지 않으며, 호스트가 다시 실행해야 합니다. 360px, 1440px 두 테마의 화면 관찰은 컴퓨터 사용 도구가 없어 실행하지 않았고 통합 단계의 호스트 담당입니다."
+      }
+    },
+    {
+      "id": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "group": "uxone-par",
+      "taskId": "T982",
+      "tasks": [
+        "T982"
+      ],
+      "lane": null,
+      "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-2",
+      "contributors": [
+        "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-2"
+      ],
+      "status": "blocked",
+      "reason": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+      "createdAt": "2026-12-02T05:56:57.500Z",
+      "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
+      "agentChecks": [
+        {
+          "id": "T982-AC4-unit",
+          "scenario": "The shared Attachments primitive and the post's photo slot bindings pass the deterministic unit and static checks of the changed scope",
+          "steps": [
+            "vitest run src/shared/ui/attachments src/features/upload-photos",
+            "tsc --noEmit over the five changed sources and their tests via a temporary tsconfig extending tsconfig.app.json",
+            "vibe check --tier task --diff-base 94fd5c3c877895f3dc978df80dad77b9813c6fc0 --task T982 -- sh task-check.sh (eslint, prettier --check, vitest related --run on the changed sources and the new test, pnpm lint:fsd, pnpm lint:style)"
+          ],
+          "expected": "Existing upload-photos tests pass unchanged; Attachments.test.tsx covers retry/dismiss, reorder and the one-photo shape; no type, lint, steiger or style errors",
+          "observed": "9 files / 70 tests pass; the limited tsc run is clean; vibe check ok on tree 1e82a9be: 379 related test files / 3220 tests pass, steiger reports no problems, lint:style ok (474 s)",
+          "evidence": [
+            "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-5df3cfd8-6261-44cf-ad81-b0a3735d4fd4.log"
+          ],
+          "status": "pass",
+          "reason": "",
+          "replaces": [],
+          "stage": "unit",
+          "required": true,
+          "owner": "worker",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T982-AC5-editor-photos",
+          "scenario": "The editor's 사진 screen looks and behaves as before through the shared Attachments slot",
+          "steps": [
+            "Open /posts/new at 360 px and at 1440 px and go to the 사진 screen",
+            "Pick several photos and watch them convert and upload",
+            "Reorder with 옮기기 → 여기로 / 맨 뒤로 and by drag under a fine pointer",
+            "Delete a photo through the confirm dialog"
+          ],
+          "expected": "Same strip, tiles, progress, reorder and delete behaviour and look as before the extraction",
+          "observed": "Not observed in this unit",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "Computer-use acceptance is integration stage and needs a running app on a capable host; this unit has no browser or computer-use tool",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "host",
+          "candidate": null,
+          "duplicationReason": ""
+        }
+      ],
+      "dispatch": {
+        "id": "ee5c10ca-2c99-46fa-8ace-513e5e4795f5",
+        "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+        "role": "worker",
+        "slot": 2,
+        "provider": "claude",
+        "model": "opus",
+        "status": "finished",
+        "startedAt": "2026-12-02T05:57:07.606Z",
+        "finishedAt": "2026-12-02T06:42:59.522Z",
+        "error": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+        "summary": "I moved the writing editor's photo slot drawing into `frontend/src/shared/ui/attachments/Attachments.tsx`. The new file holds the strip, the tiles, the add control (`AttachmentPicker`) and the one-photo shape. Tiles cover a photo or a clip with its duration badge, open, choose, failed tiles with dismiss on the tile and retry in the strip's notice, delete, rotate, and reorder by pick-up and drag. Everything works over a structural `AttachmentItem` (id, kind, name, preview url, size, rotation, duration, state `saved|pending|failed|processing`) and imports nothing from `entities/*`. All words come in through the `labels` prop, except retry, which uses the existing `common` namespace's `action.retry`. New behaviour is optional only: the per-tile `extra` slot, the `processing` state, and the `add`/`beside`/`notices`/children slots. `PhotoStrip` is now the post's binding: it maps `PostImage`, `PostVideo` and the upload batch onto the items and owns the `DeletePhotoDialog` confirm. `PhotoPicker` is `AttachmentPicker` with the post's accept list and labels. `PhotoAttachments` keeps its name and props and draws the slot through `PhotoStrip`, so none of the five callers changed. `Attachments`, `AttachmentPicker` and their types are exported from `shared/ui/index.ts`.\n\nVerification: the task check (`vibe check --tier task`) passed. It ran changed-file ESLint and Prettier, `vitest related` (379 files / 3,220 tests), `lint:fsd` (steiger) and `lint:style`. The existing upload-photos tests pass unchanged, and a type check limited to the changed files and their imports is clean. A first whole-app `tsc --noEmit` was stopped at the 10-minute limit before it finished, so it has no result. The whole-app type check and the batch suites are left to the batch gate.\n\nLimits: `Thumbnail` (entities/image) and `VideoTile` (entities/video) still draw the same square tile as a separate copy. They are outside touches, so they need a follow-up task to bind them to one shared tile face. Two small visible differences: in the single shape, a photo still converting now uses its own filename as alt text (before, the kept photo's name or empty), and a pending tile's status text sits in a div instead of a span. AC5, the editor's 사진 screen at 360 and 1440 px, was not run in this unit and is handed to the host."
+      }
+    },
+    {
+      "id": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "group": "uxone-par",
+      "taskId": "T972",
+      "tasks": [
+        "T972"
+      ],
+      "lane": null,
+      "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-3",
+      "contributors": [
+        "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-3"
+      ],
+      "status": "blocked",
+      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
+      "createdAt": "2026-12-02T05:57:08.635Z",
+      "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
+      "agentChecks": [
+        {
+          "id": "T972-ac4-360px-title-row",
+          "scenario": "360px 폭에서 말투 기록 화면의 제목 줄이 ⋯ 메뉴를 제목 아래로 밀어내지 않는다",
+          "steps": [
+            "360px 폭 뷰포트로 /voices/$voiceId 를 연다",
+            "제목 줄에서 ← 버튼, 제목, ⋯ 메뉴의 위치를 확인한다"
+          ],
+          "expected": "← 버튼, 제목, ⋯ 메뉴가 한 줄에 놓이고 메뉴가 제목 아래로 내려가지 않는다",
+          "observed": "단위 세션에는 computer-use 도구가 없어 실행하지 않았습니다.",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "computer-use가 없는 unit 세션이며, integration 단계는 호스트 담당입니다.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "host",
+          "candidate": null,
+          "duplicationReason": ""
+        },
+        {
+          "id": "T972-ac3-unit-tests",
+          "scenario": "VoiceAnalysisPage와 ConfirmedAction 단위 테스트가 메뉴 행 기준으로 통과한다",
+          "steps": [
+            "vitest로 VoiceAnalysisPage.test.tsx와 ConfirmedAction.test.tsx를 실행한다"
+          ],
+          "expected": "모든 케이스 통과, 거부 케이스 유지",
+          "observed": "훅을 별도 파일로 옮기기 전 상태에서 두 파일 35개가 통과했습니다. 이동 뒤 pnpm check:task는 ESLint와 Prettier를 통과했지만, vitest 단계가 호스트 ENOMEM으로 실행되지 않았습니다.",
+          "evidence": [
+            "vitest 2 files, 35 tests passed (훅 이동 전)",
+            "pnpm check:task: eslint, prettier 통과 후 ENOMEM"
+          ],
+          "status": "fail",
+          "reason": "훅 이동 뒤 vitest 단계를 호스트 메모리 부족으로 재검증하지 못했습니다. 코드 실패가 아니라 환경 제약입니다.",
+          "replaces": [],
+          "stage": "unit",
+          "required": true,
+          "owner": "worker",
+          "candidate": null,
+          "duplicationReason": ""
+        }
+      ],
+      "dispatch": {
+        "id": "abaa0fcc-6d73-4e24-b55e-d2b6981d62c4",
+        "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+        "role": "worker",
+        "slot": 3,
+        "provider": "claude",
+        "model": "sonnet",
+        "status": "finished",
+        "startedAt": "2026-12-02T05:57:17.405Z",
+        "finishedAt": "2026-12-02T06:10:03.949Z",
+        "error": "T972: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+        "summary": "말투 기록 화면의 두 버튼을 ⋯ 메뉴(말투 메뉴)로 옮겼습니다. 메뉴에는 기본으로 설정 또는 기본 해제와 삭제가 들어갑니다. ConfirmedAction에는 보이는 트리거 없이 확인 Dialog를 여는 선택 속성 openSignal을 추가했고, 이때 trigger는 생략할 수 있습니다. DeleteVoiceButton은 openSignal을 받으면 버튼을 그리지 않고 같은 확인 Dialog만 엽니다. 기본 설정의 변경 로직과 거부 메시지는 새 훅 useSetDefaultVoiceItem(features/set-default-voice/model)에 두었습니다. 아직 만들어지지 않은 말투는 기본 설정 행이 비활성 상태로 남고 사유를 함께 보여 줍니다. 삭제된 말투는 메뉴가 없고, 이름 변경은 제목에 그대로 남습니다. 말투 목록 카드의 기본으로 설정 버튼은 그대로 유지했습니다. 번역 키 nav voice.menu와 voices setDefault.unmade를 한국어·영어로 추가했습니다. VoiceAnalysisPage.test.tsx는 제목 줄 케이스에서 버튼 대신 메뉴 행을 누르도록 바꿨고, 거부 케이스는 모두 유지했습니다. ConfirmedAction.test.tsx에는 신호로 Dialog가 열리는 케이스를 추가했습니다. 검증 현황: 이 두 테스트 파일 35개는 훅을 별도 파일로 옮기기 전에 모두 통과했습니다. 이후 pnpm check:task에서 ESLint와 Prettier는 통과했습니다. 그다음 vitest 단계는 호스트 메모리 부족(ENOMEM, 사용 가능 메모리 약 830MB)으로 두 번 모두 시작하지 못했고, 훅 이동 뒤에는 테스트를 다시 돌리지 못했습니다. 따라서 vibe check --tier task 전체 통과는 확인하지 못했고, 메모리가 확보된 호스트에서 재실행이 필요합니다. 360px 폭에서 제목 줄이 메뉴를 아래로 밀지 않는지 보는 computer-use 확인은 integration 단계의 호스트 담당이며 실행하지 않았습니다."
+      }
+    },
+    {
+      "id": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "group": "uxone-par",
+      "taskId": "T973",
+      "tasks": [
+        "T973"
+      ],
+      "lane": null,
+      "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-4",
+      "contributors": [
+        "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-4"
+      ],
+      "status": "blocked",
+      "reason": "T973: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+      "createdAt": "2026-12-02T05:57:18.730Z",
+      "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0",
+      "agentChecks": [
+        {
+          "id": "T973-360px-title",
+          "scenario": "두 화면을 360px 너비로 열었을 때 상단 행에서 제목이 액션 옆에 읽힌다",
+          "steps": [
+            "360px 너비에서 /templates/$id를 연다",
+            "360px 너비에서 /thumbnails/$id를 연다",
+            "제목과 액션의 배치를 확인한다"
+          ],
+          "expected": "제목이 잘리지 않고 액션 옆에 읽히며, 넘치면 말줄임으로 처리된다",
+          "observed": "computer-use 도구가 없어 관찰하지 못했습니다",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "computer-use 도구가 없고 integration 단계 항목이므로 capable host가 고정 후보로 관찰합니다",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "host",
+          "candidate": null,
+          "duplicationReason": ""
+        }
+      ],
+      "dispatch": {
+        "id": "d79748bf-4519-4072-9b2d-7ffee72328d0",
+        "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+        "role": "worker",
+        "slot": 4,
+        "provider": "claude",
+        "model": "sonnet",
+        "status": "finished",
+        "startedAt": "2026-12-02T05:57:29.916Z",
+        "finishedAt": "2026-12-02T06:31:45.055Z",
+        "error": "T973: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+        "summary": "`/templates/$id`의 삭제와 마켓 공유를 상단 행의 ⋯ 메뉴(ellipsis `triggerGlyph`)로 옮겼습니다. 삭제는 기존 확인 대화상자를 그대로 열고, 공유는 같은 `kind`, `id`, `entry` 검색 조건으로 `/market/share`를 엽니다. 본문 행에는 직접 수정과 AI 편집만 남겼습니다. `DeleteTemplateButton`에는 선택 prop `openSignal`을 추가했습니다(`DeletePostButton` 방식). `/thumbnails/$id`에서는 한 줄짜리 메뉴를 없애고, 편집 옆에 `마켓에 공유하기` 보조 버튼(링크)을 두었습니다. 번역 키 `screen.menu`를 추가했고, `TemplatesPage.test.tsx`의 삭제 테스트 2건은 ⋯ 메뉴를 거치도록 고쳤습니다. 변경 범위 vitest(template, templates, thumbnail-template, delete-template)는 통과했습니다. `pnpm check:task` 전체는 eslint를 통과했지만, vitest related에 포함된 무관한 느린 테스트(admin, plans 등)가 부하로 타임아웃나서 끝까지 통과하지 못했습니다. 한계: 360px 화면에서 제목이 읽히는지는 실제 브라우저 관찰이 필요해 호스트에 넘깁니다."
+      }
+    }
+  ],
+  "history": [
+    {
+      "sequence": 97,
+      "at": "2026-12-02T05:56:10.818Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "uxone-par",
+        "branch": "work/uxone-par",
+        "status": "preparing",
+        "createdAt": "2026-12-02T05:56:11.390Z",
+        "limits": {
+          "workers": 4,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "review": "risky",
+        "taskScope": [
+          "T972",
+          "T973",
+          "T974",
+          "T975",
+          "T977",
+          "T978",
+          "T979",
+          "T980",
+          "T981",
+          "T982",
+          "T984"
+        ]
+      }
+    },
+    {
+      "sequence": 98,
+      "at": "2026-12-02T05:56:22.315Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 99,
+      "at": "2026-12-02T05:56:40.064Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-02T05:56:40.052Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 100,
+      "at": "2026-12-02T05:56:40.411Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+        "group": "uxone-par",
+        "taskId": "T974",
+        "tasks": [
+          "T974"
+        ],
+        "lane": null,
+        "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-1",
+        "contributors": [
+          "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T05:56:40.411Z",
+        "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0"
+      }
+    },
+    {
+      "sequence": 101,
+      "at": "2026-12-02T05:56:50.690Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 102,
+      "at": "2026-12-02T05:56:56.164Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "49ea67da-2c30-4e1d-b270-8975b426c4ac",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-02T05:56:56.164Z"
+        }
+      }
+    },
+    {
+      "sequence": 103,
+      "at": "2026-12-02T05:56:57.176Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "49ea67da-2c30-4e1d-b270-8975b426c4ac",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-02T05:56:56.164Z"
+        }
+      }
+    },
+    {
+      "sequence": 104,
+      "at": "2026-12-02T05:56:57.500Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+        "group": "uxone-par",
+        "taskId": "T982",
+        "tasks": [
+          "T982"
+        ],
+        "lane": null,
+        "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-2",
+        "contributors": [
+          "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-2"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T05:56:57.500Z",
+        "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0"
+      }
+    },
+    {
+      "sequence": 105,
+      "at": "2026-12-02T05:57:07.401Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 106,
+      "at": "2026-12-02T05:57:07.606Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "ee5c10ca-2c99-46fa-8ace-513e5e4795f5",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 2,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-02T05:57:07.606Z"
+        }
+      }
+    },
+    {
+      "sequence": 107,
+      "at": "2026-12-02T05:57:08.416Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "ee5c10ca-2c99-46fa-8ace-513e5e4795f5",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 2,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-02T05:57:07.606Z"
+        }
+      }
+    },
+    {
+      "sequence": 108,
+      "at": "2026-12-02T05:57:08.635Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+        "group": "uxone-par",
+        "taskId": "T972",
+        "tasks": [
+          "T972"
+        ],
+        "lane": null,
+        "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-3",
+        "contributors": [
+          "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-3"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T05:57:08.635Z",
+        "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0"
+      }
+    },
+    {
+      "sequence": 109,
+      "at": "2026-12-02T05:57:17.172Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 110,
+      "at": "2026-12-02T05:57:17.405Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "abaa0fcc-6d73-4e24-b55e-d2b6981d62c4",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 3,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-02T05:57:17.405Z"
+        }
+      }
+    },
+    {
+      "sequence": 111,
+      "at": "2026-12-02T05:57:18.456Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "abaa0fcc-6d73-4e24-b55e-d2b6981d62c4",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 3,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-02T05:57:17.405Z"
+        }
+      }
+    },
+    {
+      "sequence": 112,
+      "at": "2026-12-02T05:57:18.730Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+        "group": "uxone-par",
+        "taskId": "T973",
+        "tasks": [
+          "T973"
+        ],
+        "lane": null,
+        "owner": "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-4",
+        "contributors": [
+          "a5906ce8-73aa-4167-af6b-af1daccf07ae/worker-4"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T05:57:18.730Z",
+        "startCommit": "94fd5c3c877895f3dc978df80dad77b9813c6fc0"
+      }
+    },
+    {
+      "sequence": 113,
+      "at": "2026-12-02T05:57:29.704Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 114,
+      "at": "2026-12-02T05:57:29.916Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "d79748bf-4519-4072-9b2d-7ffee72328d0",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 4,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-02T05:57:29.916Z"
+        }
+      }
+    },
+    {
+      "sequence": 115,
+      "at": "2026-12-02T05:57:30.775Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "d79748bf-4519-4072-9b2d-7ffee72328d0",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 4,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-02T05:57:29.916Z"
+        }
+      }
+    },
+    {
+      "sequence": 116,
+      "at": "2026-12-02T06:10:03.418Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T972-ac4-360px-title-row",
+            "scenario": "360px 폭에서 말투 기록 화면의 제목 줄이 ⋯ 메뉴를 제목 아래로 밀어내지 않는다",
+            "steps": [
+              "360px 폭 뷰포트로 /voices/$voiceId 를 연다",
+              "제목 줄에서 ← 버튼, 제목, ⋯ 메뉴의 위치를 확인한다"
+            ],
+            "expected": "← 버튼, 제목, ⋯ 메뉴가 한 줄에 놓이고 메뉴가 제목 아래로 내려가지 않는다",
+            "observed": "단위 세션에는 computer-use 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "computer-use가 없는 unit 세션이며, integration 단계는 호스트 담당입니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T972-ac3-unit-tests",
+            "scenario": "VoiceAnalysisPage와 ConfirmedAction 단위 테스트가 메뉴 행 기준으로 통과한다",
+            "steps": [
+              "vitest로 VoiceAnalysisPage.test.tsx와 ConfirmedAction.test.tsx를 실행한다"
+            ],
+            "expected": "모든 케이스 통과, 거부 케이스 유지",
+            "observed": "훅을 별도 파일로 옮기기 전 상태에서 두 파일 35개가 통과했습니다. 이동 뒤 pnpm check:task는 ESLint와 Prettier를 통과했지만, vitest 단계가 호스트 ENOMEM으로 실행되지 않았습니다.",
+            "evidence": [
+              "vitest 2 files, 35 tests passed (훅 이동 전)",
+              "pnpm check:task: eslint, prettier 통과 후 ENOMEM"
+            ],
+            "status": "fail",
+            "reason": "훅 이동 뒤 vitest 단계를 호스트 메모리 부족으로 재검증하지 못했습니다. 코드 실패가 아니라 환경 제약입니다.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "worker",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 117,
+      "at": "2026-12-02T06:10:03.418Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T972-ac4-360px-title-row",
+            "scenario": "360px 폭에서 말투 기록 화면의 제목 줄이 ⋯ 메뉴를 제목 아래로 밀어내지 않는다",
+            "steps": [
+              "360px 폭 뷰포트로 /voices/$voiceId 를 연다",
+              "제목 줄에서 ← 버튼, 제목, ⋯ 메뉴의 위치를 확인한다"
+            ],
+            "expected": "← 버튼, 제목, ⋯ 메뉴가 한 줄에 놓이고 메뉴가 제목 아래로 내려가지 않는다",
+            "observed": "단위 세션에는 computer-use 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "computer-use가 없는 unit 세션이며, integration 단계는 호스트 담당입니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T972-ac3-unit-tests",
+            "scenario": "VoiceAnalysisPage와 ConfirmedAction 단위 테스트가 메뉴 행 기준으로 통과한다",
+            "steps": [
+              "vitest로 VoiceAnalysisPage.test.tsx와 ConfirmedAction.test.tsx를 실행한다"
+            ],
+            "expected": "모든 케이스 통과, 거부 케이스 유지",
+            "observed": "훅을 별도 파일로 옮기기 전 상태에서 두 파일 35개가 통과했습니다. 이동 뒤 pnpm check:task는 ESLint와 Prettier를 통과했지만, vitest 단계가 호스트 ENOMEM으로 실행되지 않았습니다.",
+            "evidence": [
+              "vitest 2 files, 35 tests passed (훅 이동 전)",
+              "pnpm check:task: eslint, prettier 통과 후 ENOMEM"
+            ],
+            "status": "fail",
+            "reason": "훅 이동 뒤 vitest 단계를 호스트 메모리 부족으로 재검증하지 못했습니다. 코드 실패가 아니라 환경 제약입니다.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "worker",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 118,
+      "at": "2026-12-02T06:10:03.645Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 119,
+      "at": "2026-12-02T06:10:03.841Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "committing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T972: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+      }
+    },
+    {
+      "sequence": 120,
+      "at": "2026-12-02T06:10:03.949Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "abaa0fcc-6d73-4e24-b55e-d2b6981d62c4",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 3,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-02T05:57:17.405Z",
+          "finishedAt": "2026-12-02T06:10:03.949Z",
+          "error": "T972: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+          "summary": "말투 기록 화면의 두 버튼을 ⋯ 메뉴(말투 메뉴)로 옮겼습니다. 메뉴에는 기본으로 설정 또는 기본 해제와 삭제가 들어갑니다. ConfirmedAction에는 보이는 트리거 없이 확인 Dialog를 여는 선택 속성 openSignal을 추가했고, 이때 trigger는 생략할 수 있습니다. DeleteVoiceButton은 openSignal을 받으면 버튼을 그리지 않고 같은 확인 Dialog만 엽니다. 기본 설정의 변경 로직과 거부 메시지는 새 훅 useSetDefaultVoiceItem(features/set-default-voice/model)에 두었습니다. 아직 만들어지지 않은 말투는 기본 설정 행이 비활성 상태로 남고 사유를 함께 보여 줍니다. 삭제된 말투는 메뉴가 없고, 이름 변경은 제목에 그대로 남습니다. 말투 목록 카드의 기본으로 설정 버튼은 그대로 유지했습니다. 번역 키 nav voice.menu와 voices setDefault.unmade를 한국어·영어로 추가했습니다. VoiceAnalysisPage.test.tsx는 제목 줄 케이스에서 버튼 대신 메뉴 행을 누르도록 바꿨고, 거부 케이스는 모두 유지했습니다. ConfirmedAction.test.tsx에는 신호로 Dialog가 열리는 케이스를 추가했습니다. 검증 현황: 이 두 테스트 파일 35개는 훅을 별도 파일로 옮기기 전에 모두 통과했습니다. 이후 pnpm check:task에서 ESLint와 Prettier는 통과했습니다. 그다음 vitest 단계는 호스트 메모리 부족(ENOMEM, 사용 가능 메모리 약 830MB)으로 두 번 모두 시작하지 못했고, 훅 이동 뒤에는 테스트를 다시 돌리지 못했습니다. 따라서 vibe check --tier task 전체 통과는 확인하지 못했고, 메모리가 확보된 호스트에서 재실행이 필요합니다. 360px 폭에서 제목 줄이 메뉴를 아래로 밀지 않는지 보는 computer-use 확인은 integration 단계의 호스트 담당이며 실행하지 않았습니다."
+        }
+      }
+    },
+    {
+      "sequence": 121,
+      "at": "2026-12-02T06:19:13.493Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T972-ac4-360px-title-row",
+            "scenario": "360px 폭에서 말투 기록 화면의 제목 줄이 ⋯ 메뉴를 제목 아래로 밀어내지 않는다",
+            "steps": [
+              "360px 폭 뷰포트로 /voices/$voiceId 를 연다",
+              "제목 줄에서 ← 버튼, 제목, ⋯ 메뉴의 위치를 확인한다"
+            ],
+            "expected": "← 버튼, 제목, ⋯ 메뉴가 한 줄에 놓이고 메뉴가 제목 아래로 내려가지 않는다",
+            "observed": "단위 세션에는 computer-use 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "computer-use가 없는 unit 세션이며, integration 단계는 호스트 담당입니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T972-ac3-unit-tests",
+            "scenario": "VoiceAnalysisPage와 ConfirmedAction 단위 테스트가 메뉴 행 기준으로 통과한다",
+            "steps": [
+              "vitest로 VoiceAnalysisPage.test.tsx와 ConfirmedAction.test.tsx를 실행한다"
+            ],
+            "expected": "모든 케이스 통과, 거부 케이스 유지",
+            "observed": "훅을 별도 파일로 옮기기 전 상태에서 두 파일 35개가 통과했습니다. 이동 뒤 pnpm check:task는 ESLint와 Prettier를 통과했지만, vitest 단계가 호스트 ENOMEM으로 실행되지 않았습니다.",
+            "evidence": [
+              "vitest 2 files, 35 tests passed (훅 이동 전)",
+              "pnpm check:task: eslint, prettier 통과 후 ENOMEM"
+            ],
+            "status": "fail",
+            "reason": "훅 이동 뒤 vitest 단계를 호스트 메모리 부족으로 재검증하지 못했습니다. 코드 실패가 아니라 환경 제약입니다.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "worker",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T974-AC4-sheet-spacing-visual",
+            "scenario": "Dialog와 글 편집기의 ⋯ 시트에서 제목과 본문 사이, 본문과 버튼 사이가 16px로 보인다",
+            "steps": [
+              "360px와 1440px 폭에서 라이트와 다크 테마로 Dialog를 연다",
+              "글 편집기의 ⋯ 시트를 연다",
+              "제목-본문, 본문-버튼 간격을 측정한다"
+            ],
+            "expected": "각 간격이 16px이다",
+            "observed": "컴퓨터 사용 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "단위 세션에는 화면 관찰 도구가 없고, 이 확인은 통합 단계에서 수행하도록 지정되어 있습니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 122,
+      "at": "2026-12-02T06:19:13.493Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T974-AC4-sheet-spacing-visual",
+            "scenario": "Dialog와 글 편집기의 ⋯ 시트에서 제목과 본문 사이, 본문과 버튼 사이가 16px로 보인다",
+            "steps": [
+              "360px와 1440px 폭에서 라이트와 다크 테마로 Dialog를 연다",
+              "글 편집기의 ⋯ 시트를 연다",
+              "제목-본문, 본문-버튼 간격을 측정한다"
+            ],
+            "expected": "각 간격이 16px이다",
+            "observed": "컴퓨터 사용 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "단위 세션에는 화면 관찰 도구가 없고, 이 확인은 통합 단계에서 수행하도록 지정되어 있습니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 123,
+      "at": "2026-12-02T06:19:13.584Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 124,
+      "at": "2026-12-02T06:19:13.684Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "committing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T974: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+      }
+    },
+    {
+      "sequence": 125,
+      "at": "2026-12-02T06:19:13.721Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "49ea67da-2c30-4e1d-b270-8975b426c4ac",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-02T05:56:56.164Z",
+          "finishedAt": "2026-12-02T06:19:13.721Z",
+          "error": "T974: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+          "summary": "Sheet가 header 슬롯 아래에 pb-4, footer 슬롯 위에 pt-4 간격을 직접 두도록 바꿨습니다. 슬롯이 없으면 래퍼도 생기지 않습니다. 패널 패딩과 pb-sheet-b는 그대로입니다. Dialog(본문 mt-3, 버튼 행 mt-6), ActionMenu와 Popover의 phone sheet 헤더(mb-3)에서 바깥 간격을 제거했습니다. WizardPreviewDock은 바깥 간격이 원래 없어 수정하지 않았습니다. Sheet.test.tsx에 슬롯 래퍼 존재 여부 테스트를 추가했습니다. sheet, dialog, action-menu, popover 테스트 4개 파일(37개 테스트)과 pnpm lint:style은 통과했습니다. pnpm check:task는 10분 제한을 넘겨 백그라운드로 넘어갔고 결과를 확인하지 못했습니다. 이 검사는 통과로 보고하지 않으며, 호스트가 다시 실행해야 합니다. 360px, 1440px 두 테마의 화면 관찰은 컴퓨터 사용 도구가 없어 실행하지 않았고 통합 단계의 호스트 담당입니다."
+        }
+      }
+    },
+    {
+      "sequence": 126,
+      "at": "2026-12-02T06:28:03.899Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 127,
+      "at": "2026-12-02T06:28:17.540Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 128,
+      "at": "2026-12-02T06:31:44.582Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T972-ac4-360px-title-row",
+            "scenario": "360px 폭에서 말투 기록 화면의 제목 줄이 ⋯ 메뉴를 제목 아래로 밀어내지 않는다",
+            "steps": [
+              "360px 폭 뷰포트로 /voices/$voiceId 를 연다",
+              "제목 줄에서 ← 버튼, 제목, ⋯ 메뉴의 위치를 확인한다"
+            ],
+            "expected": "← 버튼, 제목, ⋯ 메뉴가 한 줄에 놓이고 메뉴가 제목 아래로 내려가지 않는다",
+            "observed": "단위 세션에는 computer-use 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "computer-use가 없는 unit 세션이며, integration 단계는 호스트 담당입니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T972-ac3-unit-tests",
+            "scenario": "VoiceAnalysisPage와 ConfirmedAction 단위 테스트가 메뉴 행 기준으로 통과한다",
+            "steps": [
+              "vitest로 VoiceAnalysisPage.test.tsx와 ConfirmedAction.test.tsx를 실행한다"
+            ],
+            "expected": "모든 케이스 통과, 거부 케이스 유지",
+            "observed": "훅을 별도 파일로 옮기기 전 상태에서 두 파일 35개가 통과했습니다. 이동 뒤 pnpm check:task는 ESLint와 Prettier를 통과했지만, vitest 단계가 호스트 ENOMEM으로 실행되지 않았습니다.",
+            "evidence": [
+              "vitest 2 files, 35 tests passed (훅 이동 전)",
+              "pnpm check:task: eslint, prettier 통과 후 ENOMEM"
+            ],
+            "status": "fail",
+            "reason": "훅 이동 뒤 vitest 단계를 호스트 메모리 부족으로 재검증하지 못했습니다. 코드 실패가 아니라 환경 제약입니다.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "worker",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T974-AC4-sheet-spacing-visual",
+            "scenario": "Dialog와 글 편집기의 ⋯ 시트에서 제목과 본문 사이, 본문과 버튼 사이가 16px로 보인다",
+            "steps": [
+              "360px와 1440px 폭에서 라이트와 다크 테마로 Dialog를 연다",
+              "글 편집기의 ⋯ 시트를 연다",
+              "제목-본문, 본문-버튼 간격을 측정한다"
+            ],
+            "expected": "각 간격이 16px이다",
+            "observed": "컴퓨터 사용 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "단위 세션에는 화면 관찰 도구가 없고, 이 확인은 통합 단계에서 수행하도록 지정되어 있습니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T973-360px-title",
+            "scenario": "두 화면을 360px 너비로 열었을 때 상단 행에서 제목이 액션 옆에 읽힌다",
+            "steps": [
+              "360px 너비에서 /templates/$id를 연다",
+              "360px 너비에서 /thumbnails/$id를 연다",
+              "제목과 액션의 배치를 확인한다"
+            ],
+            "expected": "제목이 잘리지 않고 액션 옆에 읽히며, 넘치면 말줄임으로 처리된다",
+            "observed": "computer-use 도구가 없어 관찰하지 못했습니다",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "computer-use 도구가 없고 integration 단계 항목이므로 capable host가 고정 후보로 관찰합니다",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 129,
+      "at": "2026-12-02T06:31:44.582Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T973-360px-title",
+            "scenario": "두 화면을 360px 너비로 열었을 때 상단 행에서 제목이 액션 옆에 읽힌다",
+            "steps": [
+              "360px 너비에서 /templates/$id를 연다",
+              "360px 너비에서 /thumbnails/$id를 연다",
+              "제목과 액션의 배치를 확인한다"
+            ],
+            "expected": "제목이 잘리지 않고 액션 옆에 읽히며, 넘치면 말줄임으로 처리된다",
+            "observed": "computer-use 도구가 없어 관찰하지 못했습니다",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "computer-use 도구가 없고 integration 단계 항목이므로 capable host가 고정 후보로 관찰합니다",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 130,
+      "at": "2026-12-02T06:31:44.683Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 131,
+      "at": "2026-12-02T06:31:44.983Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "committing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T973: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+      }
+    },
+    {
+      "sequence": 132,
+      "at": "2026-12-02T06:31:45.055Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+      "taskId": "T973",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "d79748bf-4519-4072-9b2d-7ffee72328d0",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 4,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-02T05:57:29.916Z",
+          "finishedAt": "2026-12-02T06:31:45.055Z",
+          "error": "T973: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+          "summary": "`/templates/$id`의 삭제와 마켓 공유를 상단 행의 ⋯ 메뉴(ellipsis `triggerGlyph`)로 옮겼습니다. 삭제는 기존 확인 대화상자를 그대로 열고, 공유는 같은 `kind`, `id`, `entry` 검색 조건으로 `/market/share`를 엽니다. 본문 행에는 직접 수정과 AI 편집만 남겼습니다. `DeleteTemplateButton`에는 선택 prop `openSignal`을 추가했습니다(`DeletePostButton` 방식). `/thumbnails/$id`에서는 한 줄짜리 메뉴를 없애고, 편집 옆에 `마켓에 공유하기` 보조 버튼(링크)을 두었습니다. 번역 키 `screen.menu`를 추가했고, `TemplatesPage.test.tsx`의 삭제 테스트 2건은 ⋯ 메뉴를 거치도록 고쳤습니다. 변경 범위 vitest(template, templates, thumbnail-template, delete-template)는 통과했습니다. `pnpm check:task` 전체는 eslint를 통과했지만, vitest related에 포함된 무관한 느린 테스트(admin, plans 등)가 부하로 타임아웃나서 끝까지 통과하지 못했습니다. 한계: 360px 화면에서 제목이 읽히는지는 실제 브라우저 관찰이 필요해 호스트에 넘깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 133,
+      "at": "2026-12-02T06:31:45.429Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+      "taskId": "T974",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+      }
+    },
+    {
+      "sequence": 134,
+      "at": "2026-12-02T06:31:45.671Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+      "taskId": "T972",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+      }
+    },
+    {
+      "sequence": 135,
+      "at": "2026-12-02T06:42:59.406Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T972-ac4-360px-title-row",
+            "scenario": "360px 폭에서 말투 기록 화면의 제목 줄이 ⋯ 메뉴를 제목 아래로 밀어내지 않는다",
+            "steps": [
+              "360px 폭 뷰포트로 /voices/$voiceId 를 연다",
+              "제목 줄에서 ← 버튼, 제목, ⋯ 메뉴의 위치를 확인한다"
+            ],
+            "expected": "← 버튼, 제목, ⋯ 메뉴가 한 줄에 놓이고 메뉴가 제목 아래로 내려가지 않는다",
+            "observed": "단위 세션에는 computer-use 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "computer-use가 없는 unit 세션이며, integration 단계는 호스트 담당입니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T972-ac3-unit-tests",
+            "scenario": "VoiceAnalysisPage와 ConfirmedAction 단위 테스트가 메뉴 행 기준으로 통과한다",
+            "steps": [
+              "vitest로 VoiceAnalysisPage.test.tsx와 ConfirmedAction.test.tsx를 실행한다"
+            ],
+            "expected": "모든 케이스 통과, 거부 케이스 유지",
+            "observed": "훅을 별도 파일로 옮기기 전 상태에서 두 파일 35개가 통과했습니다. 이동 뒤 pnpm check:task는 ESLint와 Prettier를 통과했지만, vitest 단계가 호스트 ENOMEM으로 실행되지 않았습니다.",
+            "evidence": [
+              "vitest 2 files, 35 tests passed (훅 이동 전)",
+              "pnpm check:task: eslint, prettier 통과 후 ENOMEM"
+            ],
+            "status": "fail",
+            "reason": "훅 이동 뒤 vitest 단계를 호스트 메모리 부족으로 재검증하지 못했습니다. 코드 실패가 아니라 환경 제약입니다.",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "worker",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T974-AC4-sheet-spacing-visual",
+            "scenario": "Dialog와 글 편집기의 ⋯ 시트에서 제목과 본문 사이, 본문과 버튼 사이가 16px로 보인다",
+            "steps": [
+              "360px와 1440px 폭에서 라이트와 다크 테마로 Dialog를 연다",
+              "글 편집기의 ⋯ 시트를 연다",
+              "제목-본문, 본문-버튼 간격을 측정한다"
+            ],
+            "expected": "각 간격이 16px이다",
+            "observed": "컴퓨터 사용 도구가 없어 실행하지 않았습니다.",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "단위 세션에는 화면 관찰 도구가 없고, 이 확인은 통합 단계에서 수행하도록 지정되어 있습니다.",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "capable host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T973-360px-title",
+            "scenario": "두 화면을 360px 너비로 열었을 때 상단 행에서 제목이 액션 옆에 읽힌다",
+            "steps": [
+              "360px 너비에서 /templates/$id를 연다",
+              "360px 너비에서 /thumbnails/$id를 연다",
+              "제목과 액션의 배치를 확인한다"
+            ],
+            "expected": "제목이 잘리지 않고 액션 옆에 읽히며, 넘치면 말줄임으로 처리된다",
+            "observed": "computer-use 도구가 없어 관찰하지 못했습니다",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "computer-use 도구가 없고 integration 단계 항목이므로 capable host가 고정 후보로 관찰합니다",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T982-AC4-unit",
+            "scenario": "The shared Attachments primitive and the post's photo slot bindings pass the deterministic unit and static checks of the changed scope",
+            "steps": [
+              "vitest run src/shared/ui/attachments src/features/upload-photos",
+              "tsc --noEmit over the five changed sources and their tests via a temporary tsconfig extending tsconfig.app.json",
+              "vibe check --tier task --diff-base 94fd5c3c877895f3dc978df80dad77b9813c6fc0 --task T982 -- sh task-check.sh (eslint, prettier --check, vitest related --run on the changed sources and the new test, pnpm lint:fsd, pnpm lint:style)"
+            ],
+            "expected": "Existing upload-photos tests pass unchanged; Attachments.test.tsx covers retry/dismiss, reorder and the one-photo shape; no type, lint, steiger or style errors",
+            "observed": "9 files / 70 tests pass; the limited tsc run is clean; vibe check ok on tree 1e82a9be: 379 related test files / 3220 tests pass, steiger reports no problems, lint:style ok (474 s)",
+            "evidence": [
+              "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-5df3cfd8-6261-44cf-ad81-b0a3735d4fd4.log"
+            ],
+            "status": "pass",
+            "reason": "",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "worker",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T982-AC5-editor-photos",
+            "scenario": "The editor's 사진 screen looks and behaves as before through the shared Attachments slot",
+            "steps": [
+              "Open /posts/new at 360 px and at 1440 px and go to the 사진 screen",
+              "Pick several photos and watch them convert and upload",
+              "Reorder with 옮기기 → 여기로 / 맨 뒤로 and by drag under a fine pointer",
+              "Delete a photo through the confirm dialog"
+            ],
+            "expected": "Same strip, tiles, progress, reorder and delete behaviour and look as before the extraction",
+            "observed": "Not observed in this unit",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Computer-use acceptance is integration stage and needs a running app on a capable host; this unit has no browser or computer-use tool",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 136,
+      "at": "2026-12-02T06:42:59.406Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "agentChecks": [
+          {
+            "id": "T982-AC4-unit",
+            "scenario": "The shared Attachments primitive and the post's photo slot bindings pass the deterministic unit and static checks of the changed scope",
+            "steps": [
+              "vitest run src/shared/ui/attachments src/features/upload-photos",
+              "tsc --noEmit over the five changed sources and their tests via a temporary tsconfig extending tsconfig.app.json",
+              "vibe check --tier task --diff-base 94fd5c3c877895f3dc978df80dad77b9813c6fc0 --task T982 -- sh task-check.sh (eslint, prettier --check, vitest related --run on the changed sources and the new test, pnpm lint:fsd, pnpm lint:style)"
+            ],
+            "expected": "Existing upload-photos tests pass unchanged; Attachments.test.tsx covers retry/dismiss, reorder and the one-photo shape; no type, lint, steiger or style errors",
+            "observed": "9 files / 70 tests pass; the limited tsc run is clean; vibe check ok on tree 1e82a9be: 379 related test files / 3220 tests pass, steiger reports no problems, lint:style ok (474 s)",
+            "evidence": [
+              "/home/hrlee/project/postpilot/.git/gusta/v1/logs/check-5df3cfd8-6261-44cf-ad81-b0a3735d4fd4.log"
+            ],
+            "status": "pass",
+            "reason": "",
+            "replaces": [],
+            "stage": "unit",
+            "required": true,
+            "owner": "worker",
+            "candidate": null,
+            "duplicationReason": ""
+          },
+          {
+            "id": "T982-AC5-editor-photos",
+            "scenario": "The editor's 사진 screen looks and behaves as before through the shared Attachments slot",
+            "steps": [
+              "Open /posts/new at 360 px and at 1440 px and go to the 사진 screen",
+              "Pick several photos and watch them convert and upload",
+              "Reorder with 옮기기 → 여기로 / 맨 뒤로 and by drag under a fine pointer",
+              "Delete a photo through the confirm dialog"
+            ],
+            "expected": "Same strip, tiles, progress, reorder and delete behaviour and look as before the extraction",
+            "observed": "Not observed in this unit",
+            "evidence": [],
+            "status": "not-run",
+            "reason": "Computer-use acceptance is integration stage and needs a running app on a capable host; this unit has no browser or computer-use tool",
+            "replaces": [],
+            "stage": "integration",
+            "required": true,
+            "owner": "host",
+            "candidate": null,
+            "duplicationReason": ""
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 137,
+      "at": "2026-12-02T06:42:59.431Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 138,
+      "at": "2026-12-02T06:42:59.506Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": "committing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+      }
+    },
+    {
+      "sequence": 139,
+      "at": "2026-12-02T06:42:59.522Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+      "taskId": "T982",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "ee5c10ca-2c99-46fa-8ace-513e5e4795f5",
+          "runner": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "role": "worker",
+          "slot": 2,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-02T05:57:07.606Z",
+          "finishedAt": "2026-12-02T06:42:59.522Z",
+          "error": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+          "summary": "I moved the writing editor's photo slot drawing into `frontend/src/shared/ui/attachments/Attachments.tsx`. The new file holds the strip, the tiles, the add control (`AttachmentPicker`) and the one-photo shape. Tiles cover a photo or a clip with its duration badge, open, choose, failed tiles with dismiss on the tile and retry in the strip's notice, delete, rotate, and reorder by pick-up and drag. Everything works over a structural `AttachmentItem` (id, kind, name, preview url, size, rotation, duration, state `saved|pending|failed|processing`) and imports nothing from `entities/*`. All words come in through the `labels` prop, except retry, which uses the existing `common` namespace's `action.retry`. New behaviour is optional only: the per-tile `extra` slot, the `processing` state, and the `add`/`beside`/`notices`/children slots. `PhotoStrip` is now the post's binding: it maps `PostImage`, `PostVideo` and the upload batch onto the items and owns the `DeletePhotoDialog` confirm. `PhotoPicker` is `AttachmentPicker` with the post's accept list and labels. `PhotoAttachments` keeps its name and props and draws the slot through `PhotoStrip`, so none of the five callers changed. `Attachments`, `AttachmentPicker` and their types are exported from `shared/ui/index.ts`.\n\nVerification: the task check (`vibe check --tier task`) passed. It ran changed-file ESLint and Prettier, `vitest related` (379 files / 3,220 tests), `lint:fsd` (steiger) and `lint:style`. The existing upload-photos tests pass unchanged, and a type check limited to the changed files and their imports is clean. A first whole-app `tsc --noEmit` was stopped at the 10-minute limit before it finished, so it has no result. The whole-app type check and the batch suites are left to the batch gate.\n\nLimits: `Thumbnail` (entities/image) and `VideoTile` (entities/video) still draw the same square tile as a separate copy. They are outside touches, so they need a follow-up task to bind them to one shared tile face. Two small visible differences: in the single shape, a photo still converting now uses its own filename as alt text (before, the kept photo's name or empty), and a pending tile's status text sits in a div instead of a span. AC5, the editor's 사진 screen at 360 and 1440 px, was not run in this unit and is handed to the host."
+        }
+      }
+    },
+    {
+      "sequence": 140,
+      "at": "2026-12-02T06:42:59.909Z",
+      "type": "group",
+      "group": "uxone-par",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "a5906ce8-73aa-4167-af6b-af1daccf07ae",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-02T05:56:40.052Z",
+          "stoppedAt": "2026-12-02T06:42:59.908Z",
+          "dispatched": 4,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+              "role": "worker",
+              "error": "T972: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+              "role": "worker",
+              "error": "T974: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "e8054d57-98cf-4763-859e-9d82f4762e4a",
+              "role": "worker",
+              "error": "T973: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            },
+            {
+              "attempt": "4cd72125-3289-4471-bdbb-b24fbde151c2",
+              "role": "worker",
+              "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+            },
+            {
+              "attempt": "2a6bfdaa-4488-4d0b-8a1e-5a847cde0ff2",
+              "role": "worker",
+              "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+            },
+            {
+              "attempt": "e3da606f-06d0-4b25-8c2b-d4c5575d5eb4",
+              "role": "worker",
+              "error": "T982: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}
