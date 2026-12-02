@@ -7,13 +7,11 @@ import { Typography } from '../typography/Typography'
 export function WorkspaceHeader({
   returnTo,
   contextTitle,
-  steps,
   actions,
   status,
 }: {
   returnTo: { href: string; label: string; onReturn?: () => void | Promise<void> }
   contextTitle?: string
-  steps?: ReactNode
   actions?: ReactNode
   status?: ReactNode
 }) {
@@ -45,24 +43,9 @@ export function WorkspaceHeader({
         <span className="sr-only">{returnTo.label}</span>
       </a>
       {contextTitle && (
-        <Typography
-          variant="label"
-          as="p"
-          className={
-            steps
-              ? 'text-content-primary min-w-0 flex-1 truncate sm:max-w-48 sm:flex-none'
-              : 'text-content-primary min-w-0 flex-1 truncate'
-          }
-        >
+        <Typography variant="label" as="p" className="text-content-primary min-w-0 flex-1 truncate">
           {contextTitle}
         </Typography>
-      )}
-      {steps && (
-        // The stations scroll sideways when the row is short of room, as a swipe strip does,
-        // without a system scrollbar drawn under them (THEME-25).
-        <div className="order-last w-full min-w-0 [scrollbar-width:none] overflow-x-auto overscroll-x-contain sm:order-none sm:w-auto sm:flex-1 [&::-webkit-scrollbar]:hidden">
-          {steps}
-        </div>
       )}
       {actions && (
         <div className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">

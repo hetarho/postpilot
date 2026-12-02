@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T11:16:51.080Z",
-  "sourceCommit": "05c6dd028623d3860d35d64bf2662323c9eefaaa",
+  "snapshotAt": "2026-12-02T11:16:54.879Z",
+  "sourceCommit": "90af357cae1fb742ce8abca85944dede5c014870",
   "group": {
     "id": "uxone-par",
     "branch": "work/uxone-par",
@@ -998,22 +998,14 @@
   },
   "summary": {
     "total": 14,
-    "completed": 3,
-    "remaining": 11,
+    "completed": 4,
+    "remaining": 10,
     "running": 0,
-    "review": 1,
+    "review": 0,
     "blocked": 8,
     "unassigned": 2
   },
   "tasks": [
-    {
-      "id": "T971",
-      "title": "Show 목소리 만들기 on GuideProgress and retire SegmentedControl's steps shape",
-      "dep": [
-        "T969"
-      ],
-      "status": "approved"
-    },
     {
       "id": "T975",
       "title": "Drop the Sheet callers' own header and footer spacing in entities and pages",
@@ -1586,8 +1578,8 @@
         "feb0b352-ec49-45b0-89c8-f71271ac49af/worker-4",
         "aeea8edf-03ef-4d4b-b55f-6c97ded00156/worker-1"
       ],
-      "status": "approved",
-      "reason": "검증 실패: pnpm check:task",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-02T07:02:14.237Z",
       "startCommit": "e2450ec400cdac793b81e9a26bf4d6b8e1e6c7cc",
       "verifiedCommit": "b3deb69f2ca6630a8f007551d4d51fc718b660af",
@@ -20113,6 +20105,19 @@
           "autopilot": true,
           "decisionWaitMs": 900000
         }
+      }
+    },
+    {
+      "sequence": 448,
+      "at": "2026-12-02T11:16:53.324Z",
+      "type": "attempt",
+      "group": "uxone-par",
+      "attemptId": "880b8933-0369-4f54-84a9-b836a3d85827",
+      "taskId": "T971",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
