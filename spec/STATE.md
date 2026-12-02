@@ -88,15 +88,6 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
-| T975 | Drop the Sheet callers' own header and footer spacing in entities and pages | THEME | T974 | todo |
-| T976 | Drop the Sheet callers' own header and footer spacing in widgets | THEME | T974 T970 | todo |
-| T977 | Drop the Sheet callers' own header and footer spacing in the work list and clip features | THEME | T974 | todo |
-| T978 | Drop the Sheet callers' own header and footer spacing in clip corrections and voices | THEME | T974 | todo |
-| T979 | Drop the Sheet callers' own header and footer spacing in writing features | THEME | T974 | todo |
-| T980 | Drop the Sheet callers' own header and footer spacing in model and authoring features | THEME | T974 | todo |
-| T981 | Drop the Sheet callers' own header and footer spacing in guideline and market features | THEME | T974 | todo |
-| T983 | Draw the clip's sources through the shared photo slot | THEME CLIP | T982 T969 | todo |
-| T984 | Draw the voice learning photos through the shared photo slot | THEME VOICE | T982 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -106,6 +97,7 @@
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
+| uxmac | 3 | 9 | 9 | 0 | 0 | 0 | 0 | 2026-12-02T15:16:51.638Z | [history](work/uxmac.json) |
 
 ## next
 - inspect work board for remaining tasks

@@ -1,8 +1,19 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAnswerVoicePrompt, useVoicePhotoUpload, type VoicePrompt } from '@/entities/voice'
 import type { ResizedJpeg } from '@/shared/lib'
-import { Button, ChatComposer, FieldLabel, FieldMessage, Textarea, Typography } from '@/shared/ui'
+import {
+  AttachmentPicker,
+  Attachments,
+  Button,
+  ChatComposer,
+  FieldLabel,
+  FieldMessage,
+  Textarea,
+  Typography,
+  type AttachmentItem,
+  type AttachmentsLabels,
+} from '@/shared/ui'
 import { preparePhoto, putPhoto } from '../api/photo'
 
 type PhotoState =
@@ -62,7 +73,6 @@ export function VoiceAnswerComposer({
 }) {
   const { t } = useTranslation(['voices', 'common'])
   const id = useId()
-  const fileInput = useRef<HTMLInputElement>(null)
   const answerField = useRef<HTMLTextAreaElement>(null)
   const [localBody, setBody] = useState(initialBody)
   const body = bodyValue ?? localBody
@@ -160,55 +170,91 @@ export function VoiceAnswerComposer({
     }
   }
 
+  // The answer's one photo through the shared slot's one-photo shape: the pick on its way or
+  // ready stands first, the saved photo after it.
+  const photoAlt = t('prompts.photoAlt', { ns: 'voices' })
+  const photoItems = useMemo<AttachmentItem[]>(() => {
+    const items: AttachmentItem[] = []
+    if (photo.phase === 'converting')
+      items.push({
+        id: 'converting',
+        kind: 'photo',
+        name: photoAlt,
+        state: 'pending',
+        status: t('prompts.converting', { ns: 'voices' }),
+      })
+    if (photo.phase === 'ready')
+      items.push({
+        id: 'ready',
+        kind: 'photo',
+        name: photoAlt,
+        previewUrl: photo.preview,
+        width: photo.photo.width,
+        height: photo.photo.height,
+        state: 'saved',
+      })
+    if (currentPhoto && photo.phase !== 'ready' && photo.phase !== 'failed')
+      items.push({
+        id: 'current',
+        kind: 'photo',
+        name: photoAlt,
+        previewUrl: currentPhoto.url,
+        width: currentPhoto.width,
+        height: currentPhoto.height,
+        state: 'saved',
+      })
+    return items
+  }, [photo, currentPhoto, photoAlt, t])
+  // A one-photo slot has nothing to open, choose, turn or move; those words stay unused.
+  const photoLabels: AttachmentsLabels = {
+    list: photoAlt,
+    open: () => photoAlt,
+    choose: () => photoAlt,
+    chosen: photoAlt,
+    move: () => photoAlt,
+    moveCancel: () => photoAlt,
+    moveHere: photoAlt,
+    moveBefore: () => photoAlt,
+    moveLast: photoAlt,
+    rotate: () => photoAlt,
+    remove: () => photoAlt,
+    dismiss: photoAlt,
+    failedCount: () => photoAlt,
+    empty: t('prompts.photoEmpty', { ns: 'voices' }),
+  }
   const photoControl = prompt.photo && (
-    <div>
-      <input
-        ref={fileInput}
-        type="file"
-        accept="image/*,.heic,.heif"
-        className="sr-only"
-        tabIndex={-1}
-        aria-label={t('prompts.pickPhoto', { ns: 'voices' })}
-        onChange={(event) => void pick(event.target.files?.[0])}
-      />
-      {photo.phase === 'ready' && (
-        <img
-          src={photo.preview}
-          width={photo.photo.width}
-          height={photo.photo.height}
-          alt={t('prompts.photoAlt', { ns: 'voices' })}
-          className="max-h-field h-auto w-full rounded-md object-contain"
+    <Attachments
+      single
+      items={photoItems}
+      labels={photoLabels}
+      add={
+        <AttachmentPicker
+          multiple={false}
+          accept="image/*,.heic,.heif"
+          disabled={pending}
+          label={t(
+            photo.phase === 'ready' || keepsPhoto ? 'prompts.changePhoto' : 'prompts.pickPhoto',
+            {
+              ns: 'voices',
+            },
+          )}
+          cameraLabel={t('prompts.camera', { ns: 'voices' })}
+          onFiles={(files) => void pick(files[0])}
         />
-      )}
-      {keepsPhoto && (
-        <img
-          src={currentPhoto.url}
-          width={currentPhoto.width}
-          height={currentPhoto.height}
-          alt={t('prompts.photoAlt', { ns: 'voices' })}
-          className="max-h-field h-auto w-full rounded-md object-contain"
-        />
-      )}
-      <Button
-        variant="secondary"
-        className="mt-2 min-h-11 min-w-11"
-        pending={photo.phase === 'converting'}
-        disabled={pending}
-        onClick={() => fileInput.current?.click()}
-      >
-        {photo.phase === 'ready' || keepsPhoto
-          ? t('prompts.changePhoto', { ns: 'voices' })
-          : t('prompts.pickPhoto', { ns: 'voices' })}
-      </Button>
-      {photo.phase === 'converting' && (
-        <span role="status" className="sr-only">
-          {t('prompts.converting', { ns: 'voices' })}
-        </span>
-      )}
-      {photo.phase === 'failed' && (
-        <FieldMessage className="mt-2">{t('prompts.convertFailed', { ns: 'voices' })}</FieldMessage>
-      )}
-    </div>
+      }
+      notices={
+        <>
+          {photo.phase === 'converting' && (
+            <span role="status" className="sr-only">
+              {t('prompts.converting', { ns: 'voices' })}
+            </span>
+          )}
+          {photo.phase === 'failed' && (
+            <FieldMessage>{t('prompts.convertFailed', { ns: 'voices' })}</FieldMessage>
+          )}
+        </>
+      }
+    />
   )
   const feedback = (
     <>

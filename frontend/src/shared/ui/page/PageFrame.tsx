@@ -73,10 +73,20 @@ export const PageFrame = forwardRef<
       >
         {row && (
           <div className="mb-4 flex min-h-11 min-w-0 flex-wrap items-center gap-2">
-            {frameReturn && <ContextualReturn />}
-            {title && <div className="min-w-0 flex-1">{title}</div>}
+            {(frameReturn || title) && (
+              <div
+                className={twMerge(
+                  'flex min-w-0 items-center gap-2',
+                  title && 'grow',
+                  title && actions && 'basis-48',
+                )}
+              >
+                {frameReturn && <ContextualReturn />}
+                {title && <div className="min-w-0 flex-1">{title}</div>}
+              </div>
+            )}
             {actions && (
-              <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+              <div className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
                 {actions}
               </div>
             )}

@@ -574,7 +574,7 @@ function VoiceCheckSheet({ check, onClose }: { check?: VoiceCheck; onClose: () =
       labelledBy={headingId}
       onClose={onClose}
       header={
-        <div className="px-5 pt-5 sm:px-6">
+        <div>
           <Typography variant="title" as="h2" id={headingId} className="break-words">
             {shown?.prompt?.text || t('factor.voice')}
           </Typography>

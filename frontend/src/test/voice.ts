@@ -2115,6 +2115,8 @@ export interface FakeVoiceOptions {
   experiences?: ReadonlyArray<{ id: string; kind: VoiceExperienceKind; name: string }>
   createFails?: boolean
   createGate?: Promise<void>
+  /** A saved photo whose view URL cannot be served: GetVoiceSample answers hasPhoto with no URL. */
+  photoUrlUnavailable?: boolean
 
   activeJobId?: string
   /** The impression of an analysis the profile publishes on the read AFTER the first one — the
@@ -2690,7 +2692,10 @@ export function registerVoiceService(router: ConnectRouter, options: FakeVoiceOp
     return create(GetVoiceSampleResponseSchema, {
       sample: row.sample,
       body: row.body,
-      photoUrl: row.sample.hasPhoto ? `https://storage.test/voices/${request.sampleId}.jpg` : '',
+      photoUrl:
+        row.sample.hasPhoto && !options.photoUrlUnavailable
+          ? `https://storage.test/voices/${request.sampleId}.jpg`
+          : '',
       photoWidth: row.sample.hasPhoto ? 1024 : 0,
       photoHeight: row.sample.hasPhoto ? 768 : 0,
     })

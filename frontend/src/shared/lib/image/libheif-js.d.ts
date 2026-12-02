@@ -10,9 +10,9 @@ declare module 'libheif-js/libheif-wasm/libheif-bundle.mjs' {
   }
 
   export interface HeifImage {
+    readonly handle: object
     get_width(): number
     get_height(): number
-    is_primary(): boolean
     /** Decodes into `target`; `callback` receives `target`, or `null` on failure. */
     display(target: RgbaTarget, callback: (result: RgbaTarget | null) => void): void
     free(): void
@@ -25,6 +25,7 @@ declare module 'libheif-js/libheif-wasm/libheif-bundle.mjs' {
 
   export interface Libheif {
     HeifDecoder: typeof HeifDecoder
+    heif_image_handle_is_primary_image(handle: HeifImage['handle']): number
     heif_get_version(): string
   }
 

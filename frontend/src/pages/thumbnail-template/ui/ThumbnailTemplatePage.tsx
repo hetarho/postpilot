@@ -43,7 +43,7 @@ export function ThumbnailTemplatePage() {
       width="prose"
       className="flex flex-col gap-8 pt-4 pb-10 sm:pt-8"
       title={
-        <Typography variant="title" as="h1" className="break-words">
+        <Typography variant="title" as="h1" className="truncate">
           {template.name}
         </Typography>
       }

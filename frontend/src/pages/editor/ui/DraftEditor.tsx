@@ -753,7 +753,7 @@ export function DraftEditor({
         onClose={() => setGuidelinesOpen(false)}
         size="wide"
         header={
-          <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <Typography as="h2" variant="title">
               {t('guide.summary.guidelines')}
             </Typography>
