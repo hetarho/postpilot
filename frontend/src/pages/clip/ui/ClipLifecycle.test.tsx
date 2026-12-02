@@ -59,7 +59,10 @@ const selectCut = async () => {
 // irreversible step behind its dialog; a download confirms nothing.
 it('downloads without confirming, confirms in ② and finalizes once in ③ on double click', async () => {
   const calls: string[] = []
+  // ⑤ opens from the row once reached; the project then opens there, so step back to ④.
+  rememberClipStep('clip', 'finish')
   mount({ calls })
+  await userEvent.click(await findClipStep('다듬기'))
   await confirm()
   // ② carries no download: the render and its download stand in ③ (CLIP-149).
   expect(screen.queryByRole('link', { name: '렌더 1 다운로드' })).not.toBeInTheDocument()

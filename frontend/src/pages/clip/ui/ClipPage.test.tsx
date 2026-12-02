@@ -12,7 +12,7 @@ import { readSourceManifest } from '@/features/upload-clip-sources'
 import { discardClipDraftQueues } from '@/features/edit-clip-project'
 import { clipDraftState } from '@/features/edit-clip-project/model/clip-draft-queue'
 import { putBlobWithProgress } from '@/shared/lib/upload'
-import { clipStep, findClipStep } from '@/test/clip-steps'
+import { clipStep, findCurrentClipStep, rememberClipStep } from '@/test/clip-steps'
 
 vi.mock('@/features/upload-clip-sources/model/manifest', async (original) => ({
   ...(await original<object>()),
@@ -222,15 +222,15 @@ describe('clip directory and setup', () => {
     await screen.findByLabelText('클립 제목')
     expect(screen.queryByRole('navigation', { name: '영상 메뉴' })).toBeNull()
     expect(document.querySelector('aside')).toBeNull()
-    // One chrome group (CLIP-37); phone lifecycle navigation has its own row.
+    // One chrome group (CLIP-37) holding no step control; the guided row stands under it
+    // (CLIP-36, THEME-39).
     const back = screen.getByRole('link', { name: '영상으로 돌아가기' })
     expect(back).toHaveAttribute('href', '/clips')
     const steps = screen.getByRole('navigation', { name: '클립 단계' })
     const remove = screen.getByRole('button', { name: '삭제' })
-    expect(back.parentElement).toBe(steps.parentElement!.parentElement)
     expect(back.parentElement).toBe(remove.parentElement!.parentElement)
-    expect(back.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(steps.compareDocumentPosition(remove) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(back.parentElement!.contains(steps)).toBe(false)
+    expect(remove.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
   it('gives /clips/new the workspace top row and no lifecycle', async () => {
     mount('/clips/new')
@@ -359,6 +359,8 @@ describe('clip directory and setup', () => {
   })
   it('keeps a legacy square project editable and its rendered download', async () => {
     const writes: ClipProjectDraft[] = []
+    // ⑤ was shown last on this browser, so the project opens there (CLIP-36).
+    rememberClipStep('project', 'finish')
     mount('/clips/project', {
       projectWrites: writes,
       projects: [
@@ -376,8 +378,8 @@ describe('clip directory and setup', () => {
       ],
     })
     const user = userEvent.setup()
-    // ② carries no download; ③ keeps the earlier render's (CLIP-149, CLIP-229).
-    await user.click(await findClipStep('완성'))
+    // ④ carries no download; ⑤ keeps the earlier render's (CLIP-149, CLIP-229).
+    expect(await findCurrentClipStep()).toBe('완성')
     expect(await screen.findByRole('link', { name: /다운로드/ })).toHaveAttribute(
       'href',
       'https://test.local/legacy.mp4',
@@ -506,6 +508,8 @@ describe('clip page local upload lifecycle', () => {
   it('uploads directly, keeps cache byte-free, discards on cancel and revokes previews', async () => {
     const calls: string[] = []
     const sourceRequests: unknown[] = []
+    // ② holds 바로 만들기 (CLIP-40); it was shown before, so the row offers it (CLIP-36).
+    rememberClipStep('project', 'observe')
     const { queryClient, user, revoke, file } = await uploadFixture({ calls, sourceRequests })
     await waitFor(() => expect(calls).toContain('ConfirmClipSource'))
     // A finished upload is a state, not an event: the status line says nothing about it.
@@ -572,6 +576,8 @@ it.each(['ko', 'en'] as const)(
   async (language) => {
     initializeI18n(language)
     const user = userEvent.setup()
+    // ④ was shown last on this browser, so the row offers it from ① (CLIP-36).
+    rememberClipStep('project', 'refine')
     mount('/clips/project', {
       projectSaveError: connectAppError('CLIP_COMPOSITION_INVALID', Code.InvalidArgument, {
         element_id: 'menu',
@@ -596,7 +602,7 @@ it.each(['ko', 'en'] as const)(
     expect(status).not.toHaveClass('truncate')
     expect(status).toHaveClass('text-notice-danger-fg')
     expect(status).not.toHaveTextContent('private backend prose')
-    await user.click(clipStep(language === 'ko' ? '완성' : 'Finish'))
+    await user.click(clipStep(language === 'ko' ? '관찰' : 'Observe'))
     expect(status).toHaveTextContent('menu')
     await user.click(clipStep(language === 'ko' ? '생성' : 'Create'))
     await clipGuideTo('content')
@@ -611,6 +617,8 @@ it.each(['ko', 'en'] as const)(
   async (language) => {
     initializeI18n(language)
     const user = userEvent.setup()
+    // ④ was shown last on this browser, so the row offers it from ① (CLIP-36).
+    rememberClipStep('project', 'refine')
     mount('/clips/project', {
       projectSaveError: connectAppError('NETWORK_UNAVAILABLE', Code.Unavailable),
     })

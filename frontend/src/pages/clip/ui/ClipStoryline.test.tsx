@@ -258,7 +258,8 @@ it.each([false, true] as const)(
     await user.click(clipStep('스토리라인'))
     expect(screen.getByLabelText('스토리라인 수정 요청')).toHaveValue(request)
     await user.keyboard('{Escape}')
-    for (const step of ['생성', '완성', '스토리라인']) {
+    // ⑤ is not reached by an unconfirmed plan (CLIP-36); the stations behind are all buttons.
+    for (const step of ['생성', '관찰', '스토리라인']) {
       await user.click(clipStep(step))
     }
     await user.click(heading())

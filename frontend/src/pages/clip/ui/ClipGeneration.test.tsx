@@ -299,7 +299,6 @@ it('states the sequence-rendered captions on the approval surface', async () => 
   await waitFor(() => expect(approve).toBeEnabled())
 })
 it('approves once, retains local previews after terminal and refetches the result', async () => {
-  rememberClipStep('clip', 'finish')
   const calls: string[] = []
   const starts: unknown[] = []
   const job: FakeGenerationJobRow = {
@@ -316,7 +315,17 @@ it('approves once, retains local previews after terminal and refetches the resul
     {
       calls,
       generationStarts: starts,
-      readProject: (p) => (finished ? { ...p, result, latestJob: job } : p),
+      // The finished project holds a confirmed plan and its render, so ⑤ is reached (CLIP-36).
+      readProject: (p) =>
+        finished
+          ? {
+              ...p,
+              result,
+              latestJob: job,
+              editPlanRevision: 1,
+              confirmed: { planRevision: 1, at: '2026-09-10T00:00:00Z' },
+            }
+          : p,
     },
     {
       jobs: [job],
@@ -385,7 +394,8 @@ it('approves once, retains local previews after terminal and refetches the resul
   expect(video).toHaveAttribute('src', result.viewUrl)
   expect(video).toHaveAttribute('controls')
   expect(video).toHaveAttribute('preload', 'metadata')
-  // ② carries no download; ③ downloads the render under the video it delivers (CLIP-149).
+  // ④ carries no download; ⑤ downloads the render under the video it delivers (CLIP-149).
+  await goToStep('다듬기')
   expect(screen.queryByRole('link', { name: /렌더 \d+ 다운로드/ })).not.toBeInTheDocument()
   await goToStep('완성')
   expect(await screen.findByRole('link', { name: /렌더 \d+ 다운로드/ })).toHaveAttribute(

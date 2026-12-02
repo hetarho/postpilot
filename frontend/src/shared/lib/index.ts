@@ -125,4 +125,4 @@ export type {
 
 export { measureOriginalMedia, transcodeMediaInterval } from './media'
 export { TYPE_STEPS, twMerge } from './style'
-export { laterStep, rememberStep, rememberedStep } from './step-memory'
+export { laterStep, rememberStep, rememberedStep } from './navigation'

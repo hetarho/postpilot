@@ -9,7 +9,7 @@ import type { FakeClipProject, FakeClipsOptions } from '@/test/clips'
 import type { FakeGuidelinesOptions } from '@/test/guidelines'
 import type { FakeJobsOptions } from '@/test/jobs'
 import type { FakeProvidersOptions } from '@/test/providers'
-import { clipStep, currentClipStep, rememberClipStep } from '@/test/clip-steps'
+import { clipStep, currentClipStep, findClipStep, rememberClipStep } from '@/test/clip-steps'
 
 afterEach(() => initializeI18n('ko'))
 
@@ -52,7 +52,7 @@ function fixture(): FakeClipProject {
     },
   }
 }
-async function mount(clips: FakeClipsOptions = {}, jobs: FakeJobsOptions = {}) {
+async function mount(clips: FakeClipsOptions = {}, jobs: FakeJobsOptions = {}, onRefine = true) {
   const view = renderAppAt('/clips/clip', {
     user: { id: 'alice' },
     providers: models,
@@ -69,7 +69,7 @@ async function mount(clips: FakeClipsOptions = {}, jobs: FakeJobsOptions = {}) {
       ...clips,
     },
   })
-  await screen.findByRole('region', { name: '컷·자막 수정' })
+  if (onRefine) await screen.findByRole('region', { name: '컷·자막 수정' })
   return view
 }
 const panel = () => within(screen.getByLabelText('클립 수정 작업'))
@@ -235,8 +235,10 @@ it('keeps a running upload-text job in ③ with its own cancel action and none i
     stage: 'upload_text',
     clipProjectId: 'clip',
   }
+  // ⑤ was reached and shown last, so the project opens there; step back to ④ first.
   rememberClipStep('clip', 'finish')
-  await mount({ projects: [{ ...fixture(), latestJob }] }, { jobs: [latestJob] })
+  await mount({ projects: [{ ...fixture(), latestJob }] }, { jobs: [latestJob] }, false)
+  await userEvent.click(await findClipStep('다듬기'))
   expect(await screen.findByRole('region', { name: '장면 블록' })).toBeVisible()
   expect(currentClipStep()).toBe('다듬기')
   // ② no longer offers the 업로드 문구 (CLIP-211); the running write keeps its cancel in ③.
