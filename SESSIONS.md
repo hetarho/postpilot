@@ -274,8 +274,10 @@
 | T977 | work | work/uxmac | 0976b24d0f2a | 2026-12-02T14:16Z |
 | T978 | work | work/uxmac | 25c00be5c5df | 2026-12-02T14:55Z |
 | T979 | work | work/uxmac | f203ac3a1fa3 | 2026-12-02T14:57Z |
+| T980 | work | work/uxmac | c34dbfbfac31 | 2026-12-02T14:58Z |
 
 ## log
+- 261202 T980 integrated
 - 261202 T979 integrated
 - 261202 T978 integrated
 - 261202 T984 Chrome acceptance reproduced a valid HEIC failure. libheif-js 1.19.8 is_primary references an undefined binding while the module export works. Repair the existing ARCH-19 and POST-32 decoder behavior and retry HEIC/JPEG picks.
@@ -295,4 +297,3 @@
 - 261202 uxone planning: THEME r53 CLIP r85 DUB r6 MARKET r2 -> T969-T984 (plan-push 94fd5c3c)
 - 261202 uxone: re-filed with DUB-32 (DUB-28 was a numbering clash)
 - 261202 gusta-update-ssot THEME CLIP VOICE start (request uxone)
-- 261202 gusta-update-ssot THEME r52 POST r59 GUIDE r31 MODEL r51 THUMB r7 from design ui1202 (impl dedcf5379), tasked=rev
