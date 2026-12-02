@@ -1,8 +1,7 @@
 import { Fragment, useId, useState, type ChangeEvent, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftRight, Check, Play, RotateCw, X } from 'lucide-react'
+import { ArrowLeftRight, Check, RotateCw, X } from 'lucide-react'
 import { clsx } from 'clsx'
-import { formatDuration } from '@/shared/lib'
 import { Button } from '../button/Button'
 import { buttonStyles } from '../button/buttonStyles'
 import { MediaAction } from '../media-action/MediaAction'
@@ -11,6 +10,7 @@ import { RotatedImage } from '../rotated-image/RotatedImage'
 import { Spinner } from '../spinner/Spinner'
 import { Typography } from '../typography/Typography'
 import { typographyStyles } from '../typography/typographyStyles'
+import { MediaTile } from './MediaTile'
 
 /** One attachment of the slot, whatever it belongs to.
  *
@@ -525,11 +525,8 @@ function AttachmentStrip({
   )
 }
 
-/** One square tile: the picture, or the clip with its duration badge from the first frame the
- *  browser decodes, so the strip does not change shape when an upload lands.
- *
- *  A clip takes `preload="metadata"` and no autoplay: the strip must not start pulling 200 MB of
- *  video the moment it mounts (VIDEO-14). */
+/** One item's square face (`MediaTile`), its clip's native controls off while the tile is the
+ *  press that opens it, since the clip plays in the large view instead. */
 function AttachmentTile({
   item,
   onView,
@@ -539,54 +536,21 @@ function AttachmentTile({
   onView?: (item: AttachmentItem) => void
   children: ReactNode
 }) {
-  const dimmed = item.state !== 'saved' || !!item.deleting
-  const src = item.previewUrl
   return (
-    <figure className="bg-surface-recessed relative size-32 shrink-0 overflow-hidden rounded-lg">
-      {src &&
-        (item.kind === 'video' ? (
-          <video
-            src={src}
-            // The tile is the press that opens the clip, which plays in the large view instead.
-            controls={!(onView && item.state === 'saved')}
-            preload="metadata"
-            playsInline
-            className={clsx('h-full w-full object-cover', dimmed && 'opacity-40')}
-          >
-            {item.contentType && <source src={src} type={item.contentType} />}
-          </video>
-        ) : (
-          <RotatedImage
-            fit="fill"
-            rotation={item.rotation}
-            src={src}
-            alt={item.name}
-            width={item.width}
-            height={item.height}
-            // A view URL is the full 1024px-long-edge JPEG, and only about two and a half tiles
-            // of the strip are on screen at 360px. Without these the slot pulls every photo at
-            // full size on mount, over the same cellular link a batch is still uploading on
-            // (THEME-32).
-            loading="lazy"
-            decoding="async"
-            className={clsx('h-full w-full object-cover', dimmed && 'opacity-40')}
-          />
-        ))}
-      {item.kind === 'video' && (
-        <span
-          aria-hidden="true"
-          className={typographyStyles({
-            variant: 'meta',
-            className:
-              'bg-media-scrim-bg/90 text-media-scrim-fg pointer-events-none absolute right-1 bottom-1 flex items-center gap-1 rounded px-1.5 py-0.5 tabular-nums',
-          })}
-        >
-          <Play className="size-3" />
-          {formatDuration(item.durationMs ?? 0)}
-        </span>
-      )}
+    <MediaTile
+      kind={item.kind}
+      src={item.previewUrl}
+      alt={item.name}
+      width={item.width}
+      height={item.height}
+      rotation={item.rotation}
+      durationMs={item.durationMs}
+      contentType={item.contentType}
+      controls={!(onView && item.state === 'saved')}
+      dimmed={item.state !== 'saved' || !!item.deleting}
+    >
       {children}
-    </figure>
+    </MediaTile>
   )
 }
 

@@ -73,6 +73,7 @@ export {
   type AttachmentsLabels,
   type AttachmentsProps,
 } from './attachments/Attachments'
+export { MediaTile, type MediaTileProps } from './attachments/MediaTile'
 export { GuideProgress, type GuideStep } from './guide-progress/GuideProgress'
 export { cardStyles, chipStyles } from './card/cardStyles'
 export { TabBar, type TabBarItem } from './tab-bar/TabBar'
