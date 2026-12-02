@@ -238,6 +238,7 @@
 - 261201 parked QUOTA-14 MODEL-102: billing, owner's call: an images-only model whose /models entry publishes no token price (prompt / image_token / image_output) cannot be quoted, so under the existing rule (missing pricing is not a free price, QUOTA-10, QUOTA-14) it stays unusable for 썸네일 even after T967. Pricing its hold from GET /images/models/{author}/{slug}/endpoints (per image / per megapixel / per token billables) would be a new price source for holds — not planned; decide with /gusta-plan if such a model is wanted.
 
 ## log
+- 261202 design writing flow, kit lists, AI models, thumbnails: one step row, docked creations, AI 모델, 수정하기 and optional test photo
 - 261201 T968 done
 - 261201 T967 done
 - 261201 T966 done
@@ -257,4 +258,3 @@
 - 261201 T959 done
 - 261201 T955 done
 - 261201 T954 done
-- 261201 T953 done
