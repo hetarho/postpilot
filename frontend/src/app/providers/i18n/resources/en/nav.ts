@@ -32,6 +32,7 @@ export const nav = {
     materials: 'Training data',
     checks: 'Checks',
     settings: 'Voice settings',
+    menu: 'Voice menu',
     short: {
       analysis: 'Analysis',
       materials: 'Training data',
