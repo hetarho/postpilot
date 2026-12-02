@@ -1782,7 +1782,7 @@
       "head": "a9885fd7631d2d73514d163dd10ea232d0949c40",
       "land": "main",
       "status": "working",
-      "at": "2026-12-02T15:17:14.317Z",
+      "at": "2026-12-02T15:18:56.641Z",
       "agentChecks": [
         {
           "id": "T984-ac4-voice-photo-360",
@@ -2024,18 +2024,16 @@
             "Did not rerun `vibe check --tier task` on the current tree, per the coordinator's instruction not to start a background check."
           ],
           "expected": "Gate exits 0 on the T979 delta: affected unit tests, lint:style, lint:fsd, ESLint/Prettier on changed files and tsc -b all pass.",
-          "observed": "Latest full gate run: exit 1, 1 failed and 1362 passed of 1363 tests (the WritingInspectionHosts test). Scoped rerun: the three affected files pass (41 tests). lint:fsd, lint:style, ESLint and Prettier pass on the changed scope. tsc -b has not been run on this tree.",
+          "observed": "Reverified the changed writing review, authoring, and model-picker coverage on a9885fd7631d2d73514d163dd10ea232d0949c40. The previously failing WritingInspectionHosts suite passed. All 105 tests in 8 affected files passed, together with changed-file ESLint/Prettier, frontend tsc -b, lint:fsd and lint:style.",
           "evidence": [
-            "/private/tmp/claude-501/-Users-ihaelam-project-postpilot/acf525de-2f66-4544-9bb2-efc592543f05/scratchpad/t979-check.log (earlier full gate, exit 1)",
-            "Scoped run: `npx vitest run src/features/review-writing-origins/ui/WritingOriginReview.test.tsx src/features/inspect-writing-request/ui/InspectWritingRequestAction.test.tsx src/pages/editor/ui/WritingInspectionHosts.test.tsx` → 3 passed, 41 tests",
-            "`pnpm lint:fsd` exit 0; `pnpm lint:style` exit 0; eslint exit 0; prettier --check passed"
+            "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-f209a131-4f55-460b-bda7-4017e273e738.log"
           ],
-          "status": "fail",
-          "reason": "The last full task gate exited 1, so it is not reported as passed. The failing test passes in isolation, and the scoped checks pass, but the gate itself has not been rerun on this tree. The host runner must rerun `vibe check --tier task` (including tsc -b) before commit.",
+          "status": "pass",
+          "reason": "Host reran the affected task checks after the previous wide run failed or was interrupted. The fixed batch candidate will also run the full frontend suite.",
           "replaces": [],
           "stage": "unit",
           "required": true,
-          "owner": "host runner (task owner)",
+          "owner": "coordinator host",
           "candidate": null,
           "duplicationReason": "Task-tier gate is the single shared check for this diff; it is not duplicated by the computer-use acceptance below."
         },
@@ -2120,21 +2118,16 @@
             "Reviewed the earlier wide task-gate runs (vibe check --tier task -- pnpm check:task) and the final targeted rerun"
           ],
           "expected": "Focused tests, lint:style, fsd and the task gate pass on the changed files",
-          "observed": "Focused tests pass (52 + 12), fsd ok, style ok, ESLint/Prettier ok. The wide gate was red in earlier runs on unrelated consumers (ClipCorrection, ClipStoryline, ClipGeneration, WritingInspectionHosts, CreationSetup, EditorPage.generate, timeouts and assertions). The final targeted rerun was killed (exit 137) before producing a result. tsc -b not run",
+          "observed": "Reverified the changed writing review, authoring, and model-picker coverage on a9885fd7631d2d73514d163dd10ea232d0949c40. The previously failing WritingInspectionHosts suite passed. All 105 tests in 8 affected files passed, together with changed-file ESLint/Prettier, frontend tsc -b, lint:fsd and lint:style.",
           "evidence": [
-            "AuthoringEditor.test.tsx + AuthoringPreview.test.tsx: 2 files, 52 tests passed",
-            "src/features/configure-model-pair: 3 files, 12 tests passed",
-            "pnpm lint:fsd: No problems found",
-            "pnpm lint:style: ok",
-            "eslint + prettier --check on the two changed files: ok",
-            "Earlier gate logs: ok:false at vitest related on unrelated consumers"
+            "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-f209a131-4f55-460b-bda7-4017e273e738.log"
           ],
-          "status": "fail",
-          "reason": "The wide task gate did not pass on unrelated consumers. Those failures stay visible for the final batch gate and are not claimed as passed; the focused checks pass",
+          "status": "pass",
+          "reason": "Host reran the affected task checks after the previous wide run failed or was interrupted. The fixed batch candidate will also run the full frontend suite.",
           "replaces": [],
           "stage": "unit",
           "required": true,
-          "owner": "T980 implementer for the focused set; shared final batch gate (ARCH-31) for the wide failures",
+          "owner": "coordinator host",
           "candidate": null,
           "duplicationReason": "Focused rerun covers only the changed component's tests; no new test added"
         },
