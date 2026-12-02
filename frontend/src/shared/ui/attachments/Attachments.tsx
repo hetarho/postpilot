@@ -45,6 +45,9 @@ export interface AttachmentItem {
   /** Opens large (`onView`) although it is not simply saved: a clip still uploading whose local
    *  file already plays, its status staying over the tile. */
   viewable?: boolean
+  /** Changing it reloads the tile's pixels from the same `previewUrl` (a retry after a failed
+   *  load, when the fresh access hands back the URL it had). */
+  mediaKey?: string | number
   /** Its delete is in flight: the tile dims and its controls hold. */
   deleting?: boolean
   /** Its turn is in flight: 회전 holds. */
@@ -112,6 +115,8 @@ export interface AttachmentsProps {
   /** The tile's picture or clip failed to load — a view URL that expired, a playback access
    *  revoked — so the caller can say so on the tile and offer the retry that fetches it anew. */
   onMediaError?: (item: AttachmentItem) => void
+  /** The tile's picture or clip loaded, so a failure the caller holds for it can end. */
+  onMediaLoad?: (item: AttachmentItem) => void
   /** A press on a saved photo chooses it rather than opening it; nothing is deleted, turned or
    *  moved while choosing. */
   selection?: { selectedId?: string; onSelect: (item: AttachmentItem) => void }
@@ -342,6 +347,7 @@ function AttachmentStrip({
   onRetry,
   onDismiss,
   onMediaError,
+  onMediaLoad,
   extra,
 }: Omit<AttachmentsProps, 'add' | 'beside' | 'notices' | 'children' | 'single'> & {
   readOnly: boolean
@@ -440,6 +446,7 @@ function AttachmentStrip({
                   item={item}
                   onView={onView}
                   onError={onMediaError && (() => onMediaError(item))}
+                  onLoad={onMediaLoad && (() => onMediaLoad(item))}
                 >
                   {saved && selection && item.kind === 'photo' ? (
                     <SelectTarget
@@ -465,10 +472,11 @@ function AttachmentStrip({
                     // A viewable tile's status is a band over its top that lets the press through,
                     // so its picture and length stay readable while it is still on its way; a
                     // clip's status is always a band, so its length still tells it apart when it
-                    // has failed (CLIP-47).
+                    // has failed (CLIP-47). A clip whose length is not known (a post video still
+                    // uploading) keeps the full cover.
                     <Overlay
                       band={
-                        (viewable || item.kind === 'video') &&
+                        (viewable || (item.kind === 'video' && item.durationMs !== undefined)) &&
                         !(item.state === 'failed' && onDismiss)
                       }
                     >
@@ -568,13 +576,16 @@ function AttachmentTile({
   item,
   onView,
   onError,
+  onLoad,
   children,
 }: {
   item: AttachmentItem
   onView?: (item: AttachmentItem) => void
   onError?: () => void
+  onLoad?: () => void
   children: ReactNode
 }) {
+  const viewable = item.state === 'saved' || !!item.viewable
   return (
     <MediaTile
       kind={item.kind}
@@ -585,9 +596,13 @@ function AttachmentTile({
       rotation={item.rotation}
       durationMs={item.durationMs}
       contentType={item.contentType}
-      controls={!(onView && (item.state === 'saved' || item.viewable))}
-      dimmed={(item.state !== 'saved' && !item.viewable) || !!item.deleting}
+      // A tile on its way or failed carries no native controls: its status stands over it, and a
+      // band over the top would let a press reach a scrubber under it.
+      controls={viewable && !onView}
+      dimmed={!viewable || !!item.deleting}
       onError={onError}
+      onLoad={onLoad}
+      reloadKey={item.mediaKey}
     >
       {children}
     </MediaTile>

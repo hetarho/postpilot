@@ -144,18 +144,20 @@ describe('horizontal clip source picker', () => {
     expect(upload.retryPlayback).not.toHaveBeenCalledWith('one.mp4')
   })
 
-  it('turns a thumbnail that fails to load into a retryable failure on its own tile', async () => {
+  it.each(['local', 'retained'])('reloads a failed %s thumbnail at the same URL', async (kind) => {
     const upload = fixture()
     upload.phase = 'ready'
     upload.entries = upload.entries.map((entry, i) => ({
       ...entry,
-      file: undefined,
+      file: kind === 'local' ? entry.file : undefined,
       sourceId: `s${i}`,
       confirmed: true,
       percent: 100,
       availability: 'available',
-      previewURL: `https://private.test/${entry.metadata.filename}`,
+      previewURL:
+        kind === 'local' ? entry.previewURL : `https://private.test/${entry.metadata.filename}`,
     }))
+    vi.mocked(upload.retryPlayback).mockResolvedValue(upload.entries[1]!.previewURL)
     render(<ClipSourcePicker upload={upload} />)
     const strip = screen.getByRole('list', { name: '선택한 원본 영상' })
     const second = within(strip).getAllByRole('listitem')[1]!
@@ -166,13 +168,24 @@ describe('horizontal clip source picker', () => {
       'aria-pressed',
       'false',
     )
-    fireEvent.error(second.querySelector('video')!)
+    const thumbnail = second.querySelector('video')!
+    fireEvent.error(thumbnail)
     expect(within(second).queryByText('업로드 확인 완료')).not.toBeInTheDocument()
     expect(within(second).getAllByText('재생할 수 없음')[0]).toBeVisible()
     expect(within(second).getByText('0:10')).toBeVisible()
     expect(screen.getByRole('alert')).toHaveTextContent('지금 열 수 없는 원본이 1개 있어요')
     await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
     expect(upload.retryPlayback).toHaveBeenCalledExactlyOnceWith('two.mp4')
+    const replacement = second.querySelector('video')!
+    expect(replacement).not.toBe(thumbnail)
+    expect(replacement).toHaveAttribute('src', thumbnail.getAttribute('src'))
+    expect(within(second).queryByText('업로드 확인 완료')).not.toBeInTheDocument()
+    fireEvent.error(replacement)
+    expect(screen.getByRole('alert')).toHaveTextContent('지금 열 수 없는 원본이 1개 있어요')
+    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    const recovered = second.querySelector('video')!
+    expect(recovered).not.toBe(replacement)
+    fireEvent.loadedMetadata(recovered)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(within(second).getByText('업로드 확인 완료')).toBeVisible()
   })

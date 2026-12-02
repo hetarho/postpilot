@@ -106,8 +106,8 @@ describe('the strip with videos', () => {
   })
 
   // A 200 MB PUT over mobile takes a minute; a card that only said 올리는 중 would read as stuck.
-  it('reports a percentage while a clip is uploading', () => {
-    strip({
+  it('shows upload progress over the staged video without playback controls or a duration', () => {
+    const { container } = strip({
       videos: [],
       items: [
         {
@@ -117,10 +117,13 @@ describe('the strip with videos', () => {
           attachment: 'video' as const,
           status: 'uploading' as const,
           progress: 42,
+          previewUrl: 'blob:clip.mp4',
         },
       ],
     })
-    expect(screen.getByText('올리는 중 42%')).toBeInTheDocument()
+    expect(screen.getByText('올리는 중 42%').parentElement).toHaveClass('inset-0')
+    expect(screen.queryByText('0:00')).not.toBeInTheDocument()
+    expect(container.querySelector('video[src="blob:clip.mp4"]')).not.toHaveAttribute('controls')
   })
 })
 

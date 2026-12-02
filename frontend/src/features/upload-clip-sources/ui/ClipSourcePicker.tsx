@@ -114,10 +114,11 @@ export function ClipSourcePicker({
   }, [upload.entries])
   const [loadingSources, setLoadingSources] = useState(readOnly)
   const [failedPreview, setFailedPreview] = useState<string>()
-  // The playback URL each tile's own thumbnail failed to load from, by fingerprint: a URL that was
-  // handed out and then refused (expired, revoked) leaves a blank tile that would still read as
-  // ready. A newer URL for the same source clears it.
-  const [brokenTiles, setBrokenTiles] = useState<Readonly<Record<string, string>>>({})
+  // A failed tile stays failed until its media loads. An explicit same-URL retry needs to
+  // recreate the media element because React would otherwise leave its original request alone.
+  const [tileLoads, setTileLoads] = useState<
+    Readonly<Record<string, { failed: boolean; revision: number }>>
+  >({})
   const refreshRetained = upload.refreshRetained
   useEffect(() => {
     if (!readOnly) return
@@ -159,13 +160,14 @@ export function ClipSourcePicker({
   const player =
     !correction && selectedEntry?.previewURL ? (
       <video
-        key={selectedEntry.previewURL}
+        key={`${selectedEntry.previewURL}:${tileLoads[selectedEntry.metadata.fingerprint]?.revision ?? 0}`}
         controls
         playsInline
         preload="metadata"
         src={selectedEntry.previewURL}
         onLoadedMetadata={(event) => {
           if (restoreTime.current) event.currentTarget.currentTime = restoreTime.current
+          setFailedPreview((failed) => (failed === selectedEntry.previewURL ? undefined : failed))
         }}
         onError={(event) => {
           restoreTime.current = event.currentTarget.currentTime
@@ -196,8 +198,7 @@ export function ClipSourcePicker({
   const retainedLost = (entry: LocalClipSource) =>
     LOST.includes(entry.availability ?? '') ||
     (!!entry.retentionExpiresAt && Date.parse(entry.retentionExpiresAt) <= now)
-  const brokenTile = (entry: LocalClipSource) =>
-    !!entry.previewURL && brokenTiles[entry.metadata.fingerprint] === entry.previewURL
+  const brokenTile = (entry: LocalClipSource) => !!tileLoads[entry.metadata.fingerprint]?.failed
   const lost = (entry: LocalClipSource) =>
     (!entry.file && (retainedLost(entry) || !!entry.playbackError)) || brokenTile(entry)
   const reasonOf = (entry: LocalClipSource) =>
@@ -222,6 +223,7 @@ export function ClipSourcePicker({
       height: entry.metadata.height,
       durationMs: entry.metadata.durationMs,
       contentType: entry.metadata.contentType,
+      mediaKey: tileLoads[entry.metadata.fingerprint]?.revision ?? 0,
       state,
       // A pick still uploading already plays from this device (CLIP-47).
       viewable: state === 'pending' && !!entry.previewURL,
@@ -483,19 +485,38 @@ export function ClipSourcePicker({
         onView={(item) => setSelected(item.id)}
         viewedId={selectedEntry?.metadata.fingerprint}
         onMove={reorderable ? move : undefined}
-        onMediaError={(item) => {
-          const url = item.previewUrl
-          if (url) setBrokenTiles((tiles) => ({ ...tiles, [item.id]: url }))
-        }}
+        onMediaError={({ id }) =>
+          setTileLoads((tiles) => {
+            if (tiles[id]?.failed) return tiles
+            return { ...tiles, [id]: { failed: true, revision: tiles[id]?.revision ?? 0 } }
+          })
+        }
+        onMediaLoad={({ id }) =>
+          setTileLoads((tiles) => {
+            const current = tiles[id]
+            if (!current?.failed) return tiles
+            return { ...tiles, [id]: { ...current, failed: false } }
+          })
+        }
         onRetry={(item) => {
-          setBrokenTiles((tiles) => {
-            const next = { ...tiles }
-            delete next[item.id]
-            return next
-          })
-          void upload.retryPlayback(item.id).catch(() => {
-            // The entry records the reason; its tile says it.
-          })
+          void upload
+            .retryPlayback(item.id)
+            .then((url) => {
+              if (url !== item.previewUrl) return
+              setTileLoads((tiles) => {
+                const current = tiles[item.id]
+                return {
+                  ...tiles,
+                  [item.id]: {
+                    failed: current?.failed ?? false,
+                    revision: (current?.revision ?? 0) + 1,
+                  },
+                }
+              })
+            })
+            .catch(() => {
+              // The entry records the reason; its tile says it.
+            })
         }}
         extra={extra}
       >
