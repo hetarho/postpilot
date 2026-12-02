@@ -5,7 +5,15 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ProtoFingerprintFacetUnit, ProtoFingerprintItem, Stage } from '@/shared/api'
 import { renderAppAt } from '@/test/app'
-import { USER, finalize, openStep, resetEditorTest } from '@/test/editor'
+import {
+  USER,
+  finalize,
+  openStep,
+  resetEditorTest,
+  currentStep,
+  rememberEditorStep,
+  POST_STEPS,
+} from '@/test/editor'
 import { POST_CONTENT_FIXTURE, POST_IMAGES_FIXTURE } from '@/test/fixtures/postContent'
 import type { FakeGenerationStart } from '@/test/jobs'
 import { finalizedPostRow, type FakeDraftSave } from '@/test/posts'
@@ -84,9 +92,7 @@ describe('opening a post', () => {
 
     // ④'s 이전 returns to ③ 스토리라인, which waits here for a storyline (POST-56, POST-95).
     await user.click(back)
-    expect(
-      await screen.findByRole('tab', { name: '스토리라인', selected: true }),
-    ).toBeInTheDocument()
+    await waitFor(() => expect(currentStep()).toBe('스토리라인'))
     expect(await screen.findByText(/아직 스토리라인이 없어요/)).toBeInTheDocument()
   })
 
@@ -244,9 +250,7 @@ describe('opening a post', () => {
 
     await waitFor(() => expect(calls).toContain('FinalizePost'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true'),
-    )
+    await waitFor(() => expect(currentStep()).toBe('완성'))
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
     scrollTo.mockRestore()
     expect(await screen.findByRole('button', { name: '기억으로 저장' })).toBeInTheDocument()
@@ -305,9 +309,7 @@ describe('opening a post', () => {
     await waitFor(() => expect(calls).toContain('SavePostContent'), { timeout: 4_000 })
 
     // Back in review, so 확정하기 is offered again where it belongs, and nowhere else.
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: '다듬기' })).toHaveAttribute('aria-selected', 'true'),
-    )
+    await waitFor(() => expect(currentStep()).toBe('다듬기'))
     expect(await screen.findByRole('button', { name: '확정하기' })).toBeInTheDocument()
 
     await openStep(user, '완성')
@@ -451,6 +453,8 @@ describe('the post measurement row', () => {
   it('is absent while ② has no draft', async () => {
     const calls: string[] = []
     const user = userEvent.setup()
+    // The post was last shown on 다듬기 on this browser, so the row opens it (POST-44).
+    rememberEditorStep(REVIEW.slug, 'refine')
     renderAppAt(`/posts/${REVIEW.slug}`, {
       user: USER,
       calls,
@@ -525,8 +529,8 @@ describe('the voice reading in 출처 보기', () => {
     const ending = rows.find((row) => row.textContent?.includes("문장 끝'~해요'"))
     expect(ending).toHaveTextContent('내 말투 92% · 이 글 0%')
     expect(screen.getByText('알 수 없음', { exact: false })).toBeInTheDocument()
-    // The post's own reading: nothing about its template.
-    expect(screen.queryByText(/템플릿/)).toBeNull()
+    // The post's own reading: nothing about its template (the row of steps names 템플릿 as a step).
+    expect(screen.queryAllByText(/템플릿/).filter((text) => !text.closest('nav'))).toHaveLength(0)
     // The measurements stay where they were, above the article.
     expect(
       measurements.compareDocumentPosition(screen.getByRole('article', { name: '생성된 글' })) &
@@ -593,25 +597,24 @@ describe('the storyline space', () => {
       },
     })
 
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: '스토리라인' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      ),
-    )
+    await waitFor(() => expect(currentStep()).toBe('스토리라인'))
     // No collapse: the storyline is the step, and its bar holds the request field above the row.
     expect(screen.getByRole('heading', { name: '스토리라인' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '스토리라인' })).toBeNull()
+    expect(
+      screen
+        .queryAllByRole('button', { name: '스토리라인' })
+        .filter((button) => !button.closest('nav')),
+    ).toHaveLength(0)
     const dock = screen.getByLabelText('글 작업')
     expect(within(dock).getByRole('textbox', { name: '스토리라인 수정 요청' })).toBeInTheDocument()
     expect(within(dock).getByRole('button', { name: '이전' })).toBeInTheDocument()
     expect(within(dock).getByRole('button', { name: '다시 만들기' })).toBeInTheDocument()
     expect(within(dock).getByRole('button', { name: '이 스토리로 글 쓰기' })).toBeInTheDocument()
 
-    // ④ has no draft yet: it waits for 이 스토리로 글 쓰기 and offers the way back to ③.
-    await openStep(user, '다듬기')
-    expect(await screen.findByText(/아직 다듬을 글이 없어요/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '스토리라인으로 가기' }))
+    // ④ has no draft yet, so it is no step the row opens until 이 스토리로 글 쓰기 writes one
+    // (POST-44); the storyline stays the step.
+    const row = within(screen.getByRole('navigation', { name: POST_STEPS }))
+    expect(row.queryByRole('button', { name: '다듬기' })).toBeNull()
 
     const second = within(screen.getByRole('listitem', { name: '2번째 문단' }))
     await user.click(second.getByRole('button', { name: '2번째 문단 고치기' }))
@@ -702,10 +705,7 @@ describe('the storyline space', () => {
         posts: [{ slug: '20260820-jeju', status: 'review', content: POST_CONTENT_FIXTURE }],
       },
     })
-    expect(await screen.findByRole('tab', { name: '다듬기' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    await waitFor(() => expect(currentStep()).toBe('다듬기'))
     // The storyline is ③'s alone: ④ carries no copy of it.
     expect(screen.queryByRole('heading', { name: '스토리라인' })).not.toBeInTheDocument()
   })

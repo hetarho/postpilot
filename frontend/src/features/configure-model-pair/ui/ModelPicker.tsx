@@ -129,7 +129,12 @@ function useCatalogRead() {
 export function StageModelRow({
   stage = 'write',
   source,
-}: { stage: StageName; source?: never } | { stage?: never; source: StageModelSource }) {
+  onCompare,
+}: ({ stage: StageName; source?: never } | { stage?: never; source: StageModelSource }) & {
+  /** 모델 비교 beside 바꾸기: starts a comparison of this stage's AIs. A stage no comparison
+   *  covers, or a screen that is not the place to start one, passes none. */
+  onCompare?: () => void
+}) {
   const { t } = useTranslation(['models', 'common'])
   const catalog = useStageSelection(stage)
   const catalogRead = useCatalogRead()
@@ -187,14 +192,25 @@ export function StageModelRow({
           {t('action.retry', { ns: 'common' })}
         </Button>
       ) : (
-        <Button
-          variant="secondary"
-          onClick={() => setOpen(true)}
-          aria-label={`${t('picker.change')} · ${stageName}`}
-          disabled={active.isPending}
-        >
-          {t('picker.change')}
-        </Button>
+        <>
+          {onCompare && (
+            <Button
+              variant="secondary"
+              onClick={onCompare}
+              aria-label={`${t('picker.compare')} · ${stageName}`}
+            >
+              {t('picker.compare')}
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            onClick={() => setOpen(true)}
+            aria-label={`${t('picker.change')} · ${stageName}`}
+            disabled={active.isPending}
+          >
+            {t('picker.change')}
+          </Button>
+        </>
       )}
       <Sheet
         open={open}

@@ -9,7 +9,6 @@ export const i18n = {
       defaults: {
         title: '기본 지침',
         how: 'Postpilot이 권하는 규칙이에요. 고르거나 끌 수 있어요',
-        choose: '기본 지침 고르기',
       },
       global: { title: '모든 글에', how: '내가 쓴 규칙 — 어떤 글이든 지켜요' },
       clipGlobal: { title: '모든 영상에', how: '내가 쓴 규칙 — 어떤 영상이든 지켜요' },
@@ -19,7 +18,6 @@ export const i18n = {
         how: '그 템플릿으로 만드는 영상에서만 지켜요',
       },
       fields: { title: '이 분야의 글에', how: '그 분야의 글에서만 지켜요' },
-      none: '아직 없어요',
       ownEmpty:
         '내가 쓴 규칙이 아직 없어요. 받아 본 글에서 매번 고치던 부분을 한 번만 적어 두세요.',
       example: '예: {{text}}',
@@ -79,7 +77,6 @@ export const i18n = {
       defaults: {
         title: 'Default rules',
         how: 'Rules Postpilot recommends. Pick or switch them off',
-        choose: 'Choose default rules',
       },
       global: { title: 'Every post', how: 'Your own rules — kept in every post' },
       clipGlobal: { title: 'Every video', how: 'Your own rules — kept in every video' },
@@ -89,7 +86,6 @@ export const i18n = {
         how: 'Kept only in videos made with that template',
       },
       fields: { title: 'In a field', how: 'Kept only in posts of that field' },
-      none: 'Nothing yet',
       ownEmpty:
         'No rules of your own yet. Write down, once, what you keep fixing in the posts you get.',
       example: 'e.g. {{text}}',

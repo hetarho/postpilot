@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { PostImage } from '@/entities/image'
 import type { PostVideo } from '@/entities/video'
 import { AttachmentViewer, postAttachments } from '@/entities/post'
 import type { AppFailure } from '@/shared/api'
-import { AppFailureMessage, Notice } from '@/shared/ui'
+import { X } from 'lucide-react'
+import { AppFailureMessage, Button, Notice, RotatedImage, Spinner, Typography } from '@/shared/ui'
 import type { UploadBatchState } from '../model/upload-batch'
+import { DeletePhotoDialog } from './DeletePhotoDialog'
 import { PhotoDropZone } from './PhotoDropZone'
 import { PhotoPicker } from './PhotoPicker'
 import { PhotoStrip } from './PhotoStrip'
@@ -28,8 +31,11 @@ export interface PhotoAttachmentsProps {
   upload: PhotoAttachmentsUpload
   /** A surface that takes photos alone offers no clip in the picker. */
   photosOnly?: boolean
-  /** A surface that keeps one photo takes one per pick or drop: the picker selects one, and of
-   *  several dropped files only the first is added (THUMB-15's one 견본 사진). */
+  /** A surface that keeps ONE photo, replaced by the next upload (THUMB-15's one 테스트 사진):
+   *  the kept photo stands large, square as the result will be cropped, with the picker over it —
+   *  사진 올리기, then 사진 바꾸기 once a photo stands — and ✕ in its corner to take it away
+   *  (`onDelete`, confirmed as the strip confirms). The picker takes one, of several dropped files
+   *  only the first is added, and there is nothing to choose, turn or move. */
   single?: boolean
   /** Shows the attachments without add, delete, rotate or move controls. */
   readOnly?: boolean
@@ -86,9 +92,112 @@ export function PhotoAttachments({
     () => [...attachments.values()].filter((item) => item.viewUrl).map((item) => item.filename),
     [attachments],
   )
+  const { t } = useTranslation('posts')
   const [viewing, setViewing] = useState<string | null>(null)
+  // The single photo's own delete confirm; it closes itself once the photo is gone.
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleteAttempted, setDeleteAttempted] = useState(false)
   const disabled = readOnly || !!upload.creatingPost
   const addFiles = (files: File[]) => void upload.addFiles(single ? files.slice(0, 1) : files)
+
+  if (single) {
+    const kept = images[0]
+    // The photo on its way in shows in the kept one's place as soon as it is converted.
+    const incoming = upload.items.find(
+      (item) => item.status !== 'skipped' && item.status !== 'failed',
+    )
+    const src = incoming?.previewUrl ?? kept?.viewUrl
+    const deleting = !!kept && deletingId === kept.id
+    const busy = !!incoming || deleting
+    return (
+      <PhotoDropZone onFiles={addFiles} disabled={disabled}>
+        <div data-slot="photos" className="flex flex-col items-center gap-3">
+          <div className="bg-surface-recessed relative aspect-square w-full max-w-md overflow-hidden rounded-2xl shadow-sm">
+            {src ? (
+              <RotatedImage
+                fit="fill"
+                src={src}
+                alt={kept?.filename ?? ''}
+                rotation={incoming ? undefined : kept?.rotation}
+                className="size-full object-cover"
+              />
+            ) : (
+              <Typography
+                variant="body"
+                as="p"
+                className="text-content-tertiary absolute inset-x-6 top-1/2 -translate-y-1/2 text-center"
+              >
+                {t('upload.singleEmpty')}
+              </Typography>
+            )}
+            {busy && (
+              <div className="bg-media-scrim-bg text-media-scrim-fg absolute inset-0 flex items-center justify-center">
+                <Spinner />
+              </div>
+            )}
+            {kept && !busy && !readOnly && (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('upload.deleteAria', { filename: kept.filename })}
+                onClick={() => {
+                  setConfirmingDelete(true)
+                  setDeleteAttempted(false)
+                }}
+                className="bg-media-scrim-bg text-media-scrim-fg hover:bg-media-scrim-bg active:bg-media-scrim-bg absolute top-3 right-3 shadow-md"
+              >
+                <X aria-hidden="true" className="size-5" />
+              </Button>
+            )}
+            {!readOnly && (
+              <div
+                className={
+                  src
+                    ? 'absolute inset-x-3 bottom-3 flex flex-wrap justify-end gap-2 *:shadow-md'
+                    : 'absolute inset-x-3 bottom-6 flex flex-wrap justify-center gap-2'
+                }
+              >
+                <PhotoPicker
+                  onFiles={addFiles}
+                  disabled={disabled}
+                  photosOnly={photosOnly}
+                  single
+                  label={t(kept ? 'upload.changePhoto' : 'upload.uploadPhoto')}
+                />
+              </div>
+            )}
+          </div>
+          <UploadProgress
+            items={upload.items}
+            completed={upload.completed}
+            creatingPost={upload.creatingPost}
+          />
+          {failures.map(
+            (failure, index) =>
+              failure && (
+                <Notice key={index} tone="danger" role="alert">
+                  <AppFailureMessage failure={failure} />
+                </Notice>
+              ),
+          )}
+          <SkippedList items={upload.items} onDismiss={upload.dismiss} />
+          {confirmingDelete && kept && (
+            <DeletePhotoDialog
+              filename={kept.filename}
+              deleting={deleting}
+              failed={deleteAttempted && deleteFailedId === kept.id && !deleting}
+              failure={deleteFailure}
+              onConfirm={() => {
+                setDeleteAttempted(true)
+                onDelete(kept)
+              }}
+              onClose={() => setConfirmingDelete(false)}
+            />
+          )}
+        </div>
+      </PhotoDropZone>
+    )
+  }
 
   return (
     <PhotoDropZone onFiles={addFiles} disabled={disabled}>
@@ -96,12 +205,7 @@ export function PhotoAttachments({
         {/* A read-only choice offers nothing to add: the strip is the whole slot. */}
         {!(selection && readOnly) && (
           <div className="flex items-center gap-3">
-            <PhotoPicker
-              onFiles={addFiles}
-              disabled={disabled}
-              photosOnly={photosOnly}
-              single={single}
-            />
+            <PhotoPicker onFiles={addFiles} disabled={disabled} photosOnly={photosOnly} />
             <UploadProgress
               items={upload.items}
               completed={upload.completed}

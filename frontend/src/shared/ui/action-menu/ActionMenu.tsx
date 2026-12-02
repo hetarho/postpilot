@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { clsx } from 'clsx'
 import { ChevronDown, X } from 'lucide-react'
 import { Button } from '../button/Button'
-import type { ButtonVariant } from '../button/buttonStyles'
+import type { ButtonSize, ButtonVariant } from '../button/buttonStyles'
 import { moveListFocus } from '../focus/listFocus'
 import { Sheet } from '../sheet/Sheet'
 import { SM_MEDIA_QUERY, useMediaQuery } from '../media-query/useMediaQuery'
@@ -31,6 +31,9 @@ export function ActionMenu({
   items,
   triggerLabel,
   triggerVariant = 'secondary',
+  triggerSize,
+  triggerGlyph,
+  triggerClassName,
   disabled = false,
   className,
 }: {
@@ -40,6 +43,11 @@ export function ActionMenu({
   /** Visible trigger content; a ▾ glyph alone when absent. */
   triggerLabel?: ReactNode
   triggerVariant?: ButtonVariant
+  /** The trigger's size when it is the screen's big docked pill (a list page's 새 말투). */
+  triggerSize?: ButtonSize
+  /** A glyph that IS the trigger — the ⋯ of an overflow menu — in place of the ▾. */
+  triggerGlyph?: ReactNode
+  triggerClassName?: string
   disabled?: boolean
   className?: string
 }) {
@@ -155,7 +163,8 @@ export function ActionMenu({
       <Button
         ref={triggerRef}
         variant={triggerVariant}
-        size={triggerLabel === undefined ? 'icon' : 'default'}
+        size={triggerSize ?? (triggerLabel === undefined ? 'icon' : 'default')}
+        className={triggerClassName}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -165,13 +174,15 @@ export function ActionMenu({
         onKeyDown={onTriggerKeyDown}
       >
         {triggerLabel}
-        <ChevronDown
-          aria-hidden="true"
-          className={clsx(
-            'duration-fast ease-standard size-4 shrink-0 transition-transform',
-            open && 'rotate-180',
-          )}
-        />
+        {triggerGlyph ?? (
+          <ChevronDown
+            aria-hidden="true"
+            className={clsx(
+              'duration-fast ease-standard size-4 shrink-0 transition-transform',
+              open && 'rotate-180',
+            )}
+          />
+        )}
       </Button>
       {wide ? (
         open && list

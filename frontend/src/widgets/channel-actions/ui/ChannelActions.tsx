@@ -1,15 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
-import { twMerge } from '@/shared/lib'
 import { useSession } from '@/entities/session'
 import { POST_LIST_PATH, rememberPostEntry } from '@/entities/post'
 import { CLIP_LIST_PATH, rememberClipEntry } from '@/entities/clip-project'
-import {
-  ActionBar,
-  buttonStyles,
-  useNavigationContext,
-  type NavigationLinkProps,
-} from '@/shared/ui'
+import { useNavigationContext, type NavigationLinkProps } from '@/shared/ui'
+import { CreationDock } from './CreationDock'
+import { creationActionStyles } from './creationActionStyles'
 
 /** The channel section a page lists — the same four keys as the shell's section tab row. */
 export type ChannelSection = 'work' | 'templates' | 'voices' | 'guidelines'
@@ -66,15 +62,15 @@ export function ChannelActions({
   // Guide: the section's one big action, anchored in the thumb zone — the whole width of a phone,
   // a generous pill at the desk's right edge.
   return (
-    <ActionBar dock="list" className={twMerge(className, 'w-full sm:w-fit')}>
+    <CreationDock className={className}>
       <Link
         href={href}
         onClick={section === 'work' ? rememberCreation : undefined}
-        className={buttonStyles({ variant: 'cta', size: 'hero', className: 'w-full sm:w-auto' })}
+        className={creationActionStyles()}
       >
         {icon && <Plus aria-hidden="true" className="size-6 shrink-0" />}
         {t(`button.${section === 'work' && video ? 'video' : section}`)}
       </Link>
-    </ActionBar>
+    </CreationDock>
   )
 }

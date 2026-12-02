@@ -1,4 +1,3 @@
-import { Plus } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -11,6 +10,7 @@ import {
 } from '@/entities/clip-template'
 import { useSession } from '@/entities/session'
 import { useAuthoringSummaries, type AuthoringSummary } from '@/entities/ai-authoring'
+import { ChannelActions } from '@/widgets/channel-actions'
 import { KitScreenHeader } from '@/widgets/writing-kit'
 import {
   ResumeConversations,
@@ -21,7 +21,7 @@ import {
   useRemovalFocusHandoff,
 } from '@/widgets/template-directory'
 import { videoTemplateIllustration } from '@/shared/assets'
-import { Button, Notice, LoadingState, buttonStyles, pageStyles } from '@/shared/ui'
+import { Button, Notice, LoadingState, pageStyles } from '@/shared/ui'
 
 /** Guide: 영상 템플릿 is 템플릿's directory (THEME-76, CLIP-42) — the same resume rows and the same
  *  tiles, bound to video templates. Unsaved conversations lead; then each saved template is a tile
@@ -54,22 +54,13 @@ export function VideoTemplatesPage() {
       ref={page}
       className={pageStyles({ width: 'wide', className: 'flex flex-1 flex-col pt-2 sm:pt-4' })}
     >
-      {/* The same opening as its siblings under 영상 — 영상 지침 and 목소리 — with the one way to
-          make a template in the heading row. */}
+      {/* The same opening as its siblings under 영상 — 영상 지침 and 목소리; the one way to make
+          a template floats at the bottom, where every list keeps its creation. */}
       <KitScreenHeader
         size="section"
         title={t('directory.title', { ns: 'clips' })}
         statement={t('directory.statement', { ns: 'clips' })}
         illustration={videoTemplateIllustration}
-        actions={
-          <Link
-            to="/video-templates/new"
-            className={buttonStyles({ variant: 'cta', className: 'gap-2' })}
-          >
-            <Plus aria-hidden="true" className="size-5 shrink-0" />
-            {t('directory.new', { ns: 'clips' })}
-          </Link>
-        }
       />
 
       {isError && (
@@ -138,6 +129,7 @@ export function VideoTemplatesPage() {
           ))}
         </TemplateTileGrid>
       )}
+      <ChannelActions video section="templates" icon={false} />
     </main>
   )
 }

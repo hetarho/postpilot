@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { useId, useRef, useState, type ReactNode, type Ref } from 'react'
-import { Check, FileText, MessagesSquare, PencilLine, Plus, Sparkles } from 'lucide-react'
+import { Check, FileText, MessagesSquare, PencilLine } from 'lucide-react'
 import {
   DefaultGuidelineDetail,
   GuidelineScopeBadges,
@@ -30,11 +30,11 @@ import {
   DismissGuidelineCandidateButton,
 } from '@/features/review-guideline-candidate'
 import {
+  DefaultGuidelineChoices,
   DefaultGuidelineSheet,
   StopDefaultGuidelineButton,
 } from '@/features/toggle-default-guideline'
 import {
-  ActionMenu,
   Badge,
   GuideProgress,
   Button,
@@ -50,6 +50,7 @@ import {
   pageStyles,
   typographyStyles,
   useListRemovalFocus,
+  type ActionMenuItem,
 } from '@/shared/ui'
 
 /** The account's 지침 of one kind: a post's 작문 지침 on /guidelines (GUIDE-20) and a clip's 영상
@@ -57,7 +58,8 @@ import {
  *  two screens stay one shape. Composition only — every action is its own feature.
  *
  *  ONE list in the server's order, because that order IS the injection order the writer will see
- *  (GUIDE-14): the 기본 지침 in use first, then the owner's own. Every row is closed to one line —
+ *  (GUIDE-14): the 기본 지침 first — on the page every one as a checkbox row (GUIDE-20), in the
+ *  editor's Sheet the ones in use as rows — then the owner's own. Every row is closed to one line —
  *  a name or a title and one badge — because the screen is scanned for which rules apply, and a
  *  rule's text is read only once it is the one in question (GUIDE-47).
  *
@@ -70,6 +72,7 @@ export function GuidelineDirectory({
   dock,
   embedded = false,
   renderHeader,
+  renderCreation,
 }: {
   kind: GuidelineKind
   /** Open an empty new guideline — as the screen mounts (TMPL-61's 지침 만들기) or when the
@@ -83,7 +86,10 @@ export function GuidelineDirectory({
   /** The page's own header, composed by the page around this directory's ONE creation menu (새
    *  지침 → AI와 대화로 · 직접 쓰기). Given, it replaces the plain lead and the button row, and the
    *  기본 지침 choice moves into the 기본 지침 layer it changes. */
-  renderHeader?: (actions: ReactNode) => ReactNode
+  renderHeader?: () => ReactNode
+  /** Where the page docks the ONE creation menu (새 지침 → AI와 대화로 · 직접 쓰기): at the
+   *  bottom, where every list keeps its creation (THEME-67). */
+  renderCreation?: (menu: { label: string; items: readonly ActionMenuItem[] }) => ReactNode
 }) {
   const { t } = useTranslation(['guidelines', 'common'])
   const { user } = useSession()
@@ -100,16 +106,27 @@ export function GuidelineDirectory({
   // The two kinds of row may carry the same raw id. Keep their mixed list identities distinct,
   // in the exact order already rendered, and focus the existing disclosure rather than an action
   // hidden inside a closed row.
+  // On the page the 기본 지침 are checkbox rows that stay put when switched off (GUIDE-20), so
+  // only the owner's own rows leave the list; in the editor's Sheet the in-use ones are rows too.
+  const removable = renderHeader ? [] : inUse
   const rowKeys = [
-    ...inUse.map((guideline) => `default:${guideline.key}`),
+    ...removable.map((guideline) => `default:${guideline.key}`),
     ...guidelines.map((guideline) => `owned:${guideline.id}`),
   ]
   const disclosures = useRef(new Map<string, HTMLButtonElement>())
   const defaultAction = useRef<HTMLButtonElement | null>(null)
+  const frame = useRef<HTMLElement>(null)
   const requestRemoval = useListRemovalFocus({
     keys: rowKeys,
     getTarget: (key) => disclosures.current.get(key),
-    getFallback: () => defaultAction.current,
+    // With no row left, focus lands on the 기본 지침 control nearest the list: the Sheet's
+    // 기본 지침, else the page's first checkbox, else the docked 새 지침.
+    getFallback: () =>
+      defaultAction.current ??
+      frame.current?.querySelector<HTMLElement>(
+        'input[type="checkbox"], [data-action-bar="list"] button',
+      ) ??
+      null,
   })
   const rememberDisclosure = (key: string, row: HTMLLIElement | null) => {
     const button = row?.querySelector<HTMLButtonElement>('button[aria-expanded]')
@@ -146,6 +163,7 @@ export function GuidelineDirectory({
   const Frame = embedded ? 'div' : 'main'
   return (
     <Frame
+      ref={frame as never}
       className={
         embedded
           ? 'flex min-w-0 flex-col'
@@ -153,39 +171,7 @@ export function GuidelineDirectory({
       }
     >
       {renderHeader ? (
-        renderHeader(
-          <ActionMenu
-            label={t('layers.newMenu', { ns: 'guidelines' })}
-            triggerVariant="cta"
-            triggerLabel={
-              <>
-                <Plus aria-hidden="true" className="size-5 shrink-0" />
-                {t('layers.newMenu', { ns: 'guidelines' })}
-              </>
-            }
-            items={[
-              {
-                id: 'ai',
-                label: t('layers.methodAi', { ns: 'guidelines' }),
-                description: t('layers.methodAiHelp', { ns: 'guidelines' }),
-                onSelect: () => {
-                  setCreationSession(undefined)
-                  setCreateMethod('ai')
-                  setAuthoringOpen(true)
-                },
-              },
-              {
-                id: 'direct',
-                label: t('layers.methodDirect', { ns: 'guidelines' }),
-                onSelect: () => {
-                  setCreationSession(undefined)
-                  setCreateMethod('direct')
-                  setAuthoringOpen(true)
-                },
-              },
-            ]}
-          />,
-        )
+        renderHeader()
       ) : (
         <>
           {/* Guide: inside the editor's sheet the directory leads with what the list IS — the
@@ -302,30 +288,13 @@ export function GuidelineDirectory({
             <GuidelineLayers
               kind={kind}
               principles={principles}
-              defaultsAction={
-                <span
-                  ref={(holder) => {
-                    defaultAction.current = holder?.querySelector('button') ?? null
-                  }}
-                >
-                  <DefaultGuidelineSheet
-                    ownerId={ownerId}
-                    kind={kind}
-                    label={t('layers.defaults.choose', { ns: 'guidelines' })}
-                  />
-                </span>
-              }
-              defaults={inUse.map((guideline, index) => (
-                <DefaultGuidelineItem
-                  key={guideline.key}
+              defaults={
+                <DefaultGuidelineChoices
                   ownerId={ownerId}
                   kind={kind}
-                  guideline={guideline}
-                  onRefused={setStopRefusal}
-                  rowRef={(row) => rememberDisclosure(rowKeys[index], row)}
-                  onRemoving={() => requestRemoval(rowKeys[index], index)}
+                  label={t('layers.defaults.title', { ns: 'guidelines' })}
                 />
-              ))}
+              }
               own={guidelines.map((guideline, index) => ({
                 guideline,
                 row: (
@@ -333,9 +302,9 @@ export function GuidelineDirectory({
                     key={guideline.id}
                     ownerId={ownerId}
                     guideline={guideline}
-                    rowRef={(row) => rememberDisclosure(rowKeys[inUse.length + index], row)}
+                    rowRef={(row) => rememberDisclosure(rowKeys[removable.length + index], row)}
                     onDeleted={() =>
-                      requestRemoval(rowKeys[inUse.length + index], inUse.length + index)
+                      requestRemoval(rowKeys[removable.length + index], removable.length + index)
                     }
                     summary={summaries.data?.find(
                       (row) =>
@@ -378,9 +347,12 @@ export function GuidelineDirectory({
                         key={guideline.id}
                         ownerId={ownerId}
                         guideline={guideline}
-                        rowRef={(row) => rememberDisclosure(rowKeys[inUse.length + index], row)}
+                        rowRef={(row) => rememberDisclosure(rowKeys[removable.length + index], row)}
                         onDeleted={() =>
-                          requestRemoval(rowKeys[inUse.length + index], inUse.length + index)
+                          requestRemoval(
+                            rowKeys[removable.length + index],
+                            removable.length + index,
+                          )
                         }
                         summary={summaries.data?.find(
                           (row) =>
@@ -450,27 +422,51 @@ export function GuidelineDirectory({
           )}
         </>
       )}
+      {renderHeader &&
+        renderCreation?.({
+          label: t('layers.newMenu', { ns: 'guidelines' }),
+          items: [
+            {
+              id: 'ai',
+              label: t('layers.methodAi', { ns: 'guidelines' }),
+              description: t('layers.methodAiHelp', { ns: 'guidelines' }),
+              onSelect: () => {
+                setCreationSession(undefined)
+                setCreateMethod('ai')
+                setAuthoringOpen(true)
+              },
+            },
+            {
+              id: 'direct',
+              label: t('layers.methodDirect', { ns: 'guidelines' }),
+              onSelect: () => {
+                setCreationSession(undefined)
+                setCreateMethod('direct')
+                setAuthoringOpen(true)
+              },
+            },
+          ],
+        })}
       {dock}
     </Frame>
   )
 }
 
-/** Guide: the rules as the stack the writer is given, top first (GUIDE-14): the 원칙, the 기본
- *  지침 in use, then the owner's own — for every post, for one template, for one field. Each
+/** Guide: the rules as the stack the writer is given, top first (GUIDE-14): the 원칙, every 기본
+ *  지침 as a checkbox row, then the owner's own — for every post, for one template, for one field. Each
  *  layer says in one line when it applies, so the screen reads as what the rules DO to a post
  *  rather than as a list of cards. A layer of the owner's own with nothing in it is left out; if
  *  all of them are empty, one line under 기본 지침 says what belongs there. */
 function GuidelineLayers({
   kind,
   principles,
-  defaultsAction,
   defaults,
   own,
 }: {
   kind: GuidelineKind
   principles: DefaultGuideline[]
-  defaultsAction: ReactNode
-  defaults: ReactNode[]
+  /** Every 기본 지침 with its check, on or off at one press (`DefaultGuidelineChoices`). */
+  defaults: ReactNode
   own: { guideline: Guideline; row: ReactNode }[]
 }) {
   const { t } = useTranslation('guidelines')
@@ -518,15 +514,8 @@ function GuidelineLayers({
         last={layers.length === 0}
         title={t('layers.defaults.title')}
         how={t('layers.defaults.how')}
-        action={defaultsAction}
       >
-        {defaults.length > 0 ? (
-          <ul className={ruleGroup}>{defaults}</ul>
-        ) : (
-          <Typography variant="meta" as="p">
-            {t('layers.none')}
-          </Typography>
-        )}
+        {defaults}
         {layers.length === 0 && (
           <Typography
             variant="body"
@@ -973,17 +962,14 @@ function CandidateSection({ ownerId, kind }: { ownerId: string; kind: GuidelineK
               'bg-badge-accent-bg animate-step-in mt-2 flex flex-col gap-4 sm:flex-row sm:items-center',
           })}
         >
-          <span className="flex min-w-0 flex-1 items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="bg-button-cta-bg text-button-cta-fg flex size-12 shrink-0 items-center justify-center rounded-lg"
-            >
-              <Sparkles className="size-6" />
-            </span>
-            <Typography variant="title" as="h2" id="guideline-candidates-banner">
-              {summary}
-            </Typography>
-          </span>
+          <Typography
+            variant="title"
+            as="h2"
+            id="guideline-candidates-banner"
+            className="min-w-0 flex-1"
+          >
+            {summary}
+          </Typography>
           <Button
             variant="cta"
             size="hero"

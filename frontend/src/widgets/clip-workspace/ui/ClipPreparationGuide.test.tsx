@@ -110,8 +110,25 @@ function Fixture({
   )
 }
 const progress = () => screen.getByRole('navigation', { name: '클립 만들기 단계' })
+const segments = () =>
+  within(progress())
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
+const jumps = () =>
+  within(progress())
+    .getAllByRole('button')
+    .map((button) => button.textContent)
+/** A screen never reached is no control (THEME-56): walk there with 다음, as an owner does. */
 async function go(name: string) {
-  await userEvent.click(within(progress()).getByRole('button', { name }))
+  for (let walked = 0; walked < 10; walked++) {
+    const target = within(progress()).queryByRole('button', { name })
+    if (target) {
+      await userEvent.click(target)
+      return
+    }
+    await userEvent.click(screen.getByRole('button', { name: /^(다음|건너뛰고 확인|확인하기)$/ }))
+  }
+  throw new Error(`never reached ${name}`)
 }
 
 describe('retained clip preparation questions', () => {
@@ -119,11 +136,9 @@ describe('retained clip preparation questions', () => {
     const submit = vi.fn(),
       mounted = vi.fn()
     render(<Fixture onSubmit={submit} mounted={mounted} />)
-    expect(
-      within(progress())
-        .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['영상 종류', '영상', '템플릿', '내용', '스타일', '덧붙임', '확인'])
+    expect(segments()).toEqual(['영상 종류', '영상', '템플릿', '내용', '스타일', '덧붙임', '확인'])
+    // Only the screen on show is a control before the owner has moved on (THEME-56).
+    expect(jumps()).toEqual(['영상 종류'])
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('어떤 영상을 만드시나요?')
     expect(screen.getByText('1 / 7')).toBeVisible()
     expect(screen.queryByRole('button', { name: '바로 만들기' })).toBeNull()
@@ -139,6 +154,10 @@ describe('retained clip preparation questions', () => {
     await go('스타일')
     await user.click(screen.getByRole('button', { name: '내용로 이전' }))
     expect(screen.getByRole('textbox', { name: '제목' })).toHaveValue('주인이 쓴 제목')
+    // 스타일, reached and stepped back from, stays a jump; 덧붙임 and 확인 are not reached yet.
+    expect(jumps()).toEqual(['영상 종류', '영상', '템플릿', '내용', '스타일'])
+    await go('확인')
+    await user.click(within(progress()).getByRole('button', { name: '내용' }))
     const review = within(progress()).getByRole('button', { name: '확인' })
     review.focus()
     await user.keyboard('{Enter}')
@@ -154,11 +173,16 @@ describe('retained clip preparation questions', () => {
 
   it('adds 요청 and the tracker on every screen after it while sponsored', async () => {
     render(<Fixture campaign />)
-    expect(
-      within(progress())
-        .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['영상 종류', '요청', '영상', '템플릿', '내용', '스타일', '덧붙임', '확인'])
+    expect(segments()).toEqual([
+      '영상 종류',
+      '요청',
+      '영상',
+      '템플릿',
+      '내용',
+      '스타일',
+      '덧붙임',
+      '확인',
+    ])
     expect(screen.getByText('1 / 8')).toBeVisible()
     const tracker = () => screen.queryByRole('complementary', { name: '광고주 요청 챙기기' })
     expect(tracker()).toBeNull()

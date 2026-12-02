@@ -31,6 +31,9 @@ service ThumbnailService {
   rpc ConfirmThumbnailPhotoUpload(ConfirmThumbnailPhotoUploadRequest) returns (ConfirmThumbnailPhotoUploadResponse) {}
   // The caller's ready photos, newest first. A photo still pending is never listed.
   rpc ListThumbnailPhotos(ListThumbnailPhotosRequest) returns (ListThumbnailPhotosResponse) {}
+  // Takes the caller's kept photo away, row and object. Examples made from it keep their own
+  // copies; an unknown id or another account's is NOT_FOUND.
+  rpc DeleteThumbnailPhoto(DeleteThumbnailPhotoRequest) returns (DeleteThumbnailPhotoResponse) {}
 
   // A run (THUMB-8): one image edit on one of the owner's photos, started only by an explicit
   // 만들기, 다시 만들기 or 견본 만들기. The estimate is the run's maximum credits; the start
@@ -167,6 +170,11 @@ message ListThumbnailPhotosResponse {
   repeated ThumbnailPhoto photos = 1;
 }
 
+message DeleteThumbnailPhotoRequest {
+  string photo_id = 1;
+}
+message DeleteThumbnailPhotoResponse {}
+
 message EstimateThumbnailRunRequest {}
 message EstimateThumbnailRunResponse {
   // False when the 썸네일 stage has no usable model or no price can be bounded.
@@ -179,7 +187,8 @@ message EstimateThumbnailRunResponse {
 }
 
 message StartThumbnailRunRequest {
-  // One of the owner's photos: a post photo (named with its post) or a sample photo.
+  // One of the owner's photos: a post photo (named with its post) or a sample photo. A template
+  // sample may name none: the frame alone is drawn on a plain canvas.
   oneof photo {
     string post_image_id = 1;
     string thumbnail_photo_id = 2;
@@ -197,6 +206,11 @@ message StartThumbnailRunRequest {
   string custom_words = 6;
   // The post a post photo belongs to; its 광고주 조건 join the request.
   string post_slug = 7;
+  // 수정하기: a finished run of the caller whose square result is changed slightly instead of
+  // drawing again from the photo. Its photo, words and template stand; the photo and source
+  // above are not read, and `revision` says what to change, in the owner's own words.
+  string revise_run_id = 9;
+  string revision = 10;
 }
 message StartThumbnailRunResponse {
   string run_id = 1;

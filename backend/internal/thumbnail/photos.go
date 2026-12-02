@@ -73,6 +73,9 @@ type PhotoStore interface {
 	ConfirmPhoto(ctx context.Context, userID, id string, bytes, width, height int64, at time.Time) (Photo, []string, error)
 	// ListReadyPhotos returns the account's ready photos, newest first.
 	ListReadyPhotos(ctx context.Context, userID string) ([]Photo, error)
+	// DeletePhoto removes one photo row and answers its object key; an unknown id or another
+	// account's is ErrPhotoNotFound.
+	DeletePhoto(ctx context.Context, userID, id string) (string, error)
 }
 
 // PhotoObjects is the private bucket as the photo handshake needs it. The browser talks to
@@ -193,6 +196,18 @@ func (p *Photos) Confirm(ctx context.Context, userID, id string, width, height i
 // PUT window has passed, is never listed.
 func (p *Photos) List(ctx context.Context, userID string) ([]Photo, error) {
 	return p.store.ListReadyPhotos(ctx, userID)
+}
+
+// Delete takes the caller's kept photo away (THUMB-15): the row first, then the object, so a
+// failed object delete leaves only an unreferenced object. Examples made from it hold their own
+// copies under thumbnails/examples/ (THUMB-11).
+func (p *Photos) Delete(ctx context.Context, userID, id string) error {
+	key, err := p.store.DeletePhoto(ctx, userID, id)
+	if err != nil {
+		return err
+	}
+	p.dropObject(ctx, key)
+	return nil
 }
 
 // ViewURL signs a short-lived read URL for a photo the caller already proved is theirs, with

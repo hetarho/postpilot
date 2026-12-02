@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { configure } from '@testing-library/react'
-import { inject } from 'vitest'
+import { afterEach, inject } from 'vitest'
 import { configureI18n } from '@/app/providers/i18n/configure'
 
 // The catalogs arrive as data, evaluated once for the run by `i18n-global-setup.ts`: importing
@@ -77,6 +77,15 @@ for (const name of ['localStorage', 'sessionStorage'] as const) {
     })
   }
 }
+
+// The editor keeps the step each post was last shown on in this storage (POST-44); a case never
+// opens a post where an earlier case left it.
+afterEach(() => {
+  for (let index = localStorage.length - 1; index >= 0; index--) {
+    const key = localStorage.key(index)
+    if (key?.startsWith('postpilot:editor-step:')) localStorage.removeItem(key)
+  }
+})
 
 // jsdom implements no `matchMedia`, and a component that asks it about motion therefore hears
 // "no preference" and runs its animations for real — measuring, scheduling frames and holding

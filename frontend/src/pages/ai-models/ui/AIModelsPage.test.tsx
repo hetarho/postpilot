@@ -39,7 +39,7 @@ async function openRecommendations(user: ReturnType<typeof userEvent.setup>) {
 }
 
 const destinations = [
-  ['/ai-models', '/ai-models', 'AI 토너먼트', 'AI Arena'],
+  ['/ai-models', '/ai-models', 'AI 모델', 'AI models'],
   ['/ai-models/compare', '/tests', '글쓰기 테스트', 'Writing tests'],
   ['/ai-models/experiments', '/tests/history', '지난 비교', 'Past comparisons'],
   ['/ai-models/leaderboard', '/tests/history', '지난 비교', 'Past comparisons'],
@@ -130,9 +130,10 @@ it('saves an active model only after a model change, separately from comparison 
   expect(main.queryByRole('button', { name: '비교 시작' })).not.toBeInTheDocument()
 })
 
-// MODEL-44 →THEME-81: the tab opens on its large title, one line and the tournament picture with
-// one 새 비교 menu; 비교 holds 모두 보기 and, before the first comparison, the shared empty state.
-it('opens on its picture header with one 새 비교 menu and the empty comparisons, keeping the stage rows and default candidates', async () => {
+// MODEL-44 →THEME-81: the tab opens on its large title, one line and its picture with no 새 비교
+// menu; 지금 쓰는 AI comes first, its 글 쓰기 and 사진 보기 rows each starting their comparison
+// from 모델 비교; AI 고르기 holds 모두 보기 and, before the first comparison, the empty state.
+it('opens on its picture header and the AI in use, each comparison started from its stage row', async () => {
   const user = userEvent.setup()
   const calls: string[] = []
   const { router } = renderAppAt('/ai-models', {
@@ -156,14 +157,22 @@ it('opens on its picture header with one 새 비교 menu and the empty compariso
   })
   const main = within(await screen.findByRole('main'))
   const header = within(main.getByRole('banner'))
-  expect(header.getByRole('heading', { level: 1, name: 'AI 토너먼트' })).toBeVisible()
-  expect(header.getByText('두 AI에게 같은 일을 맡겨 겨루게 하고, 이긴 AI로 써요')).toBeVisible()
+  expect(header.getByRole('heading', { level: 1, name: 'AI 모델' })).toBeVisible()
+  expect(
+    header.getByText('지금 쓰는 AI를 확인하고, 두 AI를 겨루게 해 더 나은 AI를 골라요'),
+  ).toBeVisible()
   // The tournament picture is decorative.
   const picture = main.getByRole('banner').querySelector('img')!
   expect(picture).toHaveAttribute('alt', '')
   expect(picture).toHaveAttribute('aria-hidden', 'true')
   expect(picture.getAttribute('src')).toMatch(/tournament/)
-  const compare = within(main.getByRole('region', { name: '비교' }))
+  const inUse = main.getByRole('region', { name: '지금 쓰는 AI' })
+  const compareRegion = main.getByRole('region', { name: 'AI 고르기' })
+  // The AI in use leads; the comparisons follow it.
+  expect(
+    inUse.compareDocumentPosition(compareRegion) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  const compare = within(compareRegion)
   expect(compare.getByRole('link', { name: '모두 보기' })).toHaveAttribute(
     'href',
     '/tests/history?entry=%2Fai-models',
@@ -172,20 +181,14 @@ it('opens on its picture header with one 새 비교 menu and the empty compariso
   // The two cards and their help line are gone; the one menu is the way in.
   expect(main.queryByRole('link', { name: '비교하기' })).toBeNull()
   expect(main.queryByText(/비교를 열거나/)).toBeNull()
-  expect(main.getAllByRole('button', { name: '새 비교' })).toHaveLength(1)
-  await user.click(header.getByRole('button', { name: '새 비교' }))
-  const menu = within(await screen.findByRole('menu', { name: '새 비교' }))
-  await user.click(menu.getByRole('menuitem', { name: /사진 보는 AI/ }))
+  expect(main.queryByRole('button', { name: '새 비교' })).toBeNull()
+  expect(main.queryByRole('button', { name: '모델 비교 · 말투 분석' })).toBeNull()
+  await user.click(main.getByRole('button', { name: '모델 비교 · 사진 보기' }))
   await waitFor(() => expect(router.state.location.pathname).toBe('/tests/photos'))
   expect(router.state.location.search).toMatchObject({ count: 2, entry: '/ai-models' })
   await act(() => router.history.back())
   const back = within(await screen.findByRole('main'))
-  await user.click(within(back.getByRole('banner')).getByRole('button', { name: '새 비교' }))
-  await user.click(
-    within(await screen.findByRole('menu', { name: '새 비교' })).getByRole('menuitem', {
-      name: /글 쓰는 AI/,
-    }),
-  )
+  await user.click(await back.findByRole('button', { name: '모델 비교 · 글 쓰기' }))
   await waitFor(() => expect(router.state.location.pathname).toBe('/tests'))
   expect(router.state.location.search).toMatchObject({
     factor: 'model',
@@ -196,7 +199,7 @@ it('opens on its picture header with one 새 비교 menu and the empty compariso
   await act(() => router.history.back())
   const page = within(await screen.findByRole('main'))
   // The default candidates are a setting of their own, outside the comparisons.
-  await page.findByRole('region', { name: '비교' })
+  await page.findByRole('region', { name: 'AI 고르기' })
   expect(page.getAllByRole('button', { name: /^바꾸기 · / })).toHaveLength(4)
   await user.click(page.getByRole('button', { name: '두 모델 테스트의 기본 후보 (선택)' }))
   const pair = within(await page.findByRole('region', { name: '글 작성 두 모델 후보' }))
@@ -271,7 +274,7 @@ it('lists the latest five comparisons as one link each, opening the test with th
     writingTests: { tests, pageSizes },
   })
   const main = within(await screen.findByRole('main'))
-  const list = within(await main.findByRole('list', { name: '비교' }))
+  const list = within(await main.findByRole('list', { name: 'AI 고르기' }))
   const links = list.getAllByRole('link')
   expect(links).toHaveLength(5)
   expect(pageSizes).toContain(5)

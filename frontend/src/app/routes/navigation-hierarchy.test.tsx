@@ -83,7 +83,7 @@ it('traverses the five tabs as sibling destinations without paid work', async ()
   // Guide: five places; 설정 is reached through the avatar and lights no tab.
   for (const [label, pathname, navLabel, viaAccount] of [
     [/고품질의 글을/, '/', '홈', false],
-    ['AI 토너먼트', '/ai-models', '토너먼트', false],
+    ['AI 모델', '/ai-models', 'AI 모델', false],
     ['마켓', '/market', '마켓', false],
     ['설정', '/settings', '', true],
     ['영상', '/clips', '영상', false],
@@ -114,7 +114,7 @@ it('traverses the five tabs as sibling destinations without paid work', async ()
 
 it.each([
   ['/clips', '영상'],
-  ['/ai-models', 'AI 토너먼트'],
+  ['/ai-models', 'AI 모델'],
   ['/posts', '글'],
 ])(
   'ignores an old cross-destination origin on direct load and reload of %s',
@@ -282,7 +282,7 @@ it.each([
 // The old Instagram list is one 영상 list now: its address lands there, still a root.
 it.each([
   ['/posts/', '글', undefined],
-  ['/ai-models/', 'AI 토너먼트', undefined],
+  ['/ai-models/', 'AI 모델', undefined],
   ['/clips/', '영상', '/clips'],
   ['/naver-blog/', '글', '/posts'],
   ['/naver-clip/', '영상', '/clips'],

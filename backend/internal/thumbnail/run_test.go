@@ -194,7 +194,7 @@ func TestRunStartRefusesBeforeAnyProviderWork(t *testing.T) {
 		"foreign sample photo": {"bob", thumbnail.RunStart{PhotoID: "photo-1", Request: "네온", Words: thumbnail.WordsNone}, thumbnail.ErrNotFound},
 		"unknown sample photo": {"alice", thumbnail.RunStart{PhotoID: "nope", Request: "네온", Words: thumbnail.WordsNone}, thumbnail.ErrNotFound},
 		"foreign post photo":   {"bob", thumbnail.RunStart{PostSlug: "post-1", PostImageID: "img-1", Request: "네온", Words: thumbnail.WordsNone}, thumbnail.ErrNotFound},
-		"no photo":             {"alice", thumbnail.RunStart{Request: "네온", Words: thumbnail.WordsNone}, thumbnail.ErrRunInvalid},
+		"post without a photo": {"alice", thumbnail.RunStart{PostSlug: "post-1", Request: "네온", Words: thumbnail.WordsNone}, thumbnail.ErrRunInvalid},
 		"foreign template":     {"alice", thumbnail.RunStart{PhotoID: "photo-1", TemplateID: "missing", Words: thumbnail.WordsNone}, thumbnail.ErrNotFound},
 		"custom without words": {"alice", thumbnail.RunStart{PhotoID: "photo-1", Request: "네온", Words: thumbnail.WordsCustom}, thumbnail.ErrRunInvalid},
 	}
@@ -215,6 +215,65 @@ func TestRunStartRefusesBeforeAnyProviderWork(t *testing.T) {
 	}
 	if len(h.models.calls) != 0 || len(h.jobs.enqueued) != 0 {
 		t.Fatalf("a refused start reached the provider (%d) or the queue (%d)", len(h.models.calls), len(h.jobs.enqueued))
+	}
+}
+
+func TestRunWithoutAPhotoDrawsTheFrameOnABlankCanvas(t *testing.T) {
+	ctx := context.Background()
+	h := newRuns(t)
+	if _, err := h.runs.Start(ctx, "alice", thumbnail.RunStart{Request: "테두리만", Words: thumbnail.WordsNone}); err != nil {
+		t.Fatal(err)
+	}
+	if got := instruction(t, h.jobs.enqueued[0]); !strings.Contains(got, thumbnail.BlankCanvasNote) {
+		t.Fatalf("instruction does not say the canvas is blank:\n%s", got)
+	}
+	h.models.answer = llm.ImageResponse{Image: llm.EncodedImage{Bytes: encoded(t, 40, 40, true), MIME: "image/png"}}
+	if err := h.runs.Run(ctx, h.input(t), nil); err != nil {
+		t.Fatal(err)
+	}
+	blank, err := thumbnail.BlankCanvas()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(h.models.calls) != 1 || !bytes.Equal(h.models.calls[0].Photo.Image, blank) {
+		t.Fatalf("the model was not given the blank canvas")
+	}
+}
+
+func TestRevisionSendsTheEarlierResultWithTheChange(t *testing.T) {
+	ctx := context.Background()
+	h := newRuns(t)
+	if _, err := h.runs.Start(ctx, "alice", thumbnail.RunStart{PhotoID: "photo-1", Request: "네온", Words: thumbnail.WordsCustom, CustomWords: "오늘의 한 끼"}); err != nil {
+		t.Fatal(err)
+	}
+	h.models.answer = llm.ImageResponse{Image: llm.EncodedImage{Bytes: encoded(t, 40, 40, true), MIME: "image/png"}}
+	if err := h.runs.Run(ctx, h.input(t), nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.runs.Start(ctx, "alice", thumbnail.RunStart{ReviseRunID: "job-1", Revision: "  "}); !errors.Is(err, thumbnail.ErrRequestRequired) {
+		t.Fatalf("blank revision: err = %v", err)
+	}
+	if _, err := h.runs.Start(ctx, "bob", thumbnail.RunStart{ReviseRunID: "job-1", Revision: "글씨 크게"}); err == nil {
+		t.Fatal("another account revised alice's result")
+	}
+	if _, err := h.runs.Start(ctx, "alice", thumbnail.RunStart{ReviseRunID: "job-1", Revision: "글씨 크게"}); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.jobs.enqueued) != 2 {
+		t.Fatalf("enqueued %d runs, want 2", len(h.jobs.enqueued))
+	}
+	got := instruction(t, h.jobs.enqueued[1])
+	for _, want := range []string{"글씨 크게", "Make only the change", "오늘의 한 끼", "Never add a person"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("revision instruction lacks %q:\n%s", want, got)
+		}
+	}
+	if err := h.runs.Run(ctx, thumbnail.RunJobInput{ID: "job-2", UserID: "alice", Model: h.jobs.enqueued[1].Model, Payload: h.jobs.enqueued[1].Payload}, nil); err != nil {
+		t.Fatal(err)
+	}
+	earlier := h.objects.stored[thumbnail.RunResultKey("alice", "job-1")]
+	if len(h.models.calls) != 2 || !bytes.Equal(h.models.calls[1].Photo.Image, earlier) {
+		t.Fatal("the revision did not send the earlier result")
 	}
 }
 

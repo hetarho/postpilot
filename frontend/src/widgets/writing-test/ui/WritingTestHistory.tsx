@@ -26,6 +26,7 @@ import {
   ListRowIcon,
   LoadingState,
   Notice,
+  SegmentedControl,
   Sheet,
   SurfaceButton,
   Typography,
@@ -141,9 +142,17 @@ function OwnedHistory({
   const next = query.data?.nextPageToken
   // The authenticated server selects source/style membership without exposing
   // blind contestant refs. Filtering hidden identities here would drop active work.
-  const tests = loaded.tests.filter(
+  const staged = loaded.tests.filter(
     (test) => !stage || (stage === 'voice' ? test.factor === 'voice' : test.modelStage === stage),
   )
+  // One tab per kind of comparison the owner has, so 사진 보는 AI's and 글 쓰는 AI's are told
+  // apart at a glance; a kind with no comparison has no tab, and one kind alone needs no row.
+  const [kind, setKind] = useState<HistoryKind>('all')
+  const kinds = (Object.keys(kindIcons) as TestKind[]).filter((each) =>
+    staged.some((test) => testKind(test) === each),
+  )
+  const shownKind = kind !== 'all' && kinds.includes(kind) ? kind : 'all'
+  const tests = staged.filter((test) => shownKind === 'all' || testKind(test) === shownKind)
   const active = tests.filter((test) => ACTIVE_STATUSES.has(test.status))
   const ended = tests.filter((test) => !ACTIVE_STATUSES.has(test.status))
   const historySearch = new URLSearchParams()
@@ -162,6 +171,18 @@ function OwnedHistory({
   return (
     <div className="grid gap-10">
       <div className="grid min-w-0 gap-8">
+        {!stage && kinds.length > 1 && (
+          <SegmentedControl
+            value={shownKind}
+            options={[
+              { value: 'all' as const, label: t('row.all') },
+              ...kinds.map((each) => ({ value: each, label: t(`row.kind.${each}`) })),
+            ]}
+            onChange={setKind}
+            ariaLabel={t('row.kindAria')}
+            className="justify-self-start"
+          />
+        )}
         {query.isError && (
           <Notice tone="danger" role="alert">
             {t('failed')}
@@ -263,6 +284,8 @@ const kindIcons = {
   template: LayoutTemplate,
   guideline: ListChecks,
 } as const
+type TestKind = keyof typeof kindIcons
+type HistoryKind = TestKind | 'all'
 /** What a comparison compared: the AI by its stage, or the setting it varied. */
 function testKind(test: WritingTest): keyof typeof kindIcons {
   if (test.output === 'observation') return 'observe'

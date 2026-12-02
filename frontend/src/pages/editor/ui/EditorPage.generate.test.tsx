@@ -15,6 +15,8 @@ import {
   openBrief,
   openStep,
   resetEditorTest,
+  currentStep,
+  POST_STEPS,
 } from '@/test/editor'
 import {
   OBSERVATION_FIXTURE,
@@ -225,14 +227,7 @@ describe('opening a post', () => {
       writeModel: { providerId: 'openrouter', modelId: 'writer' },
     })
     expect(calls).not.toContain('StartGeneration')
-    await waitFor(
-      () =>
-        expect(screen.getByRole('tab', { name: '스토리라인' })).toHaveAttribute(
-          'aria-selected',
-          'true',
-        ),
-      { timeout: 4_000 },
-    )
+    await waitFor(() => expect(currentStep()).toBe('스토리라인'), { timeout: 4_000 })
   })
 
   // GEN-25: a post with 말투 없음 needs no voice to run, and nothing warns about the absence.
@@ -305,16 +300,18 @@ describe('opening a post', () => {
     await user.click(generate)
     // The refused press brings the 내용 screen up with the missing answer focused.
     const answer = await screen.findByRole('textbox', { name: /방문 계기/ })
-    expect(screen.getByText('필수 입력란을 확인해 주세요: 방문 계기')).toBeInTheDocument()
+    // Said on 내용 and as the reason its 다음 is held (POST-122).
+    expect(screen.getAllByText('필수 입력란을 확인해 주세요: 방문 계기').length).toBeGreaterThan(0)
     await waitFor(() => expect(answer).toHaveFocus())
     expect(calls).not.toContain('StartGeneration')
-    await openStep(user, '관찰')
-    await user.click(await screen.findByRole('button', { name: '스토리라인 먼저' }))
-    expect(calls).not.toContain('StartStoryline')
-    const again = await screen.findByRole('textbox', { name: /방문 계기/ })
-    await waitFor(() => expect(again).toHaveFocus())
+    // Back on 내용, its 다음 is held and the row cannot jump past it until the answer is written
+    // (POST-122): neither writing path can be reached with the answer missing.
+    expect(screen.getByRole('button', { name: '다음' })).toBeDisabled()
+    const row = within(screen.getByRole('navigation', { name: POST_STEPS }))
+    expect(row.queryByRole('button', { name: '관찰' })).toBeNull()
 
-    await user.type(again, '퇴근길에 간판을 보고 처음 들어갔다.')
+    await user.type(answer, '퇴근길에 간판을 보고 처음 들어갔다.')
+    await waitFor(() => expect(screen.getByRole('button', { name: '다음' })).toBeEnabled())
     await openStep(user, '관찰')
     await user.click(await screen.findByRole('button', { name: '스토리라인 먼저' }))
     await confirmNoPhotos(user)
@@ -717,7 +714,7 @@ describe('the brief run options', () => {
     expect(write).toHaveAccessibleDescription('아직 쓸 내용이 없어요. 사진이나 내용을 더해 주세요.')
 
     await user.click(screen.getByRole('button', { name: '사진 넣기' }))
-    const progress = screen.getByRole('navigation', { name: /^(글쓰기 단계|Writing steps)$/ })
+    const progress = screen.getByRole('navigation', { name: POST_STEPS })
     expect(within(progress).getByRole('button', { name: GUIDE.photos })).toHaveAttribute(
       'aria-current',
       'step',
@@ -777,7 +774,7 @@ describe('the brief quality rows', () => {
     })
 
     // Read as soon as the dock renders, before anyone opens the brief.
-    await screen.findByRole('tab', { name: '생성' })
+    await screen.findByRole('navigation', { name: POST_STEPS })
     await waitFor(() => expect(reads(calls)).toBe(1))
     const brief = await openBrief(user)
     const box = await m1()

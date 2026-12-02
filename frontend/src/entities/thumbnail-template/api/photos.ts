@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { createClient, type Transport } from '@connectrpc/connect'
-import { useQuery, useTransport } from '@connectrpc/connect-query'
+import { useMutation, useQuery, useTransport } from '@connectrpc/connect-query'
 import { useQueryClient } from '@tanstack/react-query'
 import { create } from '@bufbuild/protobuf'
 import {
@@ -8,6 +8,7 @@ import {
   ListThumbnailPhotosResponseSchema,
   ThumbnailPhotoSchema,
   ThumbnailService,
+  appFailureFromConnect,
 } from '@/shared/api'
 import {
   type ConfirmedAttachment,
@@ -106,4 +107,32 @@ export function useThumbnailPhotoHandshake(): ReturnType<typeof createThumbnailP
       }),
     [transport, queryClient],
   )
+}
+
+/** Takes the kept photo away (THUMB-15). The cached list drops it once the server agrees, so the
+ *  slot shows the empty canvas at once. */
+export function useDeleteThumbnailPhoto() {
+  const transport = useTransport()
+  const queryClient = useQueryClient()
+  const mutation = useMutation(ThumbnailService.method.deleteThumbnailPhoto)
+  return {
+    deletingId: mutation.isPending ? mutation.variables?.photoId : undefined,
+    failedId: mutation.isError ? mutation.variables?.photoId : undefined,
+    failure: mutation.error ? appFailureFromConnect(mutation.error) : undefined,
+    remove: (photoId: string) =>
+      mutation.mutate(
+        { photoId },
+        {
+          onSuccess: () =>
+            queryClient.setQueryData<ListThumbnailPhotosResponse>(
+              thumbnailPhotosQueryKey(transport),
+              (current) =>
+                current &&
+                create(ListThumbnailPhotosResponseSchema, {
+                  photos: current.photos.filter((photo) => photo.id !== photoId),
+                }),
+            ),
+        },
+      ),
+  }
 }

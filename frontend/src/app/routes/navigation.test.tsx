@@ -83,7 +83,7 @@ it.each([false, true])('keeps the five places one tap away, desktop=%s', async (
   const view = renderAppAt('/posts', { user: { id: 'alice', plan: ProtoPlan.FREE }, calls })
   const nav = await screen.findByRole('navigation', { name: '주요' })
   const links = within(nav).getAllByRole('link')
-  expect(links.map((link) => link.textContent)).toEqual(['홈', '글', '영상', '마켓', '토너먼트'])
+  expect(links.map((link) => link.textContent)).toEqual(['홈', '글', '영상', '마켓', 'AI 모델'])
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     '/',
     '/posts',
@@ -99,7 +99,7 @@ it.each([false, true])('keeps the five places one tap away, desktop=%s', async (
   const indicator = posts.querySelector('.bg-tab-bar-indicator')
   expect(indicator).not.toBeNull()
   expect(indicator).toContainElement(posts.querySelector('svg'))
-  for (const name of ['홈', '영상', '마켓', '토너먼트']) {
+  for (const name of ['홈', '영상', '마켓', 'AI 모델']) {
     const link = within(nav).getByRole('link', { name })
     expect(link).not.toHaveAttribute('aria-current')
     expect(link.querySelector('.bg-tab-bar-indicator')).toBeNull()

@@ -14,6 +14,9 @@ import {
   openStep,
   resetEditorTest,
   stubBrowserImagePipeline,
+  currentStep,
+  POST_STEPS,
+  finalize,
 } from '@/test/editor'
 import {
   OBSERVATION_FIXTURE,
@@ -93,7 +96,7 @@ describe('opening a post', () => {
       jobs: { jobs: [failed] },
     })
 
-    await screen.findByRole('tab', { name: '다듬기' })
+    await screen.findByRole('navigation', { name: POST_STEPS })
     // Independent tests are not an ordinary post job; their retained result stays reachable.
     expect(screen.queryByText('AI 결과 형식을 읽을 수 없어요.')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '다시 시도' })).not.toBeInTheDocument()
@@ -147,22 +150,29 @@ describe('opening a post', () => {
 // invisible to them and every `waitFor` would spin on a clock nothing advances. The
 // debounce window itself is covered by features/save-draft's own tests.
 describe('the delete control', () => {
-  // POST-27: an existing post can be deleted from its own editor.
-  it('offers the delete trigger on a saved post', async () => {
+  // POST-27: an existing post is deleted from its own editor, a row of the top row's ⋯ menu.
+  it('offers the delete row in the menu on a saved post', async () => {
+    const user = userEvent.setup()
     renderAppAt('/posts/20260820-jeju', {
       user: USER,
       posts: { posts: [{ slug: '20260820-jeju', title: '제주 3일' }] },
     })
 
-    expect(await screen.findByRole('button', { name: '글 삭제하기' })).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: '글 메뉴' }))
+    const row = await screen.findByRole('menuitem', { name: '글 삭제하기' })
+    expect(row).not.toHaveAttribute('aria-disabled')
   })
 
-  // A draft with no slug has nothing to delete, so the control is absent rather than disabled.
-  it('offers nothing on /posts/new', async () => {
+  // A draft with no slug has nothing to delete: the row stands disabled and says why.
+  it('holds the delete row on /posts/new', async () => {
+    const user = userEvent.setup()
     renderAppAt('/posts/new', { user: USER })
 
     expect(await screen.findByLabelText('제목')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '글 삭제하기' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '글 메뉴' }))
+    const row = await screen.findByRole('menuitem', { name: '글 삭제하기' })
+    expect(row).toHaveAttribute('aria-disabled', 'true')
+    expect(row).toHaveAccessibleDescription('아직 저장되지 않아 지울 글이 없어요.')
   })
 })
 
@@ -297,8 +307,7 @@ describe('the editor lifecycle steps', () => {
       posts: { posts: [{ ...reviewPost, status, canFinalize: true }] },
     })
 
-    const tab = await screen.findByRole('tab', { name: label })
-    await waitFor(() => expect(tab).toHaveAttribute('aria-selected', 'true'))
+    await waitFor(() => expect(currentStep()).toBe(label))
   })
 
   // POST-44: the step derives from persisted facts — observations, a storyline, the status.
@@ -326,11 +335,24 @@ describe('the editor lifecycle steps', () => {
       posts: { posts: [{ ...reviewPost, ...fields }] },
     })
 
-    const tab = await screen.findByRole('tab', { name: label })
-    await waitFor(() => expect(tab).toHaveAttribute('aria-selected', 'true'))
-    // The five stations under their short names, every one selectable (THEME-39).
-    expect(screen.getAllByRole('tab').map((step) => step.textContent)).toEqual([
-      '생성',
+    // ① 생성 is its screens on the row: a bare draft opens on one of them.
+    if (label === '생성')
+      await waitFor(() =>
+        expect(['글 종류', '사진', '템플릿', '내용', '덧붙임', '확인']).toContain(currentStep()),
+      )
+    else await waitFor(() => expect(currentStep()).toBe(label))
+    // ONE row: ① 생성's screens, then the four stations under their short names (POST-44).
+    expect(
+      within(screen.getByRole('navigation', { name: POST_STEPS }))
+        .getAllByRole('listitem')
+        .map((step) => step.textContent),
+    ).toEqual([
+      '글 종류',
+      '사진',
+      '템플릿',
+      '내용',
+      '덧붙임',
+      '확인',
       '관찰',
       '스토리라인',
       '다듬기',
@@ -369,8 +391,10 @@ describe('the editor lifecycle steps', () => {
     await user.keyboard('{Escape}')
 
     // ③ carries 기억으로 저장, the manual export and the 발행 URL field, and nothing that would
-    // teach a voice (POST-54).
-    await openStep(user, '완성')
+    // teach a voice (POST-54). 완성 opens once the post is finalized (POST-44).
+    await openStep(user, '다듬기')
+    await user.click(screen.getByRole('button', { name: '확정하기' }))
+    await waitFor(() => expect(currentStep()).toBe('완성'))
     expect(await screen.findByRole('heading', { name: '내보내기' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '기억으로 저장' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '말투 학습' })).not.toBeInTheDocument()
@@ -380,35 +404,35 @@ describe('the editor lifecycle steps', () => {
     expect(screen.queryByRole('button', { name: '바로 글 쓰기' })).not.toBeInTheDocument()
   })
 
-  // POST-44: a step with no work yet says so and offers the way to the step that produces it.
+  // POST-44: a station never reached is no control on the row; the step the post was last shown
+  // on, kept on this browser, still opens, says what it waits for and offers the way back.
   it('opens an empty step without touching the post', async () => {
     const calls: string[] = []
     const user = userEvent.setup()
+    window.localStorage.setItem(`postpilot:editor-step:${USER.id}:20260820-jeju`, 'refine')
     renderAppAt('/posts/20260820-jeju', {
       user: USER,
       calls,
       posts: { posts: [{ slug: '20260820-jeju', status: 'draft', title: '제주 3일' }] },
     })
 
-    await screen.findByLabelText('제목')
-    calls.length = 0
-
-    await openStep(user, '다듬기')
     expect(await screen.findByText(/아직 다듬을 글이 없어요/)).toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: '다듬기' })).toBeEnabled()
+    await waitFor(() => expect(currentStep()).toBe('다듬기'))
+    const row = within(screen.getByRole('navigation', { name: POST_STEPS }))
+    expect(row.queryByRole('button', { name: '완성' })).toBeNull()
+    calls.length = 0
 
     // ④ waits for 이 스토리로 글 쓰기 and offers the way to ③, which waits for ②'s actions.
     await user.click(screen.getByRole('button', { name: '스토리라인으로 가기' }))
     expect(await screen.findByText(/아직 스토리라인이 없어요/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '관찰로 가기' }))
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: '관찰' })).toHaveAttribute('aria-selected', 'true'),
-    )
+    await waitFor(() => expect(currentStep()).toBe('관찰'))
 
     // Opening a step is not an action: no status change, no job, no provider call.
     expect(calls).not.toContain('SavePostDraft')
     expect(calls).not.toContain('GeneratePost')
     expect(calls).not.toContain('SavePostContent')
+    window.localStorage.removeItem(`postpilot:editor-step:${USER.id}:20260820-jeju`)
   })
 
   // POST-44: steps are panels, so a save started before a step change still completes.
@@ -426,7 +450,7 @@ describe('the editor lifecycle steps', () => {
     await openStep(user, '생성')
     const title = await screen.findByLabelText('제목')
     await user.type(title, ' 여행기')
-    await openStep(user, '완성')
+    await openStep(user, '다듬기')
     expect(screen.queryByLabelText('제목')).not.toBeInTheDocument()
 
     await waitFor(() => expect(calls).toContain('SavePostDraft'), { timeout: 4_000 })
@@ -480,9 +504,7 @@ describe('the editor lifecycle steps', () => {
     expect(screen.getByRole('button', { name: '글쓰기 옵션' })).toBeInTheDocument()
 
     await openStep(user, '관찰')
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: '관찰' })).toHaveAttribute('aria-selected', 'true'),
-    )
+    await waitFor(() => expect(currentStep()).toBe('관찰'))
     const observeDock = await screen.findByLabelText('글 작업')
     expect(screen.getAllByLabelText('글 작업')).toHaveLength(1)
     expect(within(observeDock).getByRole('button', { name: '이전' })).toBeInTheDocument()
@@ -494,7 +516,9 @@ describe('the editor lifecycle steps', () => {
     expect(screen.getByRole('heading', { name: '사진 관찰' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '다시 관찰하기' })).toBeInTheDocument()
 
-    await openStep(user, '완성')
+    await openStep(user, '다듬기')
+    await finalize(user)
+    await waitFor(() => expect(currentStep()).toBe('완성'))
     expect(await screen.findByRole('button', { name: '기억으로 저장' })).toBeInTheDocument()
     expect(screen.queryByLabelText('글 작업')).not.toBeInTheDocument()
   })
@@ -531,9 +555,7 @@ describe('the editor lifecycle steps', () => {
       observeModel: { providerId: 'openrouter', modelId: 'seer' },
       reobserveFiles: [],
     })
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: '관찰' })).toHaveAttribute('aria-selected', 'true'),
-    )
+    await waitFor(() => expect(currentStep()).toBe('관찰'))
   })
 
   it('moves with 다음 and no call once every photo is observed', async () => {
@@ -559,9 +581,7 @@ describe('the editor lifecycle steps', () => {
     const dock = await screen.findByLabelText('글 작업')
     expect(within(dock).queryByRole('button', { name: '관찰하기' })).not.toBeInTheDocument()
     await user.click(within(dock).getByRole('button', { name: '다음' }))
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: '관찰' })).toHaveAttribute('aria-selected', 'true'),
-    )
+    await waitFor(() => expect(currentStep()).toBe('관찰'))
     expect(calls).not.toContain('StartObservation')
   })
 
@@ -635,7 +655,7 @@ describe('the editor lifecycle steps', () => {
       posts: { posts: [{ ...reviewPost, status: 'draft' }] },
     })
 
-    const tab = await screen.findByRole('tab', { name: '생성' })
+    const tab = await screen.findByRole('navigation', { name: POST_STEPS })
     const title = await screen.findByLabelText('제목')
     expect(tab.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
@@ -650,11 +670,12 @@ describe('the editor lifecycle steps', () => {
       const title = screen.getByLabelText('제목')
       expect(following(title, memo)).toBe(true)
       expect(following(picker, title)).toBe(true)
-      const progress = screen.getByRole('navigation', { name: '글쓰기 단계' })
+      const progress = screen.getByRole('navigation', { name: POST_STEPS })
       expect(
         within(progress)
-          .getAllByRole('button')
-          .map((step) => step.textContent),
+          .getAllByRole('listitem')
+          .map((step) => step.textContent)
+          .slice(0, 7),
       ).toEqual(['글 종류', '요청', '사진', '템플릿', '내용', '덧붙임', '확인'])
     }
 

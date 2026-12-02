@@ -19,7 +19,7 @@ import {
 } from '@/shared/api'
 import { createFakeAuthTransport, createTestQueryClient, withProviders } from '@/test/session'
 import { renderAppAt } from '@/test/app'
-import { GUIDE, guideTo, resetEditorTest } from '@/test/editor'
+import { GUIDE, guideTo, resetEditorTest, pressPostMenu } from '@/test/editor'
 
 afterEach(() => {
   cleanup()
@@ -114,11 +114,13 @@ it('the real post route opens current/prepared/captured technical reads separate
     },
   })
   const view = renderAppAt('/posts/safe-post', { transport: inspectedTransport(base, procedures) })
-  const opener = await screen.findByRole('button', { name: '요청 기술 보기' })
+  // 요청 기술 보기 is a row of the editor's ⋯ menu (POST-27); the menu's trigger takes focus back.
+  const opener = await screen.findByRole('button', { name: '글 메뉴' })
   expect(procedures).not.toContain('GetPostRequestInspection')
   const before = workCalls(procedures)
   for (let index = 0; index < 2; index++) {
     await user.click(opener)
+    await user.click(await screen.findByRole('menuitem', { name: '요청 기술 보기' }))
     const dialog = await screen.findByRole('dialog', { name: '요청 기술 보기' })
     expect(await within(dialog).findByText('Exact safe instruction')).toBeVisible()
     expect(within(dialog).getByText('Frozen owner source')).toBeVisible()
@@ -152,14 +154,14 @@ it('unsaved owner source edits invalidate the opened technical view and prevent 
   renderAppAt('/posts/edit-post', { transport: inspectedTransport(base, procedures) })
   // The memo is 글 생성's first screen.
   await guideTo(user, GUIDE.story)
-  await user.click(await screen.findByRole('button', { name: '요청 기술 보기' }))
+  await pressPostMenu(user, '요청 기술 보기')
   await screen.findByText('Frozen owner source')
   const before = procedures.filter((name) => name === 'GetPostRequestInspection').length
   fireEvent.change(screen.getByRole('textbox', { name: '메모' }), {
     target: { value: 'Latest unsaved memo' },
   })
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  await user.click(screen.getByRole('button', { name: '요청 기술 보기' }))
+  await pressPostMenu(user, '요청 기술 보기')
   expect(await screen.findByText(/현재 수정한 자료가 아직 저장되지 않아/)).toBeVisible()
   expect(screen.queryByText('Frozen owner source')).not.toBeInTheDocument()
   expect(procedures.filter((name) => name === 'GetPostRequestInspection')).toHaveLength(before)
@@ -170,7 +172,7 @@ it('an unsaved new draft offers the entry but reads nothing until the draft is s
   const procedures: string[] = []
   const base = createFakeAuthTransport({ user: { id: 'alice' }, existingSetup: true })
   renderAppAt('/posts/new', { transport: inspectedTransport(base, procedures) })
-  await user.click(await screen.findByRole('button', { name: '요청 기술 보기' }))
+  await pressPostMenu(user, '요청 기술 보기')
   expect(await screen.findByText(/현재 수정한 자료가 아직 저장되지 않아/)).toBeVisible()
   expect(procedures).not.toContain('GetPostRequestInspection')
   expect(procedures).not.toContain('SavePostDraft')

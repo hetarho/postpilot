@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Sparkles } from 'lucide-react'
 import { FailureNotice } from '@/entities/generation-job'
 import { useRecommendationSets } from '@/entities/model-catalog'
@@ -27,24 +27,22 @@ import {
   typographyStyles,
 } from '@/shared/ui'
 import { KitScreenHeader } from '@/widgets/writing-kit'
-import { NewComparisonMenu, WritingTestRow } from '@/widgets/writing-test'
+import { WritingTestRow } from '@/widgets/writing-test'
 import { LATEST_COMPARISONS } from '../config/limits'
 
 /** Where a comparison opened from this tab returns (THEME-58). */
 const ENTRY = '/ai-models'
 
-/** Guide: AI 토너먼트 — models compete on the owner's own work, and the winners are the ones in
- *  use. It opens on the shared section header — its title, one line, the tournament picture and
- *  the one 새 비교 menu; then 비교, the owner's latest comparisons as the work rows 지난 비교
- *  draws, with 모두 보기 beside their heading; then the AI in use for each stage as plain rows
- *  (글 쓰기 · 사진 보기 · 말투 분석) whose 바꾸기 opens a picker, with 추천으로 적용 beside the
- *  heading, and, with the thumbnail and market prototype on, 썸네일 — the image model that draws a
- *  대표 이미지's overlay onto the owner's photo — under them; then, apart from them, the default candidates a two-model test starts
- *  from. */
+/** Guide: AI 모델 — the AI in use for each stage first, as plain rows (글 쓰기 · 사진 보기 · 말투
+ *  분석 · 썸네일) whose 바꾸기 opens a picker and, where a comparison covers the stage, whose 모델
+ *  비교 starts one, with 추천으로 적용 beside the heading; then AI 고르기, the owner's latest
+ *  comparisons as the work rows 지난 비교 draws, with 모두 보기 beside their heading; then, apart
+ *  from them, the default candidates a two-model test starts from. */
 export function AIModelsPage() {
   const { t } = useTranslation('models')
   const [recommending, setRecommending] = useState(false)
   const thumbnail = useThumbnailModelSource()
+  const navigate = useNavigate()
   return (
     // The same width and title row as 글 and 영상, so moving between the tabs never shifts the
     // page under the owner; the content keeps a reading width below it.
@@ -55,12 +53,51 @@ export function AIModelsPage() {
         statement={t('page.guideLead')}
         illustration={tournamentIllustration}
         illustrationSize="section"
-        actions={<NewComparisonMenu entry={ENTRY} />}
       />
       <div className="max-w-3xl">
-        {/* Guide: the tournament first — the comparisons the owner ran, a waiting one a tap
-          away — then the AIs that won, in use for each stage. */}
-        <section aria-labelledby="compare-heading" className="mt-8">
+        {/* Guide: the AIs in use for each stage first, each with its 모델 비교 and 바꾸기. 홈's
+            글 쓰는 AI lands here, below the sticky header. */}
+        <section id="ai-in-use" aria-labelledby="ai-in-use-heading" className="mt-8 scroll-mt-24">
+          {/* The same heading row as AI 고르기: two sections of one page, read at one level. */}
+          <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+            <Typography variant="title" as="h2" id="ai-in-use-heading">
+              {t('page.inUse')}
+            </Typography>
+            <Button variant="secondary" size="compact" onClick={() => setRecommending(true)}>
+              <Sparkles aria-hidden className="size-4" />
+              {t('page.applyRecommendation')}
+            </Button>
+          </div>
+          <div
+            className={cardStyles({
+              padding: 'none',
+              className: 'divide-divider divide-y overflow-hidden shadow-sm',
+            })}
+          >
+            <StageModelRow
+              stage="write"
+              onCompare={() =>
+                void navigate({
+                  to: '/tests',
+                  search: { factor: 'model', stage: 'write', count: 2, entry: ENTRY },
+                })
+              }
+            />
+            <StageModelRow
+              stage="observe"
+              onCompare={() =>
+                void navigate({ to: '/tests/photos', search: { count: 2, entry: ENTRY } })
+              }
+            />
+            <StageModelRow stage="analyze" />
+            {/* 썸네일: the image model that draws a template's request onto the owner's photo. */}
+            <StageModelRow source={thumbnail} />
+          </div>
+          <PostCreditEstimate className="mt-3 px-4" />
+        </section>
+        <RecommendationSheet open={recommending} onClose={() => setRecommending(false)} />
+        {/* Then the comparisons the owner ran, a waiting one a tap away. */}
+        <section aria-labelledby="compare-heading" className="mt-10">
           <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
             <Typography variant="title" as="h2" id="compare-heading">
               {t('page.compareTitle')}
@@ -79,34 +116,6 @@ export function AIModelsPage() {
           </div>
           <LatestComparisons />
         </section>
-
-        {/* 홈's 글 쓰는 AI lands here, below the sticky header. */}
-        <section id="ai-in-use" aria-labelledby="ai-in-use-heading" className="mt-10 scroll-mt-24">
-          {/* The same heading row as 비교: two sections of one page, read at one level. */}
-          <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
-            <Typography variant="title" as="h2" id="ai-in-use-heading">
-              {t('page.inUse')}
-            </Typography>
-            <Button variant="secondary" size="compact" onClick={() => setRecommending(true)}>
-              <Sparkles aria-hidden className="size-4" />
-              {t('page.applyRecommendation')}
-            </Button>
-          </div>
-          <div
-            className={cardStyles({
-              padding: 'none',
-              className: 'divide-divider divide-y overflow-hidden shadow-sm',
-            })}
-          >
-            <StageModelRow stage="write" />
-            <StageModelRow stage="observe" />
-            <StageModelRow stage="analyze" />
-            {/* 썸네일: the image model that draws a template's request onto the owner's photo. */}
-            <StageModelRow source={thumbnail} />
-          </div>
-          <PostCreditEstimate className="mt-3 px-4" />
-        </section>
-        <RecommendationSheet open={recommending} onClose={() => setRecommending(false)} />
 
         {/* Which two AIs a new two-model test starts from is a setting of its own, not part of
           either comparison's invitation. */}

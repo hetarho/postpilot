@@ -1,17 +1,27 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { clsx } from 'clsx'
 import { FailureNotice } from '@/entities/generation-job'
 import { useMyPlan } from '@/entities/plan'
 import {
+  THUMBNAIL_REQUEST_MAX_CHARS,
   ThumbnailExampleView,
   ThumbnailImage,
   type TextChoice,
   type ThumbnailResult,
   type ThumbnailRunPhoto,
 } from '@/entities/thumbnail-template'
-import { CreditApproval, CreditSettlement, Notice, Typography, buttonStyles } from '@/shared/ui'
+import {
+  Button,
+  CreditApproval,
+  CreditSettlement,
+  FieldLabel,
+  Notice,
+  Textarea,
+  Typography,
+  buttonStyles,
+} from '@/shared/ui'
 import { useThumbnailRun } from '../model/useThumbnailRun'
 
 /** Guide: one run of the image AI, wherever a thumbnail is made — a post's 대표 이미지 and a
@@ -20,13 +30,15 @@ import { useThumbnailRun } from '../model/useThumbnailRun'
  *  before it starts. Under the action the square: while the AI works, the photo it was given,
  *  faded; once done, the result with the caller's own actions under it and the settlement saying
  *  what was used and what came back. A run that fails shows the shared failure and leaves nothing
- *  behind. 다시 만들기 asks again at the same ceiling. A caller that keeps each result elsewhere (a
+ *  behind. 다시 만들기 asks again at the same ceiling; 수정하기 sends the square on screen back with
+ *  the owner's one change, at the same ceiling, and the new square takes its place. A caller that keeps each result elsewhere (a
  *  template's examples) passes no `result`, and the square stands only while the AI works. */
 export function ThumbnailRun({
   request,
   templateId,
   listingId,
   runPhoto,
+  blankAllowed = false,
   photo,
   choice,
   text,
@@ -49,13 +61,17 @@ export function ThumbnailRun({
   listingId?: string
   /** Which of the owner's photos the AI draws on. */
   runPhoto?: ThumbnailRunPhoto
+  /** A template sample may be made with no photo: the AI draws the frame alone on a plain
+   *  canvas, and its window takes a real photo when the template is used. */
+  blankAllowed?: boolean
   /** The chosen photo as the screen shows it: its key and where its pixels are. */
   photo?: { key: string; url: string }
   choice: TextChoice
   /** The words to write; ignored for 글자 없음. */
   text: string
-  /** The square that stands now — just made, or the one saved before. */
-  result?: { image: string }
+  /** The square that stands now — just made, or the one saved before. A run's own result names
+   *  its run, so 수정하기 can change it even after this screen was left and opened again. */
+  result?: { image: string; runId?: string }
   /** A run finished: its square result, to keep or confirm. Reported once per run. */
   onResult: (run: ThumbnailResult) => void
   makeLabel: string
@@ -97,7 +113,7 @@ export function ThumbnailRun({
     !insufficient &&
     (estimate.free || !!balance) &&
     !blocked &&
-    !!runPhoto &&
+    (!!runPhoto || blankAllowed) &&
     !run.running
   const unavailable = run.estimateFailed
     ? t('make.estimateFailed')
@@ -118,18 +134,30 @@ export function ThumbnailRun({
     })
   }, [run.runId, run.image, onResult, photo?.key, choice, text, run.runModel])
 
-  const make = () => {
-    if (!runPhoto || !approvable) return
+  const make = (revise?: { runId: string; revision: string }) => {
+    if (!approvable) return
     void run
       .start({
         photo: runPhoto,
         source: templateId ? { templateId } : listingId ? { listingId } : { request },
         choice,
         words: text,
+        revise,
       })
       .catch(() => undefined)
   }
   const shown = run.running ? undefined : (result ?? (run.image ? { image: run.image } : undefined))
+  // 수정하기 changes the square on screen, so it needs the run that made it.
+  const shownRun = run.runId || result?.runId || ''
+  const reviseId = useId()
+  const [revising, setRevising] = useState(false)
+  const [revision, setRevision] = useState('')
+  const revise = () => {
+    if (!shownRun || !revision.trim()) return
+    make({ runId: shownRun, revision: revision.trim() })
+    setRevising(false)
+    setRevision('')
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -144,7 +172,7 @@ export function ThumbnailRun({
         approveLabel={shown ? t('make.again') : makeLabel}
         approveDisabled={!approvable}
         pending={run.running}
-        onApprove={make}
+        onApprove={() => make()}
         refusal={
           insufficient ? (
             <Notice tone="danger" role="alert">
@@ -174,7 +202,7 @@ export function ThumbnailRun({
         <FailureNotice
           failure={run.failure}
           message={t('make.failed')}
-          onRetry={runPhoto && !blocked && approvable ? make : undefined}
+          onRetry={approvable ? () => make() : undefined}
         />
       )}
       {(run.running || shown) && (
@@ -199,6 +227,65 @@ export function ThumbnailRun({
           )}
           {shown && !run.running && children}
         </div>
+      )}
+      {/* 수정하기: a small change to the square on screen, rather than a whole new one. */}
+      {shown && shownRun && !run.running && (
+        <section aria-labelledby={`${reviseId}-label`} className="flex flex-col gap-3">
+          {revising ? (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel id={`${reviseId}-label`} htmlFor={reviseId}>
+                  {t('make.reviseLabel')}
+                </FieldLabel>
+                <Textarea
+                  id={reviseId}
+                  value={revision}
+                  rows={3}
+                  autoFocus
+                  maxLength={THUMBNAIL_REQUEST_MAX_CHARS}
+                  placeholder={t('make.revisePlaceholder')}
+                  onChange={(event) => setRevision(event.target.value)}
+                />
+                <Typography variant="meta" as="p">
+                  {t('make.reviseHelp')}
+                </Typography>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="cta"
+                  disabled={!approvable || !revision.trim()}
+                  aria-describedby={revision.trim() ? undefined : `${reviseId}-need`}
+                  onClick={revise}
+                >
+                  {t('make.reviseStart')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setRevising(false)
+                    setRevision('')
+                  }}
+                >
+                  {t('make.reviseCancel')}
+                </Button>
+              </div>
+              {!revision.trim() && (
+                <span id={`${reviseId}-need`} className="sr-only">
+                  {t('make.needRevision')}
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <span id={`${reviseId}-label`} className="sr-only">
+                {t('make.revise')}
+              </span>
+              <Button variant="secondary" className="self-start" onClick={() => setRevising(true)}>
+                {t('make.revise')}
+              </Button>
+            </>
+          )}
+        </section>
       )}
       {run.settlement && !run.running && (
         <CreditSettlement

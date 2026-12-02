@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { AudioLines, ChevronRight, Plus } from 'lucide-react'
+import { AudioLines, ChevronRight } from 'lucide-react'
 import { useSession } from '@/entities/session'
 import { SpokenSamplePlayer, useSpokenLibrary } from '@/entities/spoken-voice'
 import { SpokenVoiceActions } from '@/features/manage-spoken-voice'
+import { CreationDock, creationActionStyles } from '@/widgets/channel-actions'
 import { KitScreenHeader } from '@/widgets/writing-kit'
 import { spokenIllustration } from '@/shared/assets'
 import {
@@ -12,7 +13,6 @@ import {
   LoadingState,
   Notice,
   Typography,
-  buttonStyles,
   cardStyles,
   pageStyles,
   typographyStyles,
@@ -40,15 +40,6 @@ export function SpokenVoicesPage() {
         title={t('heading')}
         statement={t('statement')}
         illustration={spokenIllustration}
-        actions={
-          <Link
-            to="/spoken-voices/new"
-            className={buttonStyles({ variant: 'cta', className: 'gap-2' })}
-          >
-            <Plus aria-hidden="true" className="size-5 shrink-0" />
-            {t('new')}
-          </Link>
-        }
       />
       {/* A failed read says so with its retry, as every kit screen's list does. */}
       {(library.voicesQuery.isError || library.draftsQuery.isError) && (
@@ -191,6 +182,11 @@ export function SpokenVoicesPage() {
           </ul>
         </section>
       )}
+      <CreationDock>
+        <Link to="/spoken-voices/new" className={creationActionStyles()}>
+          {t('new')}
+        </Link>
+      </CreationDock>
     </main>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from 'react'
+import { laterStep } from './stepMemory'
 import { stepForPost, type EditorStep, type PostStepFacts } from './steps'
 
 export interface DraftStepState {
@@ -27,8 +28,10 @@ export function draftStep(state: DraftStepState, event: DraftStepEvent): DraftSt
   return { step: stepForPost(event), followed }
 }
 
-export function draftStepStart(facts: PostStepFacts): DraftStepState {
-  return { step: stepForPost(facts), followed: followedKey(facts) }
+/** Opens where the saved facts put the post, or further on where the owner last had it — a post
+ *  with nothing to observe moves to 관찰 without a run, and nothing on the server says so. */
+export function draftStepStart(facts: PostStepFacts, remembered?: EditorStep): DraftStepState {
+  return { step: laterStep(stepForPost(facts), remembered), followed: followedKey(facts) }
 }
 
 /** What the machine follows: the status, and whether a draft holds observations and a storyline —
@@ -41,9 +44,14 @@ function followedKey({ status, hasObservations, hasStoryline }: PostStepFacts): 
  *  reported the new facts, not during it: the step that is on screen is what the reader was
  *  looking at when the server answered, and a panel that has something to say about the change
  *  (the publish refusal a landed edit causes) gets to say it before the step moves on. */
-export function useDraftSteps({ status, hasObservations, hasStoryline }: PostStepFacts) {
+export function useDraftSteps({
+  status,
+  hasObservations,
+  hasStoryline,
+  remembered,
+}: PostStepFacts & { remembered?: EditorStep }) {
   const [state, dispatch] = useReducer(draftStep, undefined, () =>
-    draftStepStart({ status, hasObservations, hasStoryline }),
+    draftStepStart({ status, hasObservations, hasStoryline }, remembered),
   )
   useEffect(() => {
     dispatch({ type: 'facts', status, hasObservations, hasStoryline })

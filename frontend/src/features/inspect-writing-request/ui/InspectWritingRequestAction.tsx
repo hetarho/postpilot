@@ -19,6 +19,7 @@ export function InspectWritingRequestAction({
   stages,
   defaultStatus = 'current',
   className,
+  openSignal,
 }: {
   target: RequestInspectionTarget | null
   contextKey?: string
@@ -26,6 +27,9 @@ export function InspectWritingRequestAction({
   stages?: readonly string[]
   defaultStatus?: RequestInspectionSelection['status']
   className?: string
+  /** Opened from elsewhere — a row of the editor's ⋯ menu — instead of its own button: every
+   *  change of the number is one intentional open, and no button is drawn. */
+  openSignal?: number
 }) {
   const { t } = useTranslation('requestInspection')
   const id = useId()
@@ -42,16 +46,23 @@ export function InspectWritingRequestAction({
   // Invalidate the latch itself, not only this render's visibility. Reverting local material
   // or returning to a previous account must still require a fresh, intentional open.
   if (session.identity !== identity) setSession({ identity, open: false })
+  const [signalSeen, setSignalSeen] = useState(openSignal)
+  if (openSignal !== signalSeen) {
+    setSignalSeen(openSignal)
+    if (openSignal !== undefined) setSession({ identity, open: true })
+  }
   const open = session.identity === identity && session.open
   return (
     <>
-      <Button
-        variant="ghost"
-        className={className}
-        onClick={() => setSession({ identity, open: true })}
-      >
-        {t('open')}
-      </Button>
+      {openSignal === undefined && (
+        <Button
+          variant="ghost"
+          className={className}
+          onClick={() => setSession({ identity, open: true })}
+        >
+          {t('open')}
+        </Button>
+      )}
       <Sheet
         open={open}
         labelledBy={`${id}-title`}

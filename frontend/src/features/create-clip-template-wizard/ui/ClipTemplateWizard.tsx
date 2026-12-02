@@ -39,10 +39,12 @@ import {
   checkedStages,
   clipWizardMachine,
   clipWizardStateOf,
+  clipWizardTransition,
   nameProblem,
   stageProblem,
   STAGE_ROLES,
   type ClipWizardEvent,
+  type ClipWizardState,
 } from '../model/wizard-machine'
 import { ClipWizardPreview } from './ClipWizardPreview'
 import { HeadingChoices, HeadingSuggestions } from './HeadingSuggestions'
@@ -61,6 +63,10 @@ interface Props {
 export function ClipTemplateWizard(props: Props) {
   return <OwnedClipTemplateWizard key={props.ownerId} {...props} />
 }
+/** The bar's name for the screen on show: each "what is it" level is its own step. */
+const stepKey = (state: ClipWizardState) =>
+  state.step === 'target' ? `target:${state.depth}` : state.step
+
 function OwnedClipTemplateWizard({
   ownerId,
   onSaved,
@@ -156,8 +162,26 @@ function OwnedClipTemplateWizard({
     'design',
     'finish',
   ]
-  const currentStep = state.step === 'target' ? `target:${state.depth}` : state.step
+  const currentStep = stepKey(state)
   const at = Math.max(0, stepValues.indexOf(currentStep)) + 1
+  // A jump from the bar is the same 이전 or 다음 pressed until the step is on screen, so every
+  // screen between keeps its own guard: a step ahead opens only while those screens all pass.
+  const walk = (target: string): ClipWizardEvent[] | undefined => {
+    const from = stepValues.indexOf(currentStep)
+    const to = stepValues.indexOf(target)
+    if (from < 0 || to < 0 || from === to) return undefined
+    const event: ClipWizardEvent = { type: to < from ? 'back' : 'next' }
+    const events: ClipWizardEvent[] = []
+    let walked: ClipWizardState = state
+    for (let limit = 0; limit < 64; limit++) {
+      const after = clipWizardTransition(walked, event)
+      if (stepKey(after) === stepKey(walked) && after.cursor === walked.cursor) return undefined
+      events.push(event)
+      walked = after
+      if (stepKey(walked) === target) return events
+    }
+    return undefined
+  }
   const progress = {
     steps: stepValues.map((value) => ({
       value,
@@ -168,6 +192,8 @@ function OwnedClipTemplateWizard({
     })),
     current: currentStep,
     label: t('progressLabel', { ns: 'clipWizard' }),
+    onSelect: (value: string) => walk(value)?.forEach((event) => send(event)),
+    canEnter: (value: string) => walk(value) !== undefined,
     position:
       state.step === 'stage'
         ? t('positionPart', {

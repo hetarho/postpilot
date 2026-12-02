@@ -53,12 +53,12 @@ export function CreationOfferSheet({
       labelledBy={titleId}
       onClose={onClose}
       header={
-        <Typography variant="title" as="h2" id={titleId}>
+        <Typography variant="title" as="h2" id={titleId} className="mb-4">
           {title}
         </Typography>
       }
       footer={
-        <div className="flex justify-between gap-3">
+        <div className="mt-4 flex justify-between gap-3">
           <Button variant="ghost" onClick={onDismiss}>
             {t('offer.dismiss')}
           </Button>

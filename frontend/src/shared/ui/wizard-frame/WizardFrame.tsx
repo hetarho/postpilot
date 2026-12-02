@@ -42,6 +42,11 @@ export function WizardFrame({
     current: string
     label: string
     position?: ReactNode
+    /** Jumps to a step from the bar, as the writing guide does: behind always, ahead once
+     *  reached and while `canEnter` lets it (`GuideProgress`). */
+    onSelect?: (value: string) => void
+    reached?: string
+    canEnter?: (value: string) => boolean
   }
   back?: { label: string; onClick: () => void; disabled?: boolean }
   /** The screen's one big action, `forward` (→) when it only moves to the next screen. While it
@@ -74,6 +79,9 @@ export function WizardFrame({
       <GuideProgress
         steps={progress.steps}
         current={progress.current}
+        onSelect={progress.onSelect}
+        reached={progress.reached}
+        canEnter={progress.canEnter}
         ariaLabel={progress.label}
         className="mt-2"
       />

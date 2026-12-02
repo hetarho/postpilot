@@ -41,7 +41,7 @@ function renderVideoGuidelines(guidelines: FakeGuidelinesOptions = {}, calls: st
 const section = async (name: string) => within(await screen.findByRole('region', { name }))
 
 async function openCreateSheet(user: ReturnType<typeof userEvent.setup>) {
-  // 새 지침 is one menu in the heading row; 직접 쓰기 is one of its two ways.
+  // 새 지침 is one menu docked under the list (THEME-67); 직접 쓰기 is one of its two ways.
   await user.click(await screen.findByRole('button', { name: '새 지침' }))
   await user.click(await screen.findByRole('menuitem', { name: /직접 쓰기/ }))
   const dialog = within(await screen.findByRole('dialog'))
@@ -49,36 +49,57 @@ async function openCreateSheet(user: ReturnType<typeof userEvent.setup>) {
   return dialog
 }
 
+/** The page's 기본 지침 layer: one checkbox per clip 기본 지침, named by the layer. */
+const defaultChoices = async () => within(await screen.findByRole('group', { name: '기본 지침' }))
+
+/** Every checkbox of the layer, in order, by its name and whether it is on. */
+function expectChoices(
+  choices: Awaited<ReturnType<typeof defaultChoices>>,
+  expected: Array<[name: string, checked: boolean]>,
+) {
+  const boxes = choices.getAllByRole<HTMLInputElement>('checkbox')
+  expect(boxes.map((box) => box.checked)).toEqual(expected.map(([, checked]) => checked))
+  boxes.forEach((box, index) => expect(box).toHaveAccessibleName(expected[index][0]))
+}
+
 describe('/video-guidelines', () => {
   // GUIDE-44: the clip kind's own directory, in /guidelines' shape; reading it asks no model.
-  it('lists the clip 기본 지침 and the owner’s 영상 지침 in one list, never a post’s', async () => {
+  it('lists the clip 기본 지침 as checkboxes and the owner’s 영상 지침 in one list, never a post’s', async () => {
     const user = userEvent.setup()
     const calls: string[] = []
     renderVideoGuidelines(
       {
         defaults: [{ key: 'post-default', name: '글 기본', text: '글에만' }],
-        clipDefaults: [{ key: 'clip-default', name: '과장 금지', text: '자막을 과장하지 않기' }],
+        clipDefaults: [
+          { key: 'clip-default', name: '과장 금지', text: '자막을 과장하지 않기' },
+          { key: 'clip-off', name: '느린 컷 피하기', text: '컷을 길게 끌지 않기', enabled: false },
+        ],
       },
       calls,
     )
 
     expect(await screen.findByRole('heading', { level: 1, name: '영상 지침' })).toBeInTheDocument()
     const list = await section('영상 지침 목록')
-    const items = list.getAllByRole('listitem')
-    // The clip 기본 지침 in use first, then the owner's, as one list (GUIDE-44).
-    expect(items).toHaveLength(4)
-    expect(within(items[0]).getByText('과장 금지')).toBeInTheDocument()
+    // The clip 기본 지침 first, as checkboxes in product order — never a post's (GUIDE-44).
+    const group = await list.findByRole('group', { name: '기본 지침' })
+    expectChoices(within(group), [
+      ['과장 금지', true],
+      ['느린 컷 피하기', false],
+    ])
     expect(list.queryByText('글 기본')).not.toBeInTheDocument()
-    expect(within(items[1]).getByText('자막에 가격을 적지 않기')).toBeInTheDocument()
-    // A closed row is its sentence alone; 추천 and the scope show once it is open (GUIDE-47).
-    for (const badge of ['추천', '전역', '영상 템플릿', '가게 소개', '적용 대상 없음'])
+    // Then the owner's, as closed rows of the same list.
+    const rows = list.getAllByRole('button', { expanded: false })
+    expect(rows).toHaveLength(3)
+    expect(group.compareDocumentPosition(rows[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(rows[0]).toHaveTextContent('자막에 가격을 적지 않기')
+    // A closed row is its sentence alone; the scope shows once it is open (GUIDE-47).
+    for (const badge of ['전역', '영상 템플릿', '가게 소개', '적용 대상 없음'])
       expect(list.queryByText(badge)).not.toBeInTheDocument()
-    for (const item of items)
-      await user.click(within(item).getByRole('button', { expanded: false }))
-    expect(within(items[0]).getByText('추천')).toBeInTheDocument()
-    expect(within(items[1]).getByText('전역')).toBeInTheDocument()
-    expect(within(items[2]).getByText('가게 소개')).toBeInTheDocument()
-    expect(within(items[3]).getByText('적용 대상 없음')).toBeInTheDocument()
+    const items = rows.map((row) => within(row.closest('li')!))
+    for (const row of rows) await user.click(row)
+    expect(items[0].getByText('전역')).toBeInTheDocument()
+    expect(items[1].getByText('가게 소개')).toBeInTheDocument()
+    expect(items[2].getByText('적용 대상 없음')).toBeInTheDocument()
     expect(screen.queryByText('없는 사실을 쓰지 않기')).not.toBeInTheDocument()
 
     const allowed = [
@@ -92,7 +113,7 @@ describe('/video-guidelines', () => {
     expect(calls.filter((call) => !allowed.includes(call))).toEqual([])
   })
 
-  // GUIDE-52, GUIDE-53: the clip 원칙 sit read-only in their own card, never as list rows.
+  // GUIDE-52, GUIDE-53: the clip 원칙 sit read-only in their own card, never as a checkbox.
   it('shows the video principles read-only', async () => {
     const user = userEvent.setup()
     renderVideoGuidelines({
@@ -109,14 +130,15 @@ describe('/video-guidelines', () => {
 
     const list = await section('영상 지침 목록')
     expect(list.queryByText('입력한 사실만')).not.toBeInTheDocument()
-    expect(within(list.getAllByRole('listitem')[0]).getByText('과장 금지')).toBeInTheDocument()
+    expectChoices(await defaultChoices(), [['과장 금지', true]])
     await user.click(screen.getByRole('button', { name: /Postpilot 원칙/ }))
     const principles = within(screen.getByRole('list', { name: 'Postpilot 원칙 목록' }))
     expect(principles.getByText('입력한 사실만 쓰세요.')).toBeInTheDocument()
     expect(principles.queryByRole('button')).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: '입력한 사실만' })).toBeNull()
   })
 
-  it('takes a clip 기본 지침 out of use for the clip kind', async () => {
+  it('takes a clip 기본 지침 out of use for the clip kind at one press', async () => {
     const user = userEvent.setup()
     const defaultSwitches: NonNullable<FakeGuidelinesOptions['defaultSwitches']> = []
     renderVideoGuidelines({
@@ -124,15 +146,17 @@ describe('/video-guidelines', () => {
       defaultSwitches,
     })
 
-    const list = await section('영상 지침 목록')
-    await user.click(list.getByRole('button', { name: /과장 금지/, expanded: false }))
-    await user.click(list.getByRole('button', { name: '과장 금지 적용 안함' }))
+    const choices = await defaultChoices()
+    await user.click(choices.getByRole('checkbox', { name: '과장 금지' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
     await waitFor(() => expect(defaultSwitches).toHaveLength(1))
     expect(defaultSwitches[0]).toEqual({
       kind: ProtoGuidelineKind.CLIP,
       key: 'clip-default',
       enabled: false,
     })
+    // Switched off, it stays listed, unchecked.
+    await waitFor(() => expectChoices(choices, [['과장 금지', false]]))
   })
 
   it('creates a 전역 영상 지침', async () => {
@@ -162,7 +186,8 @@ describe('/video-guidelines', () => {
     await waitFor(() => expect(list.getByText('자막은 두 줄까지')).toBeInTheDocument())
   })
 
-  it('offers the clip 기본 지침 in its own sheet from the dock', async () => {
+  // GUIDE-48: one out of use comes back from its own checkbox; there is no sheet to pick from.
+  it('puts a clip 기본 지침 back in use from its checkbox, with no sheet to pick from', async () => {
     const user = userEvent.setup()
     const defaultSwitches: NonNullable<FakeGuidelinesOptions['defaultSwitches']> = []
     renderVideoGuidelines({
@@ -173,15 +198,31 @@ describe('/video-guidelines', () => {
       defaultSwitches,
     })
 
-    await user.click(await screen.findByRole('button', { name: '기본 지침 고르기' }))
-    const sheet = within(await screen.findByRole('dialog', { name: '기본 지침' }))
-    expect(sheet.queryByText('글 기본')).not.toBeInTheDocument()
-    await user.click(sheet.getByRole('button', { name: '과장 금지 추가' }))
+    const choices = await defaultChoices()
+    expectChoices(choices, [['과장 금지', false]])
+    expect(screen.queryByRole('button', { name: '기본 지침 고르기' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '기본 지침' })).toBeNull()
+    await user.click(choices.getByRole('checkbox', { name: '과장 금지' }))
     await waitFor(() =>
       expect(defaultSwitches).toEqual([
         { kind: ProtoGuidelineKind.CLIP, key: 'clip-default', enabled: true },
       ]),
     )
+    await waitFor(() => expectChoices(choices, [['과장 금지', true]]))
+  })
+
+  // THEME-67: the page's one creation is docked at the bottom of the list, never in its header.
+  it('docks 새 지침 under the list rather than in the page header', async () => {
+    renderVideoGuidelines()
+
+    const create = await screen.findByRole('button', { name: '새 지침' })
+    const dock = create.closest('[data-action-bar="list"]')
+    expect(dock).not.toBeNull()
+    const header = screen.getByRole('heading', { level: 1, name: '영상 지침' }).closest('header')
+    expect(header).not.toBeNull()
+    expect(header).not.toContainElement(create)
+    const list = await screen.findByRole('region', { name: '영상 지침 목록' })
+    expect(list.compareDocumentPosition(dock!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('creates a 영상 지침 scoped to a video template', async () => {
@@ -405,50 +446,70 @@ describe('directory removal keyboard focus', () => {
     await user.keyboard('{Enter}')
   }
 
-  async function stopByKeyboard(user: ReturnType<typeof userEvent.setup>, name: string) {
-    const target = await focusRow(user, name)
-    target.getByRole('button', { name: `${name} 적용 안함` }).focus()
-    await user.keyboard('{Enter}')
-  }
-
   const queryDisclosure = (name: string) =>
     screen.queryByRole('button', { name: new RegExp(`^${name}`), expanded: undefined })
   const getDisclosure = (name: string) =>
     screen.getByRole('button', { name: new RegExp(`^${name}`), expanded: false })
+  /** The page's docked creation: where focus lands when no row and no 기본 지침 is left. */
+  const getCreate = () => screen.getByRole('button', { name: '새 지침' })
 
   it.each([
-    { name: 'Owned Middle', rows: owned, next: 'Owned Last' },
-    { name: 'Owned Last', rows: owned, next: 'Owned Middle' },
-    { name: 'Owned First', rows: [owned[0]], next: null },
-  ])('recovers the keyboard position after deleting $name', async ({ name, rows, next }) => {
+    { name: 'Owned Middle', next: 'Owned Last' },
+    { name: 'Owned Last', next: 'Owned Middle' },
+  ])('recovers the keyboard position after deleting $name', async ({ name, next }) => {
     const user = userEvent.setup()
-    mountFocusDirectory({ guidelines: rows })
+    mountFocusDirectory()
     await confirmFocusDelete(user, name)
     await waitFor(() => expect(queryDisclosure(name)).toBeNull())
-    expect(
-      next ? getDisclosure(next) : screen.getByRole('button', { name: '기본 지침 고르기' }),
-    ).toHaveFocus()
+    expect(getDisclosure(next)).toHaveFocus()
   })
 
+  // With no row left, focus falls to the first 기본 지침 checkbox, or to the docked 새 지침 when
+  // the kind has none to show.
   it.each([
     {
-      name: 'Default First',
-      defaults: [defaultRows[0]],
-      guidelines: [owned[0]],
-      next: 'Owned First',
+      fallback: 'the first 기본 지침 checkbox',
+      defaults: defaultRows,
+      target: () => screen.getByRole('checkbox', { name: 'Default First' }),
     },
-    { name: 'Default Last', defaults: defaultRows, guidelines: [], next: 'Default First' },
-    { name: 'Default First', defaults: [defaultRows[0]], guidelines: [], next: null },
+    { fallback: 'the docked 새 지침', defaults: [], target: getCreate },
+  ])('falls back to $fallback after deleting the last owned rule', async ({ defaults, target }) => {
+    const user = userEvent.setup()
+    mountFocusDirectory({ guidelines: [owned[0]], defaults })
+    await confirmFocusDelete(user, 'Owned First')
+    await waitFor(() => expect(queryDisclosure('Owned First')).toBeNull())
+    expect(target()).toHaveFocus()
+  })
+
+  // GUIDE-20: a 기본 지침 switched off stays where it was, so its checkbox keeps the keyboard
+  // while the switch is saved, and after it — refused or not, with the refusal under its row.
+  it.each([
+    { outcome: 'saved', refuseSwitch: false, checked: false },
+    { outcome: 'refused', refuseSwitch: true, checked: true },
   ])(
-    'recovers the keyboard position after disabling $name with next $next',
-    async ({ name, defaults, guidelines, next }) => {
+    'keeps a 기본 지침 checkbox and its focus through a $outcome switch',
+    async ({ refuseSwitch, checked }) => {
       const user = userEvent.setup()
-      mountFocusDirectory({ guidelines, defaults })
-      await stopByKeyboard(user, name)
-      await waitFor(() => expect(queryDisclosure(name)).toBeNull())
-      expect(
-        next ? getDisclosure(next) : screen.getByRole('button', { name: '기본 지침 고르기' }),
-      ).toHaveFocus()
+      const { queryClient, releaseSwitch } = mountFocusDirectory({
+        guidelines: [owned[0]],
+        defaults: [defaultRows[0]],
+        holdSwitch: true,
+        refuseSwitch,
+      })
+      const box = await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Default First' })
+      box.focus()
+      await user.keyboard(' ')
+      await waitFor(() => expect(box).not.toBeChecked())
+      expect(box).toHaveFocus()
+      await act(async () => releaseSwitch())
+      await act(() => queryClient.invalidateQueries())
+      if (refuseSwitch)
+        expect(
+          await within(box.closest('li')!).findByText('기본 지침을 찾을 수 없어요.'),
+        ).toBeInTheDocument()
+      await waitFor(() => expect(box.checked).toBe(checked))
+      expect(box).toBeInTheDocument()
+      expect(box).toHaveFocus()
     },
   )
 
@@ -471,7 +532,7 @@ describe('directory removal keyboard focus', () => {
     await confirmFocusDelete(user, 'Owned Middle')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(queryDisclosure('Owned Middle')).toBeInTheDocument()
-    const target = screen.getByRole('button', { name: '기본 지침 고르기' })
+    const target = getCreate()
     target.focus()
     await act(() => queryClient.invalidateQueries())
     expect(target).toHaveFocus()
@@ -497,48 +558,6 @@ describe('directory removal keyboard focus', () => {
     target.focus()
     await act(async () => releaseReread())
     await waitFor(() => expect(queryDisclosure('Owned Middle')).toBeNull())
-    expect(target).toHaveFocus()
-    target.blur()
-    await act(() => queryClient.invalidateQueries())
-    expect(document.body).toHaveFocus()
-  })
-
-  it('recovers on optimistic removal before the switch settles and preserves moved focus', async () => {
-    const user = userEvent.setup()
-    const { queryClient, releaseSwitch } = mountFocusDirectory({
-      guidelines: [owned[0]],
-      defaults: [defaultRows[0]],
-      holdSwitch: true,
-    })
-    await stopByKeyboard(user, 'Default First')
-    await waitFor(() => expect(queryDisclosure('Default First')).toBeNull())
-    expect(getDisclosure('Owned First')).toHaveFocus()
-    const target = screen.getByRole('button', { name: '기본 지침 고르기' })
-    target.focus()
-    await act(async () => releaseSwitch())
-    await act(() => queryClient.invalidateQueries())
-    expect(target).toHaveFocus()
-    target.blur()
-    await act(() => queryClient.invalidateQueries())
-    expect(document.body).toHaveFocus()
-  })
-
-  it('keeps optimistic refusal rollback/messages and cancels any later stale move', async () => {
-    const user = userEvent.setup()
-    const { queryClient, releaseSwitch } = mountFocusDirectory({
-      guidelines: [owned[0]],
-      defaults: [defaultRows[0]],
-      holdSwitch: true,
-      refuseSwitch: true,
-    })
-    await stopByKeyboard(user, 'Default First')
-    await waitFor(() => expect(queryDisclosure('Default First')).toBeNull())
-    expect(getDisclosure('Owned First')).toHaveFocus()
-    const target = screen.getByRole('button', { name: '기본 지침 고르기' })
-    target.focus()
-    await act(async () => releaseSwitch())
-    expect(await screen.findByText('기본 지침을 찾을 수 없어요.')).toBeInTheDocument()
-    expect(queryDisclosure('Default First')).toBeInTheDocument()
     expect(target).toHaveFocus()
     target.blur()
     await act(() => queryClient.invalidateQueries())

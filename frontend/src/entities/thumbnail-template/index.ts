@@ -23,7 +23,11 @@ export {
   useThumbnailTemplates,
   type ThumbnailTemplateInput,
 } from './api/templates'
-export { useThumbnailPhotoHandshake, useThumbnailPhotos } from './api/photos'
+export {
+  useDeleteThumbnailPhoto,
+  useThumbnailPhotoHandshake,
+  useThumbnailPhotos,
+} from './api/photos'
 export {
   useStartThumbnailRun,
   useThumbnailRunEstimate,

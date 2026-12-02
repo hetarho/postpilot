@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
-import { X } from 'lucide-react'
+import { Ellipsis, X } from 'lucide-react'
 import { GuidelineDirectory } from '@/widgets/guideline-directory'
 import {
   isPublished,
@@ -43,7 +43,8 @@ import {
   withAnswer,
 } from '@/features/fill-template-answers'
 import {
-  SegmentedControl,
+  ActionMenu,
+  GuideProgress,
   Button,
   Sheet,
   WorkspaceHeader,
@@ -54,6 +55,8 @@ import {
 } from '@/shared/ui'
 import { editorNavigationCopy } from '../config/i18n'
 import {
+  GUIDE_STEPS,
+  guideSteps,
   initialGuideStep,
   peekGuideStep,
   stashGuideStep,
@@ -63,7 +66,8 @@ import {
   takeGuidelinesRequest,
   type GuideStep,
 } from '../model/guide'
-import { editorSteps } from '../model/steps'
+import { laterStep, rememberStep, rememberedStep } from '../model/stepMemory'
+import { editorSteps, stepForPost, type EditorStep } from '../model/steps'
 import { useDraftAssignments } from '../model/useDraftAssignments'
 import { useDraftSteps } from '../model/useDraftSteps'
 import { useEditorJob } from '../model/useEditorJob'
@@ -78,8 +82,6 @@ import { MemoField } from './MemoField'
 import { TitleField } from './TitleField'
 import { CampaignMaterial } from './CampaignMaterial'
 import { CampaignTracker } from './CampaignTracker'
-
-const STEP_PANEL_ID = 'editor-step-panel'
 
 interface DraftEditorProps {
   /** The saved post being edited, or undefined for a draft the server has not created
@@ -256,7 +258,56 @@ export function DraftEditor({
     status: post?.status ?? '',
     hasObservations: Boolean(post?.observations.length),
     hasStoryline: Boolean(post?.storyline),
+    remembered: rememberedStep(ownerId, post?.slug),
   })
+  useEffect(() => {
+    if (postSlug) rememberStep(ownerId, postSlug, step)
+  }, [ownerId, postSlug, step])
+  // ONE row of steps from the first question to the finished post (종류 … 확인 · 관찰 · 스토리라인 ·
+  // 다듬기 · 완성), drawn the way every guided flow draws its steps (GuideProgress): ① 생성's
+  // questions are its first screens, and the lifecycle's stations follow them.
+  const furthest = laterStep(
+    post
+      ? stepForPost({
+          status: post.status,
+          hasObservations: post.observations.length > 0,
+          hasStoryline: Boolean(post.storyline),
+        })
+      : 'generate',
+    rememberedStep(ownerId, post?.slug),
+  )
+  const writingSteps: readonly { value: string; label: string }[] = editorSteps().filter(
+    (each) => each.value !== 'generate',
+  )
+  const flowSteps = [...guideSteps(autosave.campaign.on), ...writingSteps]
+  const flowCurrent: string = step === 'generate' ? guide : step
+  const isGuideStep = (value: string): value is GuideStep =>
+    (GUIDE_STEPS as readonly string[]).includes(value)
+  const selectFlowStep = (value: string) => {
+    if (isGuideStep(value)) {
+      if (step !== 'generate') setStep('generate')
+      setGuide(value)
+    } else setStep(value as EditorStep)
+    window.scrollTo(0, 0)
+  }
+  // A screen whose answers a later one needs holds its 다음 and every jump past it: 내용 while a
+  // template's required field is empty, rather than a refusal only at 생성.
+  const missingAnswers = missingRequiredAnswers(fields)
+  const guideHeld: Partial<Record<GuideStep, string>> =
+    missingAnswers.length > 0
+      ? { details: t('editor.answers.requiredSummary', { fields: missingAnswers.join(', ') }) }
+      : {}
+  const canEnterFlowStep = (value: string) => {
+    const from = flowSteps.findIndex((each) => each.value === flowCurrent)
+    const to = flowSteps.findIndex((each) => each.value === value)
+    if (!isGuideStep(value) && !post) return false
+    return !flowSteps
+      .slice(Math.max(0, from), to)
+      .some((each) => isGuideStep(each.value) && guideHeld[each.value])
+  }
+  // 요청 기술 보기 and 글 삭제하기 sit in the top row's ⋯ menu; each row raises its action once.
+  const [inspectionSignal, setInspectionSignal] = useState(0)
+  const [deleteSignal, setDeleteSignal] = useState(0)
   const previousStep = useRef(step)
   useLayoutEffect(() => {
     if (previousStep.current !== 'finish' && step === 'finish') window.scrollTo(0, 0)
@@ -528,6 +579,8 @@ export function DraftEditor({
   const renderGuide = (slots?: { actions: (back: ReactNode) => ReactNode; notice: ReactNode }) => (
     <EditorGuide
       step={guide}
+      held={guideHeld}
+      flowTotal={flowSteps.length}
       sponsored={autosave.campaign.on}
       closingHasText={Boolean(autosave.memo.trim())}
       tracker={
@@ -584,45 +637,53 @@ export function DraftEditor({
                 /* The autosave's status region exposes the refusal. */
               }),
         }}
-        contextTitle={post ? undefined : copy.location}
-        steps={
-          post && (
-            <SegmentedControl
-              value={step}
-              options={editorSteps()}
-              onChange={setStep}
-              ariaLabel={t('editor.stepAria')}
-              controls={STEP_PANEL_ID}
-              variant="steps"
-              className="min-w-0 flex-1"
-            />
-          )
-        }
+        contextTitle={copy.location}
         actions={
-          post ? (
-            <>
-              {/* 요청 기술 보기 is drawn here by the lifecycle that knows its target. */}
-              <span ref={setInspectionSlot} className="contents" />
-              <DeletePostButton
-                post={post}
-                returnTo={returnTo}
-                onDeleted={() => {
-                  discardDraftQueue(post.slug)
-                  discardContentQueue(post.slug)
-                  markPostHistoryReturn(ownerId, post.slug)
-                }}
-              />
-            </>
-          ) : (
-            // The saved post's entry stands on the top row from the start, so the first save does
-            // not push the guide down. There is no request to read until the draft is saved.
-            ownerId && (
-              <InspectWritingRequestAction
-                target={null}
-                blockedReason={t('unsavedSource', { ns: 'requestInspection' })}
-              />
-            )
-          )
+          <>
+            <ActionMenu
+              label={t('editor.more')}
+              triggerVariant="ghost"
+              triggerGlyph={<Ellipsis aria-hidden="true" className="size-5" />}
+              items={[
+                {
+                  id: 'inspect',
+                  label: t('open', { ns: 'requestInspection' }),
+                  onSelect: () => setInspectionSignal((count) => count + 1),
+                },
+                {
+                  id: 'delete',
+                  label: t('editor.delete.trigger'),
+                  disabledReason: post ? undefined : t('editor.deleteUnsaved'),
+                  onSelect: () => setDeleteSignal((count) => count + 1),
+                },
+              ]}
+            />
+            {post ? (
+              <>
+                {/* 요청 기술 보기 is drawn here by the lifecycle that knows its target. */}
+                <span ref={setInspectionSlot} className="contents" />
+                <DeletePostButton
+                  post={post}
+                  returnTo={returnTo}
+                  openSignal={deleteSignal}
+                  onDeleted={() => {
+                    discardDraftQueue(post.slug)
+                    discardContentQueue(post.slug)
+                    markPostHistoryReturn(ownerId, post.slug)
+                  }}
+                />
+              </>
+            ) : (
+              // There is no request to read until the draft is saved; the sheet says so.
+              ownerId && (
+                <InspectWritingRequestAction
+                  target={null}
+                  blockedReason={t('unsavedSource', { ns: 'requestInspection' })}
+                  openSignal={inspectionSignal}
+                />
+              )
+            )}
+          </>
         }
         status={
           <EditorStatusLine
@@ -636,6 +697,15 @@ export function DraftEditor({
         }
       />
 
+      <GuideProgress
+        steps={flowSteps}
+        current={flowCurrent}
+        onSelect={selectFlowStep}
+        reached={furthest === 'generate' ? undefined : furthest}
+        canEnter={canEnterFlowStep}
+        ariaLabel={t('editor.stepAria')}
+        className="mt-2"
+      />
       {post ? (
         <LifecycleSteps
           post={post}
@@ -669,6 +739,7 @@ export function DraftEditor({
           }}
           inspection={{ contextKey: inspectionContext, sourcePending: inspectionSourcePending }}
           inspectionSlot={inspectionSlot}
+          inspectionSignal={inspectionSignal}
         />
       ) : (
         // No lifecycle yet: the same guided screens, with no 생성 until the first save has made a

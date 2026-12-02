@@ -33,8 +33,23 @@ export async function clipGuideTo(part: ClipGuidePart) {
     note: /^(덧붙임|Note)$/,
     review: /^(확인|Review)$/,
   }
-  const target = within(progress).getByRole('button', { name: names[part] })
-  if (target.getAttribute('aria-current') !== 'step') await userEvent.click(target)
+  // A screen never reached is no control on the progress (THEME-56): walk there with the step
+  // bar's forward action, as an owner does, then jump.
+  for (let walked = 0; walked < 12; walked++) {
+    const target = within(progress).queryByRole('button', { name: names[part] })
+    if (target) {
+      if (target.getAttribute('aria-current') !== 'step') await userEvent.click(target)
+      return
+    }
+    const forward = screen
+      .getAllByRole('button', {
+        name: /^(다음|Next|건너뛰고 확인|Skip to review|확인하기|Review)$/,
+      })
+      .find((button) => !progress.contains(button))
+    if (!forward) throw new Error(`no way forward to ${part}`)
+    await userEvent.click(forward)
+  }
+  throw new Error(`never reached ${part}`)
 }
 
 /** ②'s step bar holds the generation actions (CLIP-40): pass ①'s 확인 and open ② 관찰. */

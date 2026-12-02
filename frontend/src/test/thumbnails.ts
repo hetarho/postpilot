@@ -16,6 +16,7 @@ import {
   GetThumbnailRunResponseSchema,
   GetThumbnailTemplateResponseSchema,
   ListThumbnailPhotosResponseSchema,
+  DeleteThumbnailPhotoResponseSchema,
   ListThumbnailTemplatesResponseSchema,
   RemoveThumbnailExampleResponseSchema,
   SetPostThumbnailResponseSchema,
@@ -37,6 +38,9 @@ export interface FakeThumbnailStart {
   words: ThumbnailWords
   customWords: string
   postSlug: string
+  /** 수정하기: the run whose square is changed, and the owner's change. */
+  reviseRunId: string
+  revision: string
 }
 
 export interface FakeThumbnailsOptions {
@@ -183,6 +187,13 @@ export function registerThumbnailService(
     calls?.push('ListThumbnailPhotos')
     return create(ListThumbnailPhotosResponseSchema, { photos })
   })
+  rpc(ThumbnailService.method.deleteThumbnailPhoto, (request) => {
+    calls?.push('DeleteThumbnailPhoto')
+    const at = photos.findIndex((each) => each.id === request.photoId)
+    if (at < 0) throw connectAppError('UPLOAD_NOT_FOUND', Code.NotFound)
+    photos.splice(at, 1)
+    return create(DeleteThumbnailPhotoResponseSchema, {})
+  })
 
   rpc(ThumbnailService.method.estimateThumbnailRun, () => {
     calls?.push('EstimateThumbnailRun')
@@ -201,6 +212,8 @@ export function registerThumbnailService(
       words: request.words,
       customWords: request.customWords,
       postSlug: request.postSlug,
+      reviseRunId: request.reviseRunId,
+      revision: request.revision,
     })
     const runId = options.runId ?? 'run-1'
     sources.set(runId, request.photo.value ?? '')

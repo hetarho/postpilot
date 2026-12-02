@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderAppAt } from '@/test/app'
-import { GUIDE, USER, guideTo, openStep, resetEditorTest } from '@/test/editor'
+import { GUIDE, USER, guideTo, openStep, resetEditorTest, POST_STEPS } from '@/test/editor'
 import { publishedPostRow, type FakeDraftSave } from '@/test/posts'
 import { clearCaret } from '@/features/edit-post-content/model/caret-handoff'
 
@@ -81,7 +81,7 @@ describe('campaign-led writing', () => {
     await waitFor(() => expect(draftSaves.at(-1)?.campaign).toBe(false), AUTOSAVED)
     expect(draftSaves.at(-1)?.advertiserGuide).toBeUndefined()
     expect(
-      within(screen.getByRole('navigation', { name: '글쓰기 단계' })).queryByRole('button', {
+      within(screen.getByRole('navigation', { name: POST_STEPS })).queryByRole('button', {
         name: '요청',
       }),
     ).toBeNull()

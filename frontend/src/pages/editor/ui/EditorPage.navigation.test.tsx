@@ -4,7 +4,17 @@ import userEvent from '@testing-library/user-event'
 import { rememberPostEntry, readPostReturnContext } from '@/entities/post'
 import { clearCaret } from '@/features/edit-post-content/model/caret-handoff'
 import { renderAppAt } from '@/test/app'
-import { GUIDE, USER, guideTo, resetEditorTest, openBrief } from '@/test/editor'
+import {
+  GUIDE,
+  USER,
+  guideTo,
+  resetEditorTest,
+  openBrief,
+  currentStep,
+  POST_STEPS,
+  openStep,
+  pressPostMenu,
+} from '@/test/editor'
 import { POST_CONTENT_FIXTURE } from '@/test/fixtures/postContent'
 
 afterEach(() => {
@@ -26,7 +36,7 @@ it('keeps the creation parent after the first mint and after reload, then delete
   expect(readPostReturnContext(USER.id, '20260828-새-여행')?.path).toBe('/posts')
   first.unmount()
   const restored = renderAppAt('/posts/20260828-새-여행', { transport: first.transport })
-  await user.click(await screen.findByRole('button', { name: '글 삭제하기' }))
+  await pressPostMenu(user, '글 삭제하기')
   await user.click(screen.getByRole('button', { name: '삭제', hidden: true }))
   await waitFor(() => expect(calls).toContain('DeletePost'))
   await waitFor(() => expect(restored.router.state.location.pathname).toBe('/posts'), {
@@ -48,10 +58,7 @@ it('opens on its status step and retains the actual filtered history parent', as
     user: USER,
     posts: { posts: [{ slug: 'saved', status: 'review', content: POST_CONTENT_FIXTURE }] },
   })
-  expect(await screen.findByRole('tab', { name: '다듬기' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
+  await waitFor(() => expect(currentStep()).toBe('다듬기'))
   const back = screen.getByRole('link', { name: '내 글로 돌아가기' })
   expect(back).toHaveAttribute('href', '/posts?q=%EC%A0%9C%EC%A3%BC&status=review')
   await userEvent.click(back)
@@ -326,13 +333,12 @@ it('moves between the five stations without changing the address or saving', asy
     calls,
     posts: { posts: [{ slug: 'saved', status: 'review', content: POST_CONTENT_FIXTURE }] },
   })
-  await screen.findByRole('tab', { name: '다듬기' })
+  await screen.findByRole('navigation', { name: POST_STEPS })
   calls.length = 0
-  for (const station of ['생성', '관찰', '스토리라인', '다듬기', '완성']) {
-    await user.click(screen.getByRole('tab', { name: station }))
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: station })).toHaveAttribute('aria-selected', 'true'),
-    )
+  // 완성 opens once the post is finalized (POST-44); ① 생성 is its screens, opening on 확인.
+  for (const station of ['생성', '관찰', '스토리라인', '다듬기']) {
+    await openStep(user, station)
+    await waitFor(() => expect(currentStep()).toBe(station === '생성' ? '확인' : station))
     expect(router.state.location.pathname).toBe('/posts/saved')
   }
   expect(calls.filter((call) => /^(Save|Start|Finalize)/.test(call))).toEqual([])

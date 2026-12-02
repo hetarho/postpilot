@@ -60,6 +60,9 @@ const (
 	// ThumbnailServiceListThumbnailPhotosProcedure is the fully-qualified name of the
 	// ThumbnailService's ListThumbnailPhotos RPC.
 	ThumbnailServiceListThumbnailPhotosProcedure = "/postpilot.v1.ThumbnailService/ListThumbnailPhotos"
+	// ThumbnailServiceDeleteThumbnailPhotoProcedure is the fully-qualified name of the
+	// ThumbnailService's DeleteThumbnailPhoto RPC.
+	ThumbnailServiceDeleteThumbnailPhotoProcedure = "/postpilot.v1.ThumbnailService/DeleteThumbnailPhoto"
 	// ThumbnailServiceEstimateThumbnailRunProcedure is the fully-qualified name of the
 	// ThumbnailService's EstimateThumbnailRun RPC.
 	ThumbnailServiceEstimateThumbnailRunProcedure = "/postpilot.v1.ThumbnailService/EstimateThumbnailRun"
@@ -106,6 +109,9 @@ type ThumbnailServiceClient interface {
 	ConfirmThumbnailPhotoUpload(context.Context, *connect.Request[v1.ConfirmThumbnailPhotoUploadRequest]) (*connect.Response[v1.ConfirmThumbnailPhotoUploadResponse], error)
 	// The caller's ready photos, newest first. A photo still pending is never listed.
 	ListThumbnailPhotos(context.Context, *connect.Request[v1.ListThumbnailPhotosRequest]) (*connect.Response[v1.ListThumbnailPhotosResponse], error)
+	// Takes the caller's kept photo away, row and object. Examples made from it keep their own
+	// copies; an unknown id or another account's is NOT_FOUND.
+	DeleteThumbnailPhoto(context.Context, *connect.Request[v1.DeleteThumbnailPhotoRequest]) (*connect.Response[v1.DeleteThumbnailPhotoResponse], error)
 	// A run (THUMB-8): one image edit on one of the owner's photos, started only by an explicit
 	// 만들기, 다시 만들기 or 견본 만들기. The estimate is the run's maximum credits; the start
 	// reserves it through the shared admission and the job is polled through GetGeneration.
@@ -192,6 +198,12 @@ func NewThumbnailServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(thumbnailServiceMethods.ByName("ListThumbnailPhotos")),
 			connect.WithClientOptions(opts...),
 		),
+		deleteThumbnailPhoto: connect.NewClient[v1.DeleteThumbnailPhotoRequest, v1.DeleteThumbnailPhotoResponse](
+			httpClient,
+			baseURL+ThumbnailServiceDeleteThumbnailPhotoProcedure,
+			connect.WithSchema(thumbnailServiceMethods.ByName("DeleteThumbnailPhoto")),
+			connect.WithClientOptions(opts...),
+		),
 		estimateThumbnailRun: connect.NewClient[v1.EstimateThumbnailRunRequest, v1.EstimateThumbnailRunResponse](
 			httpClient,
 			baseURL+ThumbnailServiceEstimateThumbnailRunProcedure,
@@ -254,6 +266,7 @@ type thumbnailServiceClient struct {
 	createThumbnailPhotoUpload  *connect.Client[v1.CreateThumbnailPhotoUploadRequest, v1.CreateThumbnailPhotoUploadResponse]
 	confirmThumbnailPhotoUpload *connect.Client[v1.ConfirmThumbnailPhotoUploadRequest, v1.ConfirmThumbnailPhotoUploadResponse]
 	listThumbnailPhotos         *connect.Client[v1.ListThumbnailPhotosRequest, v1.ListThumbnailPhotosResponse]
+	deleteThumbnailPhoto        *connect.Client[v1.DeleteThumbnailPhotoRequest, v1.DeleteThumbnailPhotoResponse]
 	estimateThumbnailRun        *connect.Client[v1.EstimateThumbnailRunRequest, v1.EstimateThumbnailRunResponse]
 	startThumbnailRun           *connect.Client[v1.StartThumbnailRunRequest, v1.StartThumbnailRunResponse]
 	getThumbnailRun             *connect.Client[v1.GetThumbnailRunRequest, v1.GetThumbnailRunResponse]
@@ -307,6 +320,11 @@ func (c *thumbnailServiceClient) ConfirmThumbnailPhotoUpload(ctx context.Context
 // ListThumbnailPhotos calls postpilot.v1.ThumbnailService.ListThumbnailPhotos.
 func (c *thumbnailServiceClient) ListThumbnailPhotos(ctx context.Context, req *connect.Request[v1.ListThumbnailPhotosRequest]) (*connect.Response[v1.ListThumbnailPhotosResponse], error) {
 	return c.listThumbnailPhotos.CallUnary(ctx, req)
+}
+
+// DeleteThumbnailPhoto calls postpilot.v1.ThumbnailService.DeleteThumbnailPhoto.
+func (c *thumbnailServiceClient) DeleteThumbnailPhoto(ctx context.Context, req *connect.Request[v1.DeleteThumbnailPhotoRequest]) (*connect.Response[v1.DeleteThumbnailPhotoResponse], error) {
+	return c.deleteThumbnailPhoto.CallUnary(ctx, req)
 }
 
 // EstimateThumbnailRun calls postpilot.v1.ThumbnailService.EstimateThumbnailRun.
@@ -369,6 +387,9 @@ type ThumbnailServiceHandler interface {
 	ConfirmThumbnailPhotoUpload(context.Context, *connect.Request[v1.ConfirmThumbnailPhotoUploadRequest]) (*connect.Response[v1.ConfirmThumbnailPhotoUploadResponse], error)
 	// The caller's ready photos, newest first. A photo still pending is never listed.
 	ListThumbnailPhotos(context.Context, *connect.Request[v1.ListThumbnailPhotosRequest]) (*connect.Response[v1.ListThumbnailPhotosResponse], error)
+	// Takes the caller's kept photo away, row and object. Examples made from it keep their own
+	// copies; an unknown id or another account's is NOT_FOUND.
+	DeleteThumbnailPhoto(context.Context, *connect.Request[v1.DeleteThumbnailPhotoRequest]) (*connect.Response[v1.DeleteThumbnailPhotoResponse], error)
 	// A run (THUMB-8): one image edit on one of the owner's photos, started only by an explicit
 	// 만들기, 다시 만들기 or 견본 만들기. The estimate is the run's maximum credits; the start
 	// reserves it through the shared admission and the job is polled through GetGeneration.
@@ -451,6 +472,12 @@ func NewThumbnailServiceHandler(svc ThumbnailServiceHandler, opts ...connect.Han
 		connect.WithSchema(thumbnailServiceMethods.ByName("ListThumbnailPhotos")),
 		connect.WithHandlerOptions(opts...),
 	)
+	thumbnailServiceDeleteThumbnailPhotoHandler := connect.NewUnaryHandler(
+		ThumbnailServiceDeleteThumbnailPhotoProcedure,
+		svc.DeleteThumbnailPhoto,
+		connect.WithSchema(thumbnailServiceMethods.ByName("DeleteThumbnailPhoto")),
+		connect.WithHandlerOptions(opts...),
+	)
 	thumbnailServiceEstimateThumbnailRunHandler := connect.NewUnaryHandler(
 		ThumbnailServiceEstimateThumbnailRunProcedure,
 		svc.EstimateThumbnailRun,
@@ -519,6 +546,8 @@ func NewThumbnailServiceHandler(svc ThumbnailServiceHandler, opts ...connect.Han
 			thumbnailServiceConfirmThumbnailPhotoUploadHandler.ServeHTTP(w, r)
 		case ThumbnailServiceListThumbnailPhotosProcedure:
 			thumbnailServiceListThumbnailPhotosHandler.ServeHTTP(w, r)
+		case ThumbnailServiceDeleteThumbnailPhotoProcedure:
+			thumbnailServiceDeleteThumbnailPhotoHandler.ServeHTTP(w, r)
 		case ThumbnailServiceEstimateThumbnailRunProcedure:
 			thumbnailServiceEstimateThumbnailRunHandler.ServeHTTP(w, r)
 		case ThumbnailServiceStartThumbnailRunProcedure:
@@ -578,6 +607,10 @@ func (UnimplementedThumbnailServiceHandler) ConfirmThumbnailPhotoUpload(context.
 
 func (UnimplementedThumbnailServiceHandler) ListThumbnailPhotos(context.Context, *connect.Request[v1.ListThumbnailPhotosRequest]) (*connect.Response[v1.ListThumbnailPhotosResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.ThumbnailService.ListThumbnailPhotos is not implemented"))
+}
+
+func (UnimplementedThumbnailServiceHandler) DeleteThumbnailPhoto(context.Context, *connect.Request[v1.DeleteThumbnailPhotoRequest]) (*connect.Response[v1.DeleteThumbnailPhotoResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("postpilot.v1.ThumbnailService.DeleteThumbnailPhoto is not implemented"))
 }
 
 func (UnimplementedThumbnailServiceHandler) EstimateThumbnailRun(context.Context, *connect.Request[v1.EstimateThumbnailRunRequest]) (*connect.Response[v1.EstimateThumbnailRunResponse], error) {

@@ -13,6 +13,7 @@ import {
   useRemoveThumbnailExample,
   useSaveThumbnailTemplate,
   useThumbnailPhotoHandshake,
+  useDeleteThumbnailPhoto,
   useThumbnailPhotos,
   useThumbnailTemplateRead,
   type TextChoice,
@@ -53,8 +54,8 @@ const STEPS = ['photo', 'request', 'frame'] as const
 type Step = (typeof STEPS)[number]
 
 /** Guide: making or editing a thumbnail template — a guided flow of three screens, opened from
- *  썸네일's 새 템플릿 or a template's 편집. ① 견본 사진: one of the owner's photos from the
- *  photo strip, or a new one added there. ② AI 요청: the look the owner describes in their own
+ *  썸네일's 새 템플릿 or a template's 편집. ① 테스트 사진: the account's ONE kept photo
+ *  (THUMB-15), uploaded here and changed by uploading another — nothing is chosen. ② AI 요청: the look the owner describes in their own
  *  words — there is no ready-made request to pick — with the text choice and the words to try.
  *  ③ 틀: 견본 만들기 through the shared run of the image AI, the result before → after, then a
  *  name and 저장. */
@@ -82,6 +83,41 @@ export function ThumbnailTemplateEditorPage() {
   return <Editor key={template?.id ?? 'new'} template={template} />
 }
 
+/** The look the owner asks for, in their own words: written on ② and reworded on ③ before a
+ *  다시 만들기, one field in both places. */
+function RequestField({
+  id,
+  value,
+  help,
+  onChange,
+}: {
+  id: string
+  value: string
+  help?: string
+  onChange: (value: string) => void
+}) {
+  const { t } = useTranslation('thumbnails')
+  return (
+    <div className="flex flex-col gap-1.5">
+      <FieldLabel htmlFor={id}>{t('editor.request')}</FieldLabel>
+      <Textarea
+        id={id}
+        value={value}
+        rows={5}
+        maxLength={THUMBNAIL_REQUEST_MAX_CHARS}
+        placeholder={t('editor.requestPlaceholder')}
+        aria-describedby={help ? `${id}-help` : undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {help && (
+        <Typography variant="meta" as="p" id={`${id}-help`}>
+          {help}
+        </Typography>
+      )}
+    </div>
+  )
+}
+
 function Editor({ template }: { template?: ThumbnailTemplate }) {
   const { t } = useTranslation('thumbnails')
   const id = useId()
@@ -98,6 +134,7 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
   const [pickedKey, setPhotoKey] = useState('')
   const [sample, setSample] = useState(template?.customWords ?? '')
   const { photos } = useThumbnailPhotos()
+  const deletePhoto = useDeleteThumbnailPhoto()
   const images = useMemo(() => photos.map(asImage), [photos])
   // The kept sample photo is the strip's first, already-chosen tile until the owner picks another.
   const photoKey = photos.some((each) => each.key === pickedKey)
@@ -153,10 +190,16 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
     }
   }
 
+  // A step ahead opens from the bar only while every screen before it still holds its answer.
+  const gates: Record<Step, boolean> = { photo: true, request: true, frame: !requestBlocked }
   const progress = {
     steps: STEPS.map((value) => ({ value, label: t(`editor.steps.${value}`) })),
     current: step,
     label: t('editor.progress'),
+    onSelect: (value: string) => setStep(value as Step),
+    // A template being edited has every answer already: all three screens are open from the start.
+    reached: template ? 'frame' : undefined,
+    canEnter: (value: string) => gates[value as Step],
   }
   const back = (to: Step) => ({ label: t('editor.back'), onClick: () => setStep(to) })
 
@@ -165,11 +208,10 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
       ? {
           title: t('editor.photoTitle'),
           help: t('editor.photoHelp'),
+          // A photo is optional: without one the sample is the frame alone, on a plain canvas.
           next: {
             label: t('editor.next'),
             forward: true,
-            disabled: !photo,
-            reason: photo ? undefined : t('editor.needPhoto'),
             onClick: () => setStep('request'),
           },
           body: (
@@ -178,8 +220,10 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
               upload={upload}
               photosOnly
               single
-              onDelete={() => undefined}
-              selection={{ selectedId: photoKey, onSelect: (image) => setPhotoKey(image.id) }}
+              onDelete={(image) => deletePhoto.remove(image.id)}
+              deletingId={deletePhoto.deletingId}
+              deleteFailedId={deletePhoto.failedId}
+              deleteFailure={deletePhoto.failure}
             />
           ),
         }
@@ -197,20 +241,14 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
             },
             body: (
               <div className="flex flex-col gap-7">
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel htmlFor={`${id}-request`}>{t('editor.request')}</FieldLabel>
-                  <Textarea
-                    id={`${id}-request`}
-                    value={request}
-                    rows={5}
-                    maxLength={THUMBNAIL_REQUEST_MAX_CHARS}
-                    placeholder={t('editor.requestPlaceholder')}
-                    onChange={(event) => {
-                      setRequest(event.target.value)
-                      setMade(undefined)
-                    }}
-                  />
-                </div>
+                <RequestField
+                  id={`${id}-request`}
+                  value={request}
+                  onChange={(value) => {
+                    setRequest(value)
+                    setMade(undefined)
+                  }}
+                />
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <span id={`${id}-text`} className={typographyStyles({ variant: 'label' })}>
                     {t('editor.text')}
@@ -259,16 +297,28 @@ function Editor({ template }: { template?: ThumbnailTemplate }) {
             },
             body: (
               <div className="flex flex-col gap-7">
+                {/* Once a sample stands, the request can be reworded for the next 다시 만들기;
+                    the sample on screen stays until that run replaces it. */}
+                {current && (
+                  <RequestField
+                    id={`${id}-request-again`}
+                    value={request}
+                    help={t('editor.requestAgainHelp')}
+                    onChange={setRequest}
+                  />
+                )}
                 <ThumbnailRun
                   request={request}
                   templateId={reuseFrame ? template.id : undefined}
                   runPhoto={photo && { kind: 'sample', photoId: photo.key }}
+                  blankAllowed
                   photo={photo && { key: photo.key, url: photo.url }}
                   choice={text}
                   text={words}
                   makeLabel={t('editor.make')}
                   resultAlt={t('editor.result', { name: shownName })}
-                  result={current && { image: current.image }}
+                  result={current && { image: current.image, runId: current.runId }}
+                  blocked={requestBlocked}
                   beforeAfter={{ name: shownName }}
                   primary={false}
                   modelRow={<StageModelRow source={modelSource} />}

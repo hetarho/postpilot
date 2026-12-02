@@ -1,8 +1,8 @@
 // The routed editor's shared test harness: the six EditorPage suites drive the same page, step by
 // step, so the ways to reach a step, the brief and the dock fields live here once (ARCH-16).
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, within } from '@testing-library/react'
 import type userEvent from '@testing-library/user-event'
-import { expect, vi } from 'vitest'
+import { vi } from 'vitest'
 import { initializeI18n } from '@/app/providers/i18n'
 import { forgetLastTemplates } from '@/entities/template'
 import { discardUploadBatches } from '@/features/upload-photos'
@@ -24,11 +24,54 @@ export function resetEditorTest(): void {
   vi.unstubAllGlobals()
 }
 
-/** The editor is one mounted component showing five step panels, so a test reaches a panel the
- *  post's status did not open by pressing its step. */
-export async function openStep(user: ReturnType<typeof userEvent.setup>, label: string) {
-  await user.click(await screen.findByRole('tab', { name: label }))
+/** The editor's ONE row of steps (POST-44): ① 생성's screens, then 관찰 · 스토리라인 · 다듬기 · 완성. */
+export const POST_STEPS = /^(글 단계|Post steps)$/
+const FORWARD = /^(다음|Next|확인하기|Review|건너뛰고 확인|Skip to review)$/
+/** Presses a step of the row; a step never reached is no control (THEME-56), so the test walks
+ *  there with the step bar's forward action first, as an owner does. */
+async function walkTo(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
+  for (let walked = 0; walked < 14; walked++) {
+    const progress = await screen.findByRole('navigation', { name: POST_STEPS })
+    const target = within(progress).queryByRole('button', { name })
+    if (target) {
+      if (target.getAttribute('aria-current') !== 'step') await user.click(target)
+      return
+    }
+    const forward = screen
+      .getAllByRole('button', { name: FORWARD })
+      .find((button) => !progress.contains(button))
+    if (!forward) throw new Error(`no way forward to ${name}`)
+    await user.click(forward)
+  }
+  throw new Error(`never reached ${name}`)
 }
+
+/** The editor is one mounted component showing its step panels, so a test reaches a panel the
+ *  post's status did not open by pressing its step. ① 생성 is its screens on the row: pressing it
+ *  opens 확인, the screen a run starts from. */
+export async function openStep(user: ReturnType<typeof userEvent.setup>, label: string) {
+  if (GENERATE_STEP.test(label)) return walkTo(user, GUIDE.review)
+  await walkTo(user, new RegExp(`^${label}$`))
+}
+
+/** The step a post was last shown on, kept on this browser (POST-44): a station the post then
+ *  counts as reached, so the row opens it. Set it before the editor mounts. */
+export function rememberEditorStep(slug: string, step: string) {
+  window.localStorage.setItem(`postpilot:editor-step:${USER.id}:${slug}`, step)
+}
+
+/** 요청 기술 보기 and 글 삭제하기 are rows of the editor's ⋯ menu (POST-27). */
+export async function pressPostMenu(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(await screen.findByRole('button', { name: /^(글 메뉴|Post menu)$/ }))
+  await user.click(await screen.findByRole('menuitem', { name }))
+}
+
+/** The segment of the row that is the step on screen. */
+export const currentStep = () =>
+  within(screen.getByRole('navigation', { name: POST_STEPS }))
+    .getAllByRole('listitem')
+    .map((item) => item.querySelector('[aria-current="step"]'))
+    .find(Boolean)?.textContent
 
 /** 글 다듬기's one way out, 확정하기, is the big action of its step bar and finalizes at once
  *  (POST-56): no popover or modal stands between the press and the run. */
@@ -41,8 +84,6 @@ export async function finalize(user: ReturnType<typeof userEvent.setup>) {
  *  말투 is a row of the same screen; 템플릿 is chosen on 내용. See `dockField` below. */
 export const BRIEF_TRIGGER = /^(글쓰기 옵션|Writing options)$/
 const GENERATE_STEP = /^(생성|Create)$/
-export const generateTab = () =>
-  screen.queryAllByRole('tab').find((tab) => GENERATE_STEP.test(tab.textContent ?? ''))
 
 /** Writing screens are reached through the progress buttons, on the 글 생성 step. */
 export const GUIDE = {
@@ -54,20 +95,11 @@ export const GUIDE = {
   details: /^(내용|Details)$/,
   review: /^(확인|Review)$/,
 } as const
-const GUIDE_NAV = /^(글쓰기 단계|Writing steps)$/
 export async function guideTo(
   user: ReturnType<typeof userEvent.setup>,
   screenName: (typeof GUIDE)[keyof typeof GUIDE],
 ) {
-  // The lifecycle bar exists only once the editor has its post; the guide is up either way.
-  await waitFor(() =>
-    expect(screen.queryByRole('navigation', { name: GUIDE_NAV }) ?? generateTab()).toBeDefined(),
-  )
-  const generate = generateTab()
-  if (generate && generate.getAttribute('aria-selected') !== 'true') await user.click(generate)
-  const progress = await screen.findByRole('navigation', { name: GUIDE_NAV })
-  const target = within(progress).getByRole('button', { name: screenName })
-  if (target.getAttribute('aria-current') !== 'step') await user.click(target)
+  await walkTo(user, screenName)
 }
 
 export async function openBrief(user: ReturnType<typeof userEvent.setup>) {

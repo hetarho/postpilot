@@ -114,6 +114,43 @@ func (q *Queries) DeleteThumbnailExample(ctx context.Context, arg DeleteThumbnai
 	return result.RowsAffected()
 }
 
+const deleteThumbnailPhoto = `-- name: DeleteThumbnailPhoto :many
+
+DELETE FROM thumbnail_photos
+WHERE id = ? AND user_id = ?
+RETURNING object_key
+`
+
+type DeleteThumbnailPhotoParams struct {
+	ID     string
+	UserID string
+}
+
+// The owner takes the kept photo away; its object key is answered so the service can delete
+// the object.
+func (q *Queries) DeleteThumbnailPhoto(ctx context.Context, arg DeleteThumbnailPhotoParams) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, deleteThumbnailPhoto, arg.ID, arg.UserID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var object_key string
+		if err := rows.Scan(&object_key); err != nil {
+			return nil, err
+		}
+		items = append(items, object_key)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const deleteThumbnailTemplate = `-- name: DeleteThumbnailTemplate :execrows
 DELETE FROM thumbnail_templates WHERE id = ? AND user_id = ?
 `

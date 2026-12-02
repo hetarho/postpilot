@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file postpilot/v1/thumbnail.proto.
  */
 export const file_postpilot_v1_thumbnail: GenFile = /*@__PURE__*/
-  fileDesc("Chxwb3N0cGlsb3QvdjEvdGh1bWJuYWlsLnByb3RvEgxwb3N0cGlsb3QudjEiVAoQVGh1bWJuYWlsRXhhbXBsZRIKCgJpZBgBIAEoCRISCgpiZWZvcmVfdXJsGAIgASgJEhEKCWFmdGVyX3VybBgDIAEoCRINCgV3b3JkcxgEIAEoCSLHAQoRVGh1bWJuYWlsVGVtcGxhdGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdyZXF1ZXN0GAMgASgJEisKBXdvcmRzGAQgASgOMhwucG9zdHBpbG90LnYxLlRodW1ibmFpbFdvcmRzEhQKDGN1c3RvbV93b3JkcxgFIAEoCRIwCghleGFtcGxlcxgGIAMoCzIeLnBvc3RwaWxvdC52MS5UaHVtYm5haWxFeGFtcGxlEhIKCnVwZGF0ZWRfYXQYByABKAkiHwodTGlzdFRodW1ibmFpbFRlbXBsYXRlc1JlcXVlc3QiVAoeTGlzdFRodW1ibmFpbFRlbXBsYXRlc1Jlc3BvbnNlEjIKCXRlbXBsYXRlcxgBIAMoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSIpChtHZXRUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QSCgoCaWQYASABKAkiUQocR2V0VGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSKCAQoeQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHcmVxdWVzdBgCIAEoCRIrCgV3b3JkcxgDIAEoDjIcLnBvc3RwaWxvdC52MS5UaHVtYm5haWxXb3JkcxIUCgxjdXN0b21fd29yZHMYBCABKAkiVAofQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSLSAQoeVXBkYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0EgoKAmlkGAEgASgJEhEKBG5hbWUYAiABKAlIAIgBARIUCgdyZXF1ZXN0GAMgASgJSAGIAQESMAoFd29yZHMYBCABKA4yHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsV29yZHNIAogBARIZCgxjdXN0b21fd29yZHMYBSABKAlIA4gBAUIHCgVfbmFtZUIKCghfcmVxdWVzdEIICgZfd29yZHNCDwoNX2N1c3RvbV93b3JkcyJUCh9VcGRhdGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlEjEKCHRlbXBsYXRlGAEgASgLMh8ucG9zdHBpbG90LnYxLlRodW1ibmFpbFRlbXBsYXRlIiwKHkRlbGV0ZVRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBIKCgJpZBgBIAEoCSIhCh9EZWxldGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIkgKHVJlbW92ZVRodW1ibmFpbEV4YW1wbGVSZXF1ZXN0EhMKC3RlbXBsYXRlX2lkGAEgASgJEhIKCmV4YW1wbGVfaWQYAiABKAkiUwoeUmVtb3ZlVGh1bWJuYWlsRXhhbXBsZVJlc3BvbnNlEjEKCHRlbXBsYXRlGAEgASgLMh8ucG9zdHBpbG90LnYxLlRodW1ibmFpbFRlbXBsYXRlIjUKIUNyZWF0ZVRodW1ibmFpbFBob3RvVXBsb2FkUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCSJyCiJDcmVhdGVUaHVtYm5haWxQaG90b1VwbG9hZFJlc3BvbnNlEhEKCXVwbG9hZF9pZBgBIAEoCRIPCgdwdXRfdXJsGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRISCgpleHBpcmVzX2F0GAQgASgJIlYKIkNvbmZpcm1UaHVtYm5haWxQaG90b1VwbG9hZFJlcXVlc3QSEQoJdXBsb2FkX2lkGAEgASgJEg0KBXdpZHRoGAIgASgFEg4KBmhlaWdodBgDIAEoBSJSCiNDb25maXJtVGh1bWJuYWlsUGhvdG9VcGxvYWRSZXNwb25zZRIrCgVwaG90bxgBIAEoCzIcLnBvc3RwaWxvdC52MS5UaHVtYm5haWxQaG90byJ4Cg5UaHVtYm5haWxQaG90bxIKCgJpZBgBIAEoCRIQCghmaWxlbmFtZRgCIAEoCRINCgV3aWR0aBgDIAEoBRIOCgZoZWlnaHQYBCABKAUSEAoIdmlld191cmwYBSABKAkSFwoPdmlld19leHBpcmVzX2F0GAYgASgJIhwKGkxpc3RUaHVtYm5haWxQaG90b3NSZXF1ZXN0IksKG0xpc3RUaHVtYm5haWxQaG90b3NSZXNwb25zZRIsCgZwaG90b3MYASADKAsyHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsUGhvdG8iHQobRXN0aW1hdGVUaHVtYm5haWxSdW5SZXF1ZXN0Il8KHEVzdGltYXRlVGh1bWJuYWlsUnVuUmVzcG9uc2USEQoJYXZhaWxhYmxlGAEgASgIEgwKBGZyZWUYAiABKAgSDwoHY3JlZGl0cxgDIAEoBRINCgVtb2RlbBgEIAEoCSL6AQoYU3RhcnRUaHVtYm5haWxSdW5SZXF1ZXN0EhcKDXBvc3RfaW1hZ2VfaWQYASABKAlIABIcChJ0aHVtYm5haWxfcGhvdG9faWQYAiABKAlIABIVCgt0ZW1wbGF0ZV9pZBgDIAEoCUgBEhEKB3JlcXVlc3QYBCABKAlIARIUCgpsaXN0aW5nX2lkGAggASgJSAESKwoFd29yZHMYBSABKA4yHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsV29yZHMSFAoMY3VzdG9tX3dvcmRzGAYgASgJEhEKCXBvc3Rfc2x1ZxgHIAEoCUIHCgVwaG90b0IICgZzb3VyY2UiKwoZU3RhcnRUaHVtYm5haWxSdW5SZXNwb25zZRIOCgZydW5faWQYASABKAkiKAoWR2V0VGh1bWJuYWlsUnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkipAEKF0dldFRodW1ibmFpbFJ1blJlc3BvbnNlEg4KBnJ1bl9pZBgBIAEoCRISCgpyZXN1bHRfdXJsGAIgASgJEg8KB2VkZ2VfcHgYAyABKAUSOAoKc2V0dGxlbWVudBgEIAEoCzIkLnBvc3RwaWxvdC52MS5UaHVtYm5haWxSdW5TZXR0bGVtZW50EhoKEnNldHRsZW1lbnRfcGVuZGluZxgFIAEoCCJdChZUaHVtYm5haWxSdW5TZXR0bGVtZW50EhMKC21heF9jcmVkaXRzGAEgASgFEhQKDHVzZWRfY3JlZGl0cxgCIAEoBRIYChByZXR1cm5lZF9jcmVkaXRzGAMgASgFIisKGUNhbmNlbFRodW1ibmFpbFJ1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJIhwKGkNhbmNlbFRodW1ibmFpbFJ1blJlc3BvbnNlIkEKGkFkZFRodW1ibmFpbEV4YW1wbGVSZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRITCgt0ZW1wbGF0ZV9pZBgCIAEoCSJQChtBZGRUaHVtYm5haWxFeGFtcGxlUmVzcG9uc2USMQoIdGVtcGxhdGUYASABKAsyHy5wb3N0cGlsb3QudjEuVGh1bWJuYWlsVGVtcGxhdGUilgEKDVBvc3RUaHVtYm5haWwSEQoJcG9zdF9zbHVnGAEgASgJEhAKCHZpZXdfdXJsGAIgASgJEg8KB2VkZ2VfcHgYAyABKAUSDQoFd29yZHMYBCABKAkSEwoLdGVtcGxhdGVfaWQYBSABKAkSFQoNdGVtcGxhdGVfbmFtZRgGIAEoCRIUCgxjb25maXJtZWRfYXQYByABKAkiPAoXU2V0UG9zdFRodW1ibmFpbFJlcXVlc3QSEQoJcG9zdF9zbHVnGAEgASgJEg4KBnJ1bl9pZBgCIAEoCSJKChhTZXRQb3N0VGh1bWJuYWlsUmVzcG9uc2USLgoJdGh1bWJuYWlsGAEgASgLMhsucG9zdHBpbG90LnYxLlBvc3RUaHVtYm5haWwiLAoXR2V0UG9zdFRodW1ibmFpbFJlcXVlc3QSEQoJcG9zdF9zbHVnGAEgASgJIl0KGEdldFBvc3RUaHVtYm5haWxSZXNwb25zZRIzCgl0aHVtYm5haWwYASABKAsyGy5wb3N0cGlsb3QudjEuUG9zdFRodW1ibmFpbEgAiAEBQgwKCl90aHVtYm5haWwiLgoZQ2xlYXJQb3N0VGh1bWJuYWlsUmVxdWVzdBIRCglwb3N0X3NsdWcYASABKAkiHAoaQ2xlYXJQb3N0VGh1bWJuYWlsUmVzcG9uc2UqggEKDlRodW1ibmFpbFdvcmRzEh8KG1RIVU1CTkFJTF9XT1JEU19VTlNQRUNJRklFRBAAEhkKFVRIVU1CTkFJTF9XT1JEU19USVRMRRABEhoKFlRIVU1CTkFJTF9XT1JEU19DVVNUT00QAhIYChRUSFVNQk5BSUxfV09SRFNfTk9ORRADMqEPChBUaHVtYm5haWxTZXJ2aWNlEnUKFkxpc3RUaHVtYm5haWxUZW1wbGF0ZXMSKy5wb3N0cGlsb3QudjEuTGlzdFRodW1ibmFpbFRlbXBsYXRlc1JlcXVlc3QaLC5wb3N0cGlsb3QudjEuTGlzdFRodW1ibmFpbFRlbXBsYXRlc1Jlc3BvbnNlIgASbwoUR2V0VGh1bWJuYWlsVGVtcGxhdGUSKS5wb3N0cGlsb3QudjEuR2V0VGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0GioucG9zdHBpbG90LnYxLkdldFRodW1ibmFpbFRlbXBsYXRlUmVzcG9uc2UiABJ4ChdDcmVhdGVUaHVtYm5haWxUZW1wbGF0ZRIsLnBvc3RwaWxvdC52MS5DcmVhdGVUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QaLS5wb3N0cGlsb3QudjEuQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZSIAEngKF1VwZGF0ZVRodW1ibmFpbFRlbXBsYXRlEiwucG9zdHBpbG90LnYxLlVwZGF0ZVRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBotLnBvc3RwaWxvdC52MS5VcGRhdGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIgASeAoXRGVsZXRlVGh1bWJuYWlsVGVtcGxhdGUSLC5wb3N0cGlsb3QudjEuRGVsZXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0Gi0ucG9zdHBpbG90LnYxLkRlbGV0ZVRodW1ibmFpbFRlbXBsYXRlUmVzcG9uc2UiABJ1ChZSZW1vdmVUaHVtYm5haWxFeGFtcGxlEisucG9zdHBpbG90LnYxLlJlbW92ZVRodW1ibmFpbEV4YW1wbGVSZXF1ZXN0GiwucG9zdHBpbG90LnYxLlJlbW92ZVRodW1ibmFpbEV4YW1wbGVSZXNwb25zZSIAEoEBChpDcmVhdGVUaHVtYm5haWxQaG90b1VwbG9hZBIvLnBvc3RwaWxvdC52MS5DcmVhdGVUaHVtYm5haWxQaG90b1VwbG9hZFJlcXVlc3QaMC5wb3N0cGlsb3QudjEuQ3JlYXRlVGh1bWJuYWlsUGhvdG9VcGxvYWRSZXNwb25zZSIAEoQBChtDb25maXJtVGh1bWJuYWlsUGhvdG9VcGxvYWQSMC5wb3N0cGlsb3QudjEuQ29uZmlybVRodW1ibmFpbFBob3RvVXBsb2FkUmVxdWVzdBoxLnBvc3RwaWxvdC52MS5Db25maXJtVGh1bWJuYWlsUGhvdG9VcGxvYWRSZXNwb25zZSIAEmwKE0xpc3RUaHVtYm5haWxQaG90b3MSKC5wb3N0cGlsb3QudjEuTGlzdFRodW1ibmFpbFBob3Rvc1JlcXVlc3QaKS5wb3N0cGlsb3QudjEuTGlzdFRodW1ibmFpbFBob3Rvc1Jlc3BvbnNlIgASbwoURXN0aW1hdGVUaHVtYm5haWxSdW4SKS5wb3N0cGlsb3QudjEuRXN0aW1hdGVUaHVtYm5haWxSdW5SZXF1ZXN0GioucG9zdHBpbG90LnYxLkVzdGltYXRlVGh1bWJuYWlsUnVuUmVzcG9uc2UiABJmChFTdGFydFRodW1ibmFpbFJ1bhImLnBvc3RwaWxvdC52MS5TdGFydFRodW1ibmFpbFJ1blJlcXVlc3QaJy5wb3N0cGlsb3QudjEuU3RhcnRUaHVtYm5haWxSdW5SZXNwb25zZSIAEmAKD0dldFRodW1ibmFpbFJ1bhIkLnBvc3RwaWxvdC52MS5HZXRUaHVtYm5haWxSdW5SZXF1ZXN0GiUucG9zdHBpbG90LnYxLkdldFRodW1ibmFpbFJ1blJlc3BvbnNlIgASaQoSQ2FuY2VsVGh1bWJuYWlsUnVuEicucG9zdHBpbG90LnYxLkNhbmNlbFRodW1ibmFpbFJ1blJlcXVlc3QaKC5wb3N0cGlsb3QudjEuQ2FuY2VsVGh1bWJuYWlsUnVuUmVzcG9uc2UiABJsChNBZGRUaHVtYm5haWxFeGFtcGxlEigucG9zdHBpbG90LnYxLkFkZFRodW1ibmFpbEV4YW1wbGVSZXF1ZXN0GikucG9zdHBpbG90LnYxLkFkZFRodW1ibmFpbEV4YW1wbGVSZXNwb25zZSIAEmMKEFNldFBvc3RUaHVtYm5haWwSJS5wb3N0cGlsb3QudjEuU2V0UG9zdFRodW1ibmFpbFJlcXVlc3QaJi5wb3N0cGlsb3QudjEuU2V0UG9zdFRodW1ibmFpbFJlc3BvbnNlIgASYwoQR2V0UG9zdFRodW1ibmFpbBIlLnBvc3RwaWxvdC52MS5HZXRQb3N0VGh1bWJuYWlsUmVxdWVzdBomLnBvc3RwaWxvdC52MS5HZXRQb3N0VGh1bWJuYWlsUmVzcG9uc2UiABJpChJDbGVhclBvc3RUaHVtYm5haWwSJy5wb3N0cGlsb3QudjEuQ2xlYXJQb3N0VGh1bWJuYWlsUmVxdWVzdBooLnBvc3RwaWxvdC52MS5DbGVhclBvc3RUaHVtYm5haWxSZXNwb25zZSIAQkRaQmdpdGh1Yi5jb20vcG9zdHBpbG90L2JhY2tlbmQvaW50ZXJuYWwvZ2VuL3Bvc3RwaWxvdC92MTtwb3N0cGlsb3R2MWIGcHJvdG8z");
+  fileDesc("Chxwb3N0cGlsb3QvdjEvdGh1bWJuYWlsLnByb3RvEgxwb3N0cGlsb3QudjEiVAoQVGh1bWJuYWlsRXhhbXBsZRIKCgJpZBgBIAEoCRISCgpiZWZvcmVfdXJsGAIgASgJEhEKCWFmdGVyX3VybBgDIAEoCRINCgV3b3JkcxgEIAEoCSLHAQoRVGh1bWJuYWlsVGVtcGxhdGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdyZXF1ZXN0GAMgASgJEisKBXdvcmRzGAQgASgOMhwucG9zdHBpbG90LnYxLlRodW1ibmFpbFdvcmRzEhQKDGN1c3RvbV93b3JkcxgFIAEoCRIwCghleGFtcGxlcxgGIAMoCzIeLnBvc3RwaWxvdC52MS5UaHVtYm5haWxFeGFtcGxlEhIKCnVwZGF0ZWRfYXQYByABKAkiHwodTGlzdFRodW1ibmFpbFRlbXBsYXRlc1JlcXVlc3QiVAoeTGlzdFRodW1ibmFpbFRlbXBsYXRlc1Jlc3BvbnNlEjIKCXRlbXBsYXRlcxgBIAMoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSIpChtHZXRUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QSCgoCaWQYASABKAkiUQocR2V0VGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSKCAQoeQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHcmVxdWVzdBgCIAEoCRIrCgV3b3JkcxgDIAEoDjIcLnBvc3RwaWxvdC52MS5UaHVtYm5haWxXb3JkcxIUCgxjdXN0b21fd29yZHMYBCABKAkiVAofQ3JlYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSLSAQoeVXBkYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0EgoKAmlkGAEgASgJEhEKBG5hbWUYAiABKAlIAIgBARIUCgdyZXF1ZXN0GAMgASgJSAGIAQESMAoFd29yZHMYBCABKA4yHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsV29yZHNIAogBARIZCgxjdXN0b21fd29yZHMYBSABKAlIA4gBAUIHCgVfbmFtZUIKCghfcmVxdWVzdEIICgZfd29yZHNCDwoNX2N1c3RvbV93b3JkcyJUCh9VcGRhdGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlEjEKCHRlbXBsYXRlGAEgASgLMh8ucG9zdHBpbG90LnYxLlRodW1ibmFpbFRlbXBsYXRlIiwKHkRlbGV0ZVRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBIKCgJpZBgBIAEoCSIhCh9EZWxldGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIkgKHVJlbW92ZVRodW1ibmFpbEV4YW1wbGVSZXF1ZXN0EhMKC3RlbXBsYXRlX2lkGAEgASgJEhIKCmV4YW1wbGVfaWQYAiABKAkiUwoeUmVtb3ZlVGh1bWJuYWlsRXhhbXBsZVJlc3BvbnNlEjEKCHRlbXBsYXRlGAEgASgLMh8ucG9zdHBpbG90LnYxLlRodW1ibmFpbFRlbXBsYXRlIjUKIUNyZWF0ZVRodW1ibmFpbFBob3RvVXBsb2FkUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCSJyCiJDcmVhdGVUaHVtYm5haWxQaG90b1VwbG9hZFJlc3BvbnNlEhEKCXVwbG9hZF9pZBgBIAEoCRIPCgdwdXRfdXJsGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRISCgpleHBpcmVzX2F0GAQgASgJIlYKIkNvbmZpcm1UaHVtYm5haWxQaG90b1VwbG9hZFJlcXVlc3QSEQoJdXBsb2FkX2lkGAEgASgJEg0KBXdpZHRoGAIgASgFEg4KBmhlaWdodBgDIAEoBSJSCiNDb25maXJtVGh1bWJuYWlsUGhvdG9VcGxvYWRSZXNwb25zZRIrCgVwaG90bxgBIAEoCzIcLnBvc3RwaWxvdC52MS5UaHVtYm5haWxQaG90byJ4Cg5UaHVtYm5haWxQaG90bxIKCgJpZBgBIAEoCRIQCghmaWxlbmFtZRgCIAEoCRINCgV3aWR0aBgDIAEoBRIOCgZoZWlnaHQYBCABKAUSEAoIdmlld191cmwYBSABKAkSFwoPdmlld19leHBpcmVzX2F0GAYgASgJIhwKGkxpc3RUaHVtYm5haWxQaG90b3NSZXF1ZXN0IksKG0xpc3RUaHVtYm5haWxQaG90b3NSZXNwb25zZRIsCgZwaG90b3MYASADKAsyHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsUGhvdG8iLwobRGVsZXRlVGh1bWJuYWlsUGhvdG9SZXF1ZXN0EhAKCHBob3RvX2lkGAEgASgJIh4KHERlbGV0ZVRodW1ibmFpbFBob3RvUmVzcG9uc2UiHQobRXN0aW1hdGVUaHVtYm5haWxSdW5SZXF1ZXN0Il8KHEVzdGltYXRlVGh1bWJuYWlsUnVuUmVzcG9uc2USEQoJYXZhaWxhYmxlGAEgASgIEgwKBGZyZWUYAiABKAgSDwoHY3JlZGl0cxgDIAEoBRINCgVtb2RlbBgEIAEoCSKjAgoYU3RhcnRUaHVtYm5haWxSdW5SZXF1ZXN0EhcKDXBvc3RfaW1hZ2VfaWQYASABKAlIABIcChJ0aHVtYm5haWxfcGhvdG9faWQYAiABKAlIABIVCgt0ZW1wbGF0ZV9pZBgDIAEoCUgBEhEKB3JlcXVlc3QYBCABKAlIARIUCgpsaXN0aW5nX2lkGAggASgJSAESKwoFd29yZHMYBSABKA4yHC5wb3N0cGlsb3QudjEuVGh1bWJuYWlsV29yZHMSFAoMY3VzdG9tX3dvcmRzGAYgASgJEhEKCXBvc3Rfc2x1ZxgHIAEoCRIVCg1yZXZpc2VfcnVuX2lkGAkgASgJEhAKCHJldmlzaW9uGAogASgJQgcKBXBob3RvQggKBnNvdXJjZSIrChlTdGFydFRodW1ibmFpbFJ1blJlc3BvbnNlEg4KBnJ1bl9pZBgBIAEoCSIoChZHZXRUaHVtYm5haWxSdW5SZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCSKkAQoXR2V0VGh1bWJuYWlsUnVuUmVzcG9uc2USDgoGcnVuX2lkGAEgASgJEhIKCnJlc3VsdF91cmwYAiABKAkSDwoHZWRnZV9weBgDIAEoBRI4CgpzZXR0bGVtZW50GAQgASgLMiQucG9zdHBpbG90LnYxLlRodW1ibmFpbFJ1blNldHRsZW1lbnQSGgoSc2V0dGxlbWVudF9wZW5kaW5nGAUgASgIIl0KFlRodW1ibmFpbFJ1blNldHRsZW1lbnQSEwoLbWF4X2NyZWRpdHMYASABKAUSFAoMdXNlZF9jcmVkaXRzGAIgASgFEhgKEHJldHVybmVkX2NyZWRpdHMYAyABKAUiKwoZQ2FuY2VsVGh1bWJuYWlsUnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkiHAoaQ2FuY2VsVGh1bWJuYWlsUnVuUmVzcG9uc2UiQQoaQWRkVGh1bWJuYWlsRXhhbXBsZVJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhMKC3RlbXBsYXRlX2lkGAIgASgJIlAKG0FkZFRodW1ibmFpbEV4YW1wbGVSZXNwb25zZRIxCgh0ZW1wbGF0ZRgBIAEoCzIfLnBvc3RwaWxvdC52MS5UaHVtYm5haWxUZW1wbGF0ZSKWAQoNUG9zdFRodW1ibmFpbBIRCglwb3N0X3NsdWcYASABKAkSEAoIdmlld191cmwYAiABKAkSDwoHZWRnZV9weBgDIAEoBRINCgV3b3JkcxgEIAEoCRITCgt0ZW1wbGF0ZV9pZBgFIAEoCRIVCg10ZW1wbGF0ZV9uYW1lGAYgASgJEhQKDGNvbmZpcm1lZF9hdBgHIAEoCSI8ChdTZXRQb3N0VGh1bWJuYWlsUmVxdWVzdBIRCglwb3N0X3NsdWcYASABKAkSDgoGcnVuX2lkGAIgASgJIkoKGFNldFBvc3RUaHVtYm5haWxSZXNwb25zZRIuCgl0aHVtYm5haWwYASABKAsyGy5wb3N0cGlsb3QudjEuUG9zdFRodW1ibmFpbCIsChdHZXRQb3N0VGh1bWJuYWlsUmVxdWVzdBIRCglwb3N0X3NsdWcYASABKAkiXQoYR2V0UG9zdFRodW1ibmFpbFJlc3BvbnNlEjMKCXRodW1ibmFpbBgBIAEoCzIbLnBvc3RwaWxvdC52MS5Qb3N0VGh1bWJuYWlsSACIAQFCDAoKX3RodW1ibmFpbCIuChlDbGVhclBvc3RUaHVtYm5haWxSZXF1ZXN0EhEKCXBvc3Rfc2x1ZxgBIAEoCSIcChpDbGVhclBvc3RUaHVtYm5haWxSZXNwb25zZSqCAQoOVGh1bWJuYWlsV29yZHMSHwobVEhVTUJOQUlMX1dPUkRTX1VOU1BFQ0lGSUVEEAASGQoVVEhVTUJOQUlMX1dPUkRTX1RJVExFEAESGgoWVEhVTUJOQUlMX1dPUkRTX0NVU1RPTRACEhgKFFRIVU1CTkFJTF9XT1JEU19OT05FEAMykhAKEFRodW1ibmFpbFNlcnZpY2USdQoWTGlzdFRodW1ibmFpbFRlbXBsYXRlcxIrLnBvc3RwaWxvdC52MS5MaXN0VGh1bWJuYWlsVGVtcGxhdGVzUmVxdWVzdBosLnBvc3RwaWxvdC52MS5MaXN0VGh1bWJuYWlsVGVtcGxhdGVzUmVzcG9uc2UiABJvChRHZXRUaHVtYm5haWxUZW1wbGF0ZRIpLnBvc3RwaWxvdC52MS5HZXRUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QaKi5wb3N0cGlsb3QudjEuR2V0VGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZSIAEngKF0NyZWF0ZVRodW1ibmFpbFRlbXBsYXRlEiwucG9zdHBpbG90LnYxLkNyZWF0ZVRodW1ibmFpbFRlbXBsYXRlUmVxdWVzdBotLnBvc3RwaWxvdC52MS5DcmVhdGVUaHVtYm5haWxUZW1wbGF0ZVJlc3BvbnNlIgASeAoXVXBkYXRlVGh1bWJuYWlsVGVtcGxhdGUSLC5wb3N0cGlsb3QudjEuVXBkYXRlVGh1bWJuYWlsVGVtcGxhdGVSZXF1ZXN0Gi0ucG9zdHBpbG90LnYxLlVwZGF0ZVRodW1ibmFpbFRlbXBsYXRlUmVzcG9uc2UiABJ4ChdEZWxldGVUaHVtYm5haWxUZW1wbGF0ZRIsLnBvc3RwaWxvdC52MS5EZWxldGVUaHVtYm5haWxUZW1wbGF0ZVJlcXVlc3QaLS5wb3N0cGlsb3QudjEuRGVsZXRlVGh1bWJuYWlsVGVtcGxhdGVSZXNwb25zZSIAEnUKFlJlbW92ZVRodW1ibmFpbEV4YW1wbGUSKy5wb3N0cGlsb3QudjEuUmVtb3ZlVGh1bWJuYWlsRXhhbXBsZVJlcXVlc3QaLC5wb3N0cGlsb3QudjEuUmVtb3ZlVGh1bWJuYWlsRXhhbXBsZVJlc3BvbnNlIgASgQEKGkNyZWF0ZVRodW1ibmFpbFBob3RvVXBsb2FkEi8ucG9zdHBpbG90LnYxLkNyZWF0ZVRodW1ibmFpbFBob3RvVXBsb2FkUmVxdWVzdBowLnBvc3RwaWxvdC52MS5DcmVhdGVUaHVtYm5haWxQaG90b1VwbG9hZFJlc3BvbnNlIgAShAEKG0NvbmZpcm1UaHVtYm5haWxQaG90b1VwbG9hZBIwLnBvc3RwaWxvdC52MS5Db25maXJtVGh1bWJuYWlsUGhvdG9VcGxvYWRSZXF1ZXN0GjEucG9zdHBpbG90LnYxLkNvbmZpcm1UaHVtYm5haWxQaG90b1VwbG9hZFJlc3BvbnNlIgASbAoTTGlzdFRodW1ibmFpbFBob3RvcxIoLnBvc3RwaWxvdC52MS5MaXN0VGh1bWJuYWlsUGhvdG9zUmVxdWVzdBopLnBvc3RwaWxvdC52MS5MaXN0VGh1bWJuYWlsUGhvdG9zUmVzcG9uc2UiABJvChREZWxldGVUaHVtYm5haWxQaG90bxIpLnBvc3RwaWxvdC52MS5EZWxldGVUaHVtYm5haWxQaG90b1JlcXVlc3QaKi5wb3N0cGlsb3QudjEuRGVsZXRlVGh1bWJuYWlsUGhvdG9SZXNwb25zZSIAEm8KFEVzdGltYXRlVGh1bWJuYWlsUnVuEikucG9zdHBpbG90LnYxLkVzdGltYXRlVGh1bWJuYWlsUnVuUmVxdWVzdBoqLnBvc3RwaWxvdC52MS5Fc3RpbWF0ZVRodW1ibmFpbFJ1blJlc3BvbnNlIgASZgoRU3RhcnRUaHVtYm5haWxSdW4SJi5wb3N0cGlsb3QudjEuU3RhcnRUaHVtYm5haWxSdW5SZXF1ZXN0GicucG9zdHBpbG90LnYxLlN0YXJ0VGh1bWJuYWlsUnVuUmVzcG9uc2UiABJgCg9HZXRUaHVtYm5haWxSdW4SJC5wb3N0cGlsb3QudjEuR2V0VGh1bWJuYWlsUnVuUmVxdWVzdBolLnBvc3RwaWxvdC52MS5HZXRUaHVtYm5haWxSdW5SZXNwb25zZSIAEmkKEkNhbmNlbFRodW1ibmFpbFJ1bhInLnBvc3RwaWxvdC52MS5DYW5jZWxUaHVtYm5haWxSdW5SZXF1ZXN0GigucG9zdHBpbG90LnYxLkNhbmNlbFRodW1ibmFpbFJ1blJlc3BvbnNlIgASbAoTQWRkVGh1bWJuYWlsRXhhbXBsZRIoLnBvc3RwaWxvdC52MS5BZGRUaHVtYm5haWxFeGFtcGxlUmVxdWVzdBopLnBvc3RwaWxvdC52MS5BZGRUaHVtYm5haWxFeGFtcGxlUmVzcG9uc2UiABJjChBTZXRQb3N0VGh1bWJuYWlsEiUucG9zdHBpbG90LnYxLlNldFBvc3RUaHVtYm5haWxSZXF1ZXN0GiYucG9zdHBpbG90LnYxLlNldFBvc3RUaHVtYm5haWxSZXNwb25zZSIAEmMKEEdldFBvc3RUaHVtYm5haWwSJS5wb3N0cGlsb3QudjEuR2V0UG9zdFRodW1ibmFpbFJlcXVlc3QaJi5wb3N0cGlsb3QudjEuR2V0UG9zdFRodW1ibmFpbFJlc3BvbnNlIgASaQoSQ2xlYXJQb3N0VGh1bWJuYWlsEicucG9zdHBpbG90LnYxLkNsZWFyUG9zdFRodW1ibmFpbFJlcXVlc3QaKC5wb3N0cGlsb3QudjEuQ2xlYXJQb3N0VGh1bWJuYWlsUmVzcG9uc2UiAEJEWkJnaXRodWIuY29tL3Bvc3RwaWxvdC9iYWNrZW5kL2ludGVybmFsL2dlbi9wb3N0cGlsb3QvdjE7cG9zdHBpbG90djFiBnByb3RvMw");
 
 /**
  * @generated from message postpilot.v1.ThumbnailExample
@@ -505,6 +505,36 @@ export const ListThumbnailPhotosResponseSchema: GenMessage<ListThumbnailPhotosRe
   messageDesc(file_postpilot_v1_thumbnail, 20);
 
 /**
+ * @generated from message postpilot.v1.DeleteThumbnailPhotoRequest
+ */
+export type DeleteThumbnailPhotoRequest = Message<"postpilot.v1.DeleteThumbnailPhotoRequest"> & {
+  /**
+   * @generated from field: string photo_id = 1;
+   */
+  photoId: string;
+};
+
+/**
+ * Describes the message postpilot.v1.DeleteThumbnailPhotoRequest.
+ * Use `create(DeleteThumbnailPhotoRequestSchema)` to create a new message.
+ */
+export const DeleteThumbnailPhotoRequestSchema: GenMessage<DeleteThumbnailPhotoRequest> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 21);
+
+/**
+ * @generated from message postpilot.v1.DeleteThumbnailPhotoResponse
+ */
+export type DeleteThumbnailPhotoResponse = Message<"postpilot.v1.DeleteThumbnailPhotoResponse"> & {
+};
+
+/**
+ * Describes the message postpilot.v1.DeleteThumbnailPhotoResponse.
+ * Use `create(DeleteThumbnailPhotoResponseSchema)` to create a new message.
+ */
+export const DeleteThumbnailPhotoResponseSchema: GenMessage<DeleteThumbnailPhotoResponse> = /*@__PURE__*/
+  messageDesc(file_postpilot_v1_thumbnail, 22);
+
+/**
  * @generated from message postpilot.v1.EstimateThumbnailRunRequest
  */
 export type EstimateThumbnailRunRequest = Message<"postpilot.v1.EstimateThumbnailRunRequest"> & {
@@ -515,7 +545,7 @@ export type EstimateThumbnailRunRequest = Message<"postpilot.v1.EstimateThumbnai
  * Use `create(EstimateThumbnailRunRequestSchema)` to create a new message.
  */
 export const EstimateThumbnailRunRequestSchema: GenMessage<EstimateThumbnailRunRequest> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 21);
+  messageDesc(file_postpilot_v1_thumbnail, 23);
 
 /**
  * @generated from message postpilot.v1.EstimateThumbnailRunResponse
@@ -553,14 +583,15 @@ export type EstimateThumbnailRunResponse = Message<"postpilot.v1.EstimateThumbna
  * Use `create(EstimateThumbnailRunResponseSchema)` to create a new message.
  */
 export const EstimateThumbnailRunResponseSchema: GenMessage<EstimateThumbnailRunResponse> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 22);
+  messageDesc(file_postpilot_v1_thumbnail, 24);
 
 /**
  * @generated from message postpilot.v1.StartThumbnailRunRequest
  */
 export type StartThumbnailRunRequest = Message<"postpilot.v1.StartThumbnailRunRequest"> & {
   /**
-   * One of the owner's photos: a post photo (named with its post) or a sample photo.
+   * One of the owner's photos: a post photo (named with its post) or a sample photo. A template
+   * sample may name none: the frame alone is drawn on a plain canvas.
    *
    * @generated from oneof postpilot.v1.StartThumbnailRunRequest.photo
    */
@@ -623,6 +654,20 @@ export type StartThumbnailRunRequest = Message<"postpilot.v1.StartThumbnailRunRe
    * @generated from field: string post_slug = 7;
    */
   postSlug: string;
+
+  /**
+   * 수정하기: a finished run of the caller whose square result is changed slightly instead of
+   * drawing again from the photo. Its photo, words and template stand; the photo and source
+   * above are not read, and `revision` says what to change, in the owner's own words.
+   *
+   * @generated from field: string revise_run_id = 9;
+   */
+  reviseRunId: string;
+
+  /**
+   * @generated from field: string revision = 10;
+   */
+  revision: string;
 };
 
 /**
@@ -630,7 +675,7 @@ export type StartThumbnailRunRequest = Message<"postpilot.v1.StartThumbnailRunRe
  * Use `create(StartThumbnailRunRequestSchema)` to create a new message.
  */
 export const StartThumbnailRunRequestSchema: GenMessage<StartThumbnailRunRequest> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 23);
+  messageDesc(file_postpilot_v1_thumbnail, 25);
 
 /**
  * @generated from message postpilot.v1.StartThumbnailRunResponse
@@ -647,7 +692,7 @@ export type StartThumbnailRunResponse = Message<"postpilot.v1.StartThumbnailRunR
  * Use `create(StartThumbnailRunResponseSchema)` to create a new message.
  */
 export const StartThumbnailRunResponseSchema: GenMessage<StartThumbnailRunResponse> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 24);
+  messageDesc(file_postpilot_v1_thumbnail, 26);
 
 /**
  * @generated from message postpilot.v1.GetThumbnailRunRequest
@@ -664,7 +709,7 @@ export type GetThumbnailRunRequest = Message<"postpilot.v1.GetThumbnailRunReques
  * Use `create(GetThumbnailRunRequestSchema)` to create a new message.
  */
 export const GetThumbnailRunRequestSchema: GenMessage<GetThumbnailRunRequest> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 25);
+  messageDesc(file_postpilot_v1_thumbnail, 27);
 
 /**
  * @generated from message postpilot.v1.GetThumbnailRunResponse
@@ -705,7 +750,7 @@ export type GetThumbnailRunResponse = Message<"postpilot.v1.GetThumbnailRunRespo
  * Use `create(GetThumbnailRunResponseSchema)` to create a new message.
  */
 export const GetThumbnailRunResponseSchema: GenMessage<GetThumbnailRunResponse> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 26);
+  messageDesc(file_postpilot_v1_thumbnail, 28);
 
 /**
  * @generated from message postpilot.v1.ThumbnailRunSettlement
@@ -732,7 +777,7 @@ export type ThumbnailRunSettlement = Message<"postpilot.v1.ThumbnailRunSettlemen
  * Use `create(ThumbnailRunSettlementSchema)` to create a new message.
  */
 export const ThumbnailRunSettlementSchema: GenMessage<ThumbnailRunSettlement> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 27);
+  messageDesc(file_postpilot_v1_thumbnail, 29);
 
 /**
  * @generated from message postpilot.v1.CancelThumbnailRunRequest
@@ -749,7 +794,7 @@ export type CancelThumbnailRunRequest = Message<"postpilot.v1.CancelThumbnailRun
  * Use `create(CancelThumbnailRunRequestSchema)` to create a new message.
  */
 export const CancelThumbnailRunRequestSchema: GenMessage<CancelThumbnailRunRequest> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 28);
+  messageDesc(file_postpilot_v1_thumbnail, 30);
 
 /**
  * @generated from message postpilot.v1.CancelThumbnailRunResponse
@@ -762,7 +807,7 @@ export type CancelThumbnailRunResponse = Message<"postpilot.v1.CancelThumbnailRu
  * Use `create(CancelThumbnailRunResponseSchema)` to create a new message.
  */
 export const CancelThumbnailRunResponseSchema: GenMessage<CancelThumbnailRunResponse> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 29);
+  messageDesc(file_postpilot_v1_thumbnail, 31);
 
 /**
  * @generated from message postpilot.v1.AddThumbnailExampleRequest
@@ -784,7 +829,7 @@ export type AddThumbnailExampleRequest = Message<"postpilot.v1.AddThumbnailExamp
  * Use `create(AddThumbnailExampleRequestSchema)` to create a new message.
  */
 export const AddThumbnailExampleRequestSchema: GenMessage<AddThumbnailExampleRequest> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 30);
+  messageDesc(file_postpilot_v1_thumbnail, 32);
 
 /**
  * @generated from message postpilot.v1.AddThumbnailExampleResponse
@@ -801,7 +846,7 @@ export type AddThumbnailExampleResponse = Message<"postpilot.v1.AddThumbnailExam
  * Use `create(AddThumbnailExampleResponseSchema)` to create a new message.
  */
 export const AddThumbnailExampleResponseSchema: GenMessage<AddThumbnailExampleResponse> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 31);
+  messageDesc(file_postpilot_v1_thumbnail, 33);
 
 /**
  * A post's confirmed 대표 이미지. Editing or deleting the template it was made from never
@@ -857,7 +902,7 @@ export type PostThumbnail = Message<"postpilot.v1.PostThumbnail"> & {
  * Use `create(PostThumbnailSchema)` to create a new message.
  */
 export const PostThumbnailSchema: GenMessage<PostThumbnail> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 32);
+  messageDesc(file_postpilot_v1_thumbnail, 34);
 
 /**
  * @generated from message postpilot.v1.SetPostThumbnailRequest
@@ -879,7 +924,7 @@ export type SetPostThumbnailRequest = Message<"postpilot.v1.SetPostThumbnailRequ
  * Use `create(SetPostThumbnailRequestSchema)` to create a new message.
  */
 export const SetPostThumbnailRequestSchema: GenMessage<SetPostThumbnailRequest> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 33);
+  messageDesc(file_postpilot_v1_thumbnail, 35);
 
 /**
  * @generated from message postpilot.v1.SetPostThumbnailResponse
@@ -896,7 +941,7 @@ export type SetPostThumbnailResponse = Message<"postpilot.v1.SetPostThumbnailRes
  * Use `create(SetPostThumbnailResponseSchema)` to create a new message.
  */
 export const SetPostThumbnailResponseSchema: GenMessage<SetPostThumbnailResponse> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 34);
+  messageDesc(file_postpilot_v1_thumbnail, 36);
 
 /**
  * @generated from message postpilot.v1.GetPostThumbnailRequest
@@ -913,7 +958,7 @@ export type GetPostThumbnailRequest = Message<"postpilot.v1.GetPostThumbnailRequ
  * Use `create(GetPostThumbnailRequestSchema)` to create a new message.
  */
 export const GetPostThumbnailRequestSchema: GenMessage<GetPostThumbnailRequest> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 35);
+  messageDesc(file_postpilot_v1_thumbnail, 37);
 
 /**
  * @generated from message postpilot.v1.GetPostThumbnailResponse
@@ -932,7 +977,7 @@ export type GetPostThumbnailResponse = Message<"postpilot.v1.GetPostThumbnailRes
  * Use `create(GetPostThumbnailResponseSchema)` to create a new message.
  */
 export const GetPostThumbnailResponseSchema: GenMessage<GetPostThumbnailResponse> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 36);
+  messageDesc(file_postpilot_v1_thumbnail, 38);
 
 /**
  * @generated from message postpilot.v1.ClearPostThumbnailRequest
@@ -949,7 +994,7 @@ export type ClearPostThumbnailRequest = Message<"postpilot.v1.ClearPostThumbnail
  * Use `create(ClearPostThumbnailRequestSchema)` to create a new message.
  */
 export const ClearPostThumbnailRequestSchema: GenMessage<ClearPostThumbnailRequest> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 37);
+  messageDesc(file_postpilot_v1_thumbnail, 39);
 
 /**
  * @generated from message postpilot.v1.ClearPostThumbnailResponse
@@ -962,7 +1007,7 @@ export type ClearPostThumbnailResponse = Message<"postpilot.v1.ClearPostThumbnai
  * Use `create(ClearPostThumbnailResponseSchema)` to create a new message.
  */
 export const ClearPostThumbnailResponseSchema: GenMessage<ClearPostThumbnailResponse> = /*@__PURE__*/
-  messageDesc(file_postpilot_v1_thumbnail, 38);
+  messageDesc(file_postpilot_v1_thumbnail, 40);
 
 /**
  * The default word choice of a template (THUMB-3).
@@ -1100,6 +1145,17 @@ export const ThumbnailService: GenService<{
     methodKind: "unary";
     input: typeof ListThumbnailPhotosRequestSchema;
     output: typeof ListThumbnailPhotosResponseSchema;
+  },
+  /**
+   * Takes the caller's kept photo away, row and object. Examples made from it keep their own
+   * copies; an unknown id or another account's is NOT_FOUND.
+   *
+   * @generated from rpc postpilot.v1.ThumbnailService.DeleteThumbnailPhoto
+   */
+  deleteThumbnailPhoto: {
+    methodKind: "unary";
+    input: typeof DeleteThumbnailPhotoRequestSchema;
+    output: typeof DeleteThumbnailPhotoResponseSchema;
   },
   /**
    * A run (THUMB-8): one image edit on one of the owner's photos, started only by an explicit

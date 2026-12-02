@@ -16,6 +16,7 @@ import {
   resetEditorTest,
   templateField,
   voiceField,
+  rememberEditorStep,
 } from '@/test/editor'
 import { POST_CONTENT_FIXTURE } from '@/test/fixtures/postContent'
 import { finalizedPostRow, type FakeDraftSave } from '@/test/posts'
@@ -310,8 +311,6 @@ describe('the post voice', () => {
     // a finalize depends on the voice the draft was written under (POST-13).
     await openStep(user, '다듬기')
     expect(await screen.findByRole('button', { name: '확정하기' })).toBeEnabled()
-    await openStep(user, '완성')
-    expect(await screen.findByRole('heading', { name: '내보내기' })).toBeInTheDocument()
   })
 
   // POST-24: '' clears to 말투 없음, and a post with no voice still generates (GEN-25).
@@ -346,6 +345,8 @@ describe('the post voice', () => {
   it('refuses AI actions on a voice not yet made and links to it', async () => {
     const user = userEvent.setup()
     const unmade = { id: 'voice-cafe', name: '가게 소개', made: false }
+    // The post was last shown on 다듬기 on this browser, so the row opens it (POST-44).
+    rememberEditorStep('20260820-jeju', 'refine')
     renderAppAt('/posts/20260820-jeju', {
       user: USER,
       posts: {
@@ -406,6 +407,8 @@ describe('the post voice', () => {
   it('renders a deleted voice as a tombstone with disabled AI actions and a way out', async () => {
     const user = userEvent.setup()
     const calls: string[] = []
+    // The post was last shown on 다듬기 on this browser, so the row opens it (POST-44).
+    rememberEditorStep('20260820-jeju', 'refine')
     renderAppAt('/posts/20260820-jeju', {
       user: USER,
       calls,
@@ -428,11 +431,10 @@ describe('the post voice', () => {
       },
     })
 
-    // Named twice on template, and both are on the page from the first paint now that the picker
-    // rides the dock: the picker's closed trigger (the disabled current option) and 글 생성's own
-    // warning.
-    expect(await screen.findAllByText('삭제된 말투 · 옛 말투')).toHaveLength(2)
+    // Named twice on 글 생성's screens: the picker's closed trigger (the disabled current option)
+    // and 글 생성's own warning.
     const picker = await voiceField(user)
+    expect(await screen.findAllByText('삭제된 말투 · 옛 말투')).toHaveLength(2)
     expect(picker).toHaveTextContent('삭제된 말투 · 옛 말투')
     // The refusal is said ONCE, by the surface that carries the way out: 글 생성's tombstone
     // warning offers 복원, so the dock only disables the action rather than re-writing the reason
@@ -442,9 +444,6 @@ describe('the post voice', () => {
     expect(
       screen.queryByText('생성: 삭제된 말투예요. 말투를 복원하거나 다른 말투로 바꿔 주세요.'),
     ).not.toBeInTheDocument()
-    // The manual side of the post is untouched: its content and export are still there.
-    await openStep(user, '완성')
-    expect(await screen.findByRole('heading', { name: '내보내기' })).toBeInTheDocument()
     await openStep(user, '다듬기')
     expect(
       await screen.findByRole('button', { name: '제목과 요약, 태그 수정' }),

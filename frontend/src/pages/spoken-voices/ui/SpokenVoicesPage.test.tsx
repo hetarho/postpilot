@@ -30,12 +30,13 @@ afterEach(() => {
   vi.unstubAllGlobals()
   audio = undefined
 })
-// 새 목소리 is the one action in the screen's heading row.
-it('heads the screen with 새 목소리', async () => {
+// THEME-67: 새 목소리 floats at the bottom, where every list keeps its creation.
+it('docks 새 목소리 where every list keeps its creation', async () => {
   renderAppAt('/spoken-voices', { user: { id: 'alice' } })
   const create = await screen.findByRole('link', { name: '새 목소리' })
   expect(create).toHaveAttribute('href', '/spoken-voices/new')
-  expect(create.closest('header')).not.toBeNull()
+  expect(create.closest('[data-action-bar="list"]')).not.toBeNull()
+  expect(create.closest('header')).toBeNull()
 })
 
 describe('spoken voice creation and reuse', () => {

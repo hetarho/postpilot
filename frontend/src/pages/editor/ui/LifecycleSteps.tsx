@@ -62,6 +62,7 @@ export function LifecycleSteps({
   clipMaterial,
   inspection,
   inspectionSlot,
+  inspectionSignal,
 }: {
   post: PostDraft
   ownerId: string
@@ -100,6 +101,8 @@ export function LifecycleSteps({
   /** Where the top row keeps a place for 요청 기술 보기, so it stands beside ← rather than on a
    *  row of its own under the steps. */
   inspectionSlot?: HTMLElement | null
+  /** Opens 요청 기술 보기 from the top row's ⋯ menu; each change is one open. */
+  inspectionSignal?: number
 }) {
   const { t } = useTranslation('posts')
   const generateRef = useRef<GenerationActionsHandle>(null)
@@ -282,6 +285,7 @@ export function LifecycleSteps({
           : undefined
       }
       className={inspectionSlot ? undefined : 'my-2 self-end'}
+      openSignal={inspectionSignal}
     />
   )
 

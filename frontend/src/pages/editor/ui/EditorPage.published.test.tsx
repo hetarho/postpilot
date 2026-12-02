@@ -14,6 +14,7 @@ import {
   resetEditorTest,
   templateField,
   voiceField,
+  currentStep,
 } from '@/test/editor'
 import { OBSERVATION_FIXTURE, POST_IMAGES_FIXTURE } from '@/test/fixtures/postContent'
 import { finalizedPostRow, publishedPostRow } from '@/test/posts'
@@ -97,8 +98,7 @@ describe('a published post', () => {
     ],
   }
   const statusLine = () => screen.getByRole('status', { name: '글 상태' })
-  const selected = (name: string) =>
-    expect(screen.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true')
+  const selected = (name: string) => expect(currentStep()).toBe(name)
 
   function renderPublished(calls: string[] = []) {
     return renderAppAt(`/posts/${published.slug}`, {

@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { initializeI18n } from '@/app/providers/i18n'
 import { ProtoPlan } from '@/shared/api'
 import { renderAppAt } from '@/test/app'
-import { USER, openStep, resetEditorTest } from '@/test/editor'
+import { USER, openStep, resetEditorTest, currentStep } from '@/test/editor'
 import { POST_CONTENT_FIXTURE } from '@/test/fixtures/postContent'
 import {
   finalizedPostRow,
@@ -28,16 +28,14 @@ describe('opening a post', () => {
     renderAppAt('/posts/20260820-jeju', {
       user: USER,
       posts: {
-        posts: [{ slug: '20260820-jeju', status: 'review', content: POST_CONTENT_FIXTURE }],
+        posts: [{ slug: '20260820-jeju', status: 'finalized', content: POST_CONTENT_FIXTURE }],
       },
     })
 
-    expect(await screen.findByRole('tab', { name: '다듬기' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    // TanStack Router also scrolls during initial routing; this transition uses the numeric call.
-    expect(scrollTo.mock.calls).not.toContainEqual([0, 0])
+    // A finalized post opens on 완성; 완성 is reached, so the row leads back to it from 다듬기.
+    await waitFor(() => expect(currentStep()).toBe('완성'))
+    await openStep(user, '다듬기')
+    scrollTo.mockClear()
     await openStep(user, '완성')
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
     scrollTo.mockRestore()
@@ -50,10 +48,7 @@ describe('opening a post', () => {
       posts: { posts: [finalizedPostRow({ slug: '20260820-jeju' })] },
     })
 
-    expect(await screen.findByRole('tab', { name: '완성' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    await waitFor(() => expect(currentStep()).toBe('완성'))
     expect(scrollTo.mock.calls).not.toContainEqual([0, 0])
     scrollTo.mockRestore()
   })
@@ -68,7 +63,7 @@ describe('opening a post', () => {
         posts: [
           {
             slug: '20260820-jeju',
-            status: 'review',
+            status: 'finalized',
             createdAt: '2026-08-20T12:00:00Z',
             content: POST_CONTENT_FIXTURE,
           },
@@ -124,7 +119,7 @@ describe('opening a post', () => {
           posts: [
             {
               slug: '20260820-jeju',
-              status: 'review',
+              status: 'finalized',
               createdAt: '2026-08-20T12:00:00Z',
               content: POST_CONTENT_FIXTURE,
             },
@@ -269,7 +264,7 @@ describe('the 발행 URL field', () => {
 
     await waitFor(() => expect(statusLine()).toHaveTextContent('발행됨'))
     expect(saves).toEqual(['https://blog.naver.com/alice/223000000001'])
-    expect(screen.getByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true')
+    expect(currentStep()).toBe('완성')
     expect(field()).toHaveValue('https://blog.naver.com/alice/223000000001')
   })
 

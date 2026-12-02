@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { Trash2 } from 'lucide-react'
@@ -17,8 +18,12 @@ export function DeletePostButton({
   post,
   onDeleted,
   returnTo,
+  openSignal,
 }: {
   post: Pick<PostDraft, 'slug' | 'title'>
+  /** Asked from elsewhere — a row of the editor's ⋯ menu — instead of its own button: every change
+   *  of the number raises the confirmation once, and no button is drawn. */
+  openSignal?: number
   /** Run after the server confirms the delete and BEFORE the navigation unmounts this. The
    *  autosave queues are what has to be stopped here, and they belong to sibling feature
    *  slices this one may not import (ARCH-13), so the page supplies the call. */
@@ -42,21 +47,27 @@ export function DeletePostButton({
 
   return (
     <ConfirmedAction
-      trigger={(open) => (
-        <>
-          {/* The glyph carries it on a phone, where the row also holds the step bar, as in the clip
+      trigger={(open) =>
+        openSignal !== undefined ? (
+          <OpenOnSignal signal={openSignal} open={open} />
+        ) : (
+          <>
+            {/* The glyph carries it on a phone, where the row also holds the step bar, as in the clip
           workspace; the word comes back from `sm:`. The name is the word at every width. */}
-          <Button
-            variant="danger"
-            aria-label={t('editor.delete.trigger', { ns: 'posts' })}
-            disabled={remove.isPending}
-            onClick={open}
-          >
-            <Trash2 aria-hidden="true" className="size-5" />
-            <span className="hidden sm:inline">{t('editor.delete.trigger', { ns: 'posts' })}</span>
-          </Button>
-        </>
-      )}
+            <Button
+              variant="danger"
+              aria-label={t('editor.delete.trigger', { ns: 'posts' })}
+              disabled={remove.isPending}
+              onClick={open}
+            >
+              <Trash2 aria-hidden="true" className="size-5" />
+              <span className="hidden sm:inline">
+                {t('editor.delete.trigger', { ns: 'posts' })}
+              </span>
+            </Button>
+          </>
+        )
+      }
       failed={remove.isError}
       failure={
         /* `w-full` inside the wrapping top row, so a refusal takes its own line under the trigger
@@ -81,4 +92,15 @@ export function DeletePostButton({
       })}
     </ConfirmedAction>
   )
+}
+
+/** Raises the confirmation each time the signal changes, never on the first paint. */
+function OpenOnSignal({ signal, open }: { signal: number; open: () => void }) {
+  const seen = useRef(signal)
+  useEffect(() => {
+    if (seen.current === signal) return
+    seen.current = signal
+    open()
+  }, [signal, open])
+  return null
 }

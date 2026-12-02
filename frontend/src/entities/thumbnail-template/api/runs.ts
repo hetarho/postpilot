@@ -37,13 +37,17 @@ export function useThumbnailRunEstimate(): {
 }
 
 export interface ThumbnailRunRequest {
-  photo: ThumbnailRunPhoto
+  /** Absent for a template sample made before any photo: the frame alone, on a plain canvas. */
+  photo?: ThumbnailRunPhoto
   /** The saved template to run, the owner's description while it is not saved yet, or a market
    *  listing tried on this photo: nothing but the run is saved (MARKET-8). */
   source: { templateId: string } | { request: string } | { listingId: string }
   choice: TextChoice
   /** The words drawn verbatim for 제목 and 직접 쓰기. */
   words: string
+  /** 수정하기: an earlier finished run whose result is changed as `revision` says. Its photo,
+   *  words and template stand; the photo and source above are not read. */
+  revise?: { runId: string; revision: string }
 }
 
 /** Starts one run — only ever from an explicit 만들기, 다시 만들기 or 견본 만들기 — and answers
@@ -56,8 +60,9 @@ export function useStartThumbnailRun() {
     reset: mutation.reset,
     start: async (input: ThumbnailRunRequest): Promise<string> => {
       const { runId } = await mutation.mutateAsync({
-        photo:
-          input.photo.kind === 'post'
+        photo: !input.photo
+          ? { case: undefined }
+          : input.photo.kind === 'post'
             ? { case: 'postImageId', value: input.photo.imageId }
             : { case: 'thumbnailPhotoId', value: input.photo.photoId },
         source:
@@ -68,7 +73,9 @@ export function useStartThumbnailRun() {
               : { case: 'request', value: input.source.request },
         words: wordsOf(input.choice),
         customWords: input.choice === 'none' ? '' : input.words,
-        postSlug: input.photo.kind === 'post' ? input.photo.postSlug : '',
+        postSlug: input.photo?.kind === 'post' ? input.photo.postSlug : '',
+        reviseRunId: input.revise?.runId ?? '',
+        revision: input.revise?.revision ?? '',
       })
       return runId
     },

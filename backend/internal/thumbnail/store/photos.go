@@ -68,6 +68,19 @@ func (s *Store) ConfirmPhoto(ctx context.Context, userID, id string, bytes, widt
 	return photo, replaced, nil
 }
 
+// DeletePhoto removes one of the account's photo rows and answers its object key. An unknown id
+// or another account's is ErrPhotoNotFound.
+func (s *Store) DeletePhoto(ctx context.Context, userID, id string) (string, error) {
+	keys, err := s.write.DeleteThumbnailPhoto(ctx, sqlc.DeleteThumbnailPhotoParams{ID: id, UserID: userID})
+	if err != nil {
+		return "", fmt.Errorf("delete thumbnail photo: %w", err)
+	}
+	if len(keys) == 0 {
+		return "", thumbnail.ErrPhotoNotFound
+	}
+	return keys[0], nil
+}
+
 func (s *Store) ListReadyPhotos(ctx context.Context, userID string) ([]thumbnail.Photo, error) {
 	rows, err := s.read.ListReadyThumbnailPhotos(ctx, userID)
 	if err != nil {

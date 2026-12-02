@@ -18,7 +18,7 @@ const PHOTO = {
   viewExpiresAt: '2026-12-01T01:00:00Z',
 } as ThumbnailPhoto
 
-/** THUMB-14: three screens — 견본 사진, 느낌 설명, 틀. Returns the calls and the run starts. */
+/** THUMB-14: three screens — 테스트 사진, 느낌 설명, 틀. Returns the calls and the run starts. */
 async function openEditor(
   user: ReturnType<typeof userEvent.setup>,
   jobs: Array<{ id: string; status: string; failureReason?: 'MODEL_UNAVAILABLE' }>,
@@ -39,7 +39,10 @@ async function openEditor(
     jobs: { jobs },
     thumbnails: { photos: [PHOTO], starts, runId: 'run-1', ...extra.thumbnails },
   })
-  await user.click(await screen.findByRole('button', { name: /cafe\.jpg/ }))
+  // The kept photo stands on 테스트 사진 with nothing to choose; none kept, the sample is the frame.
+  if ((extra.thumbnails?.photos ?? [PHOTO]).length > 0)
+    await screen.findByRole('img', { name: 'cafe.jpg' })
+  else await screen.findByText('사진을 여기에 놓거나 올려 주세요')
   await user.click(screen.getByRole('button', { name: '다음' }))
   const request = await screen.findByLabelText('AI에게 할 요청')
   if (!extra.keepRequest) await user.type(request, '아래쪽에 흰 손글씨 제목')
@@ -84,6 +87,40 @@ it('makes an example on the owner’s sample photo and keeps it as an example on
   expect(saved.indexOf('CreateThumbnailTemplate')).toBeLessThan(
     saved.indexOf('AddThumbnailExample'),
   )
+})
+
+it('makes a sample with no photo on the plain canvas (THUMB-14)', async () => {
+  const user = userEvent.setup()
+  const { starts } = await openEditor(user, [{ id: 'run-1', status: 'done' }], {
+    thumbnails: { photos: [] },
+  })
+  await user.click(await screen.findByRole('button', { name: '견본 만들기' }))
+  await waitFor(() => expect(starts).toHaveLength(1))
+  expect(starts[0]).toMatchObject({
+    photo: { case: undefined },
+    source: { case: 'request', value: '아래쪽에 흰 손글씨 제목' },
+  })
+})
+
+it('rewords the request for 다시 만들기 and sends a small change with 수정하기 (THUMB-16)', async () => {
+  const user = userEvent.setup()
+  const { starts } = await openEditor(user, [
+    { id: 'run-1', status: 'done' },
+    { id: 'run-2', status: 'done' },
+  ])
+  await user.click(await screen.findByRole('button', { name: '견본 만들기' }))
+  await screen.findByRole('img', { name: /결과/ })
+  // Once a sample stands, the request stands editable above it for the next 다시 만들기.
+  const again = screen
+    .getAllByLabelText('AI에게 할 요청')
+    .find((field) => field.closest('[hidden]') === null)!
+  await user.clear(again)
+  await user.type(again, '분홍 테두리')
+  await user.click(screen.getByRole('button', { name: '수정하기' }))
+  await user.type(screen.getByRole('textbox', { name: '어디를 바꿀까요?' }), '글씨를 더 크게')
+  await user.click(screen.getByRole('button', { name: '수정해서 만들기' }))
+  await waitFor(() => expect(starts).toHaveLength(2))
+  expect(starts[1]).toMatchObject({ reviseRunId: 'run-1', revision: '글씨를 더 크게' })
 })
 
 it('shows a failed run as the shared failure and keeps nothing of it', async () => {
@@ -180,18 +217,38 @@ it('uses the saved frame for a new photo and removes a kept example only on save
   expect(starts).toHaveLength(1)
 })
 
-it('opens 견본 사진 with the kept photo already chosen, so 다음 needs no tap', async () => {
+it('opens 테스트 사진 on the kept photo, large, with 사진 바꾸기 and ✕ over it and 다음 open', async () => {
   renderAppAt('/thumbnails/new', {
     user: { id: 'alice', plan: ProtoPlan.PRO },
     plans: { plan: ProtoPlan.PRO, balance: { credits: 100, unlimited: false } },
     thumbnails: { photos: [PHOTO] },
   })
-  const tile = await screen.findByRole('button', { name: /cafe\.jpg/ })
-  expect(tile).toHaveAttribute('aria-pressed', 'true')
+  expect(await screen.findByRole('img', { name: 'cafe.jpg' })).toBeVisible()
+  // One kept photo: nothing to choose, so no tile is a pick (THUMB-14).
+  expect(screen.queryByRole('button', { name: /cafe\.jpg/, pressed: true })).toBeNull()
+  expect(screen.getByLabelText('사진 바꾸기')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'cafe.jpg 삭제' })).toBeVisible()
   expect(screen.getByRole('button', { name: '다음' })).toBeEnabled()
 })
 
-it('takes one photo per pick or drop on 견본 사진 (THUMB-15)', async () => {
+it('deletes the kept photo with ✕ after the shared confirm', async () => {
+  const calls: string[] = []
+  const user = userEvent.setup()
+  renderAppAt('/thumbnails/new', {
+    user: { id: 'alice', plan: ProtoPlan.PRO },
+    plans: { plan: ProtoPlan.PRO, balance: { credits: 100, unlimited: false } },
+    calls,
+    thumbnails: { photos: [PHOTO] },
+  })
+  await user.click(await screen.findByRole('button', { name: 'cafe.jpg 삭제' }))
+  const dialog = within(await screen.findByRole('dialog'))
+  await user.click(dialog.getByRole('button', { name: '삭제' }))
+  await waitFor(() => expect(calls).toContain('DeleteThumbnailPhoto'))
+  await waitFor(() => expect(screen.queryByRole('img', { name: 'cafe.jpg' })).toBeNull())
+  expect(screen.getByLabelText('사진 올리기')).toBeInTheDocument()
+})
+
+it('takes one photo per pick or drop on 테스트 사진 (THUMB-15)', async () => {
   stubBrowserImagePipeline()
   onTestFinished(() => {
     vi.unstubAllGlobals()
@@ -203,7 +260,7 @@ it('takes one photo per pick or drop on 견본 사진 (THUMB-15)', async () => {
     calls,
     thumbnails: { photos: [] },
   })
-  const picker = await screen.findByLabelText('사진 추가')
+  const picker = await screen.findByLabelText('사진 올리기')
   expect(picker).not.toHaveAttribute('multiple')
 
   const zone = picker.closest('[data-slot="photos"]')!.parentElement!
@@ -216,12 +273,12 @@ it('takes one photo per pick or drop on 견본 사진 (THUMB-15)', async () => {
   expect(calls.filter((call) => call === 'CreateThumbnailPhotoUpload')).toHaveLength(1)
 })
 
-it('waits for a photo on 견본 사진 when none is kept', async () => {
+it('goes on without a photo, so the sample is the frame alone (THUMB-14)', async () => {
   renderAppAt('/thumbnails/new', {
     user: { id: 'alice', plan: ProtoPlan.PRO },
     plans: { plan: ProtoPlan.PRO, balance: { credits: 100, unlimited: false } },
     thumbnails: { photos: [] },
   })
-  await waitFor(() => expect(screen.queryByRole('button', { name: /cafe\.jpg/ })).toBeNull())
-  expect(await screen.findByRole('button', { name: '다음' })).toBeDisabled()
+  expect(await screen.findByText('사진을 여기에 놓거나 올려 주세요')).toBeVisible()
+  expect(screen.getByRole('button', { name: '다음' })).toBeEnabled()
 })

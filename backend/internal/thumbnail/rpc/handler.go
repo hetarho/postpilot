@@ -194,6 +194,18 @@ func (h *Handler) ListThumbnailPhotos(ctx context.Context, _ *connect.Request[po
 	return connect.NewResponse(&postpilotv1.ListThumbnailPhotosResponse{Photos: out}), nil
 }
 
+// DeleteThumbnailPhoto takes the caller's kept photo away.
+func (h *Handler) DeleteThumbnailPhoto(ctx context.Context, req *connect.Request[postpilotv1.DeleteThumbnailPhotoRequest]) (*connect.Response[postpilotv1.DeleteThumbnailPhotoResponse], error) {
+	userID, err := authactor.ActingUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := h.photos.Delete(ctx, userID, req.Msg.GetPhotoId()); err != nil {
+		return nil, toConnectError("delete thumbnail photo", err)
+	}
+	return connect.NewResponse(&postpilotv1.DeleteThumbnailPhotoResponse{}), nil
+}
+
 // photoToProto signs the photo's key into a short-lived view URL; the key never crosses the wire.
 func (h *Handler) photoToProto(ctx context.Context, photo thumbnail.Photo) (*postpilotv1.ThumbnailPhoto, error) {
 	url, expires, err := h.photos.ViewURL(ctx, photo.Key)

@@ -193,6 +193,27 @@ func TestConfirmingASecondPhotoReplacesTheFirstAndLeavesOtherAccountsAlone(t *te
 	}
 }
 
+func TestDeletingTheKeptPhotoRemovesItsRowAndObjectOnlyForItsOwner(t *testing.T) {
+	h := newPhotos(t)
+	ctx := context.Background()
+	kept := h.upload(t, "alice", "사진.jpg")
+	if err := h.photos.Delete(ctx, "bob", kept.ID); !errors.Is(err, thumbnail.ErrPhotoNotFound) {
+		t.Fatalf("another account's delete: err = %v, want ErrPhotoNotFound", err)
+	}
+	if err := h.photos.Delete(ctx, "alice", kept.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := h.photos.List(ctx, "alice"); len(got) != 0 {
+		t.Fatalf("list after delete = %+v", got)
+	}
+	if !slices.Equal(h.bucket.deleted, []string{kept.Key}) {
+		t.Fatalf("deleted = %v, want the photo's object", h.bucket.deleted)
+	}
+	if err := h.photos.Delete(ctx, "alice", kept.ID); !errors.Is(err, thumbnail.ErrPhotoNotFound) {
+		t.Fatalf("second delete: err = %v, want ErrPhotoNotFound", err)
+	}
+}
+
 func TestExamplesMadeFromAnEarlierPhotoKeepTheirOwnObjects(t *testing.T) {
 	h := newPhotos(t)
 	ctx := context.Background()

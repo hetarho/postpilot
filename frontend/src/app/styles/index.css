@@ -531,9 +531,10 @@
   --chip-bg-current: var(--content-primary);
   --chip-fg-current: var(--surface-base);
 
-  /* The guided flow's slim progress: steps behind and the one on screen are filled, steps ahead
-     are a recess. */
+  /* The guided flow's slim progress: steps behind and the one on screen are filled, steps the
+     owner already reached and stepped back from are a faded fill, steps never reached a recess. */
   --progress-step-done: var(--intent-accent);
+  --progress-step-visited: color-mix(in oklab, var(--intent-accent) 38%, var(--surface-lowest));
   --progress-step-todo: var(--surface-lowest);
 }
 
@@ -1028,6 +1029,7 @@
   --color-chip-bg-current: var(--chip-bg-current);
   --color-chip-fg-current: var(--chip-fg-current);
   --color-progress-step-done: var(--progress-step-done);
+  --color-progress-step-visited: var(--progress-step-visited);
   --color-progress-step-todo: var(--progress-step-todo);
 
   /* Shadows are mixed from the physical role so they re-skin with the theme, at the theme's own

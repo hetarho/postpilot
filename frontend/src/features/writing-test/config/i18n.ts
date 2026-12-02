@@ -24,6 +24,8 @@ export const writingTestI18n = {
     },
     group: { active: '진행 중', ended: '끝난 비교', legacy: '이전 기록' },
     row: {
+      all: '전체',
+      kindAria: '비교 종류',
       title: '{{kind}} · {{count}}개',
       kind: {
         write: '글 쓰는 AI',
@@ -309,6 +311,8 @@ export const writingTestI18n = {
     },
     group: { active: 'In progress', ended: 'Finished', legacy: 'Earlier records' },
     row: {
+      all: 'All',
+      kindAria: 'Comparison kind',
       title: '{{kind}} · {{count}}',
       kind: {
         write: 'Writing AI',

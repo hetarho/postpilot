@@ -2,7 +2,6 @@ import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
-  GuideProgress,
   StepBar,
   StepBarActions,
   StepBarBack,
@@ -14,13 +13,13 @@ import {
   GUIDE_STEPS,
   activeGuideSteps,
   guideIndex,
-  guideSteps,
   nextGuideStep,
   previousGuideStep,
   type GuideStep,
 } from '../model/guide'
 
-/** A slim progress, one question per screen, and the next action in the thumb zone.
+/** One question per screen and the next action in the thumb zone; the row of steps above the
+ *  editor (one for the whole flow) shows where the owner is.
  *  Sponsored posts include a requirements screen; closing notes are optional.
  *
  *  The screens are PANELS, not routes, for the same reason the lifecycle steps are: the page owns
@@ -34,8 +33,14 @@ export function EditorGuide({
   sponsored,
   closingHasText,
   tracker,
+  held = {},
+  flowTotal,
 }: {
   sponsored: boolean
+  /** Why a screen's 다음 is held, by screen — 내용 while a template's required field is empty. */
+  held?: Partial<Record<GuideStep, string>>
+  /** How many steps the whole flow has, when these screens are its first ones. */
+  flowTotal?: number
   closingHasText: boolean
   tracker?: ReactNode
   step: GuideStep
@@ -50,6 +55,7 @@ export function EditorGuide({
 }) {
   const { t } = useTranslation('posts')
   const emptyReasonId = useId()
+  const heldReasonId = useId()
   // Which way the owner is moving, so a step back slides in from the left — derived from the step
   // last drawn, adjusted during render (React's "state from a changed prop" pattern).
   const [shown, setShown] = useState(step)
@@ -71,13 +77,6 @@ export function EditorGuide({
   const summary = GUIDE_STEPS[GUIDE_STEPS.length - 1]
   return (
     <>
-      <GuideProgress
-        steps={guideSteps(sponsored)}
-        current={step}
-        onSelect={go}
-        ariaLabel={t('guide.aria')}
-        className="mt-2"
-      />
       {tracker}
       {/* Every screen stays mounted and only the current one is shown: an upload started on 사진
           keeps reporting, and an answer half-typed on 내용 keeps its caret, while the owner looks
@@ -89,7 +88,7 @@ export function EditorGuide({
           direction={direction}
           eyebrow={t('guide.position', {
             current: guideIndex(value, sponsored) + 1,
-            total: steps.length,
+            total: flowTotal ?? steps.length,
           })}
           title={t(`guide.questions.${value}`)}
           className="mt-6 mb-8"
@@ -101,9 +100,15 @@ export function EditorGuide({
           screen's `mb-8` is the gap a long one ends on above it. */}
       <StepBar ariaLabel={t('editor.actionAria')}>
         {notice}
+        {next && held[step] && <StepBarReason id={heldReasonId}>{held[step]}</StepBarReason>}
         {next && (
           <StepBarActions back={back}>
-            <StepBarCta forward onClick={() => go(next)}>
+            <StepBarCta
+              forward
+              disabled={!!held[step]}
+              aria-describedby={held[step] ? heldReasonId : undefined}
+              onClick={() => go(next)}
+            >
               {t(
                 step === 'story'
                   ? closingHasText

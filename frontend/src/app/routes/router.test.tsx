@@ -408,7 +408,7 @@ describe('lazily loaded routes', () => {
     ['/templates', '템플릿'],
     ['/guidelines', '지침'],
     ['/about', '체험단 사진과 메모를 내 말투의 네이버 블로그 글이나 클립으로'],
-    ['/ai-models', 'AI 토너먼트'],
+    ['/ai-models', 'AI 모델'],
     ['/memories', '기억'],
     ['/', /고품질의 글을/],
   ])('renders %s on a direct load', async (path, heading) => {
@@ -660,7 +660,7 @@ describe('theme preferences in the real route tree', () => {
       within(navigation)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['홈', '글', '영상', '마켓', '토너먼트'])
+    ).toEqual(['홈', '글', '영상', '마켓', 'AI 모델'])
     // The tab bar is the last thing in the shell, after the page.
     expect(
       screen.getByRole('main').compareDocumentPosition(navigation) &
@@ -741,7 +741,7 @@ describe('localized registered-route smoke', () => {
       about: '체험단 사진과 메모를 내 말투의 네이버 블로그 글이나 클립으로',
       analysis: '말투 분석',
       materials: '학습 데이터',
-      models: 'AI 토너먼트',
+      models: 'AI 모델',
       memories: '기억',
       spoken: '목소리',
       clips: '영상',
@@ -759,7 +759,7 @@ describe('localized registered-route smoke', () => {
         'Photos and notes from your sponsored visit, ready for Naver Blog or a clip in your voice',
       analysis: 'Voice analysis',
       materials: 'Training data',
-      models: 'AI Arena',
+      models: 'AI models',
       memories: 'Memories',
       spoken: 'Voices',
       clips: 'Videos',

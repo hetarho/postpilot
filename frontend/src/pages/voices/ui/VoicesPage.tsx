@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Plus } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useSession } from '@/entities/session'
 import {
   useVoices,
@@ -16,9 +16,9 @@ import { GeneratedWritingVoicesSheet } from '@/features/generate-writing-voices'
 import { RestoreVoiceButton } from '@/features/restore-voice'
 import { SetDefaultVoiceButton } from '@/features/set-default-voice'
 import { AIAuthoringSheet } from '@/widgets/ai-authoring-studio'
+import { CreationDock, CreationMenu } from '@/widgets/channel-actions'
 import { KitScreenHeader } from '@/widgets/writing-kit'
 import {
-  ActionMenu,
   Badge,
   Button,
   LoadingState,
@@ -36,7 +36,7 @@ import {
  *  phrases it reaches for and its habits. A voice still being made shows how far its meter has
  *  come and the way to keep teaching it instead. Every other voice is one row, and making one of
  *  them the writing voice is one tap on that row (VOICE-12). The three ways to make a new voice
- *  open from the ONE 새 말투 in the heading row — learn from my writing, talk to the AI, or pick
+ *  open from the ONE 새 말투 docked at the bottom, where every list keeps its creation — learn from my writing, talk to the AI, or pick
  *  up an earlier AI-made one — so no creation path sits on the page as its own button. */
 export function VoicesPage() {
   const { t } = useTranslation(['voices', 'common'])
@@ -71,44 +71,7 @@ export function VoicesPage() {
 
   return (
     <main className={pageStyles({ width: 'wide', className: 'flex flex-1 flex-col pt-4 sm:pt-8' })}>
-      <KitScreenHeader
-        kit="voice"
-        title={t('page.title')}
-        statement={t('page.statement')}
-        actions={
-          <ActionMenu
-            label={t('page.newMenu')}
-            // A second voice is the rarer errand: once one exists, its own card holds the screen's
-            // main action and this steps back.
-            triggerVariant={writing || isPending ? 'secondary' : 'cta'}
-            triggerLabel={
-              <>
-                <Plus aria-hidden="true" className="size-5 shrink-0" />
-                {t('page.newMenu')}
-              </>
-            }
-            items={[
-              {
-                id: 'learn',
-                label: t('page.method.learn'),
-                description: t('page.method.learnHelp'),
-                onSelect: () => setCreateOpen(true),
-              },
-              {
-                id: 'ai',
-                label: t('page.method.ai'),
-                description: t('page.method.aiHelp'),
-                onSelect: () => setAuthoringOpen(true),
-              },
-              {
-                id: 'legacy',
-                label: t('page.method.legacy'),
-                onSelect: () => setLegacyOpen(true),
-              },
-            ]}
-          />
-        }
-      />
+      <KitScreenHeader kit="voice" title={t('page.title')} statement={t('page.statement')} />
       <CreateVoiceSheet ownerId={ownerId} open={createOpen} onOpenChange={setCreateOpen} />
       <AIAuthoringSheet
         open={authoringOpen}
@@ -209,6 +172,30 @@ export function VoicesPage() {
           </ul>
         </details>
       )}
+      <CreationDock>
+        <CreationMenu
+          label={t('page.newMenu')}
+          items={[
+            {
+              id: 'learn',
+              label: t('page.method.learn'),
+              description: t('page.method.learnHelp'),
+              onSelect: () => setCreateOpen(true),
+            },
+            {
+              id: 'ai',
+              label: t('page.method.ai'),
+              description: t('page.method.aiHelp'),
+              onSelect: () => setAuthoringOpen(true),
+            },
+            {
+              id: 'legacy',
+              label: t('page.method.legacy'),
+              onSelect: () => setLegacyOpen(true),
+            },
+          ]}
+        />
+      </CreationDock>
     </main>
   )
 }

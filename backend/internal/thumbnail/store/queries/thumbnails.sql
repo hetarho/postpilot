@@ -95,6 +95,14 @@ DELETE FROM thumbnail_photos
 WHERE user_id = ? AND status = 'ready' AND id <> ?
 RETURNING object_key;
 
+-- The owner takes the kept photo away; its object key is answered so the service can delete
+-- the object.
+
+-- name: DeleteThumbnailPhoto :many
+DELETE FROM thumbnail_photos
+WHERE id = ? AND user_id = ?
+RETURNING object_key;
+
 -- name: ListReadyThumbnailPhotos :many
 SELECT id, user_id, filename, object_key, content_type, bytes, width, height, status, put_expires_at, created_at, confirmed_at
 FROM thumbnail_photos

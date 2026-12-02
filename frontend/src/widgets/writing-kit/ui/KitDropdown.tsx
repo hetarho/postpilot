@@ -65,6 +65,9 @@ export function KitDropdown({
         // The button's own label type (buttonStyles) is the name's; only its tone is the page's.
         'group text-content-primary min-h-8 max-w-full min-w-0 gap-0.5 px-2',
         '-my-1.5 pointer-coarse:-my-3 pointer-coarse:min-h-11',
+        // Pointed at, the name grows rather than taking a plane: the trigger reaches past its line
+        // (the negative margins above), so a hover plane covered the ring and the line under it.
+        'hover:bg-button-ghost-bg active:bg-button-ghost-bg duration-base ease-standard transition-transform hover:scale-110 active:scale-100 motion-reduce:hover:scale-100',
         triggerClassName,
       )}
       className={clsx('max-w-full min-w-0', className)}

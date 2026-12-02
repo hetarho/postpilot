@@ -36,6 +36,7 @@ func (h *Handler) StartThumbnailRun(ctx context.Context, req *connect.Request[po
 	id, err := h.runs.Start(ctx, userID, thumbnail.RunStart{
 		PostSlug: req.Msg.GetPostSlug(), PostImageID: req.Msg.GetPostImageId(), PhotoID: req.Msg.GetThumbnailPhotoId(),
 		TemplateID: req.Msg.GetTemplateId(), Request: req.Msg.GetRequest(), ListingID: req.Msg.GetListingId(), Words: words, CustomWords: req.Msg.GetCustomWords(),
+		ReviseRunID: req.Msg.GetReviseRunId(), Revision: req.Msg.GetRevision(),
 	})
 	if err != nil {
 		return nil, toConnectError("start thumbnail run", err)

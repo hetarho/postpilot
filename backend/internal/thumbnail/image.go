@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	"image/color"
 	"image/jpeg"
 	"image/png"
+	"sync"
 
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
@@ -77,3 +79,21 @@ func SquarePNG(data []byte, edge int) ([]byte, error) {
 	}
 	return out.Bytes(), nil
 }
+
+// blankCanvasEdge is the side of the plain canvas a sample with no photo is drawn on.
+const blankCanvasEdge = 1024
+
+var blankCanvas = sync.OnceValues(func() ([]byte, error) {
+	canvas := image.NewRGBA(image.Rect(0, 0, blankCanvasEdge, blankCanvasEdge))
+	draw.Draw(canvas, canvas.Bounds(), &image.Uniform{C: color.RGBA{R: 0xEC, G: 0xEA, B: 0xF0, A: 0xFF}}, image.Point{}, draw.Src)
+	var out bytes.Buffer
+	if err := jpeg.Encode(&out, canvas, &jpeg.Options{Quality: uprightJPEGQuality}); err != nil {
+		return nil, fmt.Errorf("encode blank canvas: %w", err)
+	}
+	return out.Bytes(), nil
+})
+
+// BlankCanvas is the plain square a template sample is drawn on when the owner has no photo yet:
+// the frame is designed around it and its window is filled by a real photo when the template is
+// used.
+func BlankCanvas() ([]byte, error) { return blankCanvas() }

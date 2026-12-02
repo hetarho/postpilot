@@ -58,7 +58,9 @@ export function WorkspaceHeader({
         </Typography>
       )}
       {steps && (
-        <div className="order-last w-full min-w-0 overflow-x-auto overscroll-x-contain sm:order-none sm:w-auto sm:flex-1">
+        // The stations scroll sideways when the row is short of room, as a swipe strip does,
+        // without a system scrollbar drawn under them (THEME-25).
+        <div className="order-last w-full min-w-0 [scrollbar-width:none] overflow-x-auto overscroll-x-contain sm:order-none sm:w-auto sm:flex-1 [&::-webkit-scrollbar]:hidden">
           {steps}
         </div>
       )}

@@ -62,6 +62,10 @@ type RunStart struct {
 	ListingID   string
 	Words       Words
 	CustomWords string
+	// ReviseRunID is 수정하기: a finished run of the caller whose result is changed slightly, as
+	// Revision says, rather than drawn again from the photo. Its photo, words and template stand.
+	ReviseRunID string
+	Revision    string
 }
 
 // RunEstimate is the run's maximum credits on the stage's model.
@@ -200,15 +204,21 @@ type runPhoto struct {
 	PostSlug    string `json:"post_slug,omitempty"`
 	PostImageID string `json:"post_image_id,omitempty"`
 	PhotoID     string `json:"photo_id,omitempty"`
+	// Blank is a template sample made with no photo: a plain canvas stands in for the photos the
+	// template will later be used on, and only the frame is drawn.
+	Blank bool `json:"blank,omitempty"`
 }
 
 type runInput struct {
-	Version     int      `json:"version"`
-	Photo       runPhoto `json:"photo"`
-	FrameKey    string   `json:"frame_key,omitempty"`
-	Instruction string   `json:"instruction"`
-	Words       string   `json:"words"`
-	TemplateID  string   `json:"template_id,omitempty"`
+	Version  int      `json:"version"`
+	Photo    runPhoto `json:"photo"`
+	FrameKey string   `json:"frame_key,omitempty"`
+	// EditKey is the earlier result a 수정하기 changes: the image sent in the photo's place,
+	// while Photo still names the photo the thumbnail was made from.
+	EditKey     string `json:"edit_key,omitempty"`
+	Instruction string `json:"instruction"`
+	Words       string `json:"words"`
+	TemplateID  string `json:"template_id,omitempty"`
 }
 
 type runOutput struct {
@@ -239,6 +249,9 @@ func (r *Runs) Estimate(ctx context.Context, userID string) (RunEstimate, error)
 // Start checks the photo and the template belong to the caller and the stage can serve, freezes
 // the instruction and enqueues one admitted run. Every refusal happens before any provider work.
 func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string, error) {
+	if start.ReviseRunID != "" {
+		return r.startRevision(ctx, userID, start)
+	}
 	photo, err := r.photoRef(start)
 	if err != nil {
 		return "", err
@@ -261,6 +274,9 @@ func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string
 		return "", err
 	}
 	instruction := Instruction(design.Request, words, brief.Conditions)
+	if photo.Blank {
+		instruction += BlankCanvasNote
+	}
 	if design.FrameKey != "" {
 		instruction += "Image 1 is the new background photo. Image 2 is the saved template. Keep its foreground border, stickers, palette, sizes, positions and typography fixed. Replace the entire example photograph with image 1 and use only the current caption. Omit the example lettering even when the current caption is empty.\n"
 	}
@@ -281,18 +297,75 @@ func (r *Runs) Start(ctx context.Context, userID string, start RunStart) (string
 	return r.jobs.EnqueueRun(ctx, RunJob{UserID: userID, Model: info.Ref.String(), Payload: payload, CompletionTokens: RunCompletionTokens, InputImages: RunInputImages})
 }
 
+// startRevision is 수정하기: the caller's finished result goes back to the image model with the
+// owner's change, and the new square keeps the earlier one's photo, words and template, so it is
+// shown and kept exactly as a fresh run would be.
+func (r *Runs) startRevision(ctx context.Context, userID string, start RunStart) (string, error) {
+	revision, err := r.templates.validRequest(start.Revision)
+	if err != nil {
+		return "", err
+	}
+	base, err := r.Result(ctx, userID, start.ReviseRunID)
+	if err != nil {
+		return "", err
+	}
+	instruction := RevisionInstruction(revision, base.Words)
+	if len(instruction) > llm.ImageMaxInstruction {
+		return "", ErrRunInvalid
+	}
+	info, ok, err := r.models.ThumbnailModel(ctx, userID)
+	if err != nil {
+		return "", err
+	}
+	if !ok {
+		return "", ErrRunModelUnavailable
+	}
+	payload, err := json.Marshal(runInput{Version: runInputVersion, Photo: base.photo, EditKey: base.ResultKey, Instruction: instruction, Words: base.Words, TemplateID: base.TemplateID})
+	if err != nil {
+		return "", err
+	}
+	return r.jobs.EnqueueRun(ctx, RunJob{UserID: userID, Model: info.Ref.String(), Payload: payload, CompletionTokens: RunCompletionTokens, InputImages: RunInputImages})
+}
+
+// BlankCanvasNote follows the instruction of a sample made with no photo: image 1 is a plain
+// canvas, not a scene, and the window it shows stays plain for the photos to come.
+const BlankCanvasNote = "There is no photo yet: the image is a plain blank canvas standing in for the photos this template will be used on. Keep the open window in the middle plain and empty, showing only that canvas, and draw the frame, stickers, shapes and lettering around it.\n"
+
+// RevisionInstruction is the code-owned request a 수정하기 sends: the thumbnail as it stands, the
+// owner's one change, and everything else — the photo above all — left as it is.
+func RevisionInstruction(revision, words string) string {
+	var b strings.Builder
+	b.WriteString("This is a square blog thumbnail template: the owner's own photo with a graphic overlay (frame, stickers, shapes, lettering) drawn on top.\n")
+	b.WriteString("Make only the change below, in the owner's own words, and keep everything else exactly as it is: the layout, frame, stickers, colours, lettering and the photo inside the frame.\n")
+	b.WriteString("Change:\n\"\"\"\n" + strings.TrimSpace(revision) + "\n\"\"\"\n")
+	b.WriteString("The change is about the overlay. Never add a person, face, character, animal or object to the photo that is not already there, and never alter what the photo shows.\n")
+	if words == "" {
+		b.WriteString("Draw no words, letters or numbers on the image.\n")
+	} else {
+		b.WriteString("Keep these words exactly as written, every character verbatim, with no other text:\n\"\"\"\n" + words + "\n\"\"\"\n")
+	}
+	b.WriteString("Keep the image square.\n")
+	return b.String()
+}
+
 func (r *Runs) photoRef(start RunStart) (runPhoto, error) {
 	switch {
 	case start.PostImageID != "" && start.PhotoID == "" && start.PostSlug != "":
 		return runPhoto{PostSlug: start.PostSlug, PostImageID: start.PostImageID}, nil
 	case start.PhotoID != "" && start.PostImageID == "":
 		return runPhoto{PhotoID: start.PhotoID}, nil
+	case start.PhotoID == "" && start.PostImageID == "" && start.PostSlug == "":
+		// A template sample may be made before any photo: the frame alone, on a plain canvas.
+		return runPhoto{Blank: true}, nil
 	}
 	return runPhoto{}, ErrRunInvalid
 }
 
 // readPhoto reads the photo the run sends, upright: a post photo carries its stored turn (POST-107).
 func (r *Runs) readPhoto(ctx context.Context, userID string, photo runPhoto) ([]byte, error) {
+	if photo.Blank {
+		return BlankCanvas()
+	}
 	if photo.PhotoID != "" {
 		data, err := r.samples.PhotoBytes(ctx, userID, photo.PhotoID)
 		if errors.Is(err, ErrPhotoNotFound) {
@@ -376,10 +449,12 @@ func (r *Runs) words(choice Words, customWords string, brief PostBrief) (string,
 // to a centred square, add only what the owner asked, and draw the words exactly or none.
 func Instruction(request, words, conditions string) string {
 	var b strings.Builder
-	b.WriteString("Edit this photo into a square blog thumbnail.\n")
-	b.WriteString("Keep the photo itself unchanged as the background: preserve its real scene, people, objects, colours and composition.\n")
+	b.WriteString("Edit this photo into a square blog thumbnail template: a reusable graphic overlay drawn on top of the owner's own photo.\n")
+	b.WriteString("Keep the photo itself unchanged as the background: preserve its real scene, people, objects, colours and composition exactly as photographed.\n")
 	b.WriteString("Crop it to a centred square.\n")
-	b.WriteString("Treat the request below as visual art direction for the overlay. If it names a style, express it in the graphic layout as well as the lettering. Design a reusable foreground frame with an opening for the subject. For pop art, for example, arrange halftone panels, outlined stickers or comic bursts around the photo.\n")
+	b.WriteString("Never add anything to the scene itself: no new people, faces, bodies, characters, mascots, animals, food, products or other objects, and never remove, replace or move anything the photo shows. Everything you add is flat graphic design lying on top of the photo.\n")
+	b.WriteString("Treat the request below only as visual art direction for that overlay. Mood words such as cute, lively, cheerful, cozy or luxurious describe the overlay's colours, shapes, stickers and lettering, never something or someone to put into the photo. If the request seems to ask for new content in the scene, express it as graphic decoration instead.\n")
+	b.WriteString("If it names a style, express it in the graphic layout as well as the lettering. Design a reusable foreground frame around the edges with an open window that shows the original photo, and keep the frame, stickers and shapes near the edges so the photo stays the centre of attention. For pop art, for example, arrange halftone panels, outlined stickers or comic bursts around the photo.\n")
 	b.WriteString("Follow requests for minimal or text-only designs. Only the separate caption below supplies text to print; if it repeats the style request, both instructions still apply.\n")
 	b.WriteString("Request, in the owner's own words:\n\"\"\"\n" + strings.TrimSpace(request) + "\n\"\"\"\n")
 	if words == "" {
@@ -393,6 +468,7 @@ func Instruction(request, words, conditions string) string {
 		}
 		b.WriteString("Respect the advertiser's conditions for this post:\n\"\"\"\n" + conditions + "\n\"\"\"\n")
 	}
+	b.WriteString("Final check: the photo inside the frame must show only what was photographed, with no person, face, character or object that was not in the original photo.\n")
 	return b.String()
 }
 
@@ -416,14 +492,28 @@ func (r *Runs) Run(ctx context.Context, run RunJobInput, progress func(string, i
 	if !valid {
 		return ErrRunModelUnavailable
 	}
-	photo, err := r.readPhoto(ctx, run.UserID, in.Photo)
-	if err != nil {
-		return err
+	var source llm.Part
+	if in.EditKey != "" {
+		// Only the owner's own earlier result is ever edited.
+		if !strings.HasPrefix(in.EditKey, "thumbnails/runs/"+run.UserID+"/") {
+			return ErrRunInvalid
+		}
+		earlier, err := r.objects.Read(ctx, in.EditKey)
+		if err != nil {
+			return fmt.Errorf("read thumbnail to revise: %w", err)
+		}
+		source = llm.ImagePart(earlier, "image/png")
+	} else {
+		photo, err := r.readPhoto(ctx, run.UserID, in.Photo)
+		if err != nil {
+			return err
+		}
+		source = llm.ImagePart(photo, "image/jpeg")
 	}
 	if progress != nil {
 		progress(llm.StageNameThumbnail, 0, 1)
 	}
-	req := llm.ImageEditRequest{Ref: ref, Stage: llm.StageNameThumbnail, Instruction: in.Instruction, Photo: llm.ImagePart(photo, "image/jpeg")}
+	req := llm.ImageEditRequest{Ref: ref, Stage: llm.StageNameThumbnail, Instruction: in.Instruction, Photo: source}
 	if in.FrameKey != "" {
 		frame, err := r.objects.Read(ctx, in.FrameKey)
 		if err != nil {

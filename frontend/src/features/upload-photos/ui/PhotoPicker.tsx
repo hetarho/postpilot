@@ -30,6 +30,7 @@ export function PhotoPicker({
   disabled,
   photosOnly,
   single,
+  label,
 }: {
   onFiles: (files: File[]) => void
   disabled?: boolean
@@ -37,6 +38,8 @@ export function PhotoPicker({
   photosOnly?: boolean
   /** A surface that keeps one photo lets the system picker choose only one. */
   single?: boolean
+  /** The gallery button's words where 추가 is not what it does (one kept photo: 올리기 · 바꾸기). */
+  label?: string
 }) {
   const accept = photosOnly ? PHOTO_ACCEPT : ACCEPT
   const { t } = useTranslation('posts')
@@ -68,7 +71,7 @@ export function PhotoPicker({
           className: disabled ? undefined : GALLERY_FOCUS,
         })}
       >
-        {t(photosOnly ? 'upload.addPhotos' : 'upload.addPhotosOrVideos')}
+        {label ?? t(photosOnly ? 'upload.addPhotos' : 'upload.addPhotosOrVideos')}
       </label>
       {/* A second input, because `capture` belongs to the control and not to the pick: an
           image-only `accept` sends Android Chrome to the system photo picker, which offers no way

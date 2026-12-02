@@ -1656,7 +1656,8 @@ function OwnedStudio({
               {t(wording('estimateRetry', 'observation.estimateRetry'))}
             </Button>
           )}
-          {test && ['partial', 'failed'].includes(flow.phase) && (
+          {/* An ended test still shows what its contestants made before it ended. */}
+          {test && ['partial', 'failed', 'cancelled'].includes(flow.phase) && (
             <WritingTestContestantStatus test={test} ownerId={ownerId} />
           )}
           {flow.phase === 'quoteExpired' && (
@@ -1674,8 +1675,9 @@ function OwnedStudio({
               {t('editInput')}
             </Button>
           )}
-          {(test || flow.context.testId) && (
-            <Button variant="ghost" onClick={() => flow.send({ type: 'RELOAD' })}>
+          {/* An ended test has nothing newer to read: its results are already on this screen. */}
+          {(test || flow.context.testId) && !['cancelled', 'expired'].includes(flow.phase) && (
+            <Button variant="secondary" onClick={() => flow.send({ type: 'RELOAD' })}>
               {t('refresh')}
             </Button>
           )}
@@ -1712,7 +1714,7 @@ function OwnedStudio({
             </Button>
           )}
           {test && winner && <WritingTestChampionOutput test={test} ownerId={ownerId} />}
-          <a href="/tests/history" className={buttonStyles({ variant: 'ghost' })}>
+          <a href="/tests/history" className={buttonStyles({ variant: 'secondary' })}>
             {t('history')}
           </a>
         </section>

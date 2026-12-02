@@ -6,15 +6,9 @@ import { clsx } from 'clsx'
 import { type PostImage, Thumbnail } from '@/entities/image'
 import { type PostVideo, VideoTile } from '@/entities/video'
 import type { AppFailure } from '@/shared/api'
-import {
-  AppFailureMessage,
-  Button,
-  Dialog,
-  Notice,
-  Typography,
-  typographyStyles,
-} from '@/shared/ui'
+import { AppFailureMessage, Button, Notice, Typography, typographyStyles } from '@/shared/ui'
 import type { UploadItem } from '../model/upload-batch'
+import { DeletePhotoDialog } from './DeletePhotoDialog'
 
 interface PhotoStripProps {
   /** The post's photos — the server's, plus the ones this client has confirmed. */
@@ -325,38 +319,18 @@ export function PhotoStrip({
         ))}
       </ul>
       {(confirming || confirmingVideo) && (
-        // Deleting a photo takes the object with it (POST-39) and the converted
-        // copy is already gone, so there is nothing to undo — THEME-29 confirms exactly this through
-        // the sheet. It also takes the failure out of the tile: a scrim on a 128px square has no
-        // room for a way out, and the sheet already has 취소 beside the retry.
-        <Dialog
-          open
-          title={t('upload.deleteTitle', { ns: 'posts' })}
-          confirmLabel={t('action.delete', { ns: 'common' })}
-          pending={deleting}
+        <DeletePhotoDialog
+          filename={confirmingName}
+          deleting={deleting}
+          failed={deleteFailed}
+          failure={deleteFailure}
           onConfirm={() => {
             setAttempted(true)
             if (confirming) onDelete(confirming)
             else if (confirmingVideo) onDeleteVideo?.(confirmingVideo)
           }}
           onClose={closeConfirm}
-        >
-          {/* The filename comes from the server, so it breaks inside the sheet rather than
-              widening it (THEME-21). */}
-          {t('upload.deleteDescription', { ns: 'posts', filename: confirmingName })}
-          {deleteFailed && (
-            <Notice tone="danger" role="alert" className="mt-3">
-              {deleteFailure ? (
-                <div className="grid gap-1">
-                  <span>{t('upload.deleteFailed', { ns: 'posts' })}</span>
-                  <AppFailureMessage failure={deleteFailure} />
-                </div>
-              ) : (
-                t('upload.deleteFailed', { ns: 'posts' })
-              )}
-            </Notice>
-          )}
-        </Dialog>
+        />
       )}
     </div>
   )

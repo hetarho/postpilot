@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { CreationDock, CreationMenu } from '@/widgets/channel-actions'
 import { GuidelineDirectory } from '@/widgets/guideline-directory'
 import { KitScreenHeader } from '@/widgets/writing-kit'
 import { videoGuidelineIllustration } from '@/shared/assets'
@@ -16,15 +17,19 @@ export function VideoGuidelinesPage() {
       kind="clip"
       createOpen={search.new === 1 || search.new === '1'}
       onCreateClosed={() => void navigate({ to: '/video-guidelines', search: {}, replace: true })}
-      renderHeader={(actions) => (
+      renderHeader={() => (
         <KitScreenHeader
           size="section"
           title={t('clipPage.title')}
           statement={t('clipStatement')}
           illustration={videoGuidelineIllustration}
-          actions={actions}
           className="pt-2"
         />
+      )}
+      renderCreation={(menu) => (
+        <CreationDock>
+          <CreationMenu {...menu} />
+        </CreationDock>
       )}
     />
   )
