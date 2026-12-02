@@ -123,6 +123,16 @@ describe('horizontal clip source picker', () => {
     render(<ClipSourcePicker upload={upload} order={order} />)
     expect(screen.getAllByText('보관 기한 지남')[0]).toBeVisible()
     expect(screen.getAllByText('재생할 수 없음')[0]).toBeVisible()
+    // A failed clip's reason is a band over its top, so its length still reads beside it.
+    for (const reason of [
+      screen.getAllByText('보관 기한 지남')[0]!,
+      screen.getAllByText('재생할 수 없음')[0]!,
+    ]) {
+      const tile = reason.closest('figure')!
+      expect(within(tile).getByText('0:10')).toBeVisible()
+      expect(reason.parentElement).not.toHaveClass('inset-0')
+      expect(reason.parentElement).toHaveClass('top-0')
+    }
     expect(screen.getByRole('alert')).toHaveTextContent('지금 열 수 없는 원본이 2개 있어요')
     // A thumbnail that could not be fetched keeps the source's place in the order.
     expect(screen.getByRole('button', { name: 'two.mp4 옮기기' })).toBeInTheDocument()
@@ -132,6 +142,39 @@ describe('horizontal clip source picker', () => {
     expect(upload.retryPlayback).toHaveBeenCalledTimes(2)
     expect(upload.retryPlayback).toHaveBeenCalledWith('two.mp4')
     expect(upload.retryPlayback).not.toHaveBeenCalledWith('one.mp4')
+  })
+
+  it('turns a thumbnail that fails to load into a retryable failure on its own tile', async () => {
+    const upload = fixture()
+    upload.phase = 'ready'
+    upload.entries = upload.entries.map((entry, i) => ({
+      ...entry,
+      file: undefined,
+      sourceId: `s${i}`,
+      confirmed: true,
+      percent: 100,
+      availability: 'available',
+      previewURL: `https://private.test/${entry.metadata.filename}`,
+    }))
+    render(<ClipSourcePicker upload={upload} />)
+    const strip = screen.getByRole('list', { name: '선택한 원본 영상' })
+    const second = within(strip).getAllByRole('listitem')[1]!
+    expect(within(second).getByText('업로드 확인 완료')).toBeVisible()
+    // The playback URL was handed out, but the second tile — not the one in the player — cannot
+    // load it.
+    expect(screen.getByRole('button', { name: 'two.mp4 선택' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    fireEvent.error(second.querySelector('video')!)
+    expect(within(second).queryByText('업로드 확인 완료')).not.toBeInTheDocument()
+    expect(within(second).getAllByText('재생할 수 없음')[0]).toBeVisible()
+    expect(within(second).getByText('0:10')).toBeVisible()
+    expect(screen.getByRole('alert')).toHaveTextContent('지금 열 수 없는 원본이 1개 있어요')
+    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(upload.retryPlayback).toHaveBeenCalledExactlyOnceWith('two.mp4')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(within(second).getByText('업로드 확인 완료')).toBeVisible()
   })
 
   it('still plays a held local file once its retained original has expired', async () => {

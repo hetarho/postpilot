@@ -114,6 +114,10 @@ export function ClipSourcePicker({
   }, [upload.entries])
   const [loadingSources, setLoadingSources] = useState(readOnly)
   const [failedPreview, setFailedPreview] = useState<string>()
+  // The playback URL each tile's own thumbnail failed to load from, by fingerprint: a URL that was
+  // handed out and then refused (expired, revoked) leaves a blank tile that would still read as
+  // ready. A newer URL for the same source clears it.
+  const [brokenTiles, setBrokenTiles] = useState<Readonly<Record<string, string>>>({})
   const refreshRetained = upload.refreshRetained
   useEffect(() => {
     if (!readOnly) return
@@ -192,10 +196,17 @@ export function ClipSourcePicker({
   const retainedLost = (entry: LocalClipSource) =>
     LOST.includes(entry.availability ?? '') ||
     (!!entry.retentionExpiresAt && Date.parse(entry.retentionExpiresAt) <= now)
+  const brokenTile = (entry: LocalClipSource) =>
+    !!entry.previewURL && brokenTiles[entry.metadata.fingerprint] === entry.previewURL
   const lost = (entry: LocalClipSource) =>
-    !entry.file && (retainedLost(entry) || !!entry.playbackError)
+    (!entry.file && (retainedLost(entry) || !!entry.playbackError)) || brokenTile(entry)
   const reasonOf = (entry: LocalClipSource) =>
-    entry.playbackError ?? (entry.availability === 'missing' ? 'missing' : 'expired')
+    entry.playbackError ??
+    (brokenTile(entry) && !retainedLost(entry)
+      ? 'unavailable'
+      : entry.availability === 'missing'
+        ? 'missing'
+        : 'expired')
   const reorderable = !readOnly && !!order && !order.disabled && !busy && !upload.attempt
   const items = upload.entries.map((entry): AttachmentItem => {
     const failed = lost(entry)
@@ -472,11 +483,20 @@ export function ClipSourcePicker({
         onView={(item) => setSelected(item.id)}
         viewedId={selectedEntry?.metadata.fingerprint}
         onMove={reorderable ? move : undefined}
-        onRetry={(item) =>
+        onMediaError={(item) => {
+          const url = item.previewUrl
+          if (url) setBrokenTiles((tiles) => ({ ...tiles, [item.id]: url }))
+        }}
+        onRetry={(item) => {
+          setBrokenTiles((tiles) => {
+            const next = { ...tiles }
+            delete next[item.id]
+            return next
+          })
           void upload.retryPlayback(item.id).catch(() => {
             // The entry records the reason; its tile says it.
           })
-        }
+        }}
         extra={extra}
       >
         <Typography variant="meta" role="status" aria-live="polite" className="block">

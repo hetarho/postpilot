@@ -109,6 +109,9 @@ export interface AttachmentsProps {
   /** The attachment the caller's large view shows now: its tile is ringed and pressed, so the
    *  owner sees which one the view is of while the strip still moves. */
   viewedId?: string
+  /** The tile's picture or clip failed to load — a view URL that expired, a playback access
+   *  revoked — so the caller can say so on the tile and offer the retry that fetches it anew. */
+  onMediaError?: (item: AttachmentItem) => void
   /** A press on a saved photo chooses it rather than opening it; nothing is deleted, turned or
    *  moved while choosing. */
   selection?: { selectedId?: string; onSelect: (item: AttachmentItem) => void }
@@ -338,6 +341,7 @@ function AttachmentStrip({
   onMove,
   onRetry,
   onDismiss,
+  onMediaError,
   extra,
 }: Omit<AttachmentsProps, 'add' | 'beside' | 'notices' | 'children' | 'single'> & {
   readOnly: boolean
@@ -432,7 +436,11 @@ function AttachmentStrip({
                   if (from >= 0 && from !== index) onMove?.(from, index)
                 }}
               >
-                <AttachmentTile item={item} onView={onView}>
+                <AttachmentTile
+                  item={item}
+                  onView={onView}
+                  onError={onMediaError && (() => onMediaError(item))}
+                >
                   {saved && selection && item.kind === 'photo' ? (
                     <SelectTarget
                       label={labels.choose(item.name)}
@@ -441,9 +449,11 @@ function AttachmentStrip({
                       onSelect={() => selection.onSelect(item)}
                     />
                   ) : (
+                    // A clip is told apart by its name and length before its pixels arrive, so
+                    // it can be picked while its playback is still being fetched or refused.
                     viewable &&
                     onView &&
-                    item.previewUrl && (
+                    (item.previewUrl || item.kind === 'video') && (
                       <ViewTarget
                         label={labels.open(item.name)}
                         viewed={viewedId === undefined ? undefined : viewedId === item.id}
@@ -453,8 +463,15 @@ function AttachmentStrip({
                   )}
                   {item.state !== 'saved' && (
                     // A viewable tile's status is a band over its top that lets the press through,
-                    // so its picture and length stay readable while it is still on its way.
-                    <Overlay band={viewable && !(item.state === 'failed' && onDismiss)}>
+                    // so its picture and length stay readable while it is still on its way; a
+                    // clip's status is always a band, so its length still tells it apart when it
+                    // has failed (CLIP-47).
+                    <Overlay
+                      band={
+                        (viewable || item.kind === 'video') &&
+                        !(item.state === 'failed' && onDismiss)
+                      }
+                    >
                       <Typography variant="body" as="div">
                         {item.status}
                       </Typography>
@@ -550,10 +567,12 @@ function AttachmentStrip({
 function AttachmentTile({
   item,
   onView,
+  onError,
   children,
 }: {
   item: AttachmentItem
   onView?: (item: AttachmentItem) => void
+  onError?: () => void
   children: ReactNode
 }) {
   return (
@@ -568,6 +587,7 @@ function AttachmentTile({
       contentType={item.contentType}
       controls={!(onView && (item.state === 'saved' || item.viewable))}
       dimmed={(item.state !== 'saved' && !item.viewable) || !!item.deleting}
+      onError={onError}
     >
       {children}
     </MediaTile>
