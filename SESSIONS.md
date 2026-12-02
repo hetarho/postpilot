@@ -249,6 +249,7 @@
 - 261202 suggest T969: gusta-doc-review THEME and CLIP: briefs of the uxone tasks run 320k-470k chars (T969 over the brief budget), from the two domains size, not the tasks
 - 261202 decided DUB-32 T971: 목소리 만들기's details/audition/saved steps? → one GuideProgress row with reached-only jumps from the persisted draft (DUB-32, T971) (alt: keep SegmentedControl tabs because its panels are independent)
 - 261202 decided T969 CLIP-36: how does /clips/new draw the one row when ClipPreparationGuide drops its own? -> NewClipWorkspace (outside touches) draws the same GuideProgress over clipFlowSteps with stations never reached; the live sponsored answer reaches both workspaces through the guide's onCampaign effect (alt: keep a row inside the guide for the unminted page only, a second row shape)
+- 261202 decided T969 T985: split T969 after repeated unit cuts: what stays and what moves? -> T969 keeps the verified implementation (row, jumps, later-of opening, shared step memory, unit tests run directly) and closes next; T985 (dep T969) takes the widened task check whose nine 30-60 s timeouts are unattributed, plus the host-owned computer-use row AC (alt: keep everything in T969 and retry the full related run in one unit, which already overran twice)
 
 ## log
 - 261202 uxone planning: THEME r53 CLIP r85 DUB r6 MARKET r2 -> T969-T984 (plan-push 94fd5c3c)
