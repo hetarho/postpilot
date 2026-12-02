@@ -30,6 +30,7 @@ import {
   EMPTY_GUIDE,
 } from '@/entities/advertiser-guide'
 import { clipKeywordCoverage } from '../model/requirements'
+import { missingRequiredClipInputs } from '../model/required-inputs'
 import type { ClipPreparationContent } from '../model/preparation'
 import { clipPreparationRows } from './ClipPreparationSummary'
 import { CLIP_ACCENTS, ClipTemplateSummary, useClipTemplates } from '@/entities/clip-template'
@@ -767,6 +768,7 @@ export function ClipProjectForm({
               ? { coverage: { keywords: keywordsHeld }, hashtags: guide.hashtags }
               : undefined,
             noteEmpty: !(draft.instruction ?? '').trim(),
+            missingRequired: missingRequiredClipInputs(draft, document),
             mint,
             inputRefusal: !voiceReady
               ? 'style'

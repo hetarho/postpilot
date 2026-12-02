@@ -5,13 +5,13 @@ import { Button } from '@/shared/ui'
 import { clipGuideTo } from '@/test/clip-preparation'
 
 function LoadingWorkspace({ ready }: { ready: boolean }) {
-  const [current, select] = useState('소스')
+  const [current, select] = useState('영상')
   return (
     <>
       <a href="/clips">영상으로 돌아가기</a>
       {ready && (
-        <nav aria-label="클립 만들기 단계">
-          {['소스', '이야기', '스타일', '확인'].map((name) => (
+        <nav aria-label="클립 단계">
+          {['영상', '내용', '스타일', '확인'].map((name) => (
             <Button
               key={name}
               aria-current={current === name ? 'step' : undefined}

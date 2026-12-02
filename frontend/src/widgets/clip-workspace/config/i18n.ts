@@ -5,7 +5,6 @@ export const i18n = {
   namespace: 'clips',
   ko: {
     guide: {
-      aria: '클립 만들기 단계',
       kind: '영상 종류',
       requirements: '요청',
       sources: '영상',
@@ -26,6 +25,7 @@ export const i18n = {
       change: '{{row}} 바꾸기',
       changeShort: '바꾸기',
       fix: '바로잡기',
+      requiredHeld: '위의 필수 답변 {{fields}}을(를) 채우면 다음으로 갈 수 있어요.',
       actions: '영상 준비 이동과 생성',
       questions: {
         kind: '어떤 영상을 만드시나요?',
@@ -117,7 +117,6 @@ export const i18n = {
   },
   en: {
     guide: {
-      aria: 'Clip steps',
       kind: 'Video type',
       requirements: 'Requests',
       sources: 'Footage',
@@ -138,6 +137,7 @@ export const i18n = {
       change: 'Change {{row}}',
       changeShort: 'Change',
       fix: 'Fix this',
+      requiredHeld: 'Fill in the required answers above ({{fields}}) to continue.',
       actions: 'Video preparation and generation',
       questions: {
         kind: 'What kind of video is this?',

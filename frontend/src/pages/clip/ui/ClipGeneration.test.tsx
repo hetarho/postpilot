@@ -23,6 +23,7 @@ import { clipTimelineFixture } from '@/test/clip-editing'
 import type { FakeGenerationJobRow, FakeJobsOptions } from '@/test/jobs'
 import type { FakeProvidersOptions } from '@/test/providers'
 import type { FakePlansOptions } from '@/test/plans'
+import { findClipStep, rememberClipStep } from '@/test/clip-steps'
 
 /** ①'s 바로 만들기 opens its own quote and approval (CLIP-177): open it, then the approve button. */
 async function openApproval(amount: number) {
@@ -137,6 +138,10 @@ function mount(
   providers: FakeProvidersOptions = models,
   plans?: FakePlansOptions,
 ) {
+  // ②'s step bar holds the generation actions (CLIP-40); these cases had it shown before, so
+  // the row offers it whatever the sources' observations (CLIP-36).
+  if (!window.localStorage.getItem('postpilot:clip-step:alice:clip'))
+    rememberClipStep('clip', 'observe')
   return renderAppAt('/clips/clip', {
     user: { id: 'alice' },
     providers,
@@ -160,7 +165,7 @@ function mount(
 /** The workspace is three panels behind one tab row now (CLIP-36), so a test that asserts across
  *  steps has to say which one it is looking at. */
 async function goToStep(name: '생성' | '관찰' | '스토리라인' | '다듬기' | '완성') {
-  await userEvent.setup().click(await screen.findByRole('tab', { name }))
+  await userEvent.setup().click(await findClipStep(name))
 }
 
 it('reopens a waiting media job, keeps its focused controls through recovery, and shows cancellation until done', async () => {
@@ -310,7 +315,17 @@ it('approves once, retains local previews after terminal and refetches the resul
     {
       calls,
       generationStarts: starts,
-      readProject: (p) => (finished ? { ...p, result, latestJob: job } : p),
+      // The finished project holds a confirmed plan and its render, so ⑤ is reached (CLIP-36).
+      readProject: (p) =>
+        finished
+          ? {
+              ...p,
+              result,
+              latestJob: job,
+              editPlanRevision: 1,
+              confirmed: { planRevision: 1, at: '2026-09-10T00:00:00Z' },
+            }
+          : p,
     },
     {
       jobs: [job],
@@ -355,7 +370,9 @@ it('approves once, retains local previews after terminal and refetches the resul
   expect(screen.queryByRole('combobox', { name: /관찰/ })).not.toBeInTheDocument()
   expect(screen.getAllByRole('progressbar')).toHaveLength(1)
   // The focused run owns the screen: ①'s retained panel leaves no empty step panel exposed.
-  expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('group', { name: /^(생성|관찰|스토리라인|다듬기|완성)$/ }),
+  ).not.toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '3')
   job.status = 'done'
@@ -377,7 +394,8 @@ it('approves once, retains local previews after terminal and refetches the resul
   expect(video).toHaveAttribute('src', result.viewUrl)
   expect(video).toHaveAttribute('controls')
   expect(video).toHaveAttribute('preload', 'metadata')
-  // ② carries no download; ③ downloads the render under the video it delivers (CLIP-149).
+  // ④ carries no download; ⑤ downloads the render under the video it delivers (CLIP-149).
+  await goToStep('다듬기')
   expect(screen.queryByRole('link', { name: /렌더 \d+ 다운로드/ })).not.toBeInTheDocument()
   await goToStep('완성')
   expect(await screen.findByRole('link', { name: /렌더 \d+ 다운로드/ })).toHaveAttribute(
@@ -1042,6 +1060,7 @@ it('states the reuse, or what restarts, without opening the breakdown', async ()
 })
 
 it('displays a pricing refusal beside generation while leaving the previous result downloadable', async () => {
+  rememberClipStep('clip', 'finish')
   mount({ projects: [{ ...project, result }], quoteFails: 'CLIP_MODEL_PRICING_UNAVAILABLE' })
   // A saved result opens in correction; the refusal belongs beside the
   // generation that earned it, on ①.
@@ -1197,7 +1216,7 @@ function withStoryline(extra: Partial<FakeClipProject> = {}): FakeClipProject {
 /** A clip holding a storyline opens ②; an upload in ① gives the build its batch. */
 async function storylineSpace(extra: Partial<FakeClipProject> = {}, clips: FakeClipsOptions = {}) {
   mount({ projects: [withStoryline(extra)], ...clips })
-  await screen.findByRole('tab', { name: '스토리라인' })
+  await findClipStep('스토리라인')
   await goToStep('생성')
   const { user } = await selectSource()
   await goToStep('스토리라인')
@@ -1321,7 +1340,7 @@ it('confirms before rebuilding over a plan edited by hand, and cancels cleanly',
     generationStarts,
   })
   const user = userEvent.setup()
-  await user.click(await screen.findByRole('tab', { name: '스토리라인' }))
+  await user.click(await findClipStep('스토리라인'))
   await approveFrom(user, '이 스토리로 다시 만들기', /승인하고 생성/)
   const confirm = within(await screen.findByRole('dialog', { name: '이 스토리로 다시 만들까요?' }))
   expect(

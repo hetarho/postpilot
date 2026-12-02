@@ -9,6 +9,14 @@ import { clipTimelineFixture } from '@/test/clip-editing'
 import { connectAppError } from '@/test/app-error'
 import type { FakeClipProject, FakeClipsOptions } from '@/test/clips'
 import type { FakeGenerationJobRow } from '@/test/jobs'
+import {
+  clipRow,
+  clipStep,
+  currentClipStep,
+  findClipStep,
+  findCurrentClipStep,
+  rememberClipStep,
+} from '@/test/clip-steps'
 
 afterEach(() => initializeI18n('ko'))
 const project = (): FakeClipProject => ({
@@ -51,11 +59,14 @@ const selectCut = async () => {
 // irreversible step behind its dialog; a download confirms nothing.
 it('downloads without confirming, confirms in ② and finalizes once in ③ on double click', async () => {
   const calls: string[] = []
+  // ⑤ opens from the row once reached; the project then opens there, so step back to ④.
+  rememberClipStep('clip', 'finish')
   mount({ calls })
+  await userEvent.click(await findClipStep('다듬기'))
   await confirm()
   // ② carries no download: the render and its download stand in ③ (CLIP-149).
   expect(screen.queryByRole('link', { name: '렌더 1 다운로드' })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('tab', { name: '완성' }))
+  await userEvent.click(clipStep('완성'))
   expect(screen.getByText(/확정하기를 누르면 이 단계에서 렌더해요/)).toBeVisible()
   expect(screen.getByRole('link', { name: '렌더 1 다운로드' })).toHaveAttribute(
     'href',
@@ -64,9 +75,7 @@ it('downloads without confirming, confirms in ② and finalizes once in ③ on d
   expect(calls).not.toContain('FinalizeClipProject')
   await userEvent.click(screen.getByRole('button', { name: '영상 다듬기로 가기' }))
   await userEvent.click(await confirm())
-  await waitFor(() =>
-    expect(screen.getByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true'),
-  )
+  await waitFor(() => expect(currentClipStep()).toBe('완성'))
   expect(calls.filter((c) => c === 'ConfirmClipProject')).toHaveLength(1)
   expect(screen.queryByText(/확정하기를 누르면 이 단계에서 렌더해요/)).not.toBeInTheDocument()
   expect(calls).not.toContain('FinalizeClipProject')
@@ -137,7 +146,7 @@ it('resolves a lost confirmation reply by reading the owned project and reopens 
   const reads: string[] = []
   mount({ projects: [saved!], calls: reads })
   await screen.findByRole('link', { name: /렌더 \d+ 다운로드/ })
-  expect(screen.getByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true')
+  expect(currentClipStep()).toBe('완성')
   expect(reads).not.toContain('GetClipSources')
 })
 
@@ -158,6 +167,7 @@ it.each(['ko', 'en'] as const)(
     }
     let cancelled = false
     const calls: string[] = []
+    rememberClipStep('clip', 'finish')
     mount(
       {
         calls,
@@ -173,7 +183,9 @@ it.each(['ko', 'en'] as const)(
       [job],
     )
     const cancel = await screen.findByRole('button', { name: lang === 'ko' ? '취소' : 'Cancel' })
-    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('navigation', { name: /^(클립 단계|Clip steps)$/ }),
+    ).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: '장면 블록' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('progressbar')).toHaveLength(1)
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
@@ -199,9 +211,7 @@ it.each(['ko', 'en'] as const)(
       }),
     )
     // The previous result stands in ③ again, where its download is (CLIP-149).
-    await userEvent.click(
-      await screen.findByRole('tab', { name: lang === 'ko' ? '완성' : 'Finish' }),
-    )
+    await userEvent.click(await findClipStep(lang === 'ko' ? '완성' : 'Finish'))
     await screen.findByRole('link', {
       name: lang === 'ko' ? '렌더 1 다운로드' : 'Download render 1',
     })
@@ -230,7 +240,7 @@ it('returning to the list never cancels work; opening it again restores focused 
   await act(() =>
     view.queryClient.invalidateQueries({ queryKey: clipProjectsKey(view.transport, 'alice') }),
   )
-  expect(screen.queryByRole('tablist', { name: '클립 단계' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('navigation', { name: '클립 단계' })).not.toBeInTheDocument()
 })
 
 // CLIP-234: a finished storyline run lands on ③ even on a project holding a plan.
@@ -261,8 +271,8 @@ it('opens the new storyline on ③ after a request from 생성 on an existing pl
     },
     [job],
   )
-  await userEvent.click(await screen.findByRole('tab', { name: '생성' }))
-  expect(screen.getByRole('tab', { name: '생성' })).toHaveAttribute('aria-selected', 'true')
+  await userEvent.click(await findClipStep('생성'))
+  expect(currentClipStep()).toBe('생성')
   started = true
   await act(() =>
     view.queryClient.invalidateQueries({ queryKey: clipProjectsKey(view.transport, 'alice') }),
@@ -272,12 +282,7 @@ it('opens the new storyline on ③ after a request from 생성 on an existing pl
   await act(() =>
     view.queryClient.invalidateQueries({ queryKey: clipProjectsKey(view.transport, 'alice') }),
   )
-  await waitFor(() =>
-    expect(screen.getByRole('tab', { name: '스토리라인' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    ),
-  )
+  await waitFor(() => expect(currentClipStep()).toBe('스토리라인'))
   expect(await screen.findByText('새로 작성한 스토리라인')).toBeVisible()
 })
 
@@ -345,10 +350,7 @@ it('opens a plan with no render as a plan to review, not as a missing result', a
   // normal FIRST state: the draft preview, the render action, and nothing
   // anywhere saying the attempt failed or that a result went missing.
   mount({ projects: [{ ...project(), renderedPlanRevision: 0, result: undefined }] })
-  expect(await screen.findByRole('tab', { name: '다듬기' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
+  expect(await findCurrentClipStep()).toBe('다듬기')
   expect(screen.getByRole('region', { name: '편집 중인 영상' })).toBeVisible()
   expect(screen.getByText('수정됨 · 다시 출력 필요')).toBeVisible()
   expect(screen.queryByRole('link', { name: /다운로드/ })).not.toBeInTheDocument()
@@ -370,9 +372,19 @@ it('names the five steps and opens a confirmed clip on ⑤', async () => {
   const clip = project()
   clip.confirmed = { planRevision: clip.editPlanRevision!, at: '2026-11-12T00:00:00Z' }
   mount({ projects: [clip] })
-  expect(await screen.findByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true')
-  expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-    '생성',
+  expect(await findCurrentClipStep()).toBe('완성')
+  expect(
+    within(clipRow())
+      .getAllByRole('listitem')
+      .map((item) => item.textContent),
+  ).toEqual([
+    '영상 종류',
+    '영상',
+    '템플릿',
+    '내용',
+    '스타일',
+    '덧붙임',
+    '확인',
     '관찰',
     '스토리라인',
     '다듬기',
@@ -385,9 +397,7 @@ it('renders the confirmed plan in ③ at once after 확정하기 on a supported 
   const calls: string[] = []
   mount({ projects: [{ ...project(), renderedPlanRevision: 0, result: undefined }], calls })
   await userEvent.click(await confirm())
-  await waitFor(() =>
-    expect(screen.getByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true'),
-  )
+  await waitFor(() => expect(currentClipStep()).toBe('완성'))
   // jsdom has no encoder, so the device is unsupported: ③ offers 렌더하기 instead of starting.
   expect(await screen.findByRole('button', { name: '렌더하기' })).toBeInTheDocument()
   expect(calls).not.toContain('StartClipRender')
@@ -411,7 +421,7 @@ it.each(['server', 'browser'] as const)(
     expect(
       screen.queryByRole('dialog', { name: '클립을 완료로 표시할까요?' }),
     ).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+    await userEvent.click(clipStep('다듬기'))
     await selectCut()
     expect(screen.getByRole('button', { name: '컷 삭제' })).toBeEnabled()
     expect(calls).not.toContain('FinalizeClipProject')

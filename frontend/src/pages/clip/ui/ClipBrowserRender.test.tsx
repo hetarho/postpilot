@@ -11,6 +11,7 @@ import { observedClipFixture } from '@/test/clip-observations'
 import { clipTimelineFixture } from '@/test/clip-editing'
 import { renderAppAt } from '@/test/app'
 import { discardClipDraftQueues } from '@/features/edit-clip-project'
+import { clipStep, currentClipStep } from '@/test/clip-steps'
 
 const media = vi.hoisted(() => ({ video: vi.fn(), dispose: vi.fn(), captionFrames: vi.fn() }))
 // Qualified test readiness exercises the browser kind without qualifying production.
@@ -230,12 +231,12 @@ it('keeps the steps reachable and reports one monotonic scale from encoding thro
   expect(screen.queryByRole('region', { name: '클립 작업 진행' })).not.toBeInTheDocument()
   // The browser render runs inside ③, docked in its step bar, never as the focused job view
   // (CLIP-156), and the other steps stay reachable meanwhile.
-  expect(screen.getByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true')
+  expect(currentClipStep()).toBe('완성')
   expect(within(screen.getByLabelText('렌더 작업')).getByRole('progressbar')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('tab', { name: '생성' }))
+  await userEvent.click(clipStep('생성'))
   await clipGuideTo('content')
   expect(screen.getByLabelText('클립 제목')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('tab', { name: '완성' }))
+  await userEvent.click(clipStep('완성'))
   await act(async () => encoded.resolve(track))
   await screen.findByText('완성된 영상 저장 중')
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '80')

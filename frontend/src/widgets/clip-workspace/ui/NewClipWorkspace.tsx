@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   ClipProjectForm,
@@ -10,13 +11,15 @@ import {
   type ClipPreparationScreen,
 } from '@/features/edit-clip-project'
 import { ClipSourcePicker, useClipSourceUpload } from '@/features/upload-clip-sources'
-import { Button } from '@/shared/ui'
+import { ActionMenu, Button, GuideProgress } from '@/shared/ui'
+import { canEnterClipFlowStep, clipFlowSteps, isPreparationScreen } from '../model/steps'
 import { ClipPreparationGuide } from './ClipPreparationGuide'
 import { ClipStatusLine } from './ClipStatus'
 import { ClipTopRow } from './ClipTopRow'
 
 /** `/clips/new`: an unminted project running ①'s guide (CLIP-130, CLIP-225). It has no lifecycle
- *  yet, so it shows no step bar and no delete (CLIP-36), and no action creates it: its first saved
+ *  yet, so its row's stations stay unreached and its ⋯ menu's delete row stands disabled saying
+ *  nothing is saved yet (CLIP-36, CLIP-37), and no action creates it: its first saved
  *  change — a choice, an answer, typed text or a picked source — mints the 9:16 project in the
  *  project, and the address becomes `/clips/<id>` with the guide screen
  *  in use and the caret handed to the workspace that address mounts (CLIP-37, POST-11). */
@@ -45,6 +48,12 @@ export function NewClipWorkspace({
   }, [guide])
   const root = useRef<HTMLDivElement>(null)
   const reasonId = useId()
+  // The same one row the minted workspace runs, its stations after ① never reached (CLIP-36).
+  const [campaign, setCampaign] = useState(true)
+  const flowSteps = clipFlowSteps(campaign, (screen) => t(`guide.${screen}`))
+  const flowCurrent = isPreparationScreen(campaign, guide) ? guide : 'sources'
+  // A required template answer still empty holds 내용's 다음 and every jump past it (CLIP-225).
+  const [heldContent, setHeldContent] = useState<string>()
   // No session runs here: a pick mints first and uploads to the minted id (CLIP-130).
   const upload = useClipSourceUpload('', undefined, false)
   const minted = useRef(false)
@@ -89,13 +98,46 @@ export function NewClipWorkspace({
           />
         }
         actions={
-          save.failing && (
-            // A refused or failed mint keeps every field; the owner sends it again from here.
-            <Button variant="ghost" onClick={() => void save.flush(true).catch(() => undefined)}>
-              {t('project.retry')}
-            </Button>
-          )
+          <>
+            {/* The same ⋯ row as a minted project's; nothing is saved yet, so its row says so. */}
+            <ActionMenu
+              label={t('project.menu')}
+              triggerVariant="ghost"
+              triggerGlyph={<Ellipsis aria-hidden="true" className="size-5" />}
+              items={[
+                {
+                  id: 'delete',
+                  label: t('project.deleteRow'),
+                  disabledReason: t('project.deleteUnsaved'),
+                  onSelect: () => undefined,
+                },
+              ]}
+            />
+            {save.failing && (
+              // A refused or failed mint keeps every field; the owner sends it again from here.
+              <Button variant="ghost" onClick={() => void save.flush(true).catch(() => undefined)}>
+                {t('project.retry')}
+              </Button>
+            )}
+          </>
         }
+      />
+      <GuideProgress
+        steps={flowSteps}
+        current={flowCurrent}
+        onSelect={(value) => {
+          if (!isPreparationScreen(campaign, value)) return
+          setGuide(value)
+          window.scrollTo(0, 0)
+        }}
+        canEnter={(value) =>
+          canEnterClipFlowStep(flowSteps, flowCurrent, value, {
+            minted: false,
+            held: { content: heldContent },
+          })
+        }
+        ariaLabel={t('steps.aria')}
+        className="mt-2"
       />
       <ClipProjectForm
         ownerId={ownerId}
@@ -106,6 +148,10 @@ export function NewClipWorkspace({
           <ClipPreparationGuide
             screen={guide}
             onSelect={setGuide}
+            rowTotal={flowSteps.length}
+            onCampaign={setCampaign}
+            missing={content.missingRequired}
+            onHeld={setHeldContent}
             reasonId={reasonId}
             campaign={content.campaign}
             requirements={content.requirements}
