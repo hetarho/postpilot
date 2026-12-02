@@ -103,7 +103,7 @@ export function AttachmentViewer({
         </div>
       }
       footer={
-        <div className="mt-3 flex gap-2 md:justify-end">
+        <div className="flex gap-2 md:justify-end">
           <Button
             ref={previous}
             variant="secondary"

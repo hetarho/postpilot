@@ -213,11 +213,10 @@ export function MarketItemPage() {
         labelledBy={pickerId}
         onClose={() => setPicking(false)}
         header={
-          <Typography variant="title" as="h2" id={pickerId} className="px-5 pt-5 sm:px-6">
+          <Typography variant="title" as="h2" id={pickerId}>
             {item.kind === 'structure' ? t('item.pickPost') : t('item.pickPhotoPost')}
           </Typography>
         }
-        bodyClassName="px-5 pb-5 sm:px-6"
       >
         <PostPicker
           withPhoto
