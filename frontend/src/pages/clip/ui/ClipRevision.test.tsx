@@ -9,6 +9,7 @@ import type { FakeClipProject, FakeClipsOptions } from '@/test/clips'
 import type { FakeGuidelinesOptions } from '@/test/guidelines'
 import type { FakeJobsOptions } from '@/test/jobs'
 import type { FakeProvidersOptions } from '@/test/providers'
+import { clipStep, currentClipStep, findClipStep, rememberClipStep } from '@/test/clip-steps'
 
 afterEach(() => initializeI18n('ko'))
 
@@ -51,7 +52,7 @@ function fixture(): FakeClipProject {
     },
   }
 }
-async function mount(clips: FakeClipsOptions = {}, jobs: FakeJobsOptions = {}) {
+async function mount(clips: FakeClipsOptions = {}, jobs: FakeJobsOptions = {}, onRefine = true) {
   const view = renderAppAt('/clips/clip', {
     user: { id: 'alice' },
     providers: models,
@@ -68,7 +69,7 @@ async function mount(clips: FakeClipsOptions = {}, jobs: FakeJobsOptions = {}) {
       ...clips,
     },
   })
-  await screen.findByRole('region', { name: '컷·자막 수정' })
+  if (onRefine) await screen.findByRole('region', { name: '컷·자막 수정' })
   return view
 }
 const panel = () => within(screen.getByLabelText('클립 수정 작업'))
@@ -159,7 +160,7 @@ it('keeps ② mounted and read-only while the request runs, with progress and �
   expect(screen.queryByLabelText('수정 요청을 입력하세요')).not.toBeInTheDocument()
   // ② is still the screen: its step bar, its timeline and its preview stay, and
   // no focused job view took over.
-  expect(screen.getByRole('tab', { name: '다듬기' })).toBeInTheDocument()
+  expect(clipStep('다듬기')).toBeInTheDocument()
   expect(screen.getByRole('region', { name: '장면 블록' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: '컷 1 편집' }))
   await waitFor(() => expect(screen.getByRole('button', { name: '컷 삭제' })).toBeDisabled())
@@ -234,12 +235,15 @@ it('keeps a running upload-text job in ③ with its own cancel action and none i
     stage: 'upload_text',
     clipProjectId: 'clip',
   }
-  await mount({ projects: [{ ...fixture(), latestJob }] }, { jobs: [latestJob] })
+  // ⑤ was reached and shown last, so the project opens there; step back to ④ first.
+  rememberClipStep('clip', 'finish')
+  await mount({ projects: [{ ...fixture(), latestJob }] }, { jobs: [latestJob] }, false)
+  await userEvent.click(await findClipStep('다듬기'))
   expect(await screen.findByRole('region', { name: '장면 블록' })).toBeVisible()
-  expect(screen.getByRole('tab', { name: '다듬기' })).toHaveAttribute('aria-selected', 'true')
+  expect(currentClipStep()).toBe('다듬기')
   // ② no longer offers the 업로드 문구 (CLIP-211); the running write keeps its cancel in ③.
   expect(screen.queryByRole('button', { name: '문구 작성 취소' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: '업로드 문구 만들기' })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('tab', { name: '완성' }))
+  await userEvent.click(clipStep('완성'))
   expect(await screen.findByRole('button', { name: '문구 작성 취소' })).toBeEnabled()
 })

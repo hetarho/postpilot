@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ClipProject } from '@/entities/clip-project'
 import type { GenerationJob } from '@/entities/generation-job'
-import { clipSteps, stepForProject } from './steps'
+import {
+  canEnterClipFlowStep,
+  clipFlowSteps,
+  clipSteps,
+  reachedClipStep,
+  rememberClipStep,
+  stepForProject,
+} from './steps'
 
 const failedJob = (kind: string, stage: string): GenerationJob => ({
   id: 'job',
@@ -152,5 +159,68 @@ describe('stepForProject', () => {
     expect(
       stepForProject({ ...confirmed, finalized, publishedUrl: 'https://clip.naver.com/x' }),
     ).toBe('finish')
+  })
+})
+
+describe('the step a project was last shown on (CLIP-36, THEME-39)', () => {
+  afterEach(() => {
+    window.localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it('opens on the later of the facts and the remembered step, per owner and clip', () => {
+    expect(reachedClipStep('alice', base)).toBe('generate')
+    rememberClipStep('alice', 'one', 'storyline')
+    expect(window.localStorage.getItem('postpilot:clip-step:alice:one')).toBe('storyline')
+    expect(reachedClipStep('alice', base)).toBe('storyline')
+    // Another owner or project remembers nothing of it.
+    expect(reachedClipStep('bob', base)).toBe('generate')
+    expect(reachedClipStep('alice', { ...base, id: 'two' })).toBe('generate')
+    // A remembered step behind the facts never moves the project back.
+    expect(reachedClipStep('alice', { ...base, editPlanRevision: 1 })).toBe('refine')
+  })
+
+  it('falls back to the facts when storage throws or holds an unknown value', () => {
+    window.localStorage.setItem('postpilot:clip-step:alice:one', 'somewhere')
+    expect(reachedClipStep('alice', { ...base, observations })).toBe('observe')
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('denied')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('denied')
+    })
+    expect(() => rememberClipStep('alice', 'one', 'finish')).not.toThrow()
+    expect(reachedClipStep('alice', { ...base, observations })).toBe('observe')
+  })
+})
+
+describe("the clip's one guided row (CLIP-36, CLIP-225)", () => {
+  const label = (screen: string) => screen
+  it("runs ①'s screens, 요청 only while sponsored, then the stations", () => {
+    expect(clipFlowSteps(false, label).map((step) => step.value)).toEqual([
+      'kind',
+      'sources',
+      'template',
+      'content',
+      'style',
+      'note',
+      'review',
+      'observe',
+      'storyline',
+      'refine',
+      'finish',
+    ])
+    expect(clipFlowSteps(true, label)).toHaveLength(12)
+    expect(clipFlowSteps(true, label)[1]?.value).toBe('requirements')
+  })
+
+  it('never jumps past a held screen, nor to a station of an unminted project', () => {
+    const steps = clipFlowSteps(false, label)
+    expect(canEnterClipFlowStep(steps, 'kind', 'storyline', { minted: true })).toBe(true)
+    expect(canEnterClipFlowStep(steps, 'kind', 'observe', { minted: false })).toBe(false)
+    expect(canEnterClipFlowStep(steps, 'kind', 'review', { minted: false })).toBe(true)
+    const held = { content: '필수 항목: 가격' }
+    expect(canEnterClipFlowStep(steps, 'kind', 'style', { minted: true, held })).toBe(false)
+    expect(canEnterClipFlowStep(steps, 'kind', 'content', { minted: true, held })).toBe(true)
   })
 })

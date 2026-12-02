@@ -1,6 +1,7 @@
 import { ClipBrowserPreparationStatus } from '@/features/prepare-clip-browser'
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { Ellipsis } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { isTerminal } from '@/entities/generation-job'
 import { useTranslation } from 'react-i18next'
@@ -49,10 +50,12 @@ import { StageModelSelect } from '@/features/select-model'
 import { ClipSourcePicker } from '@/features/upload-clip-sources'
 import { ClipObservationViewer, ClipAttemptInspection } from '@/features/inspect-clip-observations'
 import {
+  ActionMenu,
   Button,
+  GuideProgress,
   Sheet,
-  SegmentedControl,
   ProgressBar,
+  SegmentedControl,
   StepBar,
   StepBarActions,
   StepBarBack,
@@ -61,7 +64,17 @@ import {
 
 import { useRunFocus } from '../model/lifecycle'
 import { useClipWorkspace } from '../model/useClipWorkspace'
-import { clipStepLabel, clipSteps, preparationOpening } from '../model/steps'
+import {
+  canEnterClipFlowStep,
+  clipFlowCurrent,
+  clipFlowSteps,
+  clipStepLabel,
+  isPreparationScreen,
+  preparationOpening,
+  reachedClipStep,
+  rememberClipStep,
+  type ClipFlowStep,
+} from '../model/steps'
 import { focusPreparationField } from '../lib/preparation-focus'
 import { ClipPreparationGuide } from './ClipPreparationGuide'
 import { ClipObserveBar, type ClipObserveCorrection } from './ClipObserveBar'
@@ -180,6 +193,37 @@ export function ClipWorkspace({
     setStep(next)
     window.scrollTo(0, 0)
   }
+  useEffect(() => {
+    rememberClipStep(ownerId, project.id, step)
+  }, [ownerId, project.id, step])
+  // ONE row of steps from ①'s first question to 완성 (CLIP-36, THEME-39), drawn as the post editor
+  // draws its own: ①'s preparation screens are its first segments and the stations follow. The
+  // form holds the latest 체험단 글 answer, which adds or drops 요청; a finalized project reads
+  // the saved one.
+  const [formCampaign, setFormCampaign] = useState<boolean>()
+  const campaign = reading ? !!project.campaign : (formCampaign ?? !!project.campaign)
+  const flowSteps = clipFlowSteps(campaign, (screen) => t(`guide.${screen}`))
+  const flowCurrent = clipFlowCurrent(campaign, step, guide)
+  const reached = reachedClipStep(ownerId, project)
+  const selectFlowStep = (value: ClipFlowStep) => {
+    // A jump starts nothing and changes no status; finalizing ignores it (CLIP-36).
+    if (finalization.busy) return
+    if (isPreparationScreen(campaign, value)) {
+      if (step !== 'generate') setStep('generate')
+      setGuide(value)
+    } else setStep(value)
+    window.scrollTo(0, 0)
+  }
+  // A required template answer still empty holds 내용's 다음 and every jump past it (CLIP-225); the
+  // guide reads the form's latest draft and lifts its reason here for the row.
+  const [heldContent, setHeldContent] = useState<string>()
+  const canEnterFlowStep = (value: ClipFlowStep) =>
+    canEnterClipFlowStep(flowSteps, flowCurrent, value, {
+      minted: true,
+      held: { content: heldContent },
+    })
+  // 영상 삭제하기 sits in the top row's ⋯ menu (CLIP-37); its row raises the confirmation once.
+  const [deleteSignal, setDeleteSignal] = useState(0)
 
   // 관찰하기 analyzes every selected source lacking a stored observation of its footage; with none
   // missing, ① moves on to ② without a call (CLIP-234, CLIP-40).
@@ -433,6 +477,10 @@ export function ClipWorkspace({
                 <ClipPreparationGuide
                   screen={guide}
                   onSelect={setGuide}
+                  rowTotal={flowSteps.length}
+                  onCampaign={setFormCampaign}
+                  missing={content.missingRequired}
+                  onHeld={setHeldContent}
                   onNext={() => goStep('observe')}
                   // ① holds the run's reason and refusal only while it is on screen: ②'s bar
                   // says the same, and one reason is read once.
@@ -1008,39 +1056,50 @@ export function ClipWorkspace({
             />
           )
         }
-        steps={
-          !run.focused && (
-            <SegmentedControl
-              value={step}
-              options={clipSteps()}
-              onChange={(next) => {
-                if (!finalization.busy) setStep(next)
-              }}
-              ariaLabel={t('steps.aria')}
-              controls={STEP_PANEL_ID}
-              variant="steps"
-              className="min-w-0 flex-1"
-            />
-          )
-        }
         actions={
           !run.focused && (
-            <DeleteClipProjectButton
-              ownerId={ownerId}
-              project={project}
-              disabled={pending}
-              onReturn={() => returnTo.onReturn(true)}
-              // A queue outlives its form, so a retry left running would keep saving an id the
-              // server no longer has. Stopped before the navigation unmounts the page.
-              onDeleted={() => {
-                discardClipDraftQueue(project.id)
-                discardClipRegionQueue(project.id)
-                discardClipStorylineQueue(project.id)
-              }}
-            />
+            <>
+              <ActionMenu
+                label={t('project.menu')}
+                triggerVariant="ghost"
+                triggerGlyph={<Ellipsis aria-hidden="true" className="size-5" />}
+                items={[
+                  {
+                    id: 'delete',
+                    label: t('project.deleteRow'),
+                    disabledReason: pending ? t('project.deleteBusy') : undefined,
+                    onSelect: () => setDeleteSignal((count) => count + 1),
+                  },
+                ]}
+              />
+              <DeleteClipProjectButton
+                ownerId={ownerId}
+                project={project}
+                openSignal={deleteSignal}
+                onReturn={() => returnTo.onReturn(true)}
+                // A queue outlives its form, so a retry left running would keep saving an id the
+                // server no longer has. Stopped before the navigation unmounts the page.
+                onDeleted={() => {
+                  discardClipDraftQueue(project.id)
+                  discardClipRegionQueue(project.id)
+                  discardClipStorylineQueue(project.id)
+                }}
+              />
+            </>
           )
         }
       />
+      {!run.focused && (
+        <GuideProgress
+          steps={flowSteps}
+          current={flowCurrent}
+          onSelect={selectFlowStep}
+          reached={reached === 'generate' ? undefined : reached}
+          canEnter={canEnterFlowStep}
+          ariaLabel={t('steps.aria')}
+          className="mt-2"
+        />
+      )}
       <section
         ref={runRoot}
         hidden={!run.focused}
@@ -1137,7 +1196,7 @@ export function ClipWorkspace({
           leaves the accessibility tree and the column's free height to the run. */}
       <div
         id={STEP_PANEL_ID}
-        role="tabpanel"
+        role="group"
         aria-label={clipStepLabel(step)}
         hidden={run.focused}
         className="flex flex-1 flex-col"

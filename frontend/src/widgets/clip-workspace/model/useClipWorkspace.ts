@@ -42,7 +42,7 @@ import {
   useUploadAttemptLifecycle,
 } from './lifecycle'
 import { requiredSourcesForStep, soundRetryAction } from './rules'
-import { stepForProject, type ClipStep } from './steps'
+import { reachedClipStep, stepForProject, type ClipStep } from './steps'
 
 /** Every hook the workspace runs on lives HERE, above the panels: the steps are panels of ONE
  *  mounted widget (CLIP-36), so changing step cannot remount the upload session, restart the job
@@ -56,8 +56,9 @@ export function useClipWorkspace(ownerId: string, project: ClipProject) {
   const { myPlan } = useMyPlan()
   // Follow a lifecycle change immediately; a successful render stays in correction.
   // Manual tab selection otherwise stands until the derived step or a creation job changes.
+  // It opens on the later of that and the step last shown on this browser (CLIP-36).
   const derived = stepForProject(project)
-  const [step, setStep] = useState<ClipStep>(derived)
+  const [step, setStep] = useState<ClipStep>(() => reachedClipStep(ownerId, project))
   const [followed, setFollowed] = useState(derived)
   if (followed !== derived) {
     setFollowed(derived)
