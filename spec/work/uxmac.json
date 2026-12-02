@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T14:54:57.287Z",
-  "sourceCommit": "eed765c302940fdd9619bf6cfa432e014258ae7e",
+  "snapshotAt": "2026-12-02T14:56:30.370Z",
+  "sourceCommit": "25c00be5c5df2c10e58cf1f5599851259ae436e6",
   "group": {
     "id": "uxmac",
     "branch": "work/uxmac",
@@ -477,10 +477,10 @@
   },
   "summary": {
     "total": 9,
-    "completed": 3,
-    "remaining": 6,
+    "completed": 4,
+    "remaining": 5,
     "running": 3,
-    "review": 3,
+    "review": 2,
     "blocked": 0,
     "unassigned": 0
   },
@@ -501,14 +501,6 @@
         "T970"
       ],
       "status": "doing"
-    },
-    {
-      "id": "T979",
-      "title": "Drop the Sheet callers' own header and footer spacing in writing features",
-      "dep": [
-        "T974"
-      ],
-      "status": "ready"
     },
     {
       "id": "T980",
@@ -962,6 +954,8 @@
       "submittedBase": "eed765c302940fdd9619bf6cfa432e014258ae7e",
       "submissionId": "1f8db7d8-caab-44ef-b73f-6b65f6fe1b3c",
       "submittedAt": "2026-12-02T14:50:01.991Z",
+      "integratedCommit": "25c00be5c5df2c10e58cf1f5599851259ae436e6",
+      "integratedAt": "2026-12-02T14:55:29.600Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1214,6 +1208,13 @@
           "startedAt": "2026-12-02T14:49:58.713Z",
           "finishedAt": "2026-12-02T14:50:01.325Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm lint:fsd && pnpm lint:style",
+          "startedAt": "2026-12-02T14:55:03.553Z",
+          "finishedAt": "2026-12-02T14:55:28.854Z"
+        }
       ]
     },
     {
@@ -1402,7 +1403,7 @@
         "5e9bd5c3-ac96-4590-aa08-d148f55cc581/worker-1",
         "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/worker-2"
       ],
-      "status": "ready",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-02T13:21:03.797Z",
       "startCommit": "988940e558617eab6cb393f63c956c4a73bc641f",
@@ -1479,6 +1480,25 @@
         "finishedAt": "2026-12-02T14:46:44.588Z",
         "error": "T979: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
         "summary": "T979 is complete as code: the three outer `mb-4` removals (two in WritingOriginReview.tsx, one in InspectWritingRequestAction.tsx) are committed in HEAD 8aabe7240. The coordinator's directive was applied: I ran the three affected test files, not the whole frontend, and did not start a background check. Results: three files and 41 tests pass; `pnpm lint:fsd`, `pnpm lint:style`, ESLint and Prettier on the two changed files all pass. spec/tasks/T979 now records acceptance line 1 as [v] and the result section with limits. Still open: `vibe check --tier task` has not been rerun on this tree (the last full gate exited 1 on one test that passes in isolation), so the host gate must run it, including `tsc -b`, before commit. Acceptance line 2 (360 px alignment) is verified by code reading only. Acceptance line 4 (the 360 px browser check) is handed to the integration host for the final candidate."
+      },
+      "review": {
+        "id": "ca29d3bb-48dd-43fb-8aa2-f52c374c63ac",
+        "owner": "codex-uxmac-independent",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T979 is approved. I found no blocking issue in code, scope or evidence. The diff changes three class strings and the T979 task record, and it doesn't touch behavior. I read the code and did not run tests, as instructed.\n\n**Code.** `Sheet.tsx` wraps the header in `pb-4` (line 196) and the footer in `pt-4` (line 210), and applies them only when the slot is given. That matches THEME-29. The three removed `mb-4` classes were the only outer spacing on those slots:\n- `InspectWritingRequestAction.tsx` (the request header).\n- The two header slots in `WritingOriginReview.tsx` (the 말투 습관 sheet and the origin sheet).\n\nThe inner layout classes (`flex`, `items-start`, `justify-between`, `gap-3`, `flex-wrap`) are kept. The `Sheet` body inset, `onClose` handling, ids, `labelledBy` and `size` are untouched, so the callers' existing insets and behavior are retained.\n\n**Scope.** The other three T979 touch files already conform:\n- `GeneratedWritingVoicesSheet.tsx` has no spacing classes.\n- `GeneratedWritingVoices.tsx` has a bare title header and an inner-layout-only footer.\n- `LearningMaterials.tsx` has a bare Button header.\n\nNone of them needed a change, which matches the task's claim. The diff touches no file outside the task's `touches` list. No second component or parallel surface was added, so the UI reuse rule isn't in play.\n\n**Evidence.** The result block names the commit, the checks (`vibe check --tier task`, `pnpm lint:style`, the three affected test files, 41 tests) and 360 px Chrome observations with screenshot paths, and it lists its limits. It states that final shared-candidate observation is handed to the integration host and does not claim final success. The fourth acceptance item, the integration-stage computer-use check, is marked `[v]`. Per Gusta convention that marks the acknowledged handoff, so the exact-candidate 360 px observation is still required in the host integration gate. I could not open the `.tmp` screenshots or the logs, so the passing checks and screenshots rest on the task's own record.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T979.sheet-callers-writing-features.md (result.at, agent-acceptance)",
+            "message": "T979: the evidence is recorded at 8aabe724, and the reviewed head 90b446d6 adds only the record commit on top of it. The 360 px screenshots live in untracked `.tmp/uxmac-qa/t979-worker/`, so they cannot be checked from the repo. The host integration gate must still observe 요청 기술 보기 and the 말투 습관 sheet on the exact shared candidate (the fourth acceptance item). This is not blocking."
+          }
+        ],
+        "commit": "90b446d6119a52bf4db21871c78d4ffdd21e833d",
+        "baseCommit": "25c00be5c5df2c10e58cf1f5599851259ae436e6",
+        "submissionId": "b222e508-6b3a-4f32-9a1d-c8a00ee05b80",
+        "createdAt": "2026-12-02T14:55:57.284Z",
+        "finishedAt": "2026-12-02T14:56:27.290Z"
       },
       "steps": [
         {
@@ -14936,6 +14956,107 @@
       "group": "uxmac",
       "attemptId": "8c3a1c1a-6e91-4254-8b32-62e5dfc3df5e",
       "taskId": "T978",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1473,
+      "at": "2026-12-02T14:55:29.114Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "8c3a1c1a-6e91-4254-8b32-62e5dfc3df5e",
+      "taskId": "T978",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm lint:fsd && pnpm lint:style",
+            "startedAt": "2026-12-02T14:55:03.553Z",
+            "finishedAt": "2026-12-02T14:55:28.854Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1474,
+      "at": "2026-12-02T14:55:29.600Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "8c3a1c1a-6e91-4254-8b32-62e5dfc3df5e",
+      "taskId": "T978",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "25c00be5c5df2c10e58cf1f5599851259ae436e6",
+        "integratedAt": "2026-12-02T14:55:29.600Z"
+      }
+    },
+    {
+      "sequence": 1475,
+      "at": "2026-12-02T14:55:57.285Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "50225f5e-7090-4b95-a971-40305cf3118a",
+      "taskId": "T979",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "ca29d3bb-48dd-43fb-8aa2-f52c374c63ac",
+          "owner": "codex-uxmac-independent",
+          "status": "reviewing",
+          "commit": "90b446d6119a52bf4db21871c78d4ffdd21e833d",
+          "baseCommit": "25c00be5c5df2c10e58cf1f5599851259ae436e6",
+          "submissionId": "b222e508-6b3a-4f32-9a1d-c8a00ee05b80",
+          "createdAt": "2026-12-02T14:55:57.284Z"
+        }
+      }
+    },
+    {
+      "sequence": 1476,
+      "at": "2026-12-02T14:56:27.290Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "50225f5e-7090-4b95-a971-40305cf3118a",
+      "taskId": "T979",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "ca29d3bb-48dd-43fb-8aa2-f52c374c63ac",
+          "owner": "codex-uxmac-independent",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T979 is approved. I found no blocking issue in code, scope or evidence. The diff changes three class strings and the T979 task record, and it doesn't touch behavior. I read the code and did not run tests, as instructed.\n\n**Code.** `Sheet.tsx` wraps the header in `pb-4` (line 196) and the footer in `pt-4` (line 210), and applies them only when the slot is given. That matches THEME-29. The three removed `mb-4` classes were the only outer spacing on those slots:\n- `InspectWritingRequestAction.tsx` (the request header).\n- The two header slots in `WritingOriginReview.tsx` (the 말투 습관 sheet and the origin sheet).\n\nThe inner layout classes (`flex`, `items-start`, `justify-between`, `gap-3`, `flex-wrap`) are kept. The `Sheet` body inset, `onClose` handling, ids, `labelledBy` and `size` are untouched, so the callers' existing insets and behavior are retained.\n\n**Scope.** The other three T979 touch files already conform:\n- `GeneratedWritingVoicesSheet.tsx` has no spacing classes.\n- `GeneratedWritingVoices.tsx` has a bare title header and an inner-layout-only footer.\n- `LearningMaterials.tsx` has a bare Button header.\n\nNone of them needed a change, which matches the task's claim. The diff touches no file outside the task's `touches` list. No second component or parallel surface was added, so the UI reuse rule isn't in play.\n\n**Evidence.** The result block names the commit, the checks (`vibe check --tier task`, `pnpm lint:style`, the three affected test files, 41 tests) and 360 px Chrome observations with screenshot paths, and it lists its limits. It states that final shared-candidate observation is handed to the integration host and does not claim final success. The fourth acceptance item, the integration-stage computer-use check, is marked `[v]`. Per Gusta convention that marks the acknowledged handoff, so the exact-candidate 360 px observation is still required in the host integration gate. I could not open the `.tmp` screenshots or the logs, so the passing checks and screenshots rest on the task's own record.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T979.sheet-callers-writing-features.md (result.at, agent-acceptance)",
+              "message": "T979: the evidence is recorded at 8aabe724, and the reviewed head 90b446d6 adds only the record commit on top of it. The 360 px screenshots live in untracked `.tmp/uxmac-qa/t979-worker/`, so they cannot be checked from the repo. The host integration gate must still observe 요청 기술 보기 and the 말투 습관 sheet on the exact shared candidate (the fourth acceptance item). This is not blocking."
+            }
+          ],
+          "commit": "90b446d6119a52bf4db21871c78d4ffdd21e833d",
+          "baseCommit": "25c00be5c5df2c10e58cf1f5599851259ae436e6",
+          "submissionId": "b222e508-6b3a-4f32-9a1d-c8a00ee05b80",
+          "createdAt": "2026-12-02T14:55:57.284Z",
+          "finishedAt": "2026-12-02T14:56:27.290Z"
+        }
+      }
+    },
+    {
+      "sequence": 1477,
+      "at": "2026-12-02T14:56:27.490Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "50225f5e-7090-4b95-a971-40305cf3118a",
+      "taskId": "T979",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

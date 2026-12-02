@@ -357,7 +357,7 @@ function PostOriginReview({ post, content, pending, voice, children }: WritingOr
           labelledBy={`${id}-habit-title`}
           onClose={close}
           header={
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <Typography variant="title" id={`${id}-habit-title`} className="min-w-0 flex-1">
                 {t('originReview.voice.detail', { ns: 'posts' })}
               </Typography>
@@ -376,7 +376,7 @@ function PostOriginReview({ post, content, pending, voice, children }: WritingOr
           labelledBy={`${id}-title`}
           onClose={close}
           header={
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <Typography
                 variant="title"
                 id={`${id}-title`}
