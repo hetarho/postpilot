@@ -1051,7 +1051,7 @@ function CandidateReview({
       onClose={onClose}
       size="wide"
       header={
-        <div className="flex flex-col gap-3 px-5 pt-5 pb-5 sm:px-6">
+        <div className="flex flex-col gap-3 px-5 sm:px-6">
           <span className="flex items-baseline justify-between gap-3">
             <Typography variant="title" as="h2" id={headingId}>
               {t(kind === 'clip' ? 'candidate.reviewTitleClip' : 'candidate.reviewTitle')}
@@ -1073,7 +1073,7 @@ function CandidateReview({
       }
       bodyClassName="px-5 pb-4 sm:px-6"
       footer={
-        <div className="flex flex-col gap-2 px-5 pt-2 pb-5 sm:px-6">
+        <div className="flex flex-col gap-2 px-5 sm:px-6">
           {candidate ? (
             <div className="flex gap-2">
               <Button

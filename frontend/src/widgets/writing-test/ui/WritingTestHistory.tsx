@@ -429,12 +429,12 @@ function LegacyRecords({
       heading={t('group.legacy')}
       count={count}
       footer={
-        <>
-          <Typography variant="body" className="text-content-secondary mb-3">
+        <div className="grid gap-3">
+          <Typography variant="body" className="text-content-secondary">
             {t('legacyReadOnly')}
           </Typography>
           {running && (
-            <div className="mb-3">
+            <div>
               {job.isError ? (
                 <FailureNotice message={t('failed')} onRetry={job.refetch} />
               ) : job.job && !isTerminal(job.job) ? (
@@ -443,11 +443,11 @@ function LegacyRecords({
             </div>
           )}
           {failed && (
-            <Notice tone="danger" role="alert" className="mb-3">
+            <Notice tone="danger" role="alert">
               {t('failed')}
             </Notice>
           )}
-        </>
+        </div>
       }
     >
       {experiments.map((experiment) => (
@@ -574,7 +574,7 @@ function VoiceCheckSheet({ check, onClose }: { check?: VoiceCheck; onClose: () =
       labelledBy={headingId}
       onClose={onClose}
       header={
-        <div className="px-5 pt-5 sm:px-6">
+        <div>
           <Typography variant="title" as="h2" id={headingId} className="break-words">
             {shown?.prompt?.text || t('factor.voice')}
           </Typography>
