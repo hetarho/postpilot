@@ -2440,7 +2440,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 20264
     },
-    "phase": "waiting-agent",
+    "phase": "failed",
     "land": "main",
     "base": "22e0546d06fee0bd3ad32b7c7de27985f686a512",
     "cohort": [
@@ -3749,18 +3749,17 @@
           "Would render the sheet at 360 px and measure title x against body text x"
         ],
         "expected": "Title x equals body text x at 360 px",
-        "observed": "Code-level only: header and body both use px-5 sm:px-6, so they line up by construction; the rendered 360 px measurement was not taken",
+        "observed": "Installed Chrome at 360 px:\n{\"titleX\":40,\"bodyX\":36,\"footerX\":40,\"actualFooterGap\":28.625}\n\n40 !== 36\n",
         "evidence": [
-          "ModelPicker.tsx header px-5 sm:px-6 and bodyClassName px-5 pb-4 sm:px-6",
-          "AuthoringEditor.tsx header px-5 sm:px-6 and bodyClassName px-5 pb-5 sm:px-6"
+          "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/final-8e6e88cc5/T980-360-light-failure.png"
         ],
-        "status": "not-run",
-        "reason": "Rendered 360 px alignment needs computer use in a browser, which this unit does not have; the integration host owns it",
+        "status": "fail",
+        "reason": "The first Chrome run measured the title and the scrolled viewport, rather than only reading slot padding classes.",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable integration host",
-        "candidate": null,
+        "candidate": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
         "duplicationReason": "Browser-measured check of the same layout; not duplicated in unit tests"
       },
       {
@@ -3771,17 +3770,17 @@
           "Compare title and footer gaps with a Dialog via computer use"
         ],
         "expected": "Same title and footer gaps as a Dialog",
-        "observed": "Not run in this unit",
+        "observed": "Installed Chrome at 360 px:\n{\"titleX\":40,\"bodyX\":36,\"footerX\":40,\"actualFooterGap\":28.625}\n\n40 !== 36\n",
         "evidence": [
-          "none: no computer-use tool in this unit"
+          "/Users/ihaelam/project/postpilot/.tmp/uxmac-qa/final-8e6e88cc5/T980-360-light-failure.png"
         ],
-        "status": "not-run",
-        "reason": "Computer-use integration check; this unit has no computer-use tool and the stage is integration",
+        "status": "fail",
+        "reason": "The first Chrome run measured the title and the scrolled viewport, rather than only reading slot padding classes.",
         "replaces": [],
         "stage": "integration",
         "required": true,
         "owner": "capable integration host",
-        "candidate": null,
+        "candidate": "8e6e88cc5624cf81ffafcc63b7fa01edc1a697cc",
         "duplicationReason": "Visual parity check; no automated e2e added"
       },
       {
