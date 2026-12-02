@@ -1,4 +1,9 @@
 import { LIFECYCLE_STATIONS } from '@/shared/config'
+import {
+  laterStep as later,
+  rememberStep as remember,
+  rememberedStep as remembered,
+} from '@/shared/lib'
 import type { EditorStep } from './steps'
 
 /** The step the owner last had a post on, kept on this browser. The opening step is read from
@@ -8,24 +13,14 @@ const key = (ownerId: string, slug: string) => `postpilot:editor-step:${ownerId}
 
 export function rememberedStep(ownerId: string, slug: string | undefined): EditorStep | undefined {
   if (!ownerId || !slug) return undefined
-  try {
-    const value = window.localStorage.getItem(key(ownerId, slug))
-    return LIFECYCLE_STATIONS.find((station) => station === value)
-  } catch {
-    return undefined
-  }
+  return remembered(key(ownerId, slug), LIFECYCLE_STATIONS)
 }
 
 export function rememberStep(ownerId: string, slug: string, step: EditorStep): void {
-  try {
-    window.localStorage.setItem(key(ownerId, slug), step)
-  } catch {
-    // A browser that refuses storage reopens on the saved facts alone.
-  }
+  remember(key(ownerId, slug), step)
 }
 
 /** The later of two steps in the lifecycle's order. */
 export function laterStep(a: EditorStep, b: EditorStep | undefined): EditorStep {
-  if (!b) return a
-  return LIFECYCLE_STATIONS.indexOf(b) > LIFECYCLE_STATIONS.indexOf(a) ? b : a
+  return later(LIFECYCLE_STATIONS, a, b)
 }

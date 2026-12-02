@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RequirementsTracker, type RequirementsCoverage } from '@/entities/advertiser-guide'
 import { focusPreparationField } from '../lib/preparation-focus'
@@ -10,7 +10,6 @@ import {
 } from '@/features/edit-clip-project'
 import {
   Button,
-  GuideProgress,
   StepBar,
   StepBarActions,
   StepBarBack,
@@ -40,6 +39,8 @@ export function ClipPreparationGuide({
   campaign,
   requirements,
   noteEmpty,
+  rowTotal,
+  onCampaign,
 }: {
   screen: ClipPreparationScreen
   onSelect: (screen: ClipPreparationScreen) => void
@@ -53,6 +54,12 @@ export function ClipPreparationGuide({
   requirements?: { coverage: RequirementsCoverage; hashtags: readonly string[] }
   /** 덧붙임's 다음 reads 건너뛰고 확인 while the instruction is empty (CLIP-225). */
   noteEmpty: boolean
+  /** How many segments the workspace's one guided row holds (CLIP-36): ①'s screens are its first
+   *  ones, so each screen's eyebrow counts its place in the whole row (`2 / 12`). The guide draws
+   *  no row of its own. */
+  rowTotal: number
+  /** The 체험단 글 answer as the form holds it now, for the row's 요청 segment. */
+  onCampaign?: (campaign: boolean) => void
   rows: readonly ClipPreparationRow[]
   models: ReactNode
   refusal?: ReactNode
@@ -74,6 +81,9 @@ export function ClipPreparationGuide({
     setShown(current)
   }
   const index = SCREENS.indexOf(current)
+  useEffect(() => {
+    onCampaign?.(campaign)
+  }, [campaign, onCampaign])
   const go = (next: ClipPreparationScreen, focusInvalid = false) => {
     if (next === current) return focusInvalid ? focusPreparationField(next) : undefined
     onSelect(next)
@@ -89,13 +99,6 @@ export function ClipPreparationGuide({
   )
   return (
     <>
-      <GuideProgress
-        steps={SCREENS.map((value) => ({ value, label: t(`guide.${value}`) }))}
-        current={current}
-        onSelect={(next) => go(next)}
-        ariaLabel={t('guide.aria')}
-        className="mt-2"
-      />
       {tracked && (
         <RequirementsTracker
           coverage={requirements.coverage}
@@ -109,7 +112,7 @@ export function ClipPreparationGuide({
           key={value}
           hidden={current !== value}
           direction={direction}
-          eyebrow={t('guide.position', { current: position + 1, total: SCREENS.length })}
+          eyebrow={t('guide.position', { current: position + 1, total: rowTotal })}
           title={t(`guide.questions.${value}`)}
           className="mt-6 mb-8"
         >

@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderAppAt } from '@/test/app'
 import { observedClipFixture } from '@/test/clip-observations'
+import { clipStep, findClipStep } from '@/test/clip-steps'
 
 describe('observations in the clip workspace', () => {
   // CLIP-150, CLIP-48: ④'s reference holds 원본 영상 and 요청 기록, ② shows the observations and
@@ -46,14 +47,14 @@ describe('observations in the clip workspace', () => {
         '원문 요청을 그대로 보관',
       ),
     ).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: '관찰' }))
+    await userEvent.click(clipStep('관찰'))
     expect(screen.getByRole('heading', { name: 'AI가 관찰한 내용' })).toBeVisible()
     await userEvent.click(screen.getByRole('button', { name: 'source-b.mp4 선택' }))
     expect(screen.getByRole('button', { name: 'source-b.mp4 선택' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    await userEvent.click(screen.getByRole('tab', { name: '생성' }))
+    await userEvent.click(clipStep('생성'))
     expect(screen.queryByRole('button', { name: '원본 소스' })).not.toBeInTheDocument()
     await clipGuideTo('sources')
     expect(screen.queryByRole('heading', { name: 'AI가 관찰한 내용' })).not.toBeInTheDocument()
@@ -100,8 +101,8 @@ describe('observations in the clip workspace', () => {
       await screen.findByRole('heading', { name: '이번 작업에서 확인할 수 있는 내용' }),
     ).toBeVisible()
     expect(screen.getByText('원본 분석 2 / 2 구간 완료')).toBeVisible()
-    const tabs = within(screen.getByRole('tablist', { name: '클립 단계' }))
-    await userEvent.click(tabs.getByRole('tab', { name: '생성' }))
+    const tabs = within(screen.getByRole('navigation', { name: '클립 단계' }))
+    await userEvent.click(tabs.getByRole('button', { name: '확인' }))
     expect(screen.getByRole('heading', { name: '이번 작업에서 확인할 수 있는 내용' })).toBeVisible()
     expect(calls).not.toContain('StartClipGeneration')
     expect(calls).not.toContain('StartClipRender')
@@ -112,12 +113,12 @@ describe('observations in the clip workspace', () => {
     const project = observedClipFixture()
     renderAppAt('/clips/project', { user: { id: 'alice' }, clips: { projects: [project], calls } })
     const user = userEvent.setup()
-    const tabs = within(await screen.findByRole('tablist', { name: '클립 단계' }))
-    await user.click(tabs.getByRole('tab', { name: '관찰' }))
+    const tabs = within(await screen.findByRole('navigation', { name: '클립 단계' }))
+    await user.click(tabs.getByRole('button', { name: '관찰' }))
     expect(screen.getAllByRole('heading', { name: 'AI가 관찰한 내용' })).toHaveLength(1)
     await user.click(screen.getByRole('button', { name: '관찰 구간 2개 자세히 보기' }))
     expect(
-      within(screen.getByRole('tabpanel', { name: '관찰' })).getByText(
+      within(screen.getByRole('group', { name: '관찰' })).getByText(
         '1번 컷에 사용 · 1× · 원본 0:03.500–0:10',
       ),
     ).toBeVisible()
@@ -137,9 +138,9 @@ describe('observations in the clip workspace', () => {
       clips: { projects: [project], calls, observationEdits: edits },
     })
     const user = userEvent.setup()
-    const tabs = within(await screen.findByRole('tablist', { name: '클립 단계' }))
-    await user.click(tabs.getByRole('tab', { name: '관찰' }))
-    const panel = within(screen.getByRole('tabpanel', { name: '관찰' }))
+    const tabs = within(await screen.findByRole('navigation', { name: '클립 단계' }))
+    await user.click(tabs.getByRole('button', { name: '관찰' }))
+    const panel = within(screen.getByRole('group', { name: '관찰' }))
     expect(panel.getByRole('button', { name: '다시 관찰하기' })).toBeInTheDocument()
     await user.click(panel.getByRole('button', { name: '관찰 구간 2개 자세히 보기' }))
     const event = panel.getAllByRole('textbox', { name: '장면' })[0]!
@@ -171,8 +172,8 @@ describe('observations in the clip workspace', () => {
         },
         jobs: { jobs: [{ id: 'new-run', kind: 'generate_clip', status, stage: 'analyze' }] },
       })
-      await userEvent.click(await screen.findByRole('tab', { name: '관찰' }))
-      const reference = within(screen.getByRole('tabpanel', { name: '관찰' }))
+      await userEvent.click(await findClipStep('관찰'))
+      const reference = within(screen.getByRole('group', { name: '관찰' }))
       expect(await reference.findByText(/이전 생성의 관찰 결과예요/)).toBeVisible()
       await userEvent.click(screen.getByRole('button', { name: /자세히 보기/ }))
       expect(reference.getByText('맛있어요')).toBeVisible()
@@ -189,7 +190,7 @@ it.each(['queued', 'running'])('hides observations during %s work', async (statu
   })
   await screen.findByRole('progressbar')
   expect(screen.queryByRole('heading', { name: 'AI가 관찰한 내용' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('tablist', { name: '클립 단계' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('navigation', { name: '클립 단계' })).not.toBeInTheDocument()
 })
 
 it('keeps a failed observation save on the shared status line after changing steps', async () => {
@@ -203,14 +204,14 @@ it('keeps a failed observation save on the shared status line after changing ste
       },
     },
   })
-  await user.click(await screen.findByRole('tab', { name: '관찰' }))
+  await user.click(await findClipStep('관찰'))
   await user.click(screen.getByRole('button', { name: '관찰 구간 2개 자세히 보기' }))
   fireEvent.change(screen.getAllByRole('textbox', { name: '장면' })[0]!, {
     target: { value: 'owner correction' },
   })
   const line = await screen.findByRole('status', { name: '클립 상태' })
   await waitFor(() => expect(line).toHaveTextContent('고친 관찰 내용을 저장하지 못했어요.'))
-  await user.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await user.click(clipStep('스토리라인'))
   expect(line).toBeVisible()
   expect(line).toHaveTextContent('고친 관찰 내용을 저장하지 못했어요.')
   expect(screen.getAllByText(/고친 관찰 내용을 저장하지 못했어요/)).toHaveLength(1)

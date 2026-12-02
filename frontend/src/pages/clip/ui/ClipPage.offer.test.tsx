@@ -28,7 +28,7 @@ async function expectNoOffer() {
 
 /** The guide screen marked current in its progress. */
 async function currentScreen(name: string) {
-  const progress = await screen.findByRole('navigation', { name: '클립 만들기 단계' })
+  const progress = await screen.findByRole('navigation', { name: '클립 단계' })
   const step = within(progress).getByRole('button', { name })
   await waitFor(() => expect(step).toHaveAttribute('aria-current', 'step'))
   return step

@@ -5,7 +5,6 @@ export const i18n = {
   namespace: 'clips',
   ko: {
     guide: {
-      aria: '클립 만들기 단계',
       kind: '영상 종류',
       requirements: '요청',
       sources: '영상',
@@ -117,7 +116,6 @@ export const i18n = {
   },
   en: {
     guide: {
-      aria: 'Clip steps',
       kind: 'Video type',
       requirements: 'Requests',
       sources: 'Footage',

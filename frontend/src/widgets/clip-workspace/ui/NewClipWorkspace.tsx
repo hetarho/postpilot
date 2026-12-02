@@ -10,13 +10,14 @@ import {
   type ClipPreparationScreen,
 } from '@/features/edit-clip-project'
 import { ClipSourcePicker, useClipSourceUpload } from '@/features/upload-clip-sources'
-import { Button } from '@/shared/ui'
+import { Button, GuideProgress } from '@/shared/ui'
+import { canEnterClipFlowStep, clipFlowSteps, isPreparationScreen } from '../model/steps'
 import { ClipPreparationGuide } from './ClipPreparationGuide'
 import { ClipStatusLine } from './ClipStatus'
 import { ClipTopRow } from './ClipTopRow'
 
 /** `/clips/new`: an unminted project running ①'s guide (CLIP-130, CLIP-225). It has no lifecycle
- *  yet, so it shows no step bar and no delete (CLIP-36), and no action creates it: its first saved
+ *  yet, so its row's stations stay unreached and it shows no delete (CLIP-36), and no action creates it: its first saved
  *  change — a choice, an answer, typed text or a picked source — mints the 9:16 project in the
  *  project, and the address becomes `/clips/<id>` with the guide screen
  *  in use and the caret handed to the workspace that address mounts (CLIP-37, POST-11). */
@@ -45,6 +46,10 @@ export function NewClipWorkspace({
   }, [guide])
   const root = useRef<HTMLDivElement>(null)
   const reasonId = useId()
+  // The same one row the minted workspace runs, its stations after ① never reached (CLIP-36).
+  const [campaign, setCampaign] = useState(true)
+  const flowSteps = clipFlowSteps(campaign, (screen) => t(`guide.${screen}`))
+  const flowCurrent = isPreparationScreen(campaign, guide) ? guide : 'sources'
   // No session runs here: a pick mints first and uploads to the minted id (CLIP-130).
   const upload = useClipSourceUpload('', undefined, false)
   const minted = useRef(false)
@@ -97,6 +102,18 @@ export function NewClipWorkspace({
           )
         }
       />
+      <GuideProgress
+        steps={flowSteps}
+        current={flowCurrent}
+        onSelect={(value) => {
+          if (!isPreparationScreen(campaign, value)) return
+          setGuide(value)
+          window.scrollTo(0, 0)
+        }}
+        canEnter={(value) => canEnterClipFlowStep(flowSteps, flowCurrent, value, { minted: false })}
+        ariaLabel={t('steps.aria')}
+        className="mt-2"
+      />
       <ClipProjectForm
         ownerId={ownerId}
         initialTemplateId={initialTemplateId}
@@ -106,6 +123,8 @@ export function NewClipWorkspace({
           <ClipPreparationGuide
             screen={guide}
             onSelect={setGuide}
+            rowTotal={flowSteps.length}
+            onCampaign={setCampaign}
             reasonId={reasonId}
             campaign={content.campaign}
             requirements={content.requirements}

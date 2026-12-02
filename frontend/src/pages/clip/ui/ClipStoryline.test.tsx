@@ -25,6 +25,7 @@ import { clipTimelineFixture } from '@/test/clip-editing'
 import { projectFakeRegions, type FakeClipProject, type FakeClipsOptions } from '@/test/clips'
 import type { FakeJobsOptions } from '@/test/jobs'
 import type { FakeProvidersOptions } from '@/test/providers'
+import { clipStep, currentClipStep, findClipStep } from '@/test/clip-steps'
 
 vi.mock('@/features/upload-clip-sources/model/manifest', async (original) => ({
   ...(await original<object>()),
@@ -103,11 +104,11 @@ async function mount(
   // ③ is where the storyline stands (CLIP-179): a project with a plan opens on ④, so the
   // storyline tests move to ③ first.
   if (wait === 'space') {
-    const tab = await screen.findByRole('tab', { name: '스토리라인' })
+    const tab = await findClipStep('스토리라인')
     if (tab.getAttribute('aria-selected') !== 'true') await userEvent.click(tab)
     await screen.findByRole('heading', { name: '스토리라인', level: 2 })
   }
-  if (wait === 'tab') await screen.findByRole('tab', { name: '스토리라인' })
+  if (wait === 'tab') await findClipStep('스토리라인')
   return view
 }
 
@@ -185,7 +186,7 @@ function sent(writes: NonNullable<FakeClipsOptions['regionWrites']>, kind: Kind)
 // CLIP-36, CLIP-179: a storyline without a plan opens ③, the storyline standing as the whole step.
 it('opens ③ on a storyline with no plan, with paragraphs and scenes', async () => {
   await mount(storylined())
-  expect(screen.getByRole('tab', { name: '스토리라인' })).toHaveAttribute('aria-selected', 'true')
+  expect(currentClipStep()).toBe('스토리라인')
   expect(heading()).toBeVisible()
   expect(paragraph(1).getByText('음식을 가까이 보여줘요.')).toBeVisible()
   expect(paragraph(1).getByText('장면 1')).toBeVisible()
@@ -204,9 +205,9 @@ it('keeps the storyline on ③ and off ④ once there is a plan', async () => {
     {},
     'tab',
   )
-  expect(screen.getByRole('tab', { name: '다듬기' })).toHaveAttribute('aria-selected', 'true')
+  expect(currentClipStep()).toBe('다듬기')
   expect(screen.queryByRole('listitem', { name: '1번째 문단' })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   expect(paragraph(1).getByText('음식을 가까이 보여줘요.')).toBeVisible()
   expect(screen.getByRole('button', { name: '이 스토리로 다시 만들기' })).toBeVisible()
   expect(screen.getByRole('button', { name: '이전: 관찰' })).toBeVisible()
@@ -248,15 +249,15 @@ it.each([false, true] as const)(
     expect(screen.getByLabelText('스토리라인 수정 요청')).toHaveValue(request)
 
     await user.keyboard('{Escape}')
-    await user.click(screen.getByRole('tab', { name: '다듬기' }))
+    await user.click(clipStep('다듬기'))
     await user.click(screen.getByRole('button', { name: '더빙 대본' }))
     expect(await screen.findByRole('dialog', { name: '더빙 대본' })).toBeVisible()
     await user.keyboard('{Escape}')
-    await user.click(screen.getByRole('tab', { name: '스토리라인' }))
+    await user.click(clipStep('스토리라인'))
     expect(screen.getByLabelText('스토리라인 수정 요청')).toHaveValue(request)
     await user.keyboard('{Escape}')
     for (const step of ['생성', '완성', '스토리라인']) {
-      await user.click(screen.getByRole('tab', { name: step }))
+      await user.click(clipStep(step))
     }
     await user.click(heading())
     expect(screen.getByLabelText('스토리라인 수정 요청')).toHaveValue(request)
@@ -283,7 +284,7 @@ it.each([false, true] as const)(
     await act(async () => {
       view.queryClient.setQueryData(key, project)
     })
-    await user.click(await screen.findByRole('tab', { name: '스토리라인' }))
+    await user.click(await findClipStep('스토리라인'))
     await user.click(heading())
     expect(screen.getByLabelText('스토리라인 수정 요청')).toHaveValue(request)
     expect(calls.filter((call) => /Start|Cancel|Update|Finalize/.test(call))).toEqual([])
@@ -316,10 +317,8 @@ it('starts with no prior request when the owner changes in the same clip route',
     )
   })
   // Bob's workspace mounts afresh on ④, the step his project's plan puts it in.
-  await waitFor(() =>
-    expect(screen.getByRole('tab', { name: '다듬기' })).toHaveAttribute('aria-selected', 'true'),
-  )
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await waitFor(() => expect(currentClipStep()).toBe('다듬기'))
+  await userEvent.click(clipStep('스토리라인'))
   expect(await screen.findByLabelText('스토리라인 수정 요청')).toHaveValue('')
   expect(calls.filter((call) => /Start|Cancel|Update|Finalize/.test(call))).toEqual([])
 })
@@ -336,20 +335,20 @@ it('does not carry request text to another project, back from route departure, o
     target: { value: '이 영상에만 보낼 요청' },
   })
   await act(() => view.router.navigate({ href: '/clips/other' }))
-  await userEvent.click(await screen.findByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(await findClipStep('스토리라인'))
   expect(screen.getByLabelText('스토리라인 수정 요청')).toHaveValue('')
   fireEvent.change(screen.getByLabelText('스토리라인 수정 요청'), {
     target: { value: '다른 영상 요청' },
   })
   await act(() => view.router.navigate({ href: '/clips/clip' }))
-  await userEvent.click(await screen.findByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(await findClipStep('스토리라인'))
   expect(screen.getByLabelText('스토리라인 수정 요청')).toHaveValue('')
   fireEvent.change(screen.getByLabelText('스토리라인 수정 요청'), {
     target: { value: '새로 고침 전에 쓴 요청' },
   })
   view.unmount()
   renderAppAt('/clips/clip', { transport: view.transport })
-  await userEvent.click(await screen.findByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(await findClipStep('스토리라인'))
   expect(screen.getByLabelText('스토리라인 수정 요청')).toHaveValue('')
   expect(calls.filter((call) => /Start|Cancel|Update|Finalize/.test(call))).toEqual([])
 })
@@ -461,7 +460,7 @@ it.each([
   ],
 ])('reads the storyline without controls when %s', async (_, project) => {
   await mount(project, {}, {}, 'tab')
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   await screen.findByRole('heading', { name: '스토리라인', level: 2 })
   if (heading().getAttribute('aria-expanded') !== 'true') await userEvent.click(heading())
   expect(paragraph(1).getByText('음식을 가까이 보여줘요.')).toBeVisible()
@@ -496,7 +495,7 @@ it('reads the storyline without controls while a job runs', async () => {
     { jobs: [job] },
     'tab',
   )
-  await userEvent.click(await screen.findByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(await findClipStep('스토리라인'))
   expect(paragraph(1).getByText('음식을 가까이 보여줘요.')).toBeVisible()
   expect(paragraph(1).queryByRole('button', { name: '1번째 문단 고치기' })).not.toBeInTheDocument()
   expect(block('인트로').queryByRole('switch')).not.toBeInTheDocument()
@@ -556,7 +555,7 @@ it.each(['storyline_clip', 'revise_storyline_clip'])(
 it('writes the slots on ③ before any template, storyline or plan', async () => {
   const regionWrites: NonNullable<FakeClipsOptions['regionWrites']> = []
   await mount(bare(), { regionWrites, templates: [] }, {}, 'tab')
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   expect(heading()).toBeVisible()
   expect(block('인트로').getByText('심플 제목')).toBeVisible()
   // The renderer's own numbered drawing of the chosen preset, as ① shows it (CLIP-165).
@@ -623,7 +622,7 @@ it('turns a region off and on from ①, keeping its slots', async () => {
     'aria-checked',
     'true',
   )
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   expect(block('인트로').getByText('사용 안 함')).toBeVisible()
   expect(line('아웃트로', 1).getByLabelText('1번째 줄 문구')).toHaveValue('다시 만나요')
 })
@@ -662,7 +661,7 @@ it('shows the server’s seed when ① chooses a template, the owner’s words k
       ),
     AUTOSAVE,
   )
-  await user.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await user.click(clipStep('스토리라인'))
   expect(line('인트로', 1).getByLabelText('1번째 줄 문구')).toHaveValue('내가 쓴 첫 줄')
   expect(line('인트로', 1).getByText('직접 입력')).toBeVisible()
   expect(line('인트로', 2).getByLabelText('2번째 줄 문구')).toHaveValue('템플릿 둘째 줄')
@@ -679,7 +678,7 @@ it('keeps a deliberate blank apart from a slot awaiting words', async () => {
     {},
     'tab',
   )
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   expect(line('인트로', 1).getByText('생성됨')).toBeVisible()
   await userEvent.clear(line('인트로', 1).getByLabelText('1번째 줄 문구'))
   expect(line('인트로', 1).getByText('비워 둠')).toBeVisible()
@@ -713,7 +712,7 @@ it('keeps unused words, moves them into a slot and restores them with room', asy
     {},
     'tab',
   )
-  await user.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await user.click(clipStep('스토리라인'))
   const unused = () => within(screen.getByRole('region', { name: '쓰지 않는 문구' }))
   expect(unused().getByLabelText('쓰지 않는 문구 1')).toHaveValue('셋째 줄')
   expect(unused().getByText(/담을 수 있는 줄 수를 넘겨서/)).toBeVisible()
@@ -737,13 +736,13 @@ it('keeps unused words, moves them into a slot and restores them with room', asy
   expect(line('인트로', 1).getByLabelText('1번째 줄 문구')).toHaveValue('셋째 줄')
 
   // A preset with three slots draws the third again.
-  await user.click(screen.getByRole('tab', { name: '생성' }))
+  await user.click(clipStep('생성'))
   await clipGuideTo('style')
   await userEvent.setup().click(await screen.findByRole('button', { name: '디자인과 자막 스타일' }))
   await clipGuideTo('style')
   const intro = await screen.findByRole('radiogroup', { name: '인트로 디자인' })
   await user.click(within(intro).getByRole('radio', { name: '매거진 커버' }))
-  await user.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await user.click(clipStep('스토리라인'))
   await waitFor(
     () => expect(line('인트로', 3).getByLabelText('3번째 줄 문구')).toHaveValue('첫 줄'),
     AUTOSAVE,
@@ -756,7 +755,7 @@ it('keeps unused words, moves them into a slot and restores them with room', asy
 it('refuses words a slot cannot draw in its field and keeps them', async () => {
   const regionWrites: NonNullable<FakeClipsOptions['regionWrites']> = []
   await mount(bare(), { regionWrites }, {}, 'tab')
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   const field = line('인트로', 1).getByLabelText('1번째 줄 문구')
   // Paperlogy does not draw 갂 (CDS-17).
   fireEvent.change(field, { target: { value: '갂' } })
@@ -847,9 +846,9 @@ it('lands a delayed slot save before the correction and the render it precedes',
   await selectSources()
   await waitFor(() => expect(screen.getByRole('button', { name: RENDER })).toBeEnabled())
 
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   await userEvent.click(block('아웃트로').getByRole('switch', { name: '아웃트로 사용' }))
-  await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+  await userEvent.click(clipStep('다듬기'))
   fireEvent.change(
     within(screen.getByRole('region', { name: '장면 블록' })).getByDisplayValue('caption a'),
     { target: { value: '렌더 직전 수정' } },
@@ -891,7 +890,7 @@ it('shares one set of region words between the storyline block and the correctio
   projectFakeRegions(project)
   await mount(project, { planWrites, regionWrites }, {}, 'tab')
   await screen.findByRole('region', { name: '컷·자막 수정' })
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   // The space reads 인트로 → body → 아웃트로 (CLIP-179).
   const [intro, body, outro] = [
     storyline().getByRole('region', { name: '인트로' }),
@@ -916,13 +915,13 @@ it('shares one set of region words between the storyline block and the correctio
   expect(sent(regionWrites, 'intro')).toEqual({})
 
   // The scene list's intro block on ④ is the same region editor, not a second copy (CLIP-17).
-  await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+  await userEvent.click(clipStep('다듬기'))
   const sceneLine = (n: number) => within(sceneBlock('인트로').getAllByRole('listitem')[n - 1])
   expect(sceneLine(2).getByLabelText('2번째 줄 문구')).toHaveValue('저녁 영업')
   fireEvent.change(sceneLine(1).getByLabelText('1번째 줄 문구'), {
     target: { value: '성수 로컬 가이드' },
   })
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   expect(line('인트로', 1).getByLabelText('1번째 줄 문구')).toHaveValue('성수 로컬 가이드')
   await waitFor(
     () =>
@@ -998,9 +997,9 @@ it('launches no render past a slot save that fails, keeping both edits', async (
   )
   await screen.findByRole('region', { name: '컷·자막 수정' })
   await selectSources()
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   await userEvent.click(block('아웃트로').getByRole('switch', { name: '아웃트로 사용' }))
-  await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+  await userEvent.click(clipStep('다듬기'))
   await editCaption('렌더 직전 수정')
   await renderOnServer()
   // Fail the held save only after the render has tried to flush it, independent of debounce timing.
@@ -1008,9 +1007,9 @@ it('launches no render past a slot save that fails, keeping both edits', async (
   await waitFor(() => expect(calls).toContain('UpdateClipProject'), AUTOSAVE)
   await new Promise((resolve) => setTimeout(resolve, 300))
   expect(calls).not.toContain('ConfirmClipProject')
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   expect(block('아웃트로').getByRole('switch', { name: '아웃트로 사용' })).toBeChecked()
-  await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+  await userEvent.click(clipStep('다듬기'))
   expect(
     within(screen.getByRole('region', { name: '장면 블록' })).getByDisplayValue('렌더 직전 수정'),
   ).toBeInTheDocument()
@@ -1043,12 +1042,12 @@ it('holds the render while a slot holds words it cannot draw', async () => {
   await editCaption('다시 렌더할 수정')
   await waitFor(() => expect(screen.getByRole('button', { name: RENDER })).toBeEnabled(), AUTOSAVE)
   // The slot is ③'s; the render it holds is ④'s (CLIP-179, CLIP-188).
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   const field = line('인트로', 1).getByLabelText('1번째 줄 문구')
   fireEvent.change(field, { target: { value: '갂' } })
   expect(field).toHaveAttribute('aria-invalid', 'true')
   expect(field).toHaveValue('갂')
-  await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+  await userEvent.click(clipStep('다듬기'))
   expect(screen.getByRole('button', { name: RENDER })).toBeDisabled()
   await clipGuideToActions()
   const create = screen.getByRole('button', { name: '바로 만들기' })
@@ -1056,7 +1055,7 @@ it('holds the render while a slot holds words it cannot draw', async () => {
   expect(create).toHaveAccessibleDescription(/스토리라인에서 표시된 문구를 바로잡아/)
   expect(screen.getByRole('button', { name: '스토리라인 먼저' })).toBeDisabled()
   await userEvent.click(screen.getByRole('button', { name: '바로잡기' }))
-  expect(screen.getByRole('tab', { name: '스토리라인' })).toHaveAttribute('aria-selected', 'true')
+  expect(currentClipStep()).toBe('스토리라인')
   // The route lands keyboard focus on the slot holding the words, not on the page body.
   await waitFor(() =>
     expect(document.activeElement).toBe(line('인트로', 1).getByLabelText('1번째 줄 문구')),
@@ -1072,11 +1071,11 @@ it('never confirms an earlier render for a plan a slot edit moved', async () => 
   const confirmations: Array<{ expectedPlanRevision: number }> = []
   await mount(rendered(), { confirmations }, {}, 'tab')
   await screen.findByRole('region', { name: '컷·자막 수정' })
-  await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+  await userEvent.click(clipStep('스토리라인'))
   fireEvent.change(line('인트로', 2).getByLabelText('2번째 줄 문구'), {
     target: { value: '저녁 영업' },
   })
-  await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+  await userEvent.click(clipStep('다듬기'))
   await userEvent.click(screen.getByRole('button', { name: '확정하기' }))
   await waitFor(() => expect(confirmations).toHaveLength(1), AUTOSAVE)
   expect(confirmations[0].expectedPlanRevision).toBeGreaterThan(rendered().renderedPlanRevision!)
@@ -1147,12 +1146,12 @@ it('the storyline revision waits for pending observation corrections', async () 
     return original(...args)
   })
   try {
-    await userEvent.click(screen.getByRole('tab', { name: '관찰' }))
+    await userEvent.click(clipStep('관찰'))
     await userEvent.click(screen.getByRole('button', { name: '관찰 구간 2개 자세히 보기' }))
     fireEvent.change(screen.getAllByRole('textbox', { name: '장면' })[0], {
       target: { value: 'owner corrected scene' },
     })
-    await userEvent.click(screen.getByRole('tab', { name: '스토리라인' }))
+    await userEvent.click(clipStep('스토리라인'))
     fireEvent.change(screen.getByLabelText('스토리라인 수정 요청'), {
       target: { value: 'correct the beginning' },
     })

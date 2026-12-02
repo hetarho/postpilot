@@ -88,7 +88,7 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
-| T969 | Run the clip workspace on the post editor's one guided row | THEME CLIP | - | todo |
+| T969 | Run the clip workspace on the post editor's one guided row | THEME CLIP | - | doing@261202.uxone |
 | T970 | Gather the clip's top-row actions in ⋯ and hold 내용 while a required answer is empty | CLIP THEME | T969 | todo |
 | T971 | Show 목소리 만들기 on GuideProgress and retire SegmentedControl's steps shape | DUB THEME | T969 | todo |
 | T972 | Gather 말투's 기본으로 설정 and 삭제 in the record screen's ⋯ menu | THEME VOICE | - | todo |

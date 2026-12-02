@@ -3,8 +3,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { ClipPreparationScreen } from '@/features/edit-clip-project'
-import { Button, TextField } from '@/shared/ui'
-import { preparationOpening } from '../model/steps'
+import { Button, GuideProgress, TextField } from '@/shared/ui'
+import { clipFlowSteps, isPreparationScreen, preparationOpening } from '../model/steps'
 import { ClipObserveBar } from './ClipObserveBar'
 import { ClipPreparationGuide } from './ClipPreparationGuide'
 
@@ -34,6 +34,17 @@ const EMPTY = {
   style: null,
   note: null,
 }
+const GUIDE_LABELS: Record<ClipPreparationScreen, string> = {
+  kind: '영상 종류',
+  requirements: '요청',
+  sources: '영상',
+  template: '템플릿',
+  content: '내용',
+  style: '스타일',
+  note: '덧붙임',
+  review: '확인',
+}
+
 function Fixture({
   active = true,
   campaign = false,
@@ -50,6 +61,8 @@ function Fixture({
   const [step, select] = useState<ClipPreparationScreen>('kind')
   const [value, change] = useState('')
   const [note, write] = useState('')
+  // The workspace draws the one row; the guide's screens are its first segments (CLIP-36).
+  const flow = clipFlowSteps(campaign, (screen) => GUIDE_LABELS[screen])
   return (
     <form
       hidden={!active}
@@ -58,9 +71,16 @@ function Fixture({
         onSubmit()
       }}
     >
+      <GuideProgress
+        steps={flow}
+        current={isPreparationScreen(campaign, step) ? step : 'sources'}
+        onSelect={(value) => isPreparationScreen(campaign, value) && select(value)}
+        ariaLabel="클립 단계"
+      />
       <ClipPreparationGuide
         screen={step}
         onSelect={select}
+        rowTotal={flow.length}
         campaign={campaign}
         requirements={
           campaign
@@ -109,7 +129,8 @@ function Fixture({
     </form>
   )
 }
-const progress = () => screen.getByRole('navigation', { name: '클립 만들기 단계' })
+const STATIONS = ['관찰', '스토리라인', '다듬기', '완성']
+const progress = () => screen.getByRole('navigation', { name: '클립 단계' })
 const segments = () =>
   within(progress())
     .getAllByRole('listitem')
@@ -136,19 +157,28 @@ describe('retained clip preparation questions', () => {
     const submit = vi.fn(),
       mounted = vi.fn()
     render(<Fixture onSubmit={submit} mounted={mounted} />)
-    expect(segments()).toEqual(['영상 종류', '영상', '템플릿', '내용', '스타일', '덧붙임', '확인'])
+    expect(segments()).toEqual([
+      '영상 종류',
+      '영상',
+      '템플릿',
+      '내용',
+      '스타일',
+      '덧붙임',
+      '확인',
+      ...STATIONS,
+    ])
     // Only the screen on show is a control before the owner has moved on (THEME-56).
     expect(jumps()).toEqual(['영상 종류'])
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('어떤 영상을 만드시나요?')
-    expect(screen.getByText('1 / 7')).toBeVisible()
+    expect(screen.getByText('1 / 11')).toBeVisible()
     expect(screen.queryByRole('button', { name: '바로 만들기' })).toBeNull()
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: '다음' }))
     expect(screen.getByRole('heading', { level: 2 })).toHaveFocus()
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('어떤 영상으로 만들까요?')
-    expect(screen.getByText('2 / 7')).toBeVisible()
+    expect(screen.getByText('2 / 11')).toBeVisible()
     await go('내용')
-    expect(screen.getByText('4 / 7')).toBeVisible()
+    expect(screen.getByText('4 / 11')).toBeVisible()
     await user.type(screen.getByRole('textbox', { name: '제목' }), '주인이 쓴 제목')
     expect(screen.getByRole('textbox', { name: '제목' })).toHaveFocus()
     await go('스타일')
@@ -161,7 +191,7 @@ describe('retained clip preparation questions', () => {
     const review = within(progress()).getByRole('button', { name: '확인' })
     review.focus()
     await user.keyboard('{Enter}')
-    expect(screen.getByText('7 / 7')).toBeVisible()
+    expect(screen.getByText('7 / 11')).toBeVisible()
     expect(review).toHaveAttribute('aria-current', 'step')
     expect(screen.getByText('주인이 쓴 제목')).toBeVisible()
     expect(screen.getByRole('button', { name: '덧붙임로 이전' })).toBeVisible()
@@ -182,12 +212,13 @@ describe('retained clip preparation questions', () => {
       '스타일',
       '덧붙임',
       '확인',
+      ...STATIONS,
     ])
-    expect(screen.getByText('1 / 8')).toBeVisible()
+    expect(screen.getByText('1 / 12')).toBeVisible()
     const tracker = () => screen.queryByRole('complementary', { name: '광고주 요청 챙기기' })
     expect(tracker()).toBeNull()
     await go('요청')
-    expect(screen.getByText('2 / 8')).toBeVisible()
+    expect(screen.getByText('2 / 12')).toBeVisible()
     expect(tracker()).toBeNull()
     await go('영상')
     expect(tracker()).toHaveTextContent('입력한 키워드 0 / 2')
@@ -200,7 +231,7 @@ describe('retained clip preparation questions', () => {
     expect(screen.getByText('아직 입력하지 않은 키워드: 라떼')).toBeVisible()
     expect(screen.getByText(/업로드 문구에서 필수 해시태그를 확인해요: #성수/)).toBeVisible()
     await userEvent.click(within(tracker()!).getByRole('button', { name: '광고주 요청 바꾸기' }))
-    expect(screen.getByText('2 / 8')).toBeVisible()
+    expect(screen.getByText('2 / 12')).toBeVisible()
   })
 
   it('reads 건너뛰고 확인 on an empty note and 확인하기 once it holds text', async () => {
@@ -209,7 +240,7 @@ describe('retained clip preparation questions', () => {
     expect(screen.getByRole('button', { name: '건너뛰고 확인' })).toBeVisible()
     await userEvent.type(screen.getByRole('textbox', { name: '덧붙임' }), '라떼 위주로')
     await userEvent.click(screen.getByRole('button', { name: '확인하기' }))
-    expect(screen.getByText('7 / 7')).toBeVisible()
+    expect(screen.getByText('7 / 11')).toBeVisible()
   })
 
   it('reads pending IME input, has no duplicate editable summary, and returns to the original control', async () => {
@@ -245,13 +276,13 @@ describe('retained clip preparation questions', () => {
     view.rerender(<Fixture key="alice/one" active={false} mounted={mounted} />)
     expect(screen.queryByRole('heading')).toBeNull()
     view.rerender(<Fixture key="alice/one" active mounted={mounted} />)
-    expect(screen.getByText('7 / 7')).toBeVisible()
+    expect(screen.getByText('7 / 11')).toBeVisible()
     await go('영상')
     await go('확인')
-    expect(screen.getByText('7 / 7')).toBeVisible()
+    expect(screen.getByText('7 / 11')).toBeVisible()
     expect(mounted).toHaveBeenCalledTimes(1)
     view.rerender(<Fixture key="alice/two" mounted={mounted} />)
-    expect(screen.getByText('1 / 7')).toBeVisible()
+    expect(screen.getByText('1 / 11')).toBeVisible()
     await go('내용')
     await userEvent.type(screen.getByRole('textbox', { name: '제목' }), 'alice only')
     view.rerender(<Fixture key="bob/two" mounted={mounted} />)
@@ -274,6 +305,7 @@ it('holds an unminted 확인 on its reason with the way to fix it and no 다음'
     <ClipPreparationGuide
       screen="review"
       onSelect={select}
+      rowTotal={11}
       campaign={false}
       noteEmpty
       screens={EMPTY}

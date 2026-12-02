@@ -1,5 +1,5 @@
 import { ClipBrowserPreparationStatus } from '@/features/prepare-clip-browser'
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from '@tanstack/react-router'
 import { isTerminal } from '@/entities/generation-job'
@@ -50,9 +50,10 @@ import { ClipSourcePicker } from '@/features/upload-clip-sources'
 import { ClipObservationViewer, ClipAttemptInspection } from '@/features/inspect-clip-observations'
 import {
   Button,
+  GuideProgress,
   Sheet,
-  SegmentedControl,
   ProgressBar,
+  SegmentedControl,
   StepBar,
   StepBarActions,
   StepBarBack,
@@ -61,7 +62,17 @@ import {
 
 import { useRunFocus } from '../model/lifecycle'
 import { useClipWorkspace } from '../model/useClipWorkspace'
-import { clipStepLabel, clipSteps, preparationOpening } from '../model/steps'
+import {
+  canEnterClipFlowStep,
+  clipFlowCurrent,
+  clipFlowSteps,
+  clipStepLabel,
+  isPreparationScreen,
+  preparationOpening,
+  reachedClipStep,
+  rememberClipStep,
+  type ClipFlowStep,
+} from '../model/steps'
 import { focusPreparationField } from '../lib/preparation-focus'
 import { ClipPreparationGuide } from './ClipPreparationGuide'
 import { ClipObserveBar, type ClipObserveCorrection } from './ClipObserveBar'
@@ -180,6 +191,29 @@ export function ClipWorkspace({
     setStep(next)
     window.scrollTo(0, 0)
   }
+  useEffect(() => {
+    rememberClipStep(ownerId, project.id, step)
+  }, [ownerId, project.id, step])
+  // ONE row of steps from ①'s first question to 완성 (CLIP-36, THEME-39), drawn as the post editor
+  // draws its own: ①'s preparation screens are its first segments and the stations follow. The
+  // form holds the latest 체험단 글 answer, which adds or drops 요청; a finalized project reads
+  // the saved one.
+  const [formCampaign, setFormCampaign] = useState<boolean>()
+  const campaign = reading ? !!project.campaign : (formCampaign ?? !!project.campaign)
+  const flowSteps = clipFlowSteps(campaign, (screen) => t(`guide.${screen}`))
+  const flowCurrent = clipFlowCurrent(campaign, step, guide)
+  const reached = reachedClipStep(ownerId, project)
+  const selectFlowStep = (value: ClipFlowStep) => {
+    // A jump starts nothing and changes no status; finalizing ignores it (CLIP-36).
+    if (finalization.busy) return
+    if (isPreparationScreen(campaign, value)) {
+      if (step !== 'generate') setStep('generate')
+      setGuide(value)
+    } else setStep(value)
+    window.scrollTo(0, 0)
+  }
+  const canEnterFlowStep = (value: ClipFlowStep) =>
+    canEnterClipFlowStep(flowSteps, flowCurrent, value, { minted: true })
 
   // 관찰하기 analyzes every selected source lacking a stored observation of its footage; with none
   // missing, ① moves on to ② without a call (CLIP-234, CLIP-40).
@@ -433,6 +467,8 @@ export function ClipWorkspace({
                 <ClipPreparationGuide
                   screen={guide}
                   onSelect={setGuide}
+                  rowTotal={flowSteps.length}
+                  onCampaign={setFormCampaign}
                   onNext={() => goStep('observe')}
                   // ① holds the run's reason and refusal only while it is on screen: ②'s bar
                   // says the same, and one reason is read once.
@@ -1008,21 +1044,6 @@ export function ClipWorkspace({
             />
           )
         }
-        steps={
-          !run.focused && (
-            <SegmentedControl
-              value={step}
-              options={clipSteps()}
-              onChange={(next) => {
-                if (!finalization.busy) setStep(next)
-              }}
-              ariaLabel={t('steps.aria')}
-              controls={STEP_PANEL_ID}
-              variant="steps"
-              className="min-w-0 flex-1"
-            />
-          )
-        }
         actions={
           !run.focused && (
             <DeleteClipProjectButton
@@ -1041,6 +1062,17 @@ export function ClipWorkspace({
           )
         }
       />
+      {!run.focused && (
+        <GuideProgress
+          steps={flowSteps}
+          current={flowCurrent}
+          onSelect={selectFlowStep}
+          reached={reached === 'generate' ? undefined : reached}
+          canEnter={canEnterFlowStep}
+          ariaLabel={t('steps.aria')}
+          className="mt-2"
+        />
+      )}
       <section
         ref={runRoot}
         hidden={!run.focused}
@@ -1137,7 +1169,7 @@ export function ClipWorkspace({
           leaves the accessibility tree and the column's free height to the run. */}
       <div
         id={STEP_PANEL_ID}
-        role="tabpanel"
+        role="group"
         aria-label={clipStepLabel(step)}
         hidden={run.focused}
         className="flex flex-1 flex-col"

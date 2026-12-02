@@ -23,6 +23,7 @@ import { clipTimelineFixture } from '@/test/clip-editing'
 import type { FakeGenerationJobRow, FakeJobsOptions } from '@/test/jobs'
 import type { FakeProvidersOptions } from '@/test/providers'
 import type { FakePlansOptions } from '@/test/plans'
+import { findClipStep, rememberClipStep } from '@/test/clip-steps'
 
 /** ①'s 바로 만들기 opens its own quote and approval (CLIP-177): open it, then the approve button. */
 async function openApproval(amount: number) {
@@ -137,6 +138,9 @@ function mount(
   providers: FakeProvidersOptions = models,
   plans?: FakePlansOptions,
 ) {
+  // ②'s step bar holds the generation actions (CLIP-40); these cases had it shown before, so
+  // the row offers it whatever the sources' observations (CLIP-36).
+  rememberClipStep('clip', 'observe')
   return renderAppAt('/clips/clip', {
     user: { id: 'alice' },
     providers,
@@ -160,7 +164,7 @@ function mount(
 /** The workspace is three panels behind one tab row now (CLIP-36), so a test that asserts across
  *  steps has to say which one it is looking at. */
 async function goToStep(name: '생성' | '관찰' | '스토리라인' | '다듬기' | '완성') {
-  await userEvent.setup().click(await screen.findByRole('tab', { name }))
+  await userEvent.setup().click(await findClipStep(name))
 }
 
 it('reopens a waiting media job, keeps its focused controls through recovery, and shows cancellation until done', async () => {
@@ -355,7 +359,9 @@ it('approves once, retains local previews after terminal and refetches the resul
   expect(screen.queryByRole('combobox', { name: /관찰/ })).not.toBeInTheDocument()
   expect(screen.getAllByRole('progressbar')).toHaveLength(1)
   // The focused run owns the screen: ①'s retained panel leaves no empty step panel exposed.
-  expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('group', { name: /^(생성|관찰|스토리라인|다듬기|완성)$/ }),
+  ).not.toBeInTheDocument()
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '3')
   job.status = 'done'
@@ -1197,7 +1203,7 @@ function withStoryline(extra: Partial<FakeClipProject> = {}): FakeClipProject {
 /** A clip holding a storyline opens ②; an upload in ① gives the build its batch. */
 async function storylineSpace(extra: Partial<FakeClipProject> = {}, clips: FakeClipsOptions = {}) {
   mount({ projects: [withStoryline(extra)], ...clips })
-  await screen.findByRole('tab', { name: '스토리라인' })
+  await findClipStep('스토리라인')
   await goToStep('생성')
   const { user } = await selectSource()
   await goToStep('스토리라인')
@@ -1321,7 +1327,7 @@ it('confirms before rebuilding over a plan edited by hand, and cancels cleanly',
     generationStarts,
   })
   const user = userEvent.setup()
-  await user.click(await screen.findByRole('tab', { name: '스토리라인' }))
+  await user.click(await findClipStep('스토리라인'))
   await approveFrom(user, '이 스토리로 다시 만들기', /승인하고 생성/)
   const confirm = within(await screen.findByRole('dialog', { name: '이 스토리로 다시 만들까요?' }))
   expect(

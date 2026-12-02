@@ -78,12 +78,13 @@ for (const name of ['localStorage', 'sessionStorage'] as const) {
   }
 }
 
-// The editor keeps the step each post was last shown on in this storage (POST-44); a case never
-// opens a post where an earlier case left it.
+// The editor and the clip workspace keep the step each post or clip was last shown on in this
+// storage (POST-44, CLIP-36); a case never opens one where an earlier case left it.
 afterEach(() => {
   for (let index = localStorage.length - 1; index >= 0; index--) {
     const key = localStorage.key(index)
-    if (key?.startsWith('postpilot:editor-step:')) localStorage.removeItem(key)
+    if (key?.startsWith('postpilot:editor-step:') || key?.startsWith('postpilot:clip-step:'))
+      localStorage.removeItem(key)
   }
 })
 

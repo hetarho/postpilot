@@ -12,6 +12,7 @@ import { readSourceManifest } from '@/features/upload-clip-sources'
 import { discardClipDraftQueues } from '@/features/edit-clip-project'
 import { clipDraftState } from '@/features/edit-clip-project/model/clip-draft-queue'
 import { putBlobWithProgress } from '@/shared/lib/upload'
+import { clipStep, findClipStep } from '@/test/clip-steps'
 
 vi.mock('@/features/upload-clip-sources/model/manifest', async (original) => ({
   ...(await original<object>()),
@@ -148,7 +149,7 @@ describe('clip directory and setup', () => {
     const projectWrites: ClipProjectDraft[] = []
     const { router } = mount('/clips/new', { calls, projectWrites })
     // The same guide as a saved project, opening on 영상 종류, with nothing that creates it.
-    const progress = await screen.findByRole('navigation', { name: '클립 만들기 단계' })
+    const progress = await screen.findByRole('navigation', { name: '클립 단계' })
     expect(within(progress).getByRole('button', { name: '영상 종류' })).toHaveAttribute(
       'aria-current',
       'step',
@@ -173,7 +174,7 @@ describe('clip directory and setup', () => {
     expect(minted).toHaveValue('새 경험')
     await waitFor(() => expect(minted).toHaveFocus())
     expect(
-      within(screen.getByRole('navigation', { name: '클립 만들기 단계' })).getByRole('button', {
+      within(screen.getByRole('navigation', { name: '클립 단계' })).getByRole('button', {
         name: '내용',
       }),
     ).toHaveAttribute('aria-current', 'step')
@@ -224,7 +225,7 @@ describe('clip directory and setup', () => {
     // One chrome group (CLIP-37); phone lifecycle navigation has its own row.
     const back = screen.getByRole('link', { name: '영상으로 돌아가기' })
     expect(back).toHaveAttribute('href', '/clips')
-    const steps = screen.getByRole('tablist', { name: '클립 단계' })
+    const steps = screen.getByRole('navigation', { name: '클립 단계' })
     const remove = screen.getByRole('button', { name: '삭제' })
     expect(back.parentElement).toBe(steps.parentElement!.parentElement)
     expect(back.parentElement).toBe(remove.parentElement!.parentElement)
@@ -239,9 +240,15 @@ describe('clip directory and setup', () => {
     )
     // The guide follows the template directory read (CLIP-223); a draft with no lifecycle shows
     // no step bar and nothing to delete, and the page's ONE status region is already mounted.
-    expect(await screen.findByRole('navigation', { name: '클립 만들기 단계' })).toBeInTheDocument()
+    expect(await screen.findByRole('navigation', { name: '클립 단계' })).toBeInTheDocument()
     expect(screen.getByRole('status', { name: '클립 상태' })).toBeInTheDocument()
-    expect(screen.queryByRole('tablist', { name: '클립 단계' })).not.toBeInTheDocument()
+    // Its stations after ① are never reached, so none is a control (CLIP-36).
+    for (const station of ['관찰', '스토리라인', '다듬기', '완성'])
+      expect(
+        within(screen.getByRole('navigation', { name: '클립 단계' })).queryByRole('button', {
+          name: station,
+        }),
+      ).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '삭제' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '클립 만들기' })).not.toBeInTheDocument()
   })
@@ -370,12 +377,12 @@ describe('clip directory and setup', () => {
     })
     const user = userEvent.setup()
     // ② carries no download; ③ keeps the earlier render's (CLIP-149, CLIP-229).
-    await user.click(await screen.findByRole('tab', { name: '완성' }))
+    await user.click(await findClipStep('완성'))
     expect(await screen.findByRole('link', { name: /다운로드/ })).toHaveAttribute(
       'href',
       'https://test.local/legacy.mp4',
     )
-    await user.click(screen.getByRole('tab', { name: '생성' }))
+    await user.click(clipStep('생성'))
     await clipGuideTo('content')
     await user.type(await screen.findByLabelText('클립 제목'), ' 기록')
     await clipGuideTo('style')
@@ -523,7 +530,7 @@ describe('clip page local upload lifecycle', () => {
     expect(calls.filter((c) => c === 'ConfirmClipSource')).toHaveLength(1)
     await clipGuideToActions()
     expect(screen.getByRole('button', { name: '바로 만들기' })).toBeDisabled()
-    await userEvent.click(screen.getByRole('tab', { name: '생성' }))
+    await userEvent.click(clipStep('생성'))
     await clipGuideTo('sources')
     await user.click(screen.getByRole('button', { name: '선택 취소' }))
     // Back to idle: the status line falls silent and the picker asks for a fresh selection
@@ -575,7 +582,7 @@ it.each(['ko', 'en'] as const)(
     const titleLabel = language === 'ko' ? '클립 제목' : 'Clip title'
     await clipGuideTo('content')
     await user.type(await screen.findByRole('textbox', { name: titleLabel }), ' changed')
-    await user.click(screen.getByRole('tab', { name: language === 'ko' ? '다듬기' : 'Refine' }))
+    await user.click(clipStep(language === 'ko' ? '다듬기' : 'Refine'))
     expect(screen.queryByRole('textbox', { name: titleLabel })).not.toBeInTheDocument()
     const status = screen.getByRole('status', {
       name: language === 'ko' ? '클립 상태' : 'Clip status',
@@ -589,9 +596,9 @@ it.each(['ko', 'en'] as const)(
     expect(status).not.toHaveClass('truncate')
     expect(status).toHaveClass('text-notice-danger-fg')
     expect(status).not.toHaveTextContent('private backend prose')
-    await user.click(screen.getByRole('tab', { name: language === 'ko' ? '완성' : 'Finish' }))
+    await user.click(clipStep(language === 'ko' ? '완성' : 'Finish'))
     expect(status).toHaveTextContent('menu')
-    await user.click(screen.getByRole('tab', { name: language === 'ko' ? '생성' : 'Create' }))
+    await user.click(clipStep(language === 'ko' ? '생성' : 'Create'))
     await clipGuideTo('content')
     expect(await screen.findByRole('textbox', { name: titleLabel })).toHaveValue(
       '제주 여행 changed',
