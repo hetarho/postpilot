@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| uxone | DESKTOP-VKPLS8P | autopilot | 2026-12-02T04:51Z | 2026-12-02T06:30Z | T969 | gusta-session-start-uxone-0674d2cb | 586338375ded | a9414f1ce120e472df39ef87 |
+| uxone | DESKTOP-VKPLS8P | autopilot | 2026-12-02T04:51Z | 2026-12-02T06:31Z | - | gusta-session-start-uxone-0674d2cb | 0f664c9ccaa7 | a9414f1ce120e472df39ef87 |
 
 ## inbox
 - 261113 decided T789 CLIP-235 CLIP-129: the impl notes put a string `subject` in ClipObservationEdit and only refuse emptying speech, but a clip scene records no subject text (its `Subject` is the measured principal-subject box CDS-38 reads) and speech added to a silent scene changes audibility too? → reserve field 6 (`subject`) and edit event/action/subjects/speech only; refuse any change of audibility, emptying or adding speech, with field `speech`/check `speech_audibility` (alt: carry a string `subject` the segment has no home for | let the owner add speech to silent footage). CLIP-235 keeps the classifications the rate rules read as observed and CLIP-127/129 read whether speech is audible either way.
@@ -251,7 +251,13 @@
 - 261202 decided T969 CLIP-36: how does /clips/new draw the one row when ClipPreparationGuide drops its own? -> NewClipWorkspace (outside touches) draws the same GuideProgress over clipFlowSteps with stations never reached; the live sponsored answer reaches both workspaces through the guide's onCampaign effect (alt: keep a row inside the guide for the unminted page only, a second row shape)
 - 261202 decided T969 T985: split T969 after repeated unit cuts: what stays and what moves? -> T969 keeps the verified implementation (row, jumps, later-of opening, shared step memory, unit tests run directly) and closes next; T985 (dep T969) takes the widened task check whose nine 30-60 s timeouts are unattributed, plus the host-owned computer-use row AC (alt: keep everything in T969 and retry the full related run in one unit, which already overran twice)
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T969 | uxone | gusta-session-start-uxone-0674d2cb | 0f664c9ccaa7 | 2026-12-02T06:31Z |
+
 ## log
+- 261202 T969 done
 - 261202 gusta-create-task T985 split from T969 (task check timeouts + computer-use row AC)
 - 261202 uxone planning: THEME r53 CLIP r85 DUB r6 MARKET r2 -> T969-T984 (plan-push 94fd5c3c)
 - 261202 uxone: re-filed with DUB-32 (DUB-28 was a numbering clash)
@@ -271,4 +277,3 @@
 - 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
 - 261201 T958 done
 - 261201 T957 done
-- 261201 T956 done
