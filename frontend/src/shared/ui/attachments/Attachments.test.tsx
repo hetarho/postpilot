@@ -115,6 +115,23 @@ it('draws one item large in the one-photo shape, with its delete and the add con
   await user.click(screen.getByRole('button', { name: 'remove a.jpg' }))
   expect(onDelete).toHaveBeenCalledWith(photo('a'))
 
+  // A replacement still converting has no picture: the kept one holds its place, the add control
+  // stays in its corner and nothing can be deleted meanwhile.
+  const converting: AttachmentItem = { id: 'n', kind: 'photo', name: 'n.jpg', state: 'pending' }
+  rerender(
+    <Attachments
+      single
+      items={[FAILED, converting, photo('a')]}
+      labels={LABELS}
+      add={add}
+      onDelete={onDelete}
+    />,
+  )
+  expect(screen.getByRole('img', { name: 'a.jpg' })).toBeInTheDocument()
+  expect(screen.queryByText('nothing yet')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('change').closest('.justify-end')).not.toBeNull()
+  expect(screen.queryByRole('button', { name: /remove/ })).not.toBeInTheDocument()
+
   rerender(<Attachments single items={[]} labels={LABELS} add={add} onDelete={onDelete} />)
   expect(screen.getByText('nothing yet')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /remove/ })).not.toBeInTheDocument()

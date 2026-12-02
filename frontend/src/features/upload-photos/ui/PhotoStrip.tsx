@@ -126,12 +126,9 @@ function usePostAttachments({
       }
     }
     const inFlight = uploads.filter((item) => item.status !== 'skipped')
-    if (single) {
-      const kept = images[0]
-      const incoming = inFlight.find((item) => item.status !== 'failed')
-      if (incoming) return [upload(incoming)]
-      return kept ? [photo(kept)] : []
-    }
+    // The slot shows the first that has not failed, so the pick on its way stands before the kept
+    // photo, whose picture stays until the pick's own is ready.
+    if (single) return [...inFlight.map(upload), ...images.slice(0, 1).map(photo)]
     return [
       ...images.map(photo),
       ...videos.map((video): AttachmentItem => ({

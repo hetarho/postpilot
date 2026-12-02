@@ -92,7 +92,9 @@ export interface AttachmentsProps {
   /** After the strip: what the caller binds to it (skipped files, a confirm, a large view). */
   children?: ReactNode
   /** ONE attachment, drawn large and square as a result will be cropped, the add control over it
-   *  and ✕ in its corner; nothing to choose, turn or move. The first item is the one shown. */
+   *  and ✕ in its corner; nothing to choose, turn or move. The first item that has not failed is
+   *  the one shown — a replacement on its way first, the kept one after it — and while it has no
+   *  picture yet (a pick still converting) the next one's picture holds its place. */
   single?: boolean
   /** Shows the attachments without delete, rotate or move controls. */
   readOnly?: boolean
@@ -146,7 +148,7 @@ export function Attachments({
     return (
       <div data-slot="photos" className="flex flex-col items-center gap-3">
         <SingleAttachment
-          item={items[0]}
+          items={items}
           labels={labels}
           add={add}
           readOnly={readOnly}
@@ -242,28 +244,33 @@ export function AttachmentPicker({
 }
 
 function SingleAttachment({
-  item,
+  items,
   labels,
   add,
   readOnly,
   onDelete,
 }: {
-  item: AttachmentItem | undefined
+  items: readonly AttachmentItem[]
   labels: AttachmentsLabels
   add?: ReactNode
   readOnly: boolean
   onDelete?: (item: AttachmentItem) => void
 }) {
-  const src = item?.previewUrl
+  const standing = items.filter((candidate) => candidate.state !== 'failed')
+  const item = standing[0]
+  // A replacement still converting has no picture yet, and an empty square with the add control
+  // jumping to its centre would read as the kept photo being gone.
+  const picture = standing.find((candidate) => candidate.previewUrl)
+  const src = picture?.previewUrl
   const busy = !!item && (item.state === 'pending' || !!item.deleting)
   return (
     <div className="bg-surface-recessed relative aspect-square w-full max-w-md overflow-hidden rounded-2xl shadow-sm">
-      {src ? (
+      {picture && src ? (
         <RotatedImage
           fit="fill"
           src={src}
-          alt={item.name}
-          rotation={item.rotation}
+          alt={picture.name}
+          rotation={picture.rotation}
           className="size-full object-cover"
         />
       ) : (
