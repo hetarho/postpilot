@@ -11,7 +11,7 @@ vi.mock('../api/photo', () => ({
   putMaterialPhoto: vi.fn(async () => undefined),
 }))
 const writing = '직접 쓴 글이에요. '.repeat(40)
-function host(options: FakeVoiceOptions = {}, sampleId = 'post') {
+function host(options: FakeVoiceOptions = {}, sampleId = 'post', promptPhoto = true) {
   const calls: string[] = [],
     onSaved = vi.fn(),
     onCancel = vi.fn()
@@ -51,7 +51,7 @@ function host(options: FakeVoiceOptions = {}, sampleId = 'post') {
                 ? {
                     key: 'photo',
                     part: 'description',
-                    photo: true,
+                    photo: promptPhoto,
                     text: '사진 질문',
                     examples: [],
                   }
@@ -182,5 +182,32 @@ describe('source editor transport host', () => {
     expect(updates[0]?.photoUploadId).toBeUndefined()
     expect(calls).not.toContain('CreateVoicePhotoUpload')
     expect(calls).not.toContain('AnalyzeVoice')
+  })
+  it('still offers removing a saved photo whose preview cannot be loaded', async () => {
+    const user = userEvent.setup(),
+      { updates, onSaved } = host(
+        {
+          photoUrlUnavailable: true,
+          samples: [
+            {
+              id: 'photo-answer',
+              label: '',
+              kind: 'answer',
+              promptKey: 'photo',
+              body: '원래 답변',
+              hasPhoto: true,
+            },
+          ],
+        },
+        'photo-answer',
+        false,
+      )
+    expect(
+      await screen.findByText('사진은 저장돼 있지만 현재 미리보기를 불러올 수 없어요.'),
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: '사진 삭제' }))
+    await user.click(screen.getByRole('button', { name: '자료 저장' }))
+    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce())
+    expect(updates[0]?.photoUploadId).toBe('')
   })
 })
