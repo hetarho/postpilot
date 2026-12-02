@@ -91,7 +91,6 @@ export { ClipFailureNotice } from './ui/ClipFailureNotice'
 export { ClipNoticeList } from './ui/ClipNoticeList'
 export { ClipQuoteApproval } from './ui/ClipQuoteApproval'
 export { ClipRequestRecord } from './ui/ClipRequestRecord'
-export { ClipSourceStrip } from './ui/ClipSourceStrip'
 export {
   clipSourceCalls,
   useClipProjectCalls,

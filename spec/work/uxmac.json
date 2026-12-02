@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T15:12:57.331Z",
-  "sourceCommit": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
+  "snapshotAt": "2026-12-02T15:16:22.593Z",
+  "sourceCommit": "221e3f017cec23e168306c853f7e0a224b9dfbd3",
   "group": {
     "id": "uxmac",
     "branch": "work/uxmac",
@@ -548,24 +548,14 @@
   },
   "summary": {
     "total": 9,
-    "completed": 8,
-    "remaining": 1,
+    "completed": 9,
+    "remaining": 0,
     "running": 0,
     "review": 0,
-    "blocked": 1,
+    "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T983",
-      "title": "Draw the clip's sources through the shared photo slot",
-      "dep": [
-        "T982",
-        "T969"
-      ],
-      "status": "blocked"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "ebf8f19e-f39c-4805-9db8-4f61fbc0d82b",
@@ -656,23 +646,24 @@
         "f1fdbbb4-fd77-4062-8e0c-26cb8cf6ecfe/worker-1",
         "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/worker-1"
       ],
-      "status": "blocked",
-      "reason": "adapter exited 1: claude 실행 실패 (interrupted)",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-02T12:53:13.762Z",
       "startCommit": "988940e558617eab6cb393f63c956c4a73bc641f",
-      "submittedBase": "4da83a513b00d7f33feb0be2fc774edaee1fdb12",
-      "submissionId": "fe09ab4d-d83e-4322-9ba9-3f29a4986140",
-      "submittedAt": "2026-12-02T15:08:21.675Z",
+      "verifiedCommit": "bcc24d19325db1e3fe59a2ac114e34003e3f916c",
+      "submittedBase": "221e3f017cec23e168306c853f7e0a224b9dfbd3",
+      "submissionId": "01cc6f87-f7a7-44f3-8a6e-d614dd7cd902",
+      "submittedAt": "2026-12-02T15:15:01.618Z",
       "risk": {
         "risky": true,
         "reasons": [
-          "1313 changed lines (limit 300)",
+          "1389 changed lines (limit 300)",
           "outside touches: frontend/src/entities/clip-project/index.ts frontend/src/entities/clip-project/model/source-order.test.ts frontend/src/entities/clip-project/model/source-order.ts frontend/src/entities/clip-project/ui/ClipSourceStrip.tsx frontend/src/features/inspect-clip-observations/ui/ClipObservationViewer.test.tsx",
           "reworked after a review or integration failure",
           "autopilot decisions awaiting the owner"
         ],
-        "lines": 1313,
-        "files": 17
+        "lines": 1389,
+        "files": 18
       },
       "agentChecks": [
         {
@@ -709,6 +700,25 @@
         "finishedAt": "2026-12-02T15:12:02.903Z",
         "error": "adapter exited 1: claude 실행 실패 (interrupted)",
         "summary": null
+      },
+      "review": {
+        "id": "c83f3542-9ec7-4f0b-bf66-cffda863e065",
+        "owner": "claude-independent-uxmac",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T983 승인합니다. 이전에 지적한 P2 두 건은 모두 해결됐습니다.\n\n(1) 같은 URL로 다시 불러오는 경우: 실패 표시는 `tileLoads[fp].failed`로 바뀌었고, `onMediaError`가 켜고 `onMediaLoad`(video `onLoadedMetadata` / img `onLoad`)만 끕니다. 다시 시도를 누르면 `retryPlayback`을 부르고, 돌아온 URL이 이전과 같으면 `revision`을 올립니다. 이 값이 `mediaKey` → `MediaTile reloadKey`로 넘어가 video 요소를 새로 만들고, 그 사이 failed 값은 그대로 둡니다. 로컬 파일은 `ensurePlayback`이 같은 blob URL을 돌려주므로 이 경로로 다시 불러오고, 보관 원본은 대개 새 presigned URL이 와서 src가 바뀐 뒤 메타데이터를 읽으면 실패 표시가 풀립니다. 다시 실패하면 실패 표시가 그대로 남습니다. 테스트가 local/retained 두 경우 모두에서 '실패 → 재시도 → 다시 실패 → 재시도 → 메타데이터 로드 후에만 해제'를 검증합니다. 큰 플레이어의 key에도 revision이 들어가 함께 다시 불러옵니다.\n\n(2) 업로드 중인 글 영상: `PhotoStrip`의 업로드 항목에는 `durationMs`가 없습니다. 그래서 band 조건이 false가 되어 오버레이가 타일 전체(`inset-0`)를 덮고, `MediaTile`은 `durationMs`가 없으면 길이 배지를 그리지 않아 0:00이 나오지 않습니다. `controls`는 `viewable && !onView`라서 pending/failed 타일에는 네이티브 컨트롤이 없습니다. 저장된 글 영상은 길이가 있고 overlay가 없어 그대로입니다. 실패한 글 업로드는 `onDismiss`가 있어 전체 오버레이를 유지합니다.\n\n그 밖에 확인한 것: 삭제된 `ClipSourceStrip`/`source-order`/i18n 키를 아직 참조하는 곳은 없습니다. ②의 관찰 뷰어도 같은 `Attachments`를 씁니다(THEME-84 재사용 규칙 충족). 순서 변경은 소스 id 전체를 넘깁니다. 원본 소리 스위치·항목 지정·CLIP-22 고지(두 파일 입력 모두 `aria-describedby`)도 유지됩니다.\n\n컴퓨터 사용 AC는 작업 계약대로 호스트 통합 단계로 넘겨진 상태입니다. 이번 검토에서 전체 테스트는 돌리지 않았습니다.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T983.clip-sources-shared-slot.md (acceptance 4번째 항목)",
+            "message": "T983: 360/1440 px 컴퓨터 사용 AC가 `[v]`로 표시돼 있는데, result의 agent-acceptance에는 '실행하지 않음(통합 단계, 호스트 담당)'이라고 적혀 있습니다. 통합 단계로 넘긴 것 자체는 계약대로라 정당하지만, 체크 표시는 통과한 것처럼 읽힙니다. 호스트가 정확한 후보로 receipt를 받기 전까지는 체크하지 않은 상태(또는 FORMAT의 not-run 표기)로 두는 편이 정확합니다."
+          }
+        ],
+        "commit": "bcc24d19325db1e3fe59a2ac114e34003e3f916c",
+        "baseCommit": "221e3f017cec23e168306c853f7e0a224b9dfbd3",
+        "submissionId": "01cc6f87-f7a7-44f3-8a6e-d614dd7cd902",
+        "createdAt": "2026-12-02T15:15:10.932Z",
+        "finishedAt": "2026-12-02T15:16:20.833Z"
       },
       "reviewHistory": [
         {
@@ -865,12 +875,24 @@
       "steps": [
         {
           "taskId": "T983",
-          "commit": "503fa548fe985d73e7204b9c1be00a4ac7dfd989",
-          "at": "2026-12-02T15:08:21.496Z",
-          "verification": []
+          "commit": "bcc24d19325db1e3fe59a2ac114e34003e3f916c",
+          "at": "2026-12-02T15:15:01.453Z",
+          "verification": [
+            {
+              "command": "pnpm lint:style",
+              "startedAt": "2026-12-02T15:14:59.657Z",
+              "finishedAt": "2026-12-02T15:15:01.234Z"
+            }
+          ]
         }
       ],
-      "verification": []
+      "verification": [
+        {
+          "command": "pnpm lint:style",
+          "startedAt": "2026-12-02T15:14:59.657Z",
+          "finishedAt": "2026-12-02T15:15:01.234Z"
+        }
+      ]
     },
     {
       "id": "dc432f78-29aa-4aee-840e-55a24ad45b59",
@@ -18131,6 +18153,136 @@
           "autopilot": true,
           "decisionWaitMs": 900000
         }
+      }
+    },
+    {
+      "sequence": 1551,
+      "at": "2026-12-02T15:14:59.459Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1552,
+      "at": "2026-12-02T15:15:01.618Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "submittedBase": "221e3f017cec23e168306c853f7e0a224b9dfbd3",
+        "submissionId": "01cc6f87-f7a7-44f3-8a6e-d614dd7cd902",
+        "submittedAt": "2026-12-02T15:15:01.618Z",
+        "risk": {
+          "risky": true,
+          "reasons": [
+            "1389 changed lines (limit 300)",
+            "outside touches: frontend/src/entities/clip-project/index.ts frontend/src/entities/clip-project/model/source-order.test.ts frontend/src/entities/clip-project/model/source-order.ts frontend/src/entities/clip-project/ui/ClipSourceStrip.tsx frontend/src/features/inspect-clip-observations/ui/ClipObservationViewer.test.tsx",
+            "reworked after a review or integration failure",
+            "autopilot decisions awaiting the owner"
+          ],
+          "lines": 1389,
+          "files": 18
+        },
+        "steps": [
+          {
+            "taskId": "T983",
+            "commit": "bcc24d19325db1e3fe59a2ac114e34003e3f916c",
+            "at": "2026-12-02T15:15:01.453Z",
+            "verification": [
+              {
+                "command": "pnpm lint:style",
+                "startedAt": "2026-12-02T15:14:59.657Z",
+                "finishedAt": "2026-12-02T15:15:01.234Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint:style",
+            "startedAt": "2026-12-02T15:14:59.657Z",
+            "finishedAt": "2026-12-02T15:15:01.234Z"
+          }
+        ],
+        "verifiedCommit": "bcc24d19325db1e3fe59a2ac114e34003e3f916c"
+      }
+    },
+    {
+      "sequence": 1553,
+      "at": "2026-12-02T15:15:10.932Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "c83f3542-9ec7-4f0b-bf66-cffda863e065",
+          "owner": "claude-independent-uxmac",
+          "status": "reviewing",
+          "commit": "bcc24d19325db1e3fe59a2ac114e34003e3f916c",
+          "baseCommit": "221e3f017cec23e168306c853f7e0a224b9dfbd3",
+          "submissionId": "01cc6f87-f7a7-44f3-8a6e-d614dd7cd902",
+          "createdAt": "2026-12-02T15:15:10.932Z"
+        }
+      }
+    },
+    {
+      "sequence": 1554,
+      "at": "2026-12-02T15:16:20.833Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "c83f3542-9ec7-4f0b-bf66-cffda863e065",
+          "owner": "claude-independent-uxmac",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T983 승인합니다. 이전에 지적한 P2 두 건은 모두 해결됐습니다.\n\n(1) 같은 URL로 다시 불러오는 경우: 실패 표시는 `tileLoads[fp].failed`로 바뀌었고, `onMediaError`가 켜고 `onMediaLoad`(video `onLoadedMetadata` / img `onLoad`)만 끕니다. 다시 시도를 누르면 `retryPlayback`을 부르고, 돌아온 URL이 이전과 같으면 `revision`을 올립니다. 이 값이 `mediaKey` → `MediaTile reloadKey`로 넘어가 video 요소를 새로 만들고, 그 사이 failed 값은 그대로 둡니다. 로컬 파일은 `ensurePlayback`이 같은 blob URL을 돌려주므로 이 경로로 다시 불러오고, 보관 원본은 대개 새 presigned URL이 와서 src가 바뀐 뒤 메타데이터를 읽으면 실패 표시가 풀립니다. 다시 실패하면 실패 표시가 그대로 남습니다. 테스트가 local/retained 두 경우 모두에서 '실패 → 재시도 → 다시 실패 → 재시도 → 메타데이터 로드 후에만 해제'를 검증합니다. 큰 플레이어의 key에도 revision이 들어가 함께 다시 불러옵니다.\n\n(2) 업로드 중인 글 영상: `PhotoStrip`의 업로드 항목에는 `durationMs`가 없습니다. 그래서 band 조건이 false가 되어 오버레이가 타일 전체(`inset-0`)를 덮고, `MediaTile`은 `durationMs`가 없으면 길이 배지를 그리지 않아 0:00이 나오지 않습니다. `controls`는 `viewable && !onView`라서 pending/failed 타일에는 네이티브 컨트롤이 없습니다. 저장된 글 영상은 길이가 있고 overlay가 없어 그대로입니다. 실패한 글 업로드는 `onDismiss`가 있어 전체 오버레이를 유지합니다.\n\n그 밖에 확인한 것: 삭제된 `ClipSourceStrip`/`source-order`/i18n 키를 아직 참조하는 곳은 없습니다. ②의 관찰 뷰어도 같은 `Attachments`를 씁니다(THEME-84 재사용 규칙 충족). 순서 변경은 소스 id 전체를 넘깁니다. 원본 소리 스위치·항목 지정·CLIP-22 고지(두 파일 입력 모두 `aria-describedby`)도 유지됩니다.\n\n컴퓨터 사용 AC는 작업 계약대로 호스트 통합 단계로 넘겨진 상태입니다. 이번 검토에서 전체 테스트는 돌리지 않았습니다.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T983.clip-sources-shared-slot.md (acceptance 4번째 항목)",
+              "message": "T983: 360/1440 px 컴퓨터 사용 AC가 `[v]`로 표시돼 있는데, result의 agent-acceptance에는 '실행하지 않음(통합 단계, 호스트 담당)'이라고 적혀 있습니다. 통합 단계로 넘긴 것 자체는 계약대로라 정당하지만, 체크 표시는 통과한 것처럼 읽힙니다. 호스트가 정확한 후보로 receipt를 받기 전까지는 체크하지 않은 상태(또는 FORMAT의 not-run 표기)로 두는 편이 정확합니다."
+            }
+          ],
+          "commit": "bcc24d19325db1e3fe59a2ac114e34003e3f916c",
+          "baseCommit": "221e3f017cec23e168306c853f7e0a224b9dfbd3",
+          "submissionId": "01cc6f87-f7a7-44f3-8a6e-d614dd7cd902",
+          "createdAt": "2026-12-02T15:15:10.932Z",
+          "finishedAt": "2026-12-02T15:16:20.833Z"
+        }
+      }
+    },
+    {
+      "sequence": 1555,
+      "at": "2026-12-02T15:16:20.997Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "5cf2ffb7-4302-483f-becb-63423a097234",
+      "taskId": "T983",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]

@@ -276,7 +276,8 @@ async function selectSource() {
   const user = userEvent.setup()
   await user.upload(input, file)
   await clipGuideTo('sources')
-  await screen.findByText('업로드 확인 완료')
+  // The tile opens once its upload is confirmed (THEME-84).
+  await screen.findByRole('button', { name: 'clip.mp4 선택' })
   await clipGuideToActions()
   return { user, revoke }
 }
@@ -530,7 +531,7 @@ it.each([
     })
     mount({ projects: [{ ...project, result }], retainedBatches: [batch] })
     await goToStep('생성')
-    await screen.findByText('clip.mp4')
+    await screen.findByRole('list', { name: '선택한 원본 영상', hidden: true })
     const line =
       '보관 기간이 지나 원본 영상이 없어요. 다시 만들려면 원본 영상을 새로 선택해 주세요.'
     if (asked) expect(await screen.findByText(line)).toBeInTheDocument()

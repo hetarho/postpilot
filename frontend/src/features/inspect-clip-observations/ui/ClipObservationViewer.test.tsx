@@ -51,12 +51,18 @@ describe('clip observation inspection', () => {
 
   it('selects sources by keyboard and reports a source with no observed ranges', async () => {
     const user = userEvent.setup()
+    // No local file and no playback access: the sources are still picked from the shared slot.
     render(<ClipObservationViewer project={observedClipFixture()} localSources={[]} />)
-    const second = screen.getByRole('button', { name: 'source-b.mp4 선택' })
+    const strip = screen.getByRole('list', { name: '관찰한 원본 영상' })
+    expect(within(strip).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(strip).getByText('source-b.mp4')).toBeVisible()
+    const first = within(strip).getByRole('button', { name: 'source-a.mp4 선택' })
+    const second = within(strip).getByRole('button', { name: 'source-b.mp4 선택' })
+    expect(first).toHaveAttribute('aria-pressed', 'true')
     second.focus()
     await user.keyboard(' ')
     expect(second).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText(/선택 2 \/ 2/)).toBeVisible()
+    expect(first).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText('이 영상에 기록된 관찰 구간이 없어요.')).toBeVisible()
     expect(screen.queryByRole('button', { name: /자세히 보기/ })).not.toBeInTheDocument()
   })

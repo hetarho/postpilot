@@ -147,7 +147,9 @@ describe('binding a source to an item before generation', () => {
         ],
       },
     })
-    expect(await screen.findByText('고기1.mp4')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('list', { name: '선택한 원본 영상', hidden: true }),
+    ).toBeInTheDocument()
     expect(screen.queryByLabelText('고기1.mp4의 항목')).not.toBeInTheDocument()
   })
 })

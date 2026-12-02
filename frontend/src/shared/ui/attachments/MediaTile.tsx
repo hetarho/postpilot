@@ -29,6 +29,11 @@ export interface MediaTileProps {
   /** The pixels failed to load. A presigned view URL expires, and a caller that offers an action
    *  ON those pixels has to be able to stop offering it. */
   onError?: () => void
+  /** The pixels loaded (a picture, or a clip's metadata): a caller holding a load failure clears
+   *  it only on this, never on a retry that may hand back the same URL. */
+  onLoad?: () => void
+  /** Changing it reloads the pixels from the same `src` — a retry after a failed load. */
+  reloadKey?: string | number
   /** `small` for media named inside other content — a storyline paragraph — rather than a strip. */
   size?: 'strip' | 'small'
   /** Rendered over the media — a status, a button row. */
@@ -53,6 +58,8 @@ export function MediaTile({
   controls = true,
   dimmed,
   onError,
+  onLoad,
+  reloadKey,
   size = 'strip',
   children,
 }: MediaTileProps) {
@@ -67,17 +74,20 @@ export function MediaTile({
       {src &&
         (kind === 'video' ? (
           <video
+            key={reloadKey}
             src={src}
             controls={controls}
             preload="metadata"
             playsInline
             onError={onError}
+            onLoadedMetadata={onLoad}
             className={mediaClass}
           >
             {contentType && <source src={src} type={contentType} />}
           </video>
         ) : (
           <RotatedImage
+            key={reloadKey}
             fit="fill"
             rotation={rotation}
             src={src}
@@ -90,20 +100,22 @@ export function MediaTile({
             loading="lazy"
             decoding="async"
             onError={onError}
+            onLoad={onLoad}
             className={mediaClass}
           />
         ))}
-      {kind === 'video' && (
+      {kind === 'video' && durationMs !== undefined && (
+        // The length is read aloud with the tile: it is what tells one clip from another. A clip
+        // whose length is not known yet (a post video still uploading) shows none rather than 0:00.
         <span
-          aria-hidden="true"
           className={typographyStyles({
             variant: 'meta',
             className:
               'bg-media-scrim-bg/90 text-media-scrim-fg pointer-events-none absolute right-1 bottom-1 flex items-center gap-1 rounded px-1.5 py-0.5 tabular-nums',
           })}
         >
-          <Play className="size-3" />
-          {formatDuration(durationMs ?? 0)}
+          <Play aria-hidden="true" className="size-3" />
+          {formatDuration(durationMs)}
         </span>
       )}
       {children}

@@ -45,7 +45,7 @@ afterEach(() => discardClipDraftQueues())
 
 // The owner arranges the footage in ① and the writer follows that order when no
 // instruction says otherwise (CLIP-136). The drag has a keyboard and touch path,
-// which is what these two buttons are (CLIP-55).
+// which is what the slot's move buttons are (CLIP-55).
 it('moves a source without a pointer, announces where it went and saves the whole order', async () => {
   const user = userEvent.setup()
   const orders: NonNullable<FakeClipsOptions['sourceOrders']> = []
@@ -66,10 +66,10 @@ it('moves a source without a pointer, announces where it went and saves the whol
       .getAllByRole('button', { name: /선택$/ })
       .map((tile) => tile.getAttribute('aria-label')),
   ).toEqual(['one.mp4 선택', 'two.mp4 선택', 'three.mp4 선택'])
-  // The first tile cannot move earlier and the last cannot move later.
-  expect(within(strip).getByRole('button', { name: 'one.mp4을 앞으로 옮기기' })).toBeDisabled()
-  expect(within(strip).getByRole('button', { name: 'three.mp4을 뒤로 옮기기' })).toBeDisabled()
-  await user.click(within(strip).getByRole('button', { name: 'one.mp4을 뒤로 옮기기' }))
+  // The shared slot's move: pick one up, then put it before another (THEME-84).
+  await user.click(within(strip).getByRole('button', { name: 'one.mp4 옮기기' }))
+  expect(within(strip).queryByRole('button', { name: 'one.mp4 앞에 놓기' })).not.toBeInTheDocument()
+  await user.click(within(strip).getByRole('button', { name: 'three.mp4 앞에 놓기' }))
   await waitFor(() => expect(orders).toHaveLength(1))
   // The WHOLE batch travels, in its new order.
   expect(orders[0]).toEqual(['src-1', 'src-0', 'src-2'])

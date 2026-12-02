@@ -139,6 +139,24 @@ it('refreshes a failed playback capability once and refuses further automatic re
   expect(session.getSnapshot().entries[0]?.previewURL).toBe('')
 })
 
+it('lets the owner retry an access the bounded automatic refresh already spent', async () => {
+  const { session, pipeline, metadata } = retainedFixture()
+  await session.refreshRetained()
+  await session.ensurePlayback(metadata.fingerprint)
+  pipeline.playback.mockRejectedValueOnce(new Error('offline'))
+  await expect(session.ensurePlayback(metadata.fingerprint, true)).rejects.toBeDefined()
+  await expect(session.ensurePlayback(metadata.fingerprint, true)).rejects.toMatchObject({
+    reason: 'unavailable',
+  })
+  const calls = pipeline.playback.mock.calls.length
+  pipeline.playback.mockResolvedValueOnce({
+    url: 'https://private.test/back',
+    expiresAt: new Date(Date.now() + 60000).toISOString(),
+  })
+  expect(await session.retryPlayback(metadata.fingerprint)).toContain('back')
+  expect(pipeline.playback).toHaveBeenCalledTimes(calls + 1)
+})
+
 it('distinguishes missing originals and exact retention expiry without fetching another file', async () => {
   vi.useFakeTimers()
   const { session, pipeline, batch, metadata } = retainedFixture()
