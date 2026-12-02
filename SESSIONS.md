@@ -273,6 +273,7 @@
 | T977 | work | work/uxmac | 0976b24d0f2a | 2026-12-02T14:16Z |
 
 ## log
+- 261202 Resume uxmac from preserved Claude worker commits and recover the stopped runner; use repository-relative gates and Chrome evidence on the fixed candidate.
 - 261202 T977 integrated
 - 261202 T984 integrated
 - 261202 T982 integrated
@@ -292,4 +293,3 @@
 - 261201 T968 done
 - 261201 T967 done
 - 261201 T966 done
-- 261201 T965 done
