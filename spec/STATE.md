@@ -104,6 +104,7 @@
 | T982 | Extract the photo slot's presentational strip into one domain-free primitive | THEME POST | - | todo |
 | T983 | Draw the clip's sources through the shared photo slot | THEME CLIP | T982 T969 | todo |
 | T984 | Draw the voice learning photos through the shared photo slot | THEME VOICE | T982 | todo |
+| T985 | Settle the task check and row acceptance left after T969's guided row | THEME CLIP | T969 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -114,7 +115,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- gusta-implement-task T969 (uxone: one guided row and one UX across screens, T969–T984)
+- gusta-implement-task T969 (close it: its implementation is verified at 0f664c9cc; the task check and row acceptance moved to T985), then T985 (uxone: one guided row and one UX across screens, T969–T985)
 - owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
 - gusta-update-ssot MARKET-13 and ideation thumbnail-marketplace: the open questions left (sharer identity, report handling, free-plan image models, Clip covers)
