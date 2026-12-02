@@ -8,7 +8,6 @@ export const STEP_PANEL_ID = 'clip-step-panel'
  * The title identifies the record while its active task or running stage supplies the heading. */
 export function ClipTopRow(props: {
   status: ReactNode
-  steps?: ReactNode
   actions?: ReactNode
   returnTo: { href: string; label: string; onReturn?: () => void | Promise<void> }
   contextTitle?: string
