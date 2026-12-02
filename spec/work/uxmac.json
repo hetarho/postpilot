@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T14:56:30.370Z",
-  "sourceCommit": "25c00be5c5df2c10e58cf1f5599851259ae436e6",
+  "snapshotAt": "2026-12-02T14:57:43.913Z",
+  "sourceCommit": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
   "group": {
     "id": "uxmac",
     "branch": "work/uxmac",
@@ -477,9 +477,9 @@
   },
   "summary": {
     "total": 9,
-    "completed": 4,
-    "remaining": 5,
-    "running": 3,
+    "completed": 5,
+    "remaining": 4,
+    "running": 2,
     "review": 2,
     "blocked": 0,
     "unassigned": 0
@@ -499,14 +499,6 @@
       "dep": [
         "T974",
         "T970"
-      ],
-      "status": "doing"
-    },
-    {
-      "id": "T980",
-      "title": "Drop the Sheet callers' own header and footer spacing in model and authoring features",
-      "dep": [
-        "T974"
       ],
       "status": "ready"
     },
@@ -1411,6 +1403,8 @@
       "submittedBase": "eed765c302940fdd9619bf6cfa432e014258ae7e",
       "submissionId": "b222e508-6b3a-4f32-9a1d-c8a00ee05b80",
       "submittedAt": "2026-12-02T14:49:24.844Z",
+      "integratedCommit": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
+      "integratedAt": "2026-12-02T14:57:02.919Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1520,6 +1514,13 @@
           "startedAt": "2026-12-02T14:49:21.434Z",
           "finishedAt": "2026-12-02T14:49:24.225Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm lint:fsd && pnpm lint:style",
+          "startedAt": "2026-12-02T14:56:35.284Z",
+          "finishedAt": "2026-12-02T14:57:02.161Z"
+        }
       ]
     },
     {
@@ -1536,7 +1537,7 @@
         "5e9bd5c3-ac96-4590-aa08-d148f55cc581/worker-2",
         "8c7151d3-af56-4ef4-82d4-8e04913dc9b2/worker-3"
       ],
-      "status": "ready",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-02T13:21:15.785Z",
       "startCommit": "988940e558617eab6cb393f63c956c4a73bc641f",
@@ -1665,6 +1666,25 @@
         "error": "T980: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
         "summary": "T980 class edits are in HEAD a5a3597b4 (the runner merged them), and the working tree is clean. ModelPicker and AuthoringEditor no longer pad their Sheet header/footer vertically; their horizontal inset is kept to match the body. The focused checks on the present diff pass: AuthoringEditor and preview tests (52), configure-model-pair tests (12), steiger, style lint, and ESLint/Prettier on both files. The wide task gate was red on unrelated clip/setup/editor consumers. Those failures are kept visible for the shared final batch gate and are not claimed as passed. The last targeted rerun of four of those files was killed with exit 137 before producing a result. The integration-stage 360 px and computer-use checks are handed to the integration host as not-run. The task file result section is updated."
       },
+      "review": {
+        "id": "5bf48983-c798-47fa-9af9-3b6e34341b2f",
+        "owner": "codex-uxmac-independent",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T980 is approved at 09138732 against f203ac3a. The code and scope are correct. The evidence supports the claimed change, with two minor notes.\n\n**Code**\n- `Sheet` (`frontend/src/shared/ui/sheet/Sheet.tsx:196,210`) owns the vertical gaps. It wraps the header in `pb-4` and the footer in `pt-4`.\n- `ModelPicker.tsx` loses `pt-5` on the header, and `pt-2 pb-5` on the footer. `AuthoringEditor.tsx` loses `pt-5` on the header.\n- Each of these removes only outer vertical spacing.\n- The horizontal insets `px-5 sm:px-6` stay. They still match each sheet's `bodyClassName`, so titles line up with the body.\n- Inner layout (`flex flex-col gap-1`, `w-full`, the `Button` props) and all behavior are unchanged.\n- No test in the two slices asserts the removed classes.\n\n**Scope**\n- The diff touches only the two callers and the task file.\n- The task file's result names `AuthoringSheet`, `CatalogDocumentPanel` and `LegacyReviewSheet` as already conforming. I read all three and found no outer margin or padding on their slots.\n- A grep of the model and authoring features found no other `header` or `footer` slot.\n- There is no parallel component, so the UI-reuse rule is not at issue.\n\n**Evidence**\n- The result block is specific. It records `vibe check --tier task` with the focused tests and `pnpm lint:style`, plus the Chrome 158 observation at 360 px with two named screenshots.\n- It gives the limits honestly: wide runs that timed out are deferred to ARCH-31.\n- It hands the final shared-candidate observation to the integration host. I read that as a handoff, not a claim of final success.\n- The evidence is pinned to `a5a3597b4`. The reviewed HEAD only adds the task record on top of a merge. The task file is the only file in the diff, so the code reviewed is the code that was measured.\n- I did not run tests or check the screenshots, as instructed.\n\n**Minor notes**\n- The `ModelPicker` body keeps `pb-4`, and the footer gets `pt-4` from the primitive. The visible gap above the footer is therefore about 32 px, not 16 px. The \"16 px\" wording in the evidence describes what the wrapper reserves, not the total gap. This is a retained body inset, not a defect.\n- The `Dialog` equivalence check stays an exact-candidate observation for the host integration gate.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T980.sheet-callers-model-authoring.md (result/agent-acceptance), frontend/src/features/configure-model-pair/ui/ModelPicker.tsx:223",
+            "message": "T980: the evidence says the dialog wrappers reserve 16 px above the model picker's footer. The body's retained `pb-4` stacks with the primitive's `pt-4`, so the visible gap is about 32 px. This is a retained body inset and not a defect. The exact-candidate comparison with `Dialog` should still happen at the host integration gate."
+          }
+        ],
+        "commit": "09138732651d6688ccbf790318b8b3d22b53b939",
+        "baseCommit": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
+        "submissionId": "9349bde1-3e74-4153-a6b5-78330c116a67",
+        "createdAt": "2026-12-02T14:57:06.366Z",
+        "finishedAt": "2026-12-02T14:57:39.884Z"
+      },
       "steps": [
         {
           "taskId": "T980",
@@ -1778,9 +1798,43 @@
       "contributors": [
         "codex-uxmac-carry"
       ],
-      "status": "doing",
+      "status": "ready",
+      "reason": null,
       "createdAt": "2026-12-02T14:54:03.023Z",
-      "startCommit": "eed765c302940fdd9619bf6cfa432e014258ae7e"
+      "startCommit": "eed765c302940fdd9619bf6cfa432e014258ae7e",
+      "verifiedCommit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
+      "submittedBase": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
+      "submissionId": "a5e74e7e-91ea-4a54-9db3-53d219de4cde",
+      "submittedAt": "2026-12-02T14:57:12.838Z",
+      "risk": {
+        "risky": true,
+        "reasons": [
+          "no test file changed"
+        ],
+        "lines": 12,
+        "files": 4
+      },
+      "steps": [
+        {
+          "taskId": "T976",
+          "commit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
+          "at": "2026-12-02T14:57:12.580Z",
+          "verification": [
+            {
+              "command": "pnpm lint:style",
+              "startedAt": "2026-12-02T14:57:08.225Z",
+              "finishedAt": "2026-12-02T14:57:12.234Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint:style",
+          "startedAt": "2026-12-02T14:57:08.225Z",
+          "finishedAt": "2026-12-02T14:57:12.234Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -15057,6 +15111,167 @@
       "group": "uxmac",
       "attemptId": "50225f5e-7090-4b95-a971-40305cf3118a",
       "taskId": "T979",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1478,
+      "at": "2026-12-02T14:57:02.437Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "50225f5e-7090-4b95-a971-40305cf3118a",
+      "taskId": "T979",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm lint:fsd && pnpm lint:style",
+            "startedAt": "2026-12-02T14:56:35.284Z",
+            "finishedAt": "2026-12-02T14:57:02.161Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1479,
+      "at": "2026-12-02T14:57:02.920Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "50225f5e-7090-4b95-a971-40305cf3118a",
+      "taskId": "T979",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
+        "integratedAt": "2026-12-02T14:57:02.919Z"
+      }
+    },
+    {
+      "sequence": 1480,
+      "at": "2026-12-02T14:57:06.366Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cd8f9138-5184-4765-8f4f-8234879a96a3",
+      "taskId": "T980",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "5bf48983-c798-47fa-9af9-3b6e34341b2f",
+          "owner": "codex-uxmac-independent",
+          "status": "reviewing",
+          "commit": "09138732651d6688ccbf790318b8b3d22b53b939",
+          "baseCommit": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
+          "submissionId": "9349bde1-3e74-4153-a6b5-78330c116a67",
+          "createdAt": "2026-12-02T14:57:06.366Z"
+        }
+      }
+    },
+    {
+      "sequence": 1481,
+      "at": "2026-12-02T14:57:07.821Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1482,
+      "at": "2026-12-02T14:57:12.838Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
+        "submittedBase": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
+        "submissionId": "a5e74e7e-91ea-4a54-9db3-53d219de4cde",
+        "submittedAt": "2026-12-02T14:57:12.838Z",
+        "risk": {
+          "risky": true,
+          "reasons": [
+            "no test file changed"
+          ],
+          "lines": 12,
+          "files": 4
+        },
+        "steps": [
+          {
+            "taskId": "T976",
+            "commit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
+            "at": "2026-12-02T14:57:12.580Z",
+            "verification": [
+              {
+                "command": "pnpm lint:style",
+                "startedAt": "2026-12-02T14:57:08.225Z",
+                "finishedAt": "2026-12-02T14:57:12.234Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint:style",
+            "startedAt": "2026-12-02T14:57:08.225Z",
+            "finishedAt": "2026-12-02T14:57:12.234Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1483,
+      "at": "2026-12-02T14:57:39.884Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cd8f9138-5184-4765-8f4f-8234879a96a3",
+      "taskId": "T980",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "5bf48983-c798-47fa-9af9-3b6e34341b2f",
+          "owner": "codex-uxmac-independent",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T980 is approved at 09138732 against f203ac3a. The code and scope are correct. The evidence supports the claimed change, with two minor notes.\n\n**Code**\n- `Sheet` (`frontend/src/shared/ui/sheet/Sheet.tsx:196,210`) owns the vertical gaps. It wraps the header in `pb-4` and the footer in `pt-4`.\n- `ModelPicker.tsx` loses `pt-5` on the header, and `pt-2 pb-5` on the footer. `AuthoringEditor.tsx` loses `pt-5` on the header.\n- Each of these removes only outer vertical spacing.\n- The horizontal insets `px-5 sm:px-6` stay. They still match each sheet's `bodyClassName`, so titles line up with the body.\n- Inner layout (`flex flex-col gap-1`, `w-full`, the `Button` props) and all behavior are unchanged.\n- No test in the two slices asserts the removed classes.\n\n**Scope**\n- The diff touches only the two callers and the task file.\n- The task file's result names `AuthoringSheet`, `CatalogDocumentPanel` and `LegacyReviewSheet` as already conforming. I read all three and found no outer margin or padding on their slots.\n- A grep of the model and authoring features found no other `header` or `footer` slot.\n- There is no parallel component, so the UI-reuse rule is not at issue.\n\n**Evidence**\n- The result block is specific. It records `vibe check --tier task` with the focused tests and `pnpm lint:style`, plus the Chrome 158 observation at 360 px with two named screenshots.\n- It gives the limits honestly: wide runs that timed out are deferred to ARCH-31.\n- It hands the final shared-candidate observation to the integration host. I read that as a handoff, not a claim of final success.\n- The evidence is pinned to `a5a3597b4`. The reviewed HEAD only adds the task record on top of a merge. The task file is the only file in the diff, so the code reviewed is the code that was measured.\n- I did not run tests or check the screenshots, as instructed.\n\n**Minor notes**\n- The `ModelPicker` body keeps `pb-4`, and the footer gets `pt-4` from the primitive. The visible gap above the footer is therefore about 32 px, not 16 px. The \"16 px\" wording in the evidence describes what the wrapper reserves, not the total gap. This is a retained body inset, not a defect.\n- The `Dialog` equivalence check stays an exact-candidate observation for the host integration gate.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T980.sheet-callers-model-authoring.md (result/agent-acceptance), frontend/src/features/configure-model-pair/ui/ModelPicker.tsx:223",
+              "message": "T980: the evidence says the dialog wrappers reserve 16 px above the model picker's footer. The body's retained `pb-4` stacks with the primitive's `pt-4`, so the visible gap is about 32 px. This is a retained body inset and not a defect. The exact-candidate comparison with `Dialog` should still happen at the host integration gate."
+            }
+          ],
+          "commit": "09138732651d6688ccbf790318b8b3d22b53b939",
+          "baseCommit": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
+          "submissionId": "9349bde1-3e74-4153-a6b5-78330c116a67",
+          "createdAt": "2026-12-02T14:57:06.366Z",
+          "finishedAt": "2026-12-02T14:57:39.884Z"
+        }
+      }
+    },
+    {
+      "sequence": 1484,
+      "at": "2026-12-02T14:57:40.103Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cd8f9138-5184-4765-8f4f-8234879a96a3",
+      "taskId": "T980",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
