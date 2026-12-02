@@ -12,6 +12,8 @@ import { renderAppAt } from '@/test/app'
 import { clipNarrationFixture, clipTimelineFixture } from '@/test/clip-editing'
 import type { FakeClipProject, FakeClipsOptions } from '@/test/clips'
 import type { FakeJobsOptions } from '@/test/jobs'
+import { currentClipStep } from '@/test/clip-steps'
+import { findClipStep } from '@/test/clip-steps'
 
 vi.mock('@/features/upload-clip-sources/model/manifest', async (original) => ({
   ...(await original<object>()),
@@ -181,7 +183,7 @@ it('explicitly refreshes derived wording while preserving owner words, timing an
   expect(calls.some((call) => /Start|Quote|Synthesize/.test(call))).toBe(false)
 })
 async function goToStep(name: '생성' | '다듬기' | '완성') {
-  await userEvent.click(await screen.findByRole('tab', { name }))
+  await userEvent.click(await findClipStep(name))
 }
 const timeline = () => within(screen.getByRole('region', { name: '장면 블록' }))
 // ②'s one render trigger: 렌더하기, or 다시 렌더 once a render of the current plan exists (CLIP-40).
@@ -329,7 +331,7 @@ it('keeps the AI request in the step bar and the script behind its named entry',
 
 it('opens a matching result in refine with one action bar and an available download', async () => {
   await mount()
-  expect(screen.getByRole('tab', { name: '다듬기' })).toHaveAttribute('aria-selected', 'true')
+  expect(currentClipStep()).toBe('다듬기')
   // ② carries no download: it stands under the delivered video in ③ (CLIP-149).
   expect(screen.queryByRole('link', { name: '렌더 1 다운로드' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^(렌더하기|다시 렌더)$/ })).not.toBeInTheDocument()
@@ -505,7 +507,7 @@ it('offers no download while the plan has no render, and says nothing is wrong',
   p.result = undefined
   p.renderedPlanRevision = 0
   await mount({ projects: [p] })
-  expect(screen.getByRole('tab', { name: '다듬기' })).toHaveAttribute('aria-selected', 'true')
+  expect(currentClipStep()).toBe('다듬기')
   expect(screen.queryByRole('link', { name: /다운로드/ })).not.toBeInTheDocument()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: '이 미리보기에 대해' })).toBeInTheDocument()

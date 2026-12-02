@@ -73,6 +73,7 @@ function fixture() {
             <ClipPreparationGuide
               screen={selected}
               onSelect={() => {}}
+              rowTotal={11}
               campaign={false}
               noteEmpty
               screens={{

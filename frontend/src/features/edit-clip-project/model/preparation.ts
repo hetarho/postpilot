@@ -38,6 +38,9 @@ export interface ClipPreparationContent {
   campaign: boolean
   /** The tracker's coverage of 필수 키워드 and the hashtags checked on ③, while sponsored. */
   requirements?: { coverage: RequirementsCoverage; hashtags: readonly string[] }
+  /** The selected template's required answers still empty, by label: 내용's 다음 and every jump
+   *  past it are held while any is (CLIP-225). */
+  missingRequired: string[]
   /** 덧붙임's 다음 reads 건너뛰고 확인 until the instruction holds text (CLIP-225). */
   noteEmpty: boolean
   /** Mints an unminted `/clips/new` with what it holds and answers with the id; a minted project

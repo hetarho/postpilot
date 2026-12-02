@@ -7,6 +7,7 @@ import { renderAppAt } from '@/test/app'
 import { clipTimelineFixture } from '@/test/clip-editing'
 import { clipObservationsFixture } from '@/test/clip-observations'
 import type { FakeClipProject, FakeClipsOptions } from '@/test/clips'
+import { clipStep, currentClipStep, findClipStep } from '@/test/clip-steps'
 
 afterEach(() => initializeI18n('ko'))
 
@@ -43,14 +44,14 @@ const mount = (options: FakeClipsOptions = {}) =>
 it('opens a finalized clip on ③ and keeps its earlier steps selectable', async () => {
   mount()
   await screen.findByRole('link', { name: /렌더 \d+ 다운로드/ })
-  expect(screen.getByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true')
-  for (const name of ['생성', '다듬기']) expect(screen.getByRole('tab', { name })).toBeVisible()
+  expect(currentClipStep()).toBe('완성')
+  for (const name of ['생성', '다듬기']) expect(clipStep(name)).toBeVisible()
 })
 
 it('states ①’s settings without a control that could change them', async () => {
   mount()
   await screen.findByRole('link', { name: /렌더 \d+ 다운로드/ })
-  await userEvent.click(screen.getByRole('tab', { name: '생성' }))
+  await userEvent.click(clipStep('생성'))
   const title = await screen.findByLabelText('클립 제목')
   expect(title).toHaveValue('확정된 클립')
   expect(title).toBeDisabled()
@@ -60,7 +61,7 @@ it('states ①’s settings without a control that could change them', async () 
   expect(screen.queryByText('생성 모델')).not.toBeInTheDocument()
   // The observations are ②'s, read with no step bar (CLIP-160, CLIP-48).
   expect(screen.queryByRole('heading', { name: 'AI가 관찰한 내용' })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('tab', { name: '관찰' }))
+  await userEvent.click(clipStep('관찰'))
   expect(screen.getByRole('heading', { name: 'AI가 관찰한 내용' })).toBeVisible()
   expect(screen.queryByRole('button', { name: '바로 만들기' })).not.toBeInTheDocument()
 })
@@ -69,7 +70,7 @@ it('plays the confirmed result in ④ and opens a caption as values', async () =
   const calls: string[] = []
   mount({ calls })
   await screen.findByRole('link', { name: /렌더 \d+ 다운로드/ })
-  await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+  await userEvent.click(clipStep('다듬기'))
   // The delivered file stands where the draft preview did: the originals are gone, so no draft
   // is prepared and no fragment is drawn (CLIP-160, CLIP-76).
   expect(await screen.findByLabelText('클립 미리보기')).toHaveAttribute(
@@ -116,7 +117,7 @@ it('opens phone appearance details on a finalized clip while retaining disabled 
   const user = userEvent.setup()
   const calls: string[] = []
   mount({ calls })
-  await user.click(await screen.findByRole('tab', { name: '생성' }))
+  await user.click(await findClipStep('생성'))
   const toggle = await screen.findByRole('button', { name: '디자인과 자막 스타일' })
   expect(toggle).toBeEnabled()
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -152,9 +153,9 @@ it('offers upload text in the finished reading alone, without reopening the vide
   expect(make).toBeEnabled()
   expect(starts).toEqual([])
   // ② no longer offers it (CLIP-211): ③ is where the finished video's text stands.
-  await userEvent.click(screen.getByRole('tab', { name: '다듬기' }))
+  await userEvent.click(clipStep('다듬기'))
   expect(screen.queryByRole('button', { name: '업로드 문구 만들기' })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('tab', { name: '완성' }))
+  await userEvent.click(clipStep('완성'))
   expect(screen.queryByRole('button', { name: /인스타 클립/u })).not.toBeInTheDocument()
   await userEvent.click(await screen.findByRole('button', { name: '업로드 문구 만들기' }))
   expect(calls).toContain('QuoteClipUploadText')
@@ -171,8 +172,8 @@ it('offers upload text in the finished reading alone, without reopening the vide
 it('reads ②’s observations without corrections or 다시 관찰하기 once finalized', async () => {
   mount()
   await screen.findByRole('link', { name: /렌더 \d+ 다운로드/ })
-  await userEvent.click(screen.getByRole('tab', { name: '관찰' }))
-  const panel = within(screen.getByRole('tabpanel', { name: '관찰' }))
+  await userEvent.click(clipStep('관찰'))
+  const panel = within(screen.getByRole('group', { name: '관찰' }))
   await userEvent.click(panel.getByRole('button', { name: /자세히 보기/ }))
   expect(panel.queryByRole('textbox')).not.toBeInTheDocument()
   expect(panel.queryByRole('button', { name: '다시 관찰하기' })).not.toBeInTheDocument()

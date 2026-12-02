@@ -5,24 +5,18 @@ import userEvent from '@testing-library/user-event'
  *  focused-job views keep their own UI. */
 export type ClipGuidePart =
   'kind' | 'requirements' | 'sources' | 'template' | 'content' | 'style' | 'note' | 'review'
+const ROW = /^(클립 단계|Clip steps)$/
 export async function clipGuideTo(part: ClipGuidePart) {
   await screen.findByRole('link', { name: /돌아가기|Back to/ })
   // The return link is also painted while GetClipProject is pending. Wait for the
   // actual workspace before deciding whether this creation has a retained guide.
   await waitFor(() => {
-    if (
-      screen.queryByRole('navigation', { name: /클립 만들기 단계|Clip steps/ }) ||
-      screen.queryByRole('tablist', { name: /클립 단계|Clip steps/ })
-    )
-      return
+    if (screen.queryByRole('navigation', { name: ROW })) return
     throw new Error('Clip workspace is still loading')
   })
-  // From ② 관찰, where `clipGuideToActions` leaves a test, the guide is one step back on ①.
-  const observe = screen.queryByRole('tab', { name: /^(관찰|Observe)$/ })
-  if (observe?.getAttribute('aria-selected') === 'true')
-    await userEvent.click(screen.getByRole('tab', { name: /^(생성|Create)$/ }))
-  const progress = screen.queryByRole('navigation', { name: /클립 만들기 단계|Clip steps/ })
-  if (!progress) return
+  const progress = screen.getByRole('navigation', { name: ROW })
+  // The one row runs ①'s screens then the stations (CLIP-36): from a station the screens are
+  // one jump back.
   const names: Record<ClipGuidePart, RegExp> = {
     kind: /^(영상 종류|Video type)$/,
     requirements: /^(요청|Requests)$/,
@@ -55,6 +49,15 @@ export async function clipGuideTo(part: ClipGuidePart) {
 /** ②'s step bar holds the generation actions (CLIP-40): pass ①'s 확인 and open ② 관찰. */
 export async function clipGuideToActions() {
   await clipGuideTo('review')
-  const tab = screen.queryByRole('tab', { name: /^(관찰|Observe)$/ })
-  if (tab && tab.getAttribute('aria-selected') !== 'true') await userEvent.click(tab)
+  const progress = screen.getByRole('navigation', { name: ROW })
+  const observe = within(progress).queryByRole('button', { name: /^(관찰|Observe)$/ })
+  if (observe) {
+    if (observe.getAttribute('aria-current') !== 'step') await userEvent.click(observe)
+    return
+  }
+  // ② not reached yet: 확인's 다음 moves there without a call when nothing lacks an observation.
+  const next = screen
+    .queryAllByRole('button', { name: /^(다음|Next)$/ })
+    .find((button) => !progress.contains(button))
+  if (next) await userEvent.click(next)
 }

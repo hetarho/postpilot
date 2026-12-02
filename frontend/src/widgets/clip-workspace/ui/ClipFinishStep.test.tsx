@@ -12,6 +12,7 @@ import { clipTimelineFixture } from '@/test/clip-editing'
 import type { FakeClipProject } from '@/test/clips'
 import type { FakeDraftSave } from '@/test/posts'
 import { ClipFinishStep, type ClipFinishRender } from './ClipFinishStep'
+import { findClipStep, rememberClipStep } from '@/test/clip-steps'
 
 afterEach(cleanup)
 
@@ -292,11 +293,12 @@ const confirmedClip = (overrides: Partial<FakeClipProject> = {}): FakeClipProjec
 })
 
 it('holds every 더 해 보기 action until the plan is confirmed', async () => {
+  rememberClipStep('clip', 'finish')
   renderAppAt('/clips/clip', {
     user: { id: 'alice' },
     clips: { projects: [confirmedClip({ editPlanRevision: 2 })] },
   })
-  await userEvent.click(await screen.findByRole('tab', { name: '완성' }))
+  await userEvent.click(await findClipStep('완성'))
   const card = await screen.findByRole('region', { name: '더 해 보기' })
   expect(within(card).getByText('확정하기를 하면 쓸 수 있어요.')).toBeVisible()
   expect(
