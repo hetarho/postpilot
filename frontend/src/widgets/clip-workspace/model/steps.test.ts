@@ -183,10 +183,12 @@ describe('the step a project was last shown on (CLIP-36, THEME-39)', () => {
   it('falls back to the facts when storage throws or holds an unknown value', () => {
     window.localStorage.setItem('postpilot:clip-step:alice:one', 'somewhere')
     expect(reachedClipStep('alice', { ...base, observations })).toBe('observe')
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    // The live object's own prototype: jsdom's Storage on Node 24, Node's own one on Node 26.
+    const storage = Object.getPrototypeOf(window.localStorage) as Storage
+    vi.spyOn(storage, 'getItem').mockImplementation(() => {
       throw new Error('denied')
     })
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    vi.spyOn(storage, 'setItem').mockImplementation(() => {
       throw new Error('denied')
     })
     expect(() => rememberClipStep('alice', 'one', 'finish')).not.toThrow()
