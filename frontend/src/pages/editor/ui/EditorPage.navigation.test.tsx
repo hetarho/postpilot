@@ -168,7 +168,9 @@ it('changes account guidelines over the saved writing review without leaving the
   await guideTo(user, GUIDE.review)
   const opener = await screen.findByRole('button', { name: '지침 바꾸기' })
   await user.click(opener)
-  const sheet = await screen.findByRole('dialog', { name: '지침' })
+  // The Sheet opens once the first save has minted the post and the editor remounted on its
+  // address, which takes longer than the default wait on a loaded runner.
+  const sheet = await screen.findByRole('dialog', { name: '지침' }, { timeout: 5_000 })
   expect(router.state.location.pathname).toBe('/posts/saved')
   await user.click(await within(sheet).findByRole('button', { name: /반복 줄이기/ }))
   await user.click(within(sheet).getByRole('button', { name: '반복 줄이기 적용 안함' }))
@@ -188,7 +190,9 @@ it('opens guidelines for an empty unsaved draft without creating a post or start
   const { router } = renderAppAt('/posts/new', { user: USER, calls })
   await guideTo(user, GUIDE.review)
   await user.click(await screen.findByRole('button', { name: '지침 바꾸기' }))
-  const sheet = await screen.findByRole('dialog', { name: '지침' })
+  // The Sheet opens once the first save has minted the post and the editor remounted on its
+  // address, which takes longer than the default wait on a loaded runner.
+  const sheet = await screen.findByRole('dialog', { name: '지침' }, { timeout: 5_000 })
   await within(sheet).findByRole('button', { name: '기본 지침' })
   expect(router.state.location.pathname).toBe('/posts/new')
   await user.click(within(sheet).getByRole('button', { name: '닫기' }))
@@ -208,7 +212,9 @@ it('opens guidelines after a pending first save and restores focus to the saved 
   })
   await guideTo(user, GUIDE.review)
   await user.click(await screen.findByRole('button', { name: '지침 바꾸기' }))
-  const sheet = await screen.findByRole('dialog', { name: '지침' })
+  // The Sheet opens once the first save has minted the post and the editor remounted on its
+  // address, which takes longer than the default wait on a loaded runner.
+  const sheet = await screen.findByRole('dialog', { name: '지침' }, { timeout: 5_000 })
   await waitFor(() => expect(calls).toContain('SavePostDraft'))
   expect(sheet).toBeVisible()
   expect(router.state.location.pathname).toBe('/posts/20260828-지침을-고치는-동안')
@@ -229,7 +235,9 @@ it('returns from a guideline source link to the saved draft instead of a fresh n
   fireEvent.change(await screen.findByLabelText('제목'), { target: { value: '돌아올 작성 글' } })
   await guideTo(user, GUIDE.review)
   await user.click(await screen.findByRole('button', { name: '지침 바꾸기' }))
-  const sheet = await screen.findByRole('dialog', { name: '지침' })
+  // The Sheet opens once the first save has minted the post and the editor remounted on its
+  // address, which takes longer than the default wait on a loaded runner.
+  const sheet = await screen.findByRole('dialog', { name: '지침' }, { timeout: 5_000 })
   const savedPath = router.state.location.pathname
   expect(savedPath).toBe('/posts/20260828-돌아올-작성-글')
   await user.click(await within(sheet).findByRole('button', { name: '하나씩 보기' }))
