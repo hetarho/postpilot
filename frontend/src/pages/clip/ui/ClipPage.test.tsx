@@ -12,6 +12,7 @@ import { readSourceManifest } from '@/features/upload-clip-sources'
 import { discardClipDraftQueues } from '@/features/edit-clip-project'
 import { clipDraftState } from '@/features/edit-clip-project/model/clip-draft-queue'
 import { putBlobWithProgress } from '@/shared/lib/upload'
+import { clipStep, findCurrentClipStep, rememberClipStep } from '@/test/clip-steps'
 
 vi.mock('@/features/upload-clip-sources/model/manifest', async (original) => ({
   ...(await original<object>()),
@@ -84,7 +85,8 @@ describe('clip directory and setup', () => {
     const user = userEvent.setup()
     const updates: ClipProjectDraft[] = []
     // The retained disclosure is offered on a project with no outline snapshot.
-    const bare = { ...project, composition: undefined, compositionInputs: undefined }
+    // It names no template: an unanswered required field would hold 내용 and the way to 스타일.
+    const bare = { ...project, composition: undefined, videoTemplateId: '' }
     const { router } = mount('/clips/project', { projectWrites: updates, projects: [bare] })
     await clipGuideTo('style')
     const toggle = await screen.findByRole('checkbox', { name: '영상에 광고·협찬 표시' })
@@ -148,7 +150,7 @@ describe('clip directory and setup', () => {
     const projectWrites: ClipProjectDraft[] = []
     const { router } = mount('/clips/new', { calls, projectWrites })
     // The same guide as a saved project, opening on 영상 종류, with nothing that creates it.
-    const progress = await screen.findByRole('navigation', { name: '클립 만들기 단계' })
+    const progress = await screen.findByRole('navigation', { name: '클립 단계' })
     expect(within(progress).getByRole('button', { name: '영상 종류' })).toHaveAttribute(
       'aria-current',
       'step',
@@ -173,7 +175,7 @@ describe('clip directory and setup', () => {
     expect(minted).toHaveValue('새 경험')
     await waitFor(() => expect(minted).toHaveFocus())
     expect(
-      within(screen.getByRole('navigation', { name: '클립 만들기 단계' })).getByRole('button', {
+      within(screen.getByRole('navigation', { name: '클립 단계' })).getByRole('button', {
         name: '내용',
       }),
     ).toHaveAttribute('aria-current', 'step')
@@ -221,15 +223,20 @@ describe('clip directory and setup', () => {
     await screen.findByLabelText('클립 제목')
     expect(screen.queryByRole('navigation', { name: '영상 메뉴' })).toBeNull()
     expect(document.querySelector('aside')).toBeNull()
-    // One chrome group (CLIP-37); phone lifecycle navigation has its own row.
+    // One chrome group (CLIP-37) holding no step control; the guided row stands under it
+    // (CLIP-36, THEME-39).
     const back = screen.getByRole('link', { name: '영상으로 돌아가기' })
     expect(back).toHaveAttribute('href', '/clips')
-    const steps = screen.getByRole('tablist', { name: '클립 단계' })
-    const remove = screen.getByRole('button', { name: '삭제' })
-    expect(back.parentElement).toBe(steps.parentElement!.parentElement)
-    expect(back.parentElement).toBe(remove.parentElement!.parentElement)
-    expect(back.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(steps.compareDocumentPosition(remove) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const steps = screen.getByRole('navigation', { name: '클립 단계' })
+    // The row's one secondary action is the ⋯ menu, never a bare delete button (CLIP-37).
+    expect(screen.queryByRole('button', { name: '삭제' })).not.toBeInTheDocument()
+    const menu = screen.getByRole('button', { name: '영상 메뉴' })
+    expect(back.parentElement).toBe(menu.parentElement!.parentElement!.parentElement)
+    expect(back.parentElement!.contains(steps)).toBe(false)
+    expect(menu.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await userEvent.click(menu)
+    await userEvent.click(await screen.findByRole('menuitem', { name: '영상 삭제하기' }))
+    expect(await screen.findByRole('dialog')).toBeVisible()
   })
   it('gives /clips/new the workspace top row and no lifecycle', async () => {
     mount('/clips/new')
@@ -239,10 +246,20 @@ describe('clip directory and setup', () => {
     )
     // The guide follows the template directory read (CLIP-223); a draft with no lifecycle shows
     // no step bar and nothing to delete, and the page's ONE status region is already mounted.
-    expect(await screen.findByRole('navigation', { name: '클립 만들기 단계' })).toBeInTheDocument()
+    expect(await screen.findByRole('navigation', { name: '클립 단계' })).toBeInTheDocument()
     expect(screen.getByRole('status', { name: '클립 상태' })).toBeInTheDocument()
-    expect(screen.queryByRole('tablist', { name: '클립 단계' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '삭제' })).not.toBeInTheDocument()
+    // Its stations after ① are never reached, so none is a control (CLIP-36).
+    for (const station of ['관찰', '스토리라인', '다듬기', '완성'])
+      expect(
+        within(screen.getByRole('navigation', { name: '클립 단계' })).queryByRole('button', {
+          name: station,
+        }),
+      ).not.toBeInTheDocument()
+    // The same ⋯ row stands, its delete row disabled saying nothing is saved yet (CLIP-37).
+    await userEvent.click(screen.getByRole('button', { name: '영상 메뉴' }))
+    const remove = await screen.findByRole('menuitem', { name: /영상 삭제하기/ })
+    expect(remove).toHaveAttribute('aria-disabled', 'true')
+    expect(remove).toHaveTextContent('아직 저장된 것이 없어요')
     expect(screen.queryByRole('button', { name: '클립 만들기' })).not.toBeInTheDocument()
   })
   it('keeps every local value after a refused mint and offers the save again', async () => {
@@ -352,6 +369,8 @@ describe('clip directory and setup', () => {
   })
   it('keeps a legacy square project editable and its rendered download', async () => {
     const writes: ClipProjectDraft[] = []
+    // ⑤ was shown last on this browser, so the project opens there (CLIP-36).
+    rememberClipStep('project', 'finish')
     mount('/clips/project', {
       projectWrites: writes,
       projects: [
@@ -369,13 +388,13 @@ describe('clip directory and setup', () => {
       ],
     })
     const user = userEvent.setup()
-    // ② carries no download; ③ keeps the earlier render's (CLIP-149, CLIP-229).
-    await user.click(await screen.findByRole('tab', { name: '완성' }))
+    // ④ carries no download; ⑤ keeps the earlier render's (CLIP-149, CLIP-229).
+    expect(await findCurrentClipStep()).toBe('완성')
     expect(await screen.findByRole('link', { name: /다운로드/ })).toHaveAttribute(
       'href',
       'https://test.local/legacy.mp4',
     )
-    await user.click(screen.getByRole('tab', { name: '생성' }))
+    await user.click(clipStep('생성'))
     await clipGuideTo('content')
     await user.type(await screen.findByLabelText('클립 제목'), ' 기록')
     await clipGuideTo('style')
@@ -499,6 +518,8 @@ describe('clip page local upload lifecycle', () => {
   it('uploads directly, keeps cache byte-free, discards on cancel and revokes previews', async () => {
     const calls: string[] = []
     const sourceRequests: unknown[] = []
+    // ② holds 바로 만들기 (CLIP-40); it was shown before, so the row offers it (CLIP-36).
+    rememberClipStep('project', 'observe')
     const { queryClient, user, revoke, file } = await uploadFixture({ calls, sourceRequests })
     await waitFor(() => expect(calls).toContain('ConfirmClipSource'))
     // A finished upload is a state, not an event: the status line says nothing about it.
@@ -523,7 +544,7 @@ describe('clip page local upload lifecycle', () => {
     expect(calls.filter((c) => c === 'ConfirmClipSource')).toHaveLength(1)
     await clipGuideToActions()
     expect(screen.getByRole('button', { name: '바로 만들기' })).toBeDisabled()
-    await userEvent.click(screen.getByRole('tab', { name: '생성' }))
+    await userEvent.click(clipStep('생성'))
     await clipGuideTo('sources')
     await user.click(screen.getByRole('button', { name: '선택 취소' }))
     // Back to idle: the status line falls silent and the picker asks for a fresh selection
@@ -565,6 +586,8 @@ it.each(['ko', 'en'] as const)(
   async (language) => {
     initializeI18n(language)
     const user = userEvent.setup()
+    // ④ was shown last on this browser, so the row offers it from ① (CLIP-36).
+    rememberClipStep('project', 'refine')
     mount('/clips/project', {
       projectSaveError: connectAppError('CLIP_COMPOSITION_INVALID', Code.InvalidArgument, {
         element_id: 'menu',
@@ -575,7 +598,7 @@ it.each(['ko', 'en'] as const)(
     const titleLabel = language === 'ko' ? '클립 제목' : 'Clip title'
     await clipGuideTo('content')
     await user.type(await screen.findByRole('textbox', { name: titleLabel }), ' changed')
-    await user.click(screen.getByRole('tab', { name: language === 'ko' ? '다듬기' : 'Refine' }))
+    await user.click(clipStep(language === 'ko' ? '다듬기' : 'Refine'))
     expect(screen.queryByRole('textbox', { name: titleLabel })).not.toBeInTheDocument()
     const status = screen.getByRole('status', {
       name: language === 'ko' ? '클립 상태' : 'Clip status',
@@ -589,9 +612,9 @@ it.each(['ko', 'en'] as const)(
     expect(status).not.toHaveClass('truncate')
     expect(status).toHaveClass('text-notice-danger-fg')
     expect(status).not.toHaveTextContent('private backend prose')
-    await user.click(screen.getByRole('tab', { name: language === 'ko' ? '완성' : 'Finish' }))
+    await user.click(clipStep(language === 'ko' ? '관찰' : 'Observe'))
     expect(status).toHaveTextContent('menu')
-    await user.click(screen.getByRole('tab', { name: language === 'ko' ? '생성' : 'Create' }))
+    await user.click(clipStep(language === 'ko' ? '생성' : 'Create'))
     await clipGuideTo('content')
     expect(await screen.findByRole('textbox', { name: titleLabel })).toHaveValue(
       '제주 여행 changed',
@@ -604,6 +627,8 @@ it.each(['ko', 'en'] as const)(
   async (language) => {
     initializeI18n(language)
     const user = userEvent.setup()
+    // ④ was shown last on this browser, so the row offers it from ① (CLIP-36).
+    rememberClipStep('project', 'refine')
     mount('/clips/project', {
       projectSaveError: connectAppError('NETWORK_UNAVAILABLE', Code.Unavailable),
     })

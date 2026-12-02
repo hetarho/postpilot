@@ -88,11 +88,8 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
-| T969 | Run the clip workspace on the post editor's one guided row | THEME CLIP | - | todo |
-| T970 | Gather the clip's top-row actions in ⋯ and hold 내용 while a required answer is empty | CLIP THEME | T969 | todo |
 | T971 | Show 목소리 만들기 on GuideProgress and retire SegmentedControl's steps shape | DUB THEME | T969 | todo |
 | T972 | Gather 말투's 기본으로 설정 and 삭제 in the record screen's ⋯ menu | THEME VOICE | - | todo |
-| T973 | Apply the record-screen ⋯ rule to the template and thumbnail-template screens | THEME TMPL MARKET | - | todo |
 | T974 | Let Sheet own its header and footer spacing | THEME | - | todo |
 | T975 | Drop the Sheet callers' own header and footer spacing in entities and pages | THEME | T974 | todo |
 | T976 | Drop the Sheet callers' own header and footer spacing in widgets | THEME | T974 T970 | todo |
@@ -104,6 +101,7 @@
 | T982 | Extract the photo slot's presentational strip into one domain-free primitive | THEME POST | - | todo |
 | T983 | Draw the clip's sources through the shared photo slot | THEME CLIP | T982 T969 | todo |
 | T984 | Draw the voice learning photos through the shared photo slot | THEME VOICE | T982 | todo |
+| T985 | Settle the task check and row acceptance left after T969's guided row | THEME CLIP | T969 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -115,7 +113,9 @@
 | uxone-par | 4 | 11 | 0 | 11 | 3 | 0 | 1 | 2026-12-02T06:43:56.300Z | [history](work/uxone-par.json) |
 
 ## next
-- gusta-implement-task T969 (uxone: one guided row and one UX across screens, T969–T984)
+- gusta-implement-task T974
+- gusta-implement-task T971 T972
+- gusta-implement-task T985 (uxone: the task check and row acceptance left after T969; one guided row and one UX across screens, T969–T985)
 - owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
 - gusta-update-ssot MARKET-13 and ideation thumbnail-marketplace: the open questions left (sharer identity, report handling, free-plan image models, Clip covers)

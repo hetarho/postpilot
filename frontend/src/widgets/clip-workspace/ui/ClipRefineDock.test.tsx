@@ -7,6 +7,7 @@ import { renderAppAt } from '@/test/app'
 import { clipTimelineFixture } from '@/test/clip-editing'
 import type { FakeClipProject, FakeClipsOptions } from '@/test/clips'
 import type { FakeProvidersOptions } from '@/test/providers'
+import { currentClipStep } from '@/test/clip-steps'
 
 afterEach(() => initializeI18n('ko'))
 
@@ -129,9 +130,7 @@ it('flushes, confirms the saved plan revision and moves to ③ with no dialog', 
   await waitFor(() => expect(confirmations).toHaveLength(1))
   expect(confirmations[0]).toMatchObject({ expectedPlanRevision: 1 })
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  await waitFor(() =>
-    expect(screen.getByRole('tab', { name: '완성' })).toHaveAttribute('aria-selected', 'true'),
-  )
+  await waitFor(() => expect(currentClipStep()).toBe('완성'))
   expect(calls).not.toContain('FinalizeClipProject')
   expect(screen.queryByLabelText('클립 수정 작업')).not.toBeInTheDocument()
 })

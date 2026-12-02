@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { MessagesSquare, PencilLine, Share2 } from 'lucide-react'
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { Ellipsis, MessagesSquare, PencilLine } from 'lucide-react'
 import { useSession } from '@/entities/session'
 import { usePost } from '@/entities/post'
 import {
@@ -15,7 +15,7 @@ import { TemplateDirectEditor } from '@/features/edit-template'
 import { BlockType } from '@/shared/api'
 import { AIAuthoringStudio } from '@/widgets/ai-authoring-studio'
 import { templateIllustration } from '@/shared/assets'
-import { Button, LoadingState, Notice, Typography, PageFrame, buttonStyles } from '@/shared/ui'
+import { ActionMenu, Button, LoadingState, Notice, Typography, PageFrame } from '@/shared/ui'
 
 export function TemplatePage() {
   const { templateId } = useParams({ strict: false }) as { templateId?: string }
@@ -109,6 +109,7 @@ function TemplateAuthoringPage({
   const [method, setMethod] = useState<'ai' | 'direct' | null>(stored && !sessionId ? null : 'ai')
   const [activeSession, setActiveSession] = useState(sessionId)
   const [published, setPublished] = useState<AuthoringSavedRef>()
+  const [deleteSignal, setDeleteSignal] = useState(0)
   // 이 글 형식으로 템플릿 만들기 (TMPL-64): the post's title and its body's STRUCTURE — headings as
   // written, every other block named by its kind — travel as the conversation's form reference.
   // Its prose, captions, photo files, memo and tags never do (screen.referencePrivacy).
@@ -156,6 +157,40 @@ function TemplateAuthoringPage({
           {named.name}
         </Typography>
       }
+      actions={
+        stored && method === null ? (
+          <>
+            <ActionMenu
+              label={t('screen.menu', { ns: 'templates' })}
+              triggerVariant="ghost"
+              triggerGlyph={<Ellipsis aria-hidden="true" className="size-5" />}
+              items={[
+                {
+                  id: 'share',
+                  // A public copy, checked first: the template itself stays the owner's.
+                  label: t('screen.shareToMarket', { ns: 'templates' }),
+                  onSelect: () =>
+                    void navigate({
+                      to: '/market/share',
+                      search: { kind: 'structure', id: stored.id, entry: '/templates' },
+                    }),
+                },
+                {
+                  id: 'delete',
+                  label: t('action.delete', { ns: 'common' }),
+                  onSelect: () => setDeleteSignal((count) => count + 1),
+                },
+              ]}
+            />
+            <DeleteTemplateButton
+              ownerId={ownerId}
+              template={stored}
+              openSignal={deleteSignal}
+              onDeleted={() => void navigate({ to: '/templates', replace: true })}
+            />
+          </>
+        ) : undefined
+      }
     >
       {publication?.outcome && (
         <Typography variant="body" role="status" className="mt-4">
@@ -189,7 +224,7 @@ function TemplateAuthoringPage({
           </Button>
         </Notice>
       ) : stored && method === null ? (
-        // The review keeps a reading column under the title, so its three actions sit beside the
+        // The review keeps a reading column under the title, so its two actions sit beside the
         // post they change rather than across the conversation's two-pane width.
         <section
           aria-labelledby="template-review"
@@ -197,7 +232,7 @@ function TemplateAuthoringPage({
         >
           <div className="border-divider flex flex-wrap items-center gap-2 border-b pb-3">
             {/* The frame's title already names it; this row says how many posts use it and
-                holds the three things to do with it, wrapping under the count on a phone. */}
+                holds the two ways to edit it, wrapping under the count on a phone. */}
             <div className="min-w-0 flex-1 basis-40">
               <h2 id="template-review" className="sr-only">
                 {stored.name}
@@ -206,20 +241,6 @@ function TemplateAuthoringPage({
                 {t('postCount', { ns: 'templates', count: stored.postCount })}
               </Typography>
             </div>
-            <DeleteTemplateButton
-              ownerId={ownerId}
-              template={stored}
-              onDeleted={() => void navigate({ to: '/templates', replace: true })}
-            />
-            {/* A public copy, checked first: the template itself stays the owner's. */}
-            <Link
-              to="/market/share"
-              search={{ kind: 'structure', id: stored.id, entry: '/templates' }}
-              className={buttonStyles({ variant: 'secondary' })}
-            >
-              <Share2 aria-hidden="true" className="size-4" />
-              {t('screen.shareToMarket', { ns: 'templates' })}
-            </Link>
             <Button
               variant="secondary"
               aria-label={t('directNamed', { ns: 'authoring', ...named })}
