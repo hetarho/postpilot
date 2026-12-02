@@ -254,8 +254,10 @@
 | T969 | uxone | gusta-session-start-uxone-0674d2cb | 0f664c9ccaa7 | 2026-12-02T06:31Z |
 | T970 | uxone | gusta-session-start-uxone-0674d2cb | b07c887277f8 | 2026-12-02T06:50Z |
 | T973 | uxone | gusta-session-start-uxone-0674d2cb | 01d8342868a9 | 2026-12-02T06:59Z |
+| T985 | work | work/uxone-par | 68dffa45ed94 | 2026-12-02T07:51Z |
 
 ## log
+- 261202 T985 integrated
 - 261202 T973 done
 - 261202 T970 done
 - 261202 T969 done
@@ -275,4 +277,3 @@
 - 261201 T963 done
 - 261201 T962 done
 - 261201 gusta-update-ssot MODEL r49 MODEL-19✎ QUOTA r43 QUOTA-14✎ THUMB r5 THUMB-8✎; gusta-create-task T962 T963 T964 (image prices in the catalog, image-call hold, thumbnail quote)
-- 261201 fix thumbnail-template: 견본 사진 picker and drop take one photo (THUMB-15)
