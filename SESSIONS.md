@@ -256,6 +256,7 @@
 - 261202 decided T971: uxone-par task verify pnpm check:task -> tsc -b + lint:fsd + lint:style: every worker tree merges the group branch, so check:task (diff vs origin/main) re-ran the whole suite and timed out at 15 min; the full frontend suite stays in the final integration gate (alt: keep check:task with a 40 min timeout | narrow GUSTA_DIFF_BASE to the group branch)
 - 261202 decided T982: T982 Attachments copies the square tile face of entities Thumbnail and VideoTile -> expand T982 touches to entities/image/ui/Thumbnail.tsx and entities/video/ui/VideoTile.tsx, move the face into one domain-free shared/ui face beside Attachments, Thumbnail and VideoTile become thin bindings so their callers stay unchanged (alt: follow-up task with a temporary copy | face as a required render slot)
 - 261202 decided T981: T981 결정 요청(steps.test.ts 실패를 면제할지, 별도 태스크로 넘길지): 둘 다 아니고 묶음 브랜치에서 바로 고침(6e4a708f9). 원인은 Node 26의 localStorage가 jsdom Storage.prototype을 상속하지 않아 가로채기가 빠진 것(Node 24에서는 통과). 테스트만 실제 객체의 프로토타입을 가로채도록 바꿈(Node 24.18·26.8 모두 통과). T981은 합친 뒤 재검사하고 마감.
+- 261202 decided T983: T983 화면 확인 조건이 "영상 2개와 사진 1장"을 고르게 했으나 클립 소스는 영상 컨테이너만 받음(CLIP-6, ClipSourcePicker ACCEPT). 조건에서 사진을 빼고 "영상 2개"로 고침(ba0393bd1). 대안: 사진 소스를 받도록 기능을 넓히기 — SSOT 변경이라 채택 안 함.
 
 ## unlanded
 | id | tag | branch | commit | at |
