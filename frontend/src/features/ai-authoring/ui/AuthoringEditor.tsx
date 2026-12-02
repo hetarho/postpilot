@@ -416,7 +416,7 @@ function ScopedEditor({
       label={t('failure.otherModelTitle')}
       onClose={() => setModelChoiceOpen(false)}
       header={
-        <div className="flex flex-col gap-1 px-5 pt-5 sm:px-6">
+        <div className="flex flex-col gap-1">
           <Typography variant="title" as="h2">
             {t('failure.otherModelTitle')}
           </Typography>
@@ -425,7 +425,6 @@ function ScopedEditor({
           </Typography>
         </div>
       }
-      bodyClassName="px-5 pb-5 sm:px-6"
     >
       {modelChoiceOpen && (
         <ModelChoiceSlot
