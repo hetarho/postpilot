@@ -1,14 +1,17 @@
+import { useState } from 'react'
 import { Link, Navigate, Outlet, useParams, useRouterState } from '@tanstack/react-router'
-import { FileText, IdCard } from 'lucide-react'
+import { Ellipsis, FileText, IdCard } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/entities/session'
 import { useVoiceProfile, useVoices } from '@/entities/voice'
 import { DeleteVoiceButton } from '@/features/delete-voice'
 import { RenameVoiceField } from '@/features/rename-voice'
 import { RestoreVoiceButton } from '@/features/restore-voice'
-import { SetDefaultVoiceButton } from '@/features/set-default-voice'
+import { useSetDefaultVoiceItem } from '@/features/set-default-voice'
 import {
+  ActionMenu,
   Button,
+  FieldMessage,
   Notice,
   LoadingState,
   TabLinks,
@@ -46,20 +49,38 @@ export function VoiceLayout() {
   const learningPath = `${voicePath}/materials`
   const withinVoice = pathname === voicePath || pathname.startsWith(`${voicePath}/`)
 
+  const [deleteSignal, setDeleteSignal] = useState(0)
+  const defaultRow = useSetDefaultVoiceItem(ownerId, voice)
+
   const ready = !!voice && !isPending && !profilePending
   return (
     <PageFrame
       as="div"
       width="wide"
       className="py-3 sm:py-8"
-      // Managing the voice sits at the far end of the return row, the way a directory card keeps
-      // its secondary actions, rather than at the foot of the learning screen.
+      // A record screen gathers two or more secondary actions in one ⋯ menu at the far end of its
+      // top row (THEME-75); the delete confirmation is raised from its row by a signal.
       actions={
         ready &&
         !voice.deleted && (
           <>
-            <SetDefaultVoiceButton ownerId={ownerId} voice={voice} />
-            <DeleteVoiceButton ownerId={ownerId} voice={voice} />
+            <ActionMenu
+              label={t('voice.menu', { ns: 'nav' })}
+              triggerVariant="ghost"
+              triggerGlyph={<Ellipsis aria-hidden="true" className="size-5" />}
+              items={[
+                ...(defaultRow.item ? [defaultRow.item] : []),
+                {
+                  id: 'delete',
+                  label: t('action.delete', { ns: 'common' }),
+                  onSelect: () => setDeleteSignal((count) => count + 1),
+                },
+              ]}
+            />
+            {defaultRow.failure && (
+              <FieldMessage className="w-full">{defaultRow.failure}</FieldMessage>
+            )}
+            <DeleteVoiceButton ownerId={ownerId} voice={voice} openSignal={deleteSignal} />
           </>
         )
       }

@@ -32,6 +32,7 @@ export const nav = {
     materials: '학습 데이터',
     checks: '검증',
     settings: '말투 설정',
+    menu: '말투 메뉴',
     // Compact tab captions: the full labels above outgrow evenly divided tabs at 320px.
     short: {
       analysis: '말투 분석',

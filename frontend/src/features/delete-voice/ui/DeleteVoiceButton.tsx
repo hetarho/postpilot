@@ -8,25 +8,34 @@ import { useDeleteVoice } from '@/entities/voice'
 export function DeleteVoiceButton({
   ownerId,
   voice,
+  openSignal,
 }: {
   ownerId: string
   voice: Pick<Voice, 'id' | 'name'>
+  /** Asked from a row of the record screen's ⋯ menu: no button is drawn and every change of the
+   *  number raises the confirmation. */
+  openSignal?: number
 }) {
   const { t } = useTranslation(['voices', 'common'])
   const remove = useDeleteVoice(ownerId)
 
   return (
     <ConfirmedAction
-      trigger={(open) => (
-        <Button
-          variant="danger"
-          disabled={remove.isPending}
-          onClick={open}
-          aria-label={t('delete.aria', { ns: 'voices', name: voice.name })}
-        >
-          {t('action.delete', { ns: 'common' })}
-        </Button>
-      )}
+      openSignal={openSignal}
+      trigger={
+        openSignal === undefined
+          ? (open) => (
+              <Button
+                variant="danger"
+                disabled={remove.isPending}
+                onClick={open}
+                aria-label={t('delete.aria', { ns: 'voices', name: voice.name })}
+              >
+                {t('action.delete', { ns: 'common' })}
+              </Button>
+            )
+          : undefined
+      }
       failed={remove.isError}
       failure={
         <FieldMessage className="w-full">

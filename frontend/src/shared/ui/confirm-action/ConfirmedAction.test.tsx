@@ -61,3 +61,26 @@ it('cancel closes without running', async () => {
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(run).not.toHaveBeenCalled()
 })
+
+it('opens the dialog from its signal without a trigger, never on the first paint', async () => {
+  const props = {
+    failed: false,
+    failure: null,
+    title: '삭제할까요',
+    confirmLabel: '확인',
+    pending: false,
+    run: vi.fn(),
+  }
+  const { rerender } = render(
+    <ConfirmedAction {...props} openSignal={0}>
+      설명
+    </ConfirmedAction>,
+  )
+  expect(screen.queryByRole('dialog')).toBeNull()
+  rerender(
+    <ConfirmedAction {...props} openSignal={1}>
+      설명
+    </ConfirmedAction>,
+  )
+  expect(await screen.findByRole('dialog')).toBeInTheDocument()
+})
