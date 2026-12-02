@@ -251,6 +251,7 @@
 - 261202 decided T969 CLIP-36: how does /clips/new draw the one row when ClipPreparationGuide drops its own? -> NewClipWorkspace (outside touches) draws the same GuideProgress over clipFlowSteps with stations never reached; the live sponsored answer reaches both workspaces through the guide's onCampaign effect (alt: keep a row inside the guide for the unminted page only, a second row shape)
 - 261202 decided T969 T985: split T969 after repeated unit cuts: what stays and what moves? -> T969 keeps the verified implementation (row, jumps, later-of opening, shared step memory, unit tests run directly) and closes next; T985 (dep T969) takes the widened task check whose nine 30-60 s timeouts are unattributed, plus the host-owned computer-use row AC (alt: keep everything in T969 and retry the full related run in one unit, which already overran twice)
 - 261202 decided T974: uxone-par workers stalled uncommitted: pnpm check:task fans out to most of the suite and cannot finish in a headless worker under four parallel workers -> workers commit first and verify with the directly affected vitest files, the runner runs check:task at submit (alt: serial units | a lighter task-verify for the group)
+- 261202 suggest ARCH-24: move task check `sh -c 'pnpm check:task'` to the final gate (ARCH batch): it averaged 781s over 2 runs
 
 ## unlanded
 | id | tag | branch | commit | at |
