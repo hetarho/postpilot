@@ -35,18 +35,18 @@
 | GUIDE | 31 | 31 | - | 0 |
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
-| THEME | 52 | 52 | - | 2 |
+| THEME | 53 | 53 | - | 2 |
 | THUMB | 7 | 7 | - | 0 |
-| MARKET | 1 | 1 | - | 1 |
+| MARKET | 2 | 2 | - | 1 |
 | MKT | 13 | 13 | - | 0 |
 | VIDEO | 9 | 9 | - | 0 |
-| CLIP | 84 | 84 | - | 2 |
+| CLIP | 85 | 85 | - | 2 |
 | CDS | 38 | 38 | - | 1 |
 | BILL | 11 | 11 | - | 0 |
 | MEM | 9 | 9 | - | 2 |
 | QUAL | 8 | 8 | - | 0 |
 | GIFT | 3 | 3 | - | 0 |
-| DUB | 5 | 5 | - | 0 |
+| DUB | 6 | 6 | - | 0 |
 | EDIT | 8 | 8 | - | 0 |
 | INFRA | 2 | 0 | all | 1 |
 
@@ -88,6 +88,22 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
+| T969 | Run the clip workspace on the post editor's one guided row | THEME CLIP | - | todo |
+| T970 | Gather the clip's top-row actions in ⋯ and hold 내용 while a required answer is empty | CLIP THEME | T969 | todo |
+| T971 | Show 목소리 만들기 on GuideProgress and retire SegmentedControl's steps shape | DUB THEME | T969 | todo |
+| T972 | Gather 말투's 기본으로 설정 and 삭제 in the record screen's ⋯ menu | THEME VOICE | - | todo |
+| T973 | Apply the record-screen ⋯ rule to the template and thumbnail-template screens | THEME TMPL MARKET | - | todo |
+| T974 | Let Sheet own its header and footer spacing | THEME | - | todo |
+| T975 | Drop the Sheet callers' own header and footer spacing in entities and pages | THEME | T974 | todo |
+| T976 | Drop the Sheet callers' own header and footer spacing in widgets | THEME | T974 T970 | todo |
+| T977 | Drop the Sheet callers' own header and footer spacing in the work list and clip features | THEME | T974 | todo |
+| T978 | Drop the Sheet callers' own header and footer spacing in clip corrections and voices | THEME | T974 | todo |
+| T979 | Drop the Sheet callers' own header and footer spacing in writing features | THEME | T974 | todo |
+| T980 | Drop the Sheet callers' own header and footer spacing in model and authoring features | THEME | T974 | todo |
+| T981 | Drop the Sheet callers' own header and footer spacing in guideline and market features | THEME | T974 | todo |
+| T982 | Extract the photo slot's presentational strip into one domain-free primitive | THEME POST | - | todo |
+| T983 | Draw the clip's sources through the shared photo slot | THEME CLIP | T982 T969 | todo |
+| T984 | Draw the voice learning photos through the shared photo slot | THEME VOICE | T982 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -98,7 +114,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- no runnable task: resolve blocked, parked or deps
+- gusta-implement-task T969 (uxone: one guided row and one UX across screens, T969–T984)
 - owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
 - gusta-update-ssot MARKET-13 and ideation thumbnail-marketplace: the open questions left (sharer identity, report handling, free-plan image models, Clip covers)

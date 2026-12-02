@@ -1,5 +1,5 @@
 # MARKET marketplace (마켓)
-> r1 | A primary tab where owners share post structures and thumbnail templates for free, try them on their own post or photo, and import a private copy.
+> r2 | A primary tab where owners share post structures and thumbnail templates for free, try them on their own post or photo, and import a private copy.
 
 ## decisions
 - MARKET-1 [o] 마켓 (`/market`) is a primary tab (→THEME-38) and the one surface where an account sees another account's content; everything outside a listing stays private to its owner ← sharing forms between creators needs one cross-account place, and nothing else may leak through it
@@ -25,7 +25,7 @@
 - MARKET-13 [?] a sharer's public nickname and picture, an operator's handling of a report (temporary hide, restore, removal) and withdrawing one's own listing
 
 ## flow
-- share: 내 템플릿 · 썸네일 템플릿 메뉴 > 마켓에 공유하기 → 원본 · 공개본 점검(견본 두기|빼기 · 자동 표시 지우기|두기) → 공유
+- share: 내 템플릿의 ⋯ 메뉴 · 썸네일 템플릿의 버튼 (→THEME-75) > 마켓에 공유하기 → 원본 · 공개본 점검(견본 두기|빼기 · 자동 표시 지우기|두기) → 공유
 - browse: 마켓 → 종류 · 분류 · 검색 → 상세 → 내 글로 미리보기 | 내 사진으로 미리보기(크레딧) → 가져오기 → 내 사본 → 사용
 - report: 신고(이유) → 내 목록에서 숨김 → 운영자 확인
 
@@ -33,4 +33,5 @@
 - a listing's stored content is the snapshot taken at the check (→MARKET-3 →MARKET-5); reads of the market never reach the sharer's live items
 
 ## chg
+- r2 261202 flow share: 내 템플릿 · 썸네일 템플릿 메뉴→내 템플릿's ⋯ menu, 썸네일 템플릿's own button (THEME-75's record-screen rule)
 - r1 261201 initial

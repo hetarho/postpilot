@@ -1,5 +1,5 @@
 # DUB spoken voices and narration
-> r5 | Create, audition and confirm reusable account-owned spoken voices, then generate narration independently of displayed captions.
+> r6 | Create, audition and confirm reusable account-owned spoken voices, then generate narration independently of displayed captions.
 
 ## decisions
 - DUB-1 [o] a spoken voice is an account-owned sound identity used for generated narration; it is separate from VOICE's writing-style profile and is named 목소리 in the product
@@ -52,6 +52,8 @@
   - obsolete or late job results cannot replace a newer segment; unchanged compatible audio may be reused without synthesis
 - DUB-31 [o] measured audio duration is authoritative even when alignment is absent; incomplete or invalid character timing is not represented as precise word synchronization
   - initial captions use usable timing where present and bounded readable segment timing otherwise; unresolved fit conflicts require DUB-23's explicit choice
+- DUB-32 [o] 목소리 만들기 shows its three panels — 목소리 정보, 후보 듣기, 확정 완료 — as one guided row (`GuideProgress`, →!THEME-56), never as tabs: the draft opens on the panel its persisted facts reach (a confirmed voice 확정 완료, a draft holding candidates 후보 듣기, any other 목소리 정보), a panel behind is always a button and one ahead only once the draft has reached it ← every sequence in the product moves the same way
+  - moving between panels starts no generation, saves nothing and changes no draft; the status line and its retries stay under the row
 
 ## flow
 - create voice: 목소리 만들기 → name and voice characteristics → review/edit audition text → estimate and approve candidate work → generate candidates → listen → select → confirm → account 목소리 list
@@ -69,6 +71,7 @@
 - the voice-creation milestone requires the related MODEL and QUOTA policy extensions before its implementation tasks are planned; those extensions do not imply that speech is already supported by the current catalog or text-completion path
 
 ## chg
+- r6 261202 DUB-32+ 목소리 만들기's panels as one `GuideProgress` row (reached-only jumps) instead of `SegmentedControl` step tabs
 - r5 261116 DUB-27✎ build/integration/e2e/full-suite handoff to the initiating coordinator→to the shared batch gate (ARCH-31)
 - r4 261114 DUB-27✎ per-task automatic tests/build checks→affected-unit/static task checks plus coordinator-owned build/integration/full-suite batch gate; real voice/narration qualification unchanged
 - r3 261005 DUB-27✎ voice creation live qualification before narration implementation→live qualification may follow complete implementation; per-task automated checks and production readiness gates remain mandatory
