@@ -6,7 +6,6 @@ import userEvent from '@testing-library/user-event'
 export type ClipGuidePart =
   'kind' | 'requirements' | 'sources' | 'template' | 'content' | 'style' | 'note' | 'review'
 const ROW = /^(클립 단계|Clip steps)$/
-const LATER_STATIONS = /^(스토리라인|다듬기|완성|Storyline|Refine|Finish)$/
 export async function clipGuideTo(part: ClipGuidePart) {
   await screen.findByRole('link', { name: /돌아가기|Back to/ })
   // The return link is also painted while GetClipProject is pending. Wait for the
@@ -16,10 +15,8 @@ export async function clipGuideTo(part: ClipGuidePart) {
     throw new Error('Clip workspace is still loading')
   })
   const progress = screen.getByRole('navigation', { name: ROW })
-  // The one row runs ①'s screens then the stations (CLIP-36); a later station than ② keeps its
-  // own view, and from ② 관찰 the screens are one jump back.
-  const current = progress.querySelector('[aria-current="step"]')?.textContent ?? ''
-  if (LATER_STATIONS.test(current)) return
+  // The one row runs ①'s screens then the stations (CLIP-36): from a station the screens are
+  // one jump back.
   const names: Record<ClipGuidePart, RegExp> = {
     kind: /^(영상 종류|Video type)$/,
     requirements: /^(요청|Requests)$/,

@@ -25,7 +25,7 @@ import { clipTimelineFixture } from '@/test/clip-editing'
 import { projectFakeRegions, type FakeClipProject, type FakeClipsOptions } from '@/test/clips'
 import type { FakeJobsOptions } from '@/test/jobs'
 import type { FakeProvidersOptions } from '@/test/providers'
-import { clipStep, currentClipStep, findClipStep } from '@/test/clip-steps'
+import { clipStep, currentClipStep, findClipStep, rememberClipStep } from '@/test/clip-steps'
 
 vi.mock('@/features/upload-clip-sources/model/manifest', async (original) => ({
   ...(await original<object>()),
@@ -90,6 +90,8 @@ async function mount(
   jobs: FakeJobsOptions = {},
   wait: 'space' | 'tab' | 'none' = 'space',
 ) {
+  // These cases reach ③ from ① before the project holds a storyline: it was shown before.
+  if (wait === 'tab') rememberClipStep('clip', 'storyline')
   const view = renderAppAt('/clips/clip', {
     user: { id: 'alice' },
     providers: models,
@@ -105,7 +107,7 @@ async function mount(
   // storyline tests move to ③ first.
   if (wait === 'space') {
     const tab = await findClipStep('스토리라인')
-    if (tab.getAttribute('aria-selected') !== 'true') await userEvent.click(tab)
+    if (tab.getAttribute('aria-current') !== 'step') await userEvent.click(tab)
     await screen.findByRole('heading', { name: '스토리라인', level: 2 })
   }
   if (wait === 'tab') await findClipStep('스토리라인')

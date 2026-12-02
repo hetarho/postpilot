@@ -59,8 +59,6 @@ const selectCut = async () => {
 // irreversible step behind its dialog; a download confirms nothing.
 it('downloads without confirming, confirms in ② and finalizes once in ③ on double click', async () => {
   const calls: string[] = []
-  // ⑤ was shown before, so the row offers it ahead of the facts (CLIP-36).
-  rememberClipStep('clip', 'finish')
   mount({ calls })
   await confirm()
   // ② carries no download: the render and its download stand in ③ (CLIP-149).
@@ -378,7 +376,6 @@ it('names the five steps and opens a confirmed clip on ⑤', async () => {
       .map((item) => item.textContent),
   ).toEqual([
     '영상 종류',
-    '요청',
     '영상',
     '템플릿',
     '내용',

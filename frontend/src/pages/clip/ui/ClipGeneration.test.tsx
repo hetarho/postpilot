@@ -140,7 +140,8 @@ function mount(
 ) {
   // ②'s step bar holds the generation actions (CLIP-40); these cases had it shown before, so
   // the row offers it whatever the sources' observations (CLIP-36).
-  rememberClipStep('clip', 'observe')
+  if (!window.localStorage.getItem('postpilot:clip-step:alice:clip'))
+    rememberClipStep('clip', 'observe')
   return renderAppAt('/clips/clip', {
     user: { id: 'alice' },
     providers,
@@ -298,6 +299,7 @@ it('states the sequence-rendered captions on the approval surface', async () => 
   await waitFor(() => expect(approve).toBeEnabled())
 })
 it('approves once, retains local previews after terminal and refetches the result', async () => {
+  rememberClipStep('clip', 'finish')
   const calls: string[] = []
   const starts: unknown[] = []
   const job: FakeGenerationJobRow = {
@@ -1048,6 +1050,7 @@ it('states the reuse, or what restarts, without opening the breakdown', async ()
 })
 
 it('displays a pricing refusal beside generation while leaving the previous result downloadable', async () => {
+  rememberClipStep('clip', 'finish')
   mount({ projects: [{ ...project, result }], quoteFails: 'CLIP_MODEL_PRICING_UNAVAILABLE' })
   // A saved result opens in correction; the refusal belongs beside the
   // generation that earned it, on ①.
