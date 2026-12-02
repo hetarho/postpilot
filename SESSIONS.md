@@ -257,8 +257,10 @@
 | T973 | uxone | gusta-session-start-uxone-0674d2cb | 01d8342868a9 | 2026-12-02T06:59Z |
 | T985 | work | work/uxone-par | 68dffa45ed94 | 2026-12-02T07:51Z |
 | T972 | work | work/uxone-par | 43d237be3046 | 2026-12-02T08:49Z |
+| T974 | work | work/uxone-par | 05c6dd028623 | 2026-12-02T09:08Z |
 
 ## log
+- 261202 T974 integrated
 - 261202 T972 integrated
 - 261202 T985 integrated
 - 261202 T973 done
@@ -278,4 +280,3 @@
 - 261201 gusta-update-ssot MODEL THUMB start (imgapi: /api/v1/images image calls)
 - 261201 T964 done
 - 261201 T963 done
-- 261201 T962 done
