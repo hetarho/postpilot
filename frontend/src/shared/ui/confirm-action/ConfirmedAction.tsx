@@ -1,9 +1,13 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Dialog } from '../dialog/Dialog'
 
 interface ConfirmedActionProps {
-  /** The control that asks for confirmation; `open` raises the dialog. */
-  trigger: (open: () => void) => ReactNode
+  /** The control that asks for confirmation; `open` raises the dialog. Absent when the dialog is
+   *  raised only through `openSignal`. */
+  trigger?: (open: () => void) => ReactNode
+  /** Asked from elsewhere, a row of a ⋯ menu, instead of a visible trigger: every change of the
+   *  number raises the dialog once, never on the first paint. */
+  openSignal?: number
   /** Whether the last run failed, so `failure` shows beside the trigger. */
   failed: boolean
   failure: ReactNode
@@ -23,6 +27,7 @@ interface ConfirmedActionProps {
  *  never left behind the scrim; only a success calls `onDone`. */
 export function ConfirmedAction({
   trigger,
+  openSignal,
   failed,
   failure,
   title,
@@ -33,6 +38,13 @@ export function ConfirmedAction({
   onDone,
 }: ConfirmedActionProps) {
   const [confirming, setConfirming] = useState(false)
+  const seen = useRef(openSignal)
+
+  useEffect(() => {
+    if (seen.current === openSignal) return
+    seen.current = openSignal
+    setConfirming(true)
+  }, [openSignal])
 
   const confirm = async () => {
     try {
@@ -48,7 +60,7 @@ export function ConfirmedAction({
 
   return (
     <>
-      {trigger(() => setConfirming(true))}
+      {trigger?.(() => setConfirming(true))}
       {failed && failure}
       <Dialog
         open={confirming}
