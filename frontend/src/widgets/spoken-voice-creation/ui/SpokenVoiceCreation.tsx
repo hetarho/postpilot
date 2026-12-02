@@ -82,6 +82,7 @@ export function SpokenVoiceCreation({
           steps={PANELS.map((value) => ({ value, label: t(value) }))}
           current={panel}
           reached={persisted}
+          canEnter={(value) => PANELS.indexOf(value) <= PANELS.indexOf(persisted)}
           ariaLabel={t('steps')}
           onSelect={setView}
         />

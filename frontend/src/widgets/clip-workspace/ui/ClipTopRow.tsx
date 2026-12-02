@@ -4,7 +4,7 @@ import { Button, Typography, WorkspaceHeader } from '@/shared/ui'
 
 export const STEP_PANEL_ID = 'clip-step-panel'
 
-/** Contextual return, persisted lifecycle steps and delete share the clip's own chrome.
+/** Contextual return, context title, status and the actions menu share the clip's own chrome.
  * The title identifies the record while its active task or running stage supplies the heading. */
 export function ClipTopRow(props: {
   status: ReactNode

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { SpokenVoiceCreation } from './SpokenVoiceCreation'
 
-const state = vi.hoisted(() => ({ draft: undefined as unknown as { name?: string } }))
+const state = vi.hoisted(() => ({ draft: undefined as Record<string, unknown> | undefined }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to}>{children}</a>
