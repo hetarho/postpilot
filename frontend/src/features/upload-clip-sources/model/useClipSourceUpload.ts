@@ -64,6 +64,7 @@ export function useClipSourceUpload(
   return {
     ...state,
     ensurePlayback: session.ensurePlayback,
+    retryPlayback: session.retryPlayback,
     acceptSoundBatch: session.acceptSoundBatch,
     acceptSourceOrder: session.acceptSourceOrder,
     refreshRetained: session.refreshRetained,

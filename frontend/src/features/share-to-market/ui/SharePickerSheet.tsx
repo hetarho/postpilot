@@ -29,7 +29,7 @@ export function SharePickerSheet({
       labelledBy={id}
       onClose={onClose}
       header={
-        <div className="px-5 pt-5 sm:px-6">
+        <div>
           <Typography variant="title" as="h2" id={id}>
             {t('share.pick.title')}
           </Typography>
@@ -38,7 +38,7 @@ export function SharePickerSheet({
           </Typography>
         </div>
       }
-      bodyClassName="px-5 pb-5 sm:px-6"
+      bodyClassName="pb-5"
     >
       {templates.length + thumbnails.length === 0 ? (
         <Typography variant="body" className="text-content-secondary">

@@ -104,7 +104,7 @@ export function CreditsCard({
         label={t('creditsCard.packs')}
         onClose={() => setPacksOpen(false)}
         footer={
-          <div className="flex justify-end pt-3">
+          <div className="flex justify-end">
             <Button variant="ghost" onClick={() => setPacksOpen(false)}>
               {t('action.close', { ns: 'common' })}
             </Button>

@@ -101,7 +101,7 @@ export function ClipSceneBlockSheet({
       labelledBy={titleId}
       onClose={onClose}
       header={
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-3">
           <Typography variant="fieldTitle" id={titleId} className="min-w-0 break-words">
             {`${t('correction.cut', { number: index + 1 })} · ${source?.filename ?? cut.sourceId}`}
           </Typography>
@@ -117,7 +117,7 @@ export function ClipSceneBlockSheet({
       }
       footer={
         readOnly ? undefined : (
-          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {/* Deleting the cut is also closing its sheet: the selection would otherwise fall to a
                 neighbour the owner never opened. */}
             <Button

@@ -39,8 +39,15 @@ export interface AttachmentItem {
   status?: ReactNode
   /** A failure a retry can fix. */
   retryable?: boolean
-  /** Takes part in the reorder (`onMove`). */
+  /** Takes part in the reorder (`onMove`): a saved item, or a failed one whose failure leaves
+   *  its place in the order standing (a picture that could not be fetched). */
   movable?: boolean
+  /** Opens large (`onView`) although it is not simply saved: a clip still uploading whose local
+   *  file already plays, its status staying over the tile. */
+  viewable?: boolean
+  /** Changing it reloads the tile's pixels from the same `previewUrl` (a retry after a failed
+   *  load, when the fresh access hands back the URL it had). */
+  mediaKey?: string | number
   /** Its delete is in flight: the tile dims and its controls hold. */
   deleting?: boolean
   /** Its turn is in flight: 회전 holds. */
@@ -76,6 +83,8 @@ export interface AttachmentsAdd {
   disabled?: boolean
   label: string
   cameraLabel: string
+  /** The id of the text that describes what picking does, read with both file inputs. */
+  describedBy?: string
 }
 
 export interface AttachmentsProps {
@@ -100,6 +109,14 @@ export interface AttachmentsProps {
   readOnly?: boolean
   /** Opens a saved attachment large (POST-100). */
   onView?: (item: AttachmentItem) => void
+  /** The attachment the caller's large view shows now: its tile is ringed and pressed, so the
+   *  owner sees which one the view is of while the strip still moves. */
+  viewedId?: string
+  /** The tile's picture or clip failed to load — a view URL that expired, a playback access
+   *  revoked — so the caller can say so on the tile and offer the retry that fetches it anew. */
+  onMediaError?: (item: AttachmentItem) => void
+  /** The tile's picture or clip loaded, so a failure the caller holds for it can end. */
+  onMediaLoad?: (item: AttachmentItem) => void
   /** A press on a saved photo chooses it rather than opening it; nothing is deleted, turned or
    *  moved while choosing. */
   selection?: { selectedId?: string; onSelect: (item: AttachmentItem) => void }
@@ -182,6 +199,7 @@ export function AttachmentPicker({
   disabled,
   label,
   cameraLabel,
+  describedBy,
   multiple = true,
 }: AttachmentsAdd & { multiple?: boolean }) {
   const galleryId = useId()
@@ -201,6 +219,7 @@ export function AttachmentPicker({
         multiple={multiple}
         accept={accept}
         disabled={disabled}
+        aria-describedby={describedBy}
         className="peer/gallery sr-only"
         onChange={pick}
       />
@@ -226,6 +245,7 @@ export function AttachmentPicker({
         accept={accept}
         capture="environment"
         disabled={disabled}
+        aria-describedby={describedBy}
         className="peer/camera sr-only"
         onChange={pick}
       />
@@ -319,12 +339,15 @@ function AttachmentStrip({
   labels,
   readOnly,
   onView,
+  viewedId,
   selection,
   onDelete,
   onRotate,
   onMove,
   onRetry,
   onDismiss,
+  onMediaError,
+  onMediaLoad,
   extra,
 }: Omit<AttachmentsProps, 'add' | 'beside' | 'notices' | 'children' | 'single'> & {
   readOnly: boolean
@@ -337,7 +360,7 @@ function AttachmentStrip({
   const [movingId, setMovingId] = useState<string>()
   // A choosing strip never deletes, turns or moves.
   const editable = !readOnly && !selection
-  const order = items.filter((item) => item.movable && item.state === 'saved')
+  const order = items.filter((item) => item.movable && item.state !== 'pending')
   const movable = editable && onMove !== undefined && order.length > 1
   const movingIndex = movable ? order.findIndex((item) => item.id === movingId) : -1
   const moving = movingIndex >= 0
@@ -394,6 +417,7 @@ function AttachmentStrip({
           const index = order.indexOf(item)
           const inOrder = movable && index >= 0
           const saved = item.state === 'saved'
+          const viewable = saved || !!item.viewable
           // While one is picked up, the movable items' own controls stand aside.
           const offerControls =
             editable && !(moving && inOrder) && (saved || item.state === 'processing')
@@ -418,7 +442,12 @@ function AttachmentStrip({
                   if (from >= 0 && from !== index) onMove?.(from, index)
                 }}
               >
-                <AttachmentTile item={item} onView={onView}>
+                <AttachmentTile
+                  item={item}
+                  onView={onView}
+                  onError={onMediaError && (() => onMediaError(item))}
+                  onLoad={onMediaLoad && (() => onMediaLoad(item))}
+                >
                   {saved && selection && item.kind === 'photo' ? (
                     <SelectTarget
                       label={labels.choose(item.name)}
@@ -427,14 +456,30 @@ function AttachmentStrip({
                       onSelect={() => selection.onSelect(item)}
                     />
                   ) : (
-                    saved &&
+                    // A clip is told apart by its name and length before its pixels arrive, so
+                    // it can be picked while its playback is still being fetched or refused.
+                    viewable &&
                     onView &&
-                    item.previewUrl && (
-                      <ViewTarget label={labels.open(item.name)} onView={() => onView(item)} />
+                    (item.previewUrl || item.kind === 'video') && (
+                      <ViewTarget
+                        label={labels.open(item.name)}
+                        viewed={viewedId === undefined ? undefined : viewedId === item.id}
+                        onView={() => onView(item)}
+                      />
                     )
                   )}
                   {item.state !== 'saved' && (
-                    <Overlay>
+                    // A viewable tile's status is a band over its top that lets the press through,
+                    // so its picture and length stay readable while it is still on its way; a
+                    // clip's status is always a band, so its length still tells it apart when it
+                    // has failed (CLIP-47). A clip whose length is not known (a post video still
+                    // uploading) keeps the full cover.
+                    <Overlay
+                      band={
+                        (viewable || (item.kind === 'video' && item.durationMs !== undefined)) &&
+                        !(item.state === 'failed' && onDismiss)
+                      }
+                    >
                       <Typography variant="body" as="div">
                         {item.status}
                       </Typography>
@@ -530,12 +575,17 @@ function AttachmentStrip({
 function AttachmentTile({
   item,
   onView,
+  onError,
+  onLoad,
   children,
 }: {
   item: AttachmentItem
   onView?: (item: AttachmentItem) => void
+  onError?: () => void
+  onLoad?: () => void
   children: ReactNode
 }) {
+  const viewable = item.state === 'saved' || !!item.viewable
   return (
     <MediaTile
       kind={item.kind}
@@ -546,8 +596,13 @@ function AttachmentTile({
       rotation={item.rotation}
       durationMs={item.durationMs}
       contentType={item.contentType}
-      controls={!(onView && item.state === 'saved')}
-      dimmed={item.state !== 'saved' || !!item.deleting}
+      // A tile on its way or failed carries no native controls: its status stands over it, and a
+      // band over the top would let a press reach a scrubber under it.
+      controls={viewable && !onView}
+      dimmed={!viewable || !!item.deleting}
+      onError={onError}
+      onLoad={onLoad}
+      reloadKey={item.mediaKey}
     >
       {children}
     </MediaTile>
@@ -557,13 +612,26 @@ function AttachmentTile({
 /** The whole tile as the press that opens it large, laid over the picture and ringed inward because
  *  the tile clips anything drawn outside its corners. Rendered before the tile's own corner controls,
  *  so 회전 and delete paint above it and stay presses of their own. */
-function ViewTarget({ label, onView }: { label: string; onView: () => void }) {
+function ViewTarget({
+  label,
+  viewed,
+  onView,
+}: {
+  label: string
+  /** Set when the caller tracks the viewed one: pressed and ringed while its view is showing. */
+  viewed?: boolean
+  onView: () => void
+}) {
   return (
     <MediaAction
       type="button"
       aria-label={label}
+      aria-pressed={viewed}
       onClick={onView}
-      className="absolute inset-0 cursor-zoom-in rounded-lg focus-visible:-outline-offset-2"
+      className={clsx(
+        'absolute inset-0 cursor-zoom-in rounded-lg focus-visible:-outline-offset-2',
+        viewed && 'ring-stroke-accent ring-4 ring-inset',
+      )}
     />
   )
 }
@@ -633,9 +701,14 @@ function MoveTarget({
   )
 }
 
-function Overlay({ children }: { children: ReactNode }) {
+function Overlay({ children, band }: { children: ReactNode; band?: boolean }) {
   return (
-    <div className="bg-media-scrim-bg/90 text-media-scrim-fg absolute inset-0 flex flex-col items-center justify-center gap-2 p-2 text-center">
+    <div
+      className={clsx(
+        'bg-media-scrim-bg/90 text-media-scrim-fg absolute flex flex-col items-center justify-center gap-2 text-center',
+        band ? 'pointer-events-none inset-x-0 top-0 px-2 py-1' : 'inset-0 p-2',
+      )}
+    >
       {children}
     </div>
   )

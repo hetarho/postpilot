@@ -245,6 +245,13 @@ export class ClipSourceSession {
           : this.state.readyBatch,
     })
   }
+  /** The owner's own 다시 시도: a press starts a fresh acquisition even when the one automatic
+   *  refresh `ensurePlayback(…, true)` allows was already spent, so a source whose access failed
+   *  during an outage recovers once the network does; automatic refreshes stay bounded to one. */
+  retryPlayback = (fingerprint: string): Promise<string> => {
+    this.playbackRetried.delete(fingerprint)
+    return this.ensurePlayback(fingerprint, true)
+  }
   ensurePlayback = (fingerprint: string, refresh = false): Promise<string> => {
     const entry = this.entries.get(fingerprint)
     // A reopened editor may request pixels while its retained manifest is still

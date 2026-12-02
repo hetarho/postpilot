@@ -9,9 +9,10 @@ import {
   type ClipObservedSegment,
   type ClipSourceObservation,
 } from '@/entities/clip-observation'
-import { ClipSourceStrip, type ClipProject } from '@/entities/clip-project'
+import { type ClipProject } from '@/entities/clip-project'
 import { formatDuration } from '@/shared/lib/media'
 import {
+  Attachments,
   Badge,
   Button,
   FieldLabel,
@@ -20,6 +21,8 @@ import {
   Textarea,
   Typography,
   cardStyles,
+  type AttachmentItem,
+  type AttachmentsLabels,
 } from '@/shared/ui'
 import { AddObservedCut } from './AddObservedCut'
 import {
@@ -291,6 +294,26 @@ function SourceObservations({
   )
 }
 
+/** The read-only source slot only opens a source: it draws no move, turn, delete or dismiss. */
+function sourceLabels(list: string, open: (filename: string) => string): AttachmentsLabels {
+  return {
+    list,
+    open,
+    choose: open,
+    chosen: '',
+    move: open,
+    moveCancel: open,
+    moveHere: '',
+    moveBefore: open,
+    moveLast: '',
+    rotate: open,
+    remove: open,
+    dismiss: '',
+    failedCount: () => '',
+    empty: '',
+  }
+}
+
 export function ClipObservationViewer({
   project,
   localSources,
@@ -372,16 +395,38 @@ export function ClipObservationViewer({
                 {t(savedPlan ? 'observation.savedPlan' : 'observation.renderedPlan')}
               </Typography>
             )}
-            <ClipSourceStrip
-              label={t('observation.sources')}
-              sources={sources.map(({ source, segments }) => ({
-                ...source,
-                previewURL: localSources.find((local) => local.fingerprint === source.fingerprint)
+            {/* The same source slot as ①'s 영상 screen (THEME-84): a press picks the source whose
+                scenes show below, whether or not its original can still be played. */}
+            <Attachments
+              readOnly
+              items={sources.map(({ source }): AttachmentItem => ({
+                id: source.fingerprint,
+                kind: 'video',
+                name: source.filename,
+                previewUrl: localSources.find((local) => local.fingerprint === source.fingerprint)
                   ?.url,
-                status: t('observation.segmentCount', { count: segments.length }),
+                durationMs: source.durationMs,
+                state: 'saved',
               }))}
-              selected={active.source.fingerprint}
-              onSelect={setSelected}
+              labels={sourceLabels(t('observation.sources'), (filename) =>
+                t('source.inspect', { filename }),
+              )}
+              onView={(item) => setSelected(item.id)}
+              viewedId={active.source.fingerprint}
+              extra={(item) => {
+                const segments =
+                  sources.find(({ source }) => source.fingerprint === item.id)?.segments ?? []
+                return (
+                  <div className="w-32 min-w-0 pt-1">
+                    <Typography variant="label" as="p" className="break-words">
+                      {item.name}
+                    </Typography>
+                    <Typography variant="meta" as="p" className="break-words">
+                      {t('observation.segmentCount', { count: segments.length })}
+                    </Typography>
+                  </div>
+                )
+              }}
             />
             <SourceObservations
               key={active.source.fingerprint}
