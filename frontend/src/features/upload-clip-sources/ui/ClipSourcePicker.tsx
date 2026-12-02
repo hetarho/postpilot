@@ -3,17 +3,37 @@ import { useTranslation } from 'react-i18next'
 import { appFailureFromConnect } from '@/shared/api'
 import { CLIP_SOURCE_CONTAINERS } from '@/entities/clip-design'
 import { DirectUploadError } from '@/shared/lib/upload'
-import { ClipSourceStrip } from '@/entities/clip-project'
-import { AppFailureMessage, Button, ProgressBar, Typography, buttonStyles } from '@/shared/ui'
+import {
+  AppFailureMessage,
+  AttachmentPicker,
+  Attachments,
+  Button,
+  FieldLabel,
+  Listbox,
+  ProgressBar,
+  Switch,
+  Typography,
+  type AttachmentItem,
+  type AttachmentsLabels,
+} from '@/shared/ui'
 import { ClipSelectionError } from '../model/manifest'
 import { ClipSourceMismatchError } from '../model/reselection'
 import type { useClipSourceUpload } from '../model/useClipSourceUpload'
 import { pickableClipSource, stashClipSourcePick } from '../model/pick-handoff'
+import type { LocalClipSource } from '../model/session'
 
 const ACCEPT = [
   ...Object.keys(CLIP_SOURCE_CONTAINERS).map((v) => `.${v}`),
   ...new Set(Object.values(CLIP_SOURCE_CONTAINERS).flat()),
 ].join(',')
+
+/** Availability states whose original can no longer be played or reused (CLIP-50, CLIP-74). */
+const LOST = ['expired', 'missing', 'cleanup_pending']
+
+/** The clip's sources drawn through the one attachment slot (THEME-84, CLIP-225): each source a
+ *  tile in source order with its readiness or failure, reordered through the slot's move, its
+ *  original-sound switch and item binding under it; a press opens it in the larger player
+ *  (CLIP-47). The upload session, browser preparation and batch reservation stay this picker's. */
 export function ClipSourcePicker({
   upload,
   disabled,
@@ -70,6 +90,7 @@ export function ClipSourcePicker({
 }) {
   const { t } = useTranslation('clips')
   const inputId = useId()
+  const [announced, setAnnounced] = useState('')
   const [minting, setMinting] = useState(false)
   const busy = minting || ['reading', 'uploading', 'cancelling'].includes(upload.phase)
   const locked = disabled || !!upload.attempt
@@ -117,6 +138,20 @@ export function ClipSourcePicker({
     restoreTime.current = 0
     if (fingerprint) void ensurePlayback(fingerprint).catch(() => {})
   }, [fingerprint, ensurePlayback])
+  // A retained original has no pixels until its playback access is fetched, and a tile without
+  // pixels can neither be told apart nor opened. A failed fetch records its reason on the entry,
+  // which ends the loop; in-flight requests are shared by fingerprint.
+  useEffect(() => {
+    for (const entry of upload.entries)
+      if (
+        entry.sourceId &&
+        !entry.file &&
+        !entry.previewURL &&
+        !entry.playbackError &&
+        !LOST.includes(entry.availability ?? '')
+      )
+        void ensurePlayback(entry.metadata.fingerprint).catch(() => {})
+  }, [upload.entries, ensurePlayback])
   const player =
     !correction && selectedEntry?.previewURL ? (
       <video
@@ -139,6 +174,208 @@ export function ClipSourcePicker({
         className={`bg-media-canvas-bg aspect-video w-full rounded-md object-contain ${readOnly ? 'max-h-48' : ''}`}
       />
     ) : null
+  const pick = (files: File[]) => {
+    if (!ensureProject) return void upload.select(files)
+    // A pick made only of files the picker would skip mints nothing (CLIP-130).
+    if (!files.some(pickableClipSource)) return
+    setMinting(true)
+    void ensureProject()
+      .then((id) => stashClipSourcePick(id, files))
+      // A refused mint keeps the page; the status region says the save failed.
+      .catch(() => undefined)
+      .finally(() => setMinting(false))
+  }
+  const entryOf = (item: AttachmentItem) =>
+    upload.entries.find((entry) => entry.metadata.fingerprint === item.id)
+  const lost = (entry: LocalClipSource) =>
+    LOST.includes(entry.availability ?? '') ||
+    (!!entry.retentionExpiresAt && Date.parse(entry.retentionExpiresAt) <= now) ||
+    (!!entry.playbackError && !entry.file)
+  const reorderable = !readOnly && !!order && !order.disabled && !busy && !upload.attempt
+  const items = upload.entries.map((entry): AttachmentItem => {
+    const failed = lost(entry)
+    // A read-only view during a run shows the originals, never their upload progress.
+    const state = failed ? 'failed' : !readOnly && !entry.confirmed ? 'pending' : 'saved'
+    const reason = entry.playbackError ?? (entry.availability === 'missing' ? 'missing' : 'expired')
+    return {
+      id: entry.metadata.fingerprint,
+      kind: 'video',
+      name: entry.metadata.filename,
+      previewUrl: entry.previewURL || undefined,
+      width: entry.metadata.width,
+      height: entry.metadata.height,
+      durationMs: entry.metadata.durationMs,
+      contentType: entry.metadata.contentType,
+      state,
+      status:
+        state === 'failed'
+          ? t(`source.tileState.${reason}`)
+          : state === 'pending'
+            ? t('source.uploadProgress', { percent: entry.percent })
+            : undefined,
+      // Only a passing access failure is worth asking again; an expired or missing original
+      // needs the file itself (CLIP-23).
+      retryable: failed && reason === 'unavailable' && !LOST.includes(entry.availability ?? ''),
+      movable: reorderable && !!entry.sourceId,
+    }
+  })
+  const move = (from: number, to: number) => {
+    if (!order) return
+    const movable = items.filter((item) => item.movable && item.state === 'saved')
+    const ids = movable.map((item) => item.id)
+    const [moved] = ids.splice(from, 1)
+    if (moved === undefined) return
+    ids.splice(to, 0, moved)
+    let next = 0
+    const fingerprints = items.map((item) => (movable.includes(item) ? ids[next++]! : item.id))
+    const sourceIds = fingerprints.map(
+      (fingerprint) =>
+        upload.entries.find((entry) => entry.metadata.fingerprint === fingerprint)?.sourceId,
+    )
+    if (!sourceIds.every((id): id is string => !!id)) return
+    order.change(sourceIds)
+    setAnnounced(
+      t('source.moved', {
+        filename: movable[from]!.name,
+        position: fingerprints.indexOf(moved) + 1,
+        total: fingerprints.length,
+      }),
+    )
+  }
+  const open = (filename: string) => t('source.inspect', { filename })
+  const labels: AttachmentsLabels = {
+    list: t('source.selected'),
+    open,
+    choose: open,
+    chosen: t('source.chosen'),
+    move: (filename) => t('source.moveName', { filename }),
+    moveCancel: (filename) => t('source.moveCancelName', { filename }),
+    moveHere: t('source.moveHere'),
+    moveBefore: (filename) => t('source.moveBeforeName', { filename }),
+    moveLast: t('source.moveLast'),
+    // A source is neither turned, deleted nor dismissed one by one: the slot draws no control
+    // that would speak these.
+    rotate: open,
+    remove: open,
+    dismiss: '',
+    failedCount: (count) => t('source.failedCount', { count }),
+    empty: '',
+  }
+  const soundOf = (entry: LocalClipSource) =>
+    entry.sourceId && entry.batchId && sound
+      ? sound.value({
+          batchId: entry.batchId,
+          sourceId: entry.sourceId,
+          fingerprint: entry.metadata.fingerprint,
+          retainOriginalAudio: entry.retainOriginalAudio ?? false,
+        })
+      : (entry.retainOriginalAudio ?? false)
+  const soundDisabled = (entry: LocalClipSource) =>
+    !!sound?.disabled ||
+    busy ||
+    !!upload.attempt ||
+    !entry.current ||
+    !entry.confirmed ||
+    !entry.sourceId ||
+    !entry.batchId ||
+    entry.availability !== 'available' ||
+    !entry.retentionExpiresAt ||
+    Date.parse(entry.retentionExpiresAt) <= now
+  // The clip's own choices about one source, under its tile (CLIP-18, CLIP-123).
+  const extra = (item: AttachmentItem) => {
+    const entry = entryOf(item)
+    if (!entry || readOnly) return null
+    const showBinding = !!binding?.items.length && !!entry.sourceId
+    if (!sound && !showBinding) return null
+    const fingerprint = entry.metadata.fingerprint
+    const fieldId = `${inputId}-item-${fingerprint}`
+    return (
+      <div className="w-40 min-w-0">
+        {binding && showBinding && (
+          <div className="min-w-0 py-2">
+            <FieldLabel htmlFor={fieldId}>{t('source.boundItem')}</FieldLabel>
+            <Typography variant="meta" className="text-content-secondary mt-1 block">
+              {t('source.boundItemHelp')}
+            </Typography>
+            <Listbox
+              id={fieldId}
+              className="mt-2"
+              aria-label={t('source.boundItemName', { filename: entry.metadata.filename })}
+              value={binding.value({ sourceId: entry.sourceId!, fingerprint })}
+              onChange={(value) => {
+                if (!entry.sourceId || !entry.current) return
+                binding.change(
+                  { sourceId: entry.sourceId, fingerprint, durationMs: entry.metadata.durationMs },
+                  value,
+                )
+              }}
+              options={[{ value: '', label: t('source.boundItemNone') }, ...binding.items]}
+            />
+          </div>
+        )}
+        {sound && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 py-3">
+            <Switch
+              checked={soundOf(entry)}
+              aria-checked={soundOf(entry)}
+              aria-label={t('source.originalSoundName', { filename: entry.metadata.filename })}
+              disabled={soundDisabled(entry)}
+              onChange={(event) => {
+                if (
+                  !entry.sourceId ||
+                  !entry.batchId ||
+                  !entry.current ||
+                  sound.disabled ||
+                  busy ||
+                  upload.attempt ||
+                  entry.availability !== 'available' ||
+                  !entry.retentionExpiresAt ||
+                  Date.parse(entry.retentionExpiresAt) <= Date.now()
+                )
+                  return
+                sound.change(
+                  {
+                    batchId: entry.batchId,
+                    sourceId: entry.sourceId,
+                    fingerprint,
+                    retainOriginalAudio: entry.retainOriginalAudio ?? false,
+                  },
+                  event.target.checked,
+                )
+              }}
+            />
+            <Typography variant="meta" className="min-w-0 break-words">
+              {t('source.originalSound')}
+            </Typography>
+          </label>
+        )}
+      </div>
+    )
+  }
+  const errorNotice = error !== undefined && (
+    <div role="alert">
+      {error instanceof ClipSourceMismatchError ? (
+        <>
+          {!!error.missing.length && (
+            <Typography variant="body" className="break-words">
+              {t('correction.missingSources', { names: error.missing.join(', ') })}
+            </Typography>
+          )}
+          {!!error.unexpected.length && (
+            <Typography variant="body" className="break-words">
+              {t('correction.unexpectedSources', { names: error.unexpected.join(', ') })}
+            </Typography>
+          )}
+        </>
+      ) : error instanceof ClipSelectionError ? (
+        <Typography variant="body">{t(`source.error.${error.reason}`)}</Typography>
+      ) : error instanceof DirectUploadError ? (
+        <Typography variant="body">{t('source.error.network')}</Typography>
+      ) : (
+        <AppFailureMessage failure={appFailureFromConnect(error)} />
+      )}
+    </div>
+  )
   return (
     <section
       aria-labelledby={`${inputId}-heading`}
@@ -147,6 +384,7 @@ export function ClipSourcePicker({
       <Typography variant={readOnly ? 'fieldTitle' : 'title'} id={`${inputId}-heading`}>
         {t(readOnly ? 'source.runningTitle' : 'source.title')}
       </Typography>
+      {/* CLIP-22's disclosure stands before the picker. */}
       <Typography variant="body" className="text-content-secondary" id={`${inputId}-disclosure`}>
         {t(
           readOnly
@@ -161,42 +399,30 @@ export function ClipSourcePicker({
           {t(correction ? 'correction.saveFirst' : 'source.saveFirst')}
         </Typography>
       )}
-      {!readOnly && (
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            id={inputId}
-            type="file"
-            accept={ACCEPT}
-            multiple
-            disabled={locked || busy}
-            aria-describedby={`${inputId}-disclosure`}
-            className="peer/source sr-only"
-            onChange={(event) => {
-              const files = Array.from(event.target.files ?? [])
-              event.target.value = ''
-              if (!ensureProject) return void upload.select(files)
-              // A pick made only of files the picker would skip mints nothing (CLIP-130).
-              if (!files.some(pickableClipSource)) return
-              setMinting(true)
-              void ensureProject()
-                .then((id) => stashClipSourcePick(id, files))
-                // A refused mint keeps the page; the status region says the save failed.
-                .catch(() => undefined)
-                .finally(() => setMinting(false))
-            }}
-          />
-          <label
-            htmlFor={inputId}
-            aria-disabled={locked || busy || undefined}
-            className={buttonStyles({
-              variant: 'secondary',
-              className:
-                'peer-focus-visible/source:outline-focus-ring peer-focus-visible/source:outline-2 peer-focus-visible/source:outline-offset-2',
-            })}
-          >
-            {t(upload.entries.length ? 'source.replace' : 'source.select')}
-          </label>
-          {(busy || upload.phase === 'ready' || upload.phase === 'failed') && (
+      {readOnly && !selectedEntry && !error && (
+        <Typography variant="body">
+          {t(loadingSources ? 'source.previewLoading' : 'source.previewMissing')}
+        </Typography>
+      )}
+      {readOnly && selectedEntry && player}
+      <Attachments
+        items={items}
+        labels={labels}
+        readOnly={readOnly}
+        add={
+          !readOnly && (
+            <AttachmentPicker
+              onFiles={pick}
+              accept={ACCEPT}
+              disabled={locked || busy}
+              label={t(upload.entries.length ? 'source.replace' : 'source.select')}
+              cameraLabel={t('source.record')}
+            />
+          )
+        }
+        beside={
+          !readOnly &&
+          (busy || upload.phase === 'ready' || upload.phase === 'failed') && (
             <Button
               variant="ghost"
               pending={upload.phase === 'cancelling'}
@@ -205,191 +431,76 @@ export function ClipSourcePicker({
             >
               {t('source.cancel')}
             </Button>
-          )}
-        </div>
-      )}
-      {error !== undefined && (
-        <div role="alert">
-          {error instanceof ClipSourceMismatchError ? (
-            <>
-              {!!error.missing.length && (
-                <Typography variant="body" className="break-words">
-                  {t('correction.missingSources', { names: error.missing.join(', ') })}
-                </Typography>
-              )}
-              {!!error.unexpected.length && (
-                <Typography variant="body" className="break-words">
-                  {t('correction.unexpectedSources', { names: error.unexpected.join(', ') })}
-                </Typography>
-              )}
-            </>
-          ) : error instanceof ClipSelectionError ? (
-            <Typography variant="body">{t(`source.error.${error.reason}`)}</Typography>
-          ) : error instanceof DirectUploadError ? (
-            <Typography variant="body">{t('source.error.network')}</Typography>
-          ) : (
-            <AppFailureMessage failure={appFailureFromConnect(error)} />
-          )}
-        </div>
-      )}
-      {readOnly && !selectedEntry && !error && (
-        <Typography variant="body">
-          {t(loadingSources ? 'source.previewLoading' : 'source.previewMissing')}
+          )
+        }
+        notices={errorNotice}
+        onView={(item) => setSelected(item.id)}
+        onMove={reorderable ? move : undefined}
+        onRetry={(item) =>
+          void upload.ensurePlayback(item.id, true).catch(() => {
+            // The entry records the reason; its tile says it.
+          })
+        }
+        extra={extra}
+      >
+        <Typography variant="meta" role="status" aria-live="polite" className="block">
+          {announced}
         </Typography>
-      )}
-      {selectedEntry && (
-        <>
-          {readOnly && player}
-          <ClipSourceStrip
-            label={t('source.selected')}
-            selected={selectedEntry.metadata.fingerprint}
-            onSelect={setSelected}
-            onReorder={
-              !readOnly && order && !order.disabled && !busy && !upload.attempt
-                ? (fingerprints) => {
-                    const ids = fingerprints.map(
-                      (fingerprint) =>
-                        upload.entries.find((e) => e.metadata.fingerprint === fingerprint)
-                          ?.sourceId,
-                    )
-                    if (ids.every((id): id is string => !!id)) order.change(ids)
-                  }
-                : undefined
-            }
-            onSoundChange={
-              !readOnly && sound
-                ? (fingerprint, enabled) => {
-                    const entry = upload.entries.find((e) => e.metadata.fingerprint === fingerprint)
-                    if (
-                      !entry?.sourceId ||
-                      !entry.batchId ||
-                      !entry.current ||
-                      sound.disabled ||
-                      busy ||
-                      upload.attempt ||
-                      entry.availability !== 'available' ||
-                      !entry.retentionExpiresAt ||
-                      Date.parse(entry.retentionExpiresAt) <= Date.now()
-                    )
-                      return
-                    sound.change(
-                      {
-                        batchId: entry.batchId,
-                        sourceId: entry.sourceId,
-                        fingerprint,
-                        retainOriginalAudio: entry.retainOriginalAudio ?? false,
-                      },
-                      enabled,
-                    )
-                  }
-                : undefined
-            }
-            items={binding?.items}
-            onItemChange={
-              binding && !readOnly
-                ? (fingerprint, item) => {
-                    const entry = upload.entries.find((e) => e.metadata.fingerprint === fingerprint)
-                    if (!entry?.sourceId || !entry.current) return
-                    binding.change(
-                      {
-                        sourceId: entry.sourceId,
-                        fingerprint,
-                        durationMs: entry.metadata.durationMs,
-                      },
-                      item,
-                    )
-                  }
-                : undefined
-            }
-            sources={upload.entries.map((entry) => ({
-              ...entry.metadata,
-              previewURL: entry.previewURL,
-              boundItem:
-                binding && entry.sourceId
-                  ? binding.value({
-                      sourceId: entry.sourceId,
-                      fingerprint: entry.metadata.fingerprint,
-                    })
-                  : undefined,
-              retainOriginalAudio:
-                entry.sourceId && entry.batchId && sound
-                  ? sound.value({
-                      batchId: entry.batchId,
-                      sourceId: entry.sourceId,
-                      fingerprint: entry.metadata.fingerprint,
-                      retainOriginalAudio: entry.retainOriginalAudio ?? false,
-                    })
-                  : (entry.retainOriginalAudio ?? false),
-              soundDisabled:
-                sound?.disabled ||
-                busy ||
-                !!upload.attempt ||
-                !entry.current ||
-                !entry.confirmed ||
-                !entry.sourceId ||
-                !entry.batchId ||
-                entry.availability !== 'available' ||
-                !entry.retentionExpiresAt ||
-                Date.parse(entry.retentionExpiresAt) <= now,
-              status: readOnly
-                ? undefined
-                : entry.confirmed
-                  ? t('source.confirmed')
-                  : t('source.uploadProgress', { percent: entry.percent }),
-            }))}
-          />
-          {!readOnly && sound?.failed && (
-            <div role="alert" className="space-y-2">
-              <Typography variant="body">{t('source.soundFailed')}</Typography>
-              <Button variant="secondary" pending={sound.pending} onClick={sound.retry}>
-                {t('source.soundRetry')}
-              </Button>
-            </div>
-          )}
-          {!readOnly && selectedEntry.retentionExpiresAt && (
-            <Typography variant="meta" className="text-content-secondary">
-              {t('source.retainedUntil', {
-                time: new Date(selectedEntry.retentionExpiresAt).toLocaleString(),
-              })}
-            </Typography>
-          )}
-          {(selectedEntry.playbackError ||
-            (readOnly && !!failedPreview && failedPreview === selectedEntry.previewURL)) && (
-            <Typography variant="body" role="status">
-              {t(
-                readOnly
-                  ? 'source.previewUnavailable'
-                  : `source.access.${selectedEntry.playbackError ?? 'unavailable'}`,
-              )}
-            </Typography>
-          )}
-          {readOnly && !selectedEntry.previewURL && !selectedEntry.playbackError && (
-            <Typography variant="body">{t('source.previewLoading')}</Typography>
-          )}
-          {!readOnly && player}
-          {!readOnly && !selectedEntry.confirmed && (
-            <ProgressBar
-              label={selectedEntry.metadata.filename}
-              done={selectedEntry.percent}
-              total={100}
-            />
-          )}
-        </>
-      )}
-      {!readOnly && !!upload.summaries?.length && (
-        <ul
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2"
-          aria-label={t('source.completed')}
-        >
-          {upload.summaries.map((entry, index) => (
-            <li key={index} className="w-60 min-w-0 shrink-0 snap-start">
-              <Typography variant="body" className="break-words">
-                {entry.filename} · {t(`source.outcome.${entry.status}`)}
+        {selectedEntry && (
+          <>
+            {!readOnly && sound?.failed && (
+              <div role="alert" className="space-y-2">
+                <Typography variant="body">{t('source.soundFailed')}</Typography>
+                <Button variant="secondary" pending={sound.pending} onClick={sound.retry}>
+                  {t('source.soundRetry')}
+                </Button>
+              </div>
+            )}
+            {!readOnly && selectedEntry.retentionExpiresAt && (
+              <Typography variant="meta" className="text-content-secondary">
+                {t('source.retainedUntil', {
+                  time: new Date(selectedEntry.retentionExpiresAt).toLocaleString(),
+                })}
               </Typography>
-            </li>
-          ))}
-        </ul>
-      )}
+            )}
+            {(selectedEntry.playbackError ||
+              (readOnly && !!failedPreview && failedPreview === selectedEntry.previewURL)) && (
+              <Typography variant="body" role="status">
+                {t(
+                  readOnly
+                    ? 'source.previewUnavailable'
+                    : `source.access.${selectedEntry.playbackError ?? 'unavailable'}`,
+                )}
+              </Typography>
+            )}
+            {readOnly && !selectedEntry.previewURL && !selectedEntry.playbackError && (
+              <Typography variant="body">{t('source.previewLoading')}</Typography>
+            )}
+            {!readOnly && player}
+            {!readOnly && !selectedEntry.confirmed && (
+              <ProgressBar
+                label={selectedEntry.metadata.filename}
+                done={selectedEntry.percent}
+                total={100}
+              />
+            )}
+          </>
+        )}
+        {!readOnly && !!upload.summaries?.length && (
+          <ul
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2"
+            aria-label={t('source.completed')}
+          >
+            {upload.summaries.map((entry, index) => (
+              <li key={index} className="w-60 min-w-0 shrink-0 snap-start">
+                <Typography variant="body" className="break-words">
+                  {entry.filename} · {t(`source.outcome.${entry.status}`)}
+                </Typography>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Attachments>
     </section>
   )
 }
