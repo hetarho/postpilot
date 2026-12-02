@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T14:57:43.913Z",
-  "sourceCommit": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
+  "snapshotAt": "2026-12-02T14:58:50.777Z",
+  "sourceCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
   "group": {
     "id": "uxmac",
     "branch": "work/uxmac",
@@ -477,22 +477,14 @@
   },
   "summary": {
     "total": 9,
-    "completed": 5,
-    "remaining": 4,
+    "completed": 6,
+    "remaining": 3,
     "running": 2,
-    "review": 2,
+    "review": 1,
     "blocked": 0,
     "unassigned": 0
   },
   "tasks": [
-    {
-      "id": "T975",
-      "title": "Drop the Sheet callers' own header and footer spacing in entities and pages",
-      "dep": [
-        "T974"
-      ],
-      "status": "ready"
-    },
     {
       "id": "T976",
       "title": "Drop the Sheet callers' own header and footer spacing in widgets",
@@ -1545,6 +1537,8 @@
       "submittedBase": "eed765c302940fdd9619bf6cfa432e014258ae7e",
       "submissionId": "9349bde1-3e74-4153-a6b5-78330c116a67",
       "submittedAt": "2026-12-02T14:49:05.278Z",
+      "integratedCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+      "integratedAt": "2026-12-02T14:58:18.518Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1705,6 +1699,13 @@
           "startedAt": "2026-12-02T14:49:02.786Z",
           "finishedAt": "2026-12-02T14:49:04.744Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm lint:fsd && pnpm lint:style",
+          "startedAt": "2026-12-02T14:57:51.504Z",
+          "finishedAt": "2026-12-02T14:58:17.796Z"
+        }
       ]
     },
     {
@@ -1748,7 +1749,7 @@
       "contributors": [
         "codex-uxmac-carry"
       ],
-      "status": "ready",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-02T14:51:04.965Z",
       "startCommit": "eed765c302940fdd9619bf6cfa432e014258ae7e",
@@ -1763,6 +1764,30 @@
         ],
         "lines": 7,
         "files": 3
+      },
+      "review": {
+        "id": "00e477f6-f737-4dfe-a244-10ff7d801807",
+        "owner": "codex-uxmac-independent",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T975 at b512698c6 is approved. The three edits are class-only, and the `Sheet` primitive now owns the vertical header and footer gaps. It wraps the header in `pb-4` and the footer in `pt-4` (`frontend/src/shared/ui/sheet/Sheet.tsx:196,210`), which gives the 16 px gaps THEME-29 asks for.\n\nCode: removing `mt-3` from the AttachmentViewer footer and `mb-4` from the DraftEditor guideline header leaves the inner flex, gap and justify classes and the handlers untouched. In MarketItemPage, the header's `px-5 pt-5 sm:px-6` and the body's `px-5 pb-5 sm:px-6` were stacking on the panel's own `p-5 md:p-6`, so dropping both gives the same title and body inset, as the task note claims. The `labelledBy`/`id` wiring is kept.\n\nScope: the diff touches only the three caller files and the T975 task file. Nothing is added or duplicated, so the UI reuse rule is not engaged. The task says WizardHeadingSuggestions and AIModelsPage already conform. I did not re-check them, and the diff does not touch them.\n\nEvidence: the task file records the reported checks (`vibe check --tier task`, the three test files, `pnpm lint:style`) and the 360 px Chrome measurement (title and body at x=20 px, 16 px header gap). I did not run tests or open the screenshots, so I am relying on those recorded results. The task states that full frontend coverage and TypeScript fall to the ARCH-31 batch. The `[v]` on the computer-use criterion is the Gusta handoff mark. The exact-candidate observation in the host integration gate is still outstanding and is not a claim of final success.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T975.sheet-callers-entities-pages.md (acceptance 4, agent-acceptance)",
+            "message": "T975: the integration-stage computer-use criterion is marked [v], which is the Gusta handoff mark. The exact-candidate 360 px check of the editor guideline sheet and the market post picker must still be observed by the integration host. The worker's measurement was taken on a verified tree (f3e2939bd), not on this candidate."
+          },
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T975.sheet-callers-entities-pages.md (result.verified/limits)",
+            "message": "T975: TypeScript and full frontend coverage are not covered by the task-tier gate and rely on the ARCH-31 batch. Class-only edits make a type regression unlikely."
+          }
+        ],
+        "commit": "b512698c6e0784d3571eeae174c991eb01e72c73",
+        "baseCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+        "submissionId": "d3d2b136-d94d-4e1d-bb5d-fff727a085af",
+        "createdAt": "2026-12-02T14:58:22.523Z",
+        "finishedAt": "2026-12-02T14:58:47.809Z"
       },
       "steps": [
         {
@@ -15272,6 +15297,112 @@
       "group": "uxmac",
       "attemptId": "cd8f9138-5184-4765-8f4f-8234879a96a3",
       "taskId": "T980",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1485,
+      "at": "2026-12-02T14:58:18.068Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cd8f9138-5184-4765-8f4f-8234879a96a3",
+      "taskId": "T980",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm lint:fsd && pnpm lint:style",
+            "startedAt": "2026-12-02T14:57:51.504Z",
+            "finishedAt": "2026-12-02T14:58:17.796Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1486,
+      "at": "2026-12-02T14:58:18.518Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cd8f9138-5184-4765-8f4f-8234879a96a3",
+      "taskId": "T980",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+        "integratedAt": "2026-12-02T14:58:18.518Z"
+      }
+    },
+    {
+      "sequence": 1487,
+      "at": "2026-12-02T14:58:22.523Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
+      "taskId": "T975",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "00e477f6-f737-4dfe-a244-10ff7d801807",
+          "owner": "codex-uxmac-independent",
+          "status": "reviewing",
+          "commit": "b512698c6e0784d3571eeae174c991eb01e72c73",
+          "baseCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+          "submissionId": "d3d2b136-d94d-4e1d-bb5d-fff727a085af",
+          "createdAt": "2026-12-02T14:58:22.523Z"
+        }
+      }
+    },
+    {
+      "sequence": 1488,
+      "at": "2026-12-02T14:58:47.810Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
+      "taskId": "T975",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "00e477f6-f737-4dfe-a244-10ff7d801807",
+          "owner": "codex-uxmac-independent",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T975 at b512698c6 is approved. The three edits are class-only, and the `Sheet` primitive now owns the vertical header and footer gaps. It wraps the header in `pb-4` and the footer in `pt-4` (`frontend/src/shared/ui/sheet/Sheet.tsx:196,210`), which gives the 16 px gaps THEME-29 asks for.\n\nCode: removing `mt-3` from the AttachmentViewer footer and `mb-4` from the DraftEditor guideline header leaves the inner flex, gap and justify classes and the handlers untouched. In MarketItemPage, the header's `px-5 pt-5 sm:px-6` and the body's `px-5 pb-5 sm:px-6` were stacking on the panel's own `p-5 md:p-6`, so dropping both gives the same title and body inset, as the task note claims. The `labelledBy`/`id` wiring is kept.\n\nScope: the diff touches only the three caller files and the T975 task file. Nothing is added or duplicated, so the UI reuse rule is not engaged. The task says WizardHeadingSuggestions and AIModelsPage already conform. I did not re-check them, and the diff does not touch them.\n\nEvidence: the task file records the reported checks (`vibe check --tier task`, the three test files, `pnpm lint:style`) and the 360 px Chrome measurement (title and body at x=20 px, 16 px header gap). I did not run tests or open the screenshots, so I am relying on those recorded results. The task states that full frontend coverage and TypeScript fall to the ARCH-31 batch. The `[v]` on the computer-use criterion is the Gusta handoff mark. The exact-candidate observation in the host integration gate is still outstanding and is not a claim of final success.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T975.sheet-callers-entities-pages.md (acceptance 4, agent-acceptance)",
+              "message": "T975: the integration-stage computer-use criterion is marked [v], which is the Gusta handoff mark. The exact-candidate 360 px check of the editor guideline sheet and the market post picker must still be observed by the integration host. The worker's measurement was taken on a verified tree (f3e2939bd), not on this candidate."
+            },
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T975.sheet-callers-entities-pages.md (result.verified/limits)",
+              "message": "T975: TypeScript and full frontend coverage are not covered by the task-tier gate and rely on the ARCH-31 batch. Class-only edits make a type regression unlikely."
+            }
+          ],
+          "commit": "b512698c6e0784d3571eeae174c991eb01e72c73",
+          "baseCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+          "submissionId": "d3d2b136-d94d-4e1d-bb5d-fff727a085af",
+          "createdAt": "2026-12-02T14:58:22.523Z",
+          "finishedAt": "2026-12-02T14:58:47.809Z"
+        }
+      }
+    },
+    {
+      "sequence": 1489,
+      "at": "2026-12-02T14:58:48.018Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
+      "taskId": "T975",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
