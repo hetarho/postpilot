@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T14:58:50.777Z",
-  "sourceCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+  "snapshotAt": "2026-12-02T15:03:38.749Z",
+  "sourceCommit": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
   "group": {
     "id": "uxmac",
     "branch": "work/uxmac",
@@ -477,23 +477,14 @@
   },
   "summary": {
     "total": 9,
-    "completed": 6,
-    "remaining": 3,
+    "completed": 7,
+    "remaining": 2,
     "running": 2,
-    "review": 1,
+    "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
   "tasks": [
-    {
-      "id": "T976",
-      "title": "Drop the Sheet callers' own header and footer spacing in widgets",
-      "dep": [
-        "T974",
-        "T970"
-      ],
-      "status": "ready"
-    },
     {
       "id": "T981",
       "title": "Drop the Sheet callers' own header and footer spacing in guideline and market features",
@@ -1757,6 +1748,8 @@
       "submittedBase": "eed765c302940fdd9619bf6cfa432e014258ae7e",
       "submissionId": "d3d2b136-d94d-4e1d-bb5d-fff727a085af",
       "submittedAt": "2026-12-02T14:53:09.684Z",
+      "integratedCommit": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
+      "integratedAt": "2026-12-02T14:59:20.421Z",
       "risk": {
         "risky": true,
         "reasons": [
@@ -1809,6 +1802,13 @@
           "startedAt": "2026-12-02T14:53:04.846Z",
           "finishedAt": "2026-12-02T14:53:08.977Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm lint:fsd && pnpm lint:style",
+          "startedAt": "2026-12-02T14:58:56.055Z",
+          "finishedAt": "2026-12-02T14:59:19.696Z"
+        }
       ]
     },
     {
@@ -1823,32 +1823,79 @@
       "contributors": [
         "codex-uxmac-carry"
       ],
-      "status": "ready",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-02T14:54:03.023Z",
       "startCommit": "eed765c302940fdd9619bf6cfa432e014258ae7e",
-      "verifiedCommit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
-      "submittedBase": "f203ac3a1fa3016abc9295353755d30e4882c4c3",
-      "submissionId": "a5e74e7e-91ea-4a54-9db3-53d219de4cde",
-      "submittedAt": "2026-12-02T14:57:12.838Z",
+      "verifiedCommit": "b2f9542751e617fb33272332d0b61f717ce516d7",
+      "submittedBase": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
+      "submissionId": "4db20483-3aa4-4aac-ba0d-aa4daad36d34",
+      "submittedAt": "2026-12-02T15:02:36.773Z",
       "risk": {
         "risky": true,
         "reasons": [
-          "no test file changed"
+          "no test file changed",
+          "reworked after a review or integration failure"
         ],
-        "lines": 12,
+        "lines": 14,
         "files": 4
       },
+      "review": {
+        "id": "420a3a40-9fc9-47af-bf76-011868d73d04",
+        "owner": "codex-uxmac-independent",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "The prior P2 is resolved and I found no P1 or P2. I read the diff and the surrounding code only. I did not run tests or open Chrome.\n\n- **Prior P2:** `CandidateReview` now passes `bodyClassName=\"px-5 sm:px-6\"`, so the `pb-4` is gone. The footer gap is now only the shared wrapper (`footer && <div className=\"pt-4\">`, `frontend/src/shared/ui/sheet/Sheet.tsx:210`). That matches your 16 px Chrome measurement, down from 28.\n- **Horizontal inset:** The body keeps `px-5 sm:px-6`. The header and footer wrappers keep the same `px-5 sm:px-6`. The title, body and footer stay aligned.\n- **Focus-ring gutter:** The body still has `p-focus-gutter -m-focus-gutter`. Dropping `pb-4` does not clip the focus ring, and the negative margin offsets any bottom gutter that comes back.\n- **Header gap:** The `pt-5 pb-5` is removed from the `CandidateReview` header. The primitive's `pb-4` header wrapper now supplies the only gap below it.\n- **`VoiceCheckSheet`:** I read the sheet itself. The body has no `bodyClassName`, so it is flush. The header's old `px-5 pt-5 sm:px-6` was therefore wrong. The new bare `<div>` aligns with the flush body.\n- **`CreditsCard` and `CreationOfferSheet`:** Removing `pt-3`, `mb-4` and `mt-4` leaves only the primitive's gaps. Layout classes are unchanged.\n- **Task file:** The T976 acceptance boxes, result and agent-acceptance text match the diff and the measured 16 px.\n\nThe host's exact-candidate browser check is still required separately, as you said.",
+        "findings": [],
+        "commit": "b2f9542751e617fb33272332d0b61f717ce516d7",
+        "baseCommit": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
+        "submissionId": "4db20483-3aa4-4aac-ba0d-aa4daad36d34",
+        "createdAt": "2026-12-02T15:02:48.993Z",
+        "finishedAt": "2026-12-02T15:03:34.897Z"
+      },
+      "reviewHistory": [
+        {
+          "id": "8fe3dacd-6325-42c4-a416-81e2b88d6cb9",
+          "owner": "codex-uxmac-independent",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "The code in 56f8f1219 matches T976's scope, and I found no regression in the four callers it changes. I read the diff, `Sheet.tsx`, THEME-29 and the other widget Sheet callers. I did not rerun tests or see the Chrome screenshots, because `.tmp/uxmac-qa/t976-worker/` is not in this worktree. The task's [v] marks and agent-acceptance text are therefore a handoff claim, not something I observed. The final exact-candidate Chrome gate is still required.\n\n- **Shared ownership:** `Sheet` renders the header in a `pb-4` wrapper and the footer in a `pt-4` wrapper, each only when that slot is passed (`frontend/src/shared/ui/sheet/Sheet.tsx:196,210`). That is the 16 px gap THEME-29 specifies (`spec/ssot/THEME.md:161`).\n- **Credits:** `CreditsCard.tsx:107` drops only `pt-3` from the footer. `flex justify-end` and the close handler are unchanged.\n- **Creation offer:** `CreationOfferSheet.tsx` drops the title's `mb-4` and the footer's `mt-4`. The `flex justify-between gap-3` layout and the dismiss and accept handlers are unchanged.\n- **Voice check:** `WritingTestHistory.tsx:577` drops `px-5 pt-5 sm:px-6`. Its body is the default flush body, so the title now lines up with the content below it. The inner `mt-2` on the date line stays, as the task allows.\n- **Guideline review:** `GuidelineDirectory.tsx` keeps `px-5 sm:px-6` on the header and footer. It also keeps the body's `px-5 sm:px-6`, so all three share the same horizontal inset. Only `pt-5`, `pb-5` and `pt-2` were removed.\n- **Caller coverage in widgets:**\n  - `WorkList` and both `ClipWorkspace` sheets pass slots with no outer spacing, which fits the task note that `ClipWorkspace` already conforms.\n  - The `mb-3` items in `WritingTestHistory.tsx:431-449` belong to `HistoryGroup`'s footer, not a `Sheet`.\n  - The `mt-10` at `ClipWorkspace.tsx:659` is inside the body, not a slot.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/widgets/guideline-directory/ui/GuidelineDirectory.tsx:1074",
+              "message": "`bodyClassName=\"px-5 pb-4 sm:px-6\"` keeps a `pb-4` that the old header and footer paddings were probably balanced against. With the primitive's own `pt-4` over the footer, the content-to-footer gap at the bottom of a scrolled body is about 32 px, not the 16 px the task's agent-acceptance claims. THEME-29 says the primitive owns the gap over a footer, and the inset to preserve is the horizontal one. The final Chrome gate should measure the gap from the last content row to the footer's top edge. If it reads 32 px, drop `pb-4` and keep `px-5 sm:px-6`."
+            },
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T976.sheet-callers-widgets.md (result.agent-acceptance)",
+              "message": "The Chrome evidence cited (`.tmp/uxmac-qa/t976-worker/*.png`) is not present in this worktree, and the task text names its measured tree (2465a704…) rather than 56f8f1219. Treat it as handoff only. The final exact-candidate Chrome gate must independently observe the guideline review sheet and the 홈 creation offer sheet at 360 px, including the guideline review's header, body and footer alignment."
+            },
+            {
+              "priority": "P3",
+              "where": "frontend/src/widgets/writing-test/ui/WritingTestHistory.tsx:577",
+              "message": "The voice-check header is now a bare `<div>` with no classes. It works, but the wrapper does nothing. This is style only and does not block."
+            }
+          ],
+          "commit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
+          "baseCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+          "submissionId": "a5e74e7e-91ea-4a54-9db3-53d219de4cde",
+          "createdAt": "2026-12-02T14:59:03.279Z",
+          "finishedAt": "2026-12-02T15:00:44.125Z",
+          "invalidatedAt": "2026-12-02T15:02:31.941Z",
+          "invalidationReason": "new submission"
+        }
+      ],
       "steps": [
         {
           "taskId": "T976",
-          "commit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
-          "at": "2026-12-02T14:57:12.580Z",
+          "commit": "b2f9542751e617fb33272332d0b61f717ce516d7",
+          "at": "2026-12-02T15:02:36.472Z",
           "verification": [
             {
               "command": "pnpm lint:style",
-              "startedAt": "2026-12-02T14:57:08.225Z",
-              "finishedAt": "2026-12-02T14:57:12.234Z"
+              "startedAt": "2026-12-02T15:02:32.298Z",
+              "finishedAt": "2026-12-02T15:02:36.123Z"
             }
           ]
         }
@@ -1856,8 +1903,8 @@
       "verification": [
         {
           "command": "pnpm lint:style",
-          "startedAt": "2026-12-02T14:57:08.225Z",
-          "finishedAt": "2026-12-02T14:57:12.234Z"
+          "startedAt": "2026-12-02T15:02:32.298Z",
+          "finishedAt": "2026-12-02T15:02:36.123Z"
         }
       ]
     }
@@ -15403,6 +15450,262 @@
       "group": "uxmac",
       "attemptId": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
       "taskId": "T975",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1490,
+      "at": "2026-12-02T14:59:03.279Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "8fe3dacd-6325-42c4-a416-81e2b88d6cb9",
+          "owner": "codex-uxmac-independent",
+          "status": "reviewing",
+          "commit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
+          "baseCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+          "submissionId": "a5e74e7e-91ea-4a54-9db3-53d219de4cde",
+          "createdAt": "2026-12-02T14:59:03.279Z"
+        }
+      }
+    },
+    {
+      "sequence": 1491,
+      "at": "2026-12-02T14:59:19.990Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
+      "taskId": "T975",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm lint:fsd && pnpm lint:style",
+            "startedAt": "2026-12-02T14:58:56.055Z",
+            "finishedAt": "2026-12-02T14:59:19.696Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1492,
+      "at": "2026-12-02T14:59:20.421Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "80ea314f-9c47-41ba-9ce9-abb2f370debf",
+      "taskId": "T975",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
+        "integratedAt": "2026-12-02T14:59:20.421Z"
+      }
+    },
+    {
+      "sequence": 1493,
+      "at": "2026-12-02T15:00:44.126Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "The code in 56f8f1219 matches T976's scope, and I found no regression in the four callers it changes. I read the diff, `Sheet.tsx`, THEME-29 and the other widget Sheet callers. I did not rerun tests or see the Chrome screenshots, because `.tmp/uxmac-qa/t976-worker/` is not in this worktree. The task's [v] marks and agent-acceptance text are therefore a handoff claim, not something I observed. The final exact-candidate Chrome gate is still required.\n\n- **Shared ownership:** `Sheet` renders the header in a `pb-4` wrapper and the footer in a `pt-4` wrapper, each only when that slot is passed (`frontend/src/shared/ui/sheet/Sheet.tsx:196,210`). That is the 16 px gap THEME-29 specifies (`spec/ssot/THEME.md:161`).\n- **Credits:** `CreditsCard.tsx:107` drops only `pt-3` from the footer. `flex justify-end` and the close handler are unchanged.\n- **Creation offer:** `CreationOfferSheet.tsx` drops the title's `mb-4` and the footer's `mt-4`. The `flex justify-between gap-3` layout and the dismiss and accept handlers are unchanged.\n- **Voice check:** `WritingTestHistory.tsx:577` drops `px-5 pt-5 sm:px-6`. Its body is the default flush body, so the title now lines up with the content below it. The inner `mt-2` on the date line stays, as the task allows.\n- **Guideline review:** `GuidelineDirectory.tsx` keeps `px-5 sm:px-6` on the header and footer. It also keeps the body's `px-5 sm:px-6`, so all three share the same horizontal inset. Only `pt-5`, `pb-5` and `pt-2` were removed.\n- **Caller coverage in widgets:**\n  - `WorkList` and both `ClipWorkspace` sheets pass slots with no outer spacing, which fits the task note that `ClipWorkspace` already conforms.\n  - The `mb-3` items in `WritingTestHistory.tsx:431-449` belong to `HistoryGroup`'s footer, not a `Sheet`.\n  - The `mt-10` at `ClipWorkspace.tsx:659` is inside the body, not a slot.",
+        "review": {
+          "id": "8fe3dacd-6325-42c4-a416-81e2b88d6cb9",
+          "owner": "codex-uxmac-independent",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "The code in 56f8f1219 matches T976's scope, and I found no regression in the four callers it changes. I read the diff, `Sheet.tsx`, THEME-29 and the other widget Sheet callers. I did not rerun tests or see the Chrome screenshots, because `.tmp/uxmac-qa/t976-worker/` is not in this worktree. The task's [v] marks and agent-acceptance text are therefore a handoff claim, not something I observed. The final exact-candidate Chrome gate is still required.\n\n- **Shared ownership:** `Sheet` renders the header in a `pb-4` wrapper and the footer in a `pt-4` wrapper, each only when that slot is passed (`frontend/src/shared/ui/sheet/Sheet.tsx:196,210`). That is the 16 px gap THEME-29 specifies (`spec/ssot/THEME.md:161`).\n- **Credits:** `CreditsCard.tsx:107` drops only `pt-3` from the footer. `flex justify-end` and the close handler are unchanged.\n- **Creation offer:** `CreationOfferSheet.tsx` drops the title's `mb-4` and the footer's `mt-4`. The `flex justify-between gap-3` layout and the dismiss and accept handlers are unchanged.\n- **Voice check:** `WritingTestHistory.tsx:577` drops `px-5 pt-5 sm:px-6`. Its body is the default flush body, so the title now lines up with the content below it. The inner `mt-2` on the date line stays, as the task allows.\n- **Guideline review:** `GuidelineDirectory.tsx` keeps `px-5 sm:px-6` on the header and footer. It also keeps the body's `px-5 sm:px-6`, so all three share the same horizontal inset. Only `pt-5`, `pb-5` and `pt-2` were removed.\n- **Caller coverage in widgets:**\n  - `WorkList` and both `ClipWorkspace` sheets pass slots with no outer spacing, which fits the task note that `ClipWorkspace` already conforms.\n  - The `mb-3` items in `WritingTestHistory.tsx:431-449` belong to `HistoryGroup`'s footer, not a `Sheet`.\n  - The `mt-10` at `ClipWorkspace.tsx:659` is inside the body, not a slot.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/widgets/guideline-directory/ui/GuidelineDirectory.tsx:1074",
+              "message": "`bodyClassName=\"px-5 pb-4 sm:px-6\"` keeps a `pb-4` that the old header and footer paddings were probably balanced against. With the primitive's own `pt-4` over the footer, the content-to-footer gap at the bottom of a scrolled body is about 32 px, not the 16 px the task's agent-acceptance claims. THEME-29 says the primitive owns the gap over a footer, and the inset to preserve is the horizontal one. The final Chrome gate should measure the gap from the last content row to the footer's top edge. If it reads 32 px, drop `pb-4` and keep `px-5 sm:px-6`."
+            },
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T976.sheet-callers-widgets.md (result.agent-acceptance)",
+              "message": "The Chrome evidence cited (`.tmp/uxmac-qa/t976-worker/*.png`) is not present in this worktree, and the task text names its measured tree (2465a704…) rather than 56f8f1219. Treat it as handoff only. The final exact-candidate Chrome gate must independently observe the guideline review sheet and the 홈 creation offer sheet at 360 px, including the guideline review's header, body and footer alignment."
+            },
+            {
+              "priority": "P3",
+              "where": "frontend/src/widgets/writing-test/ui/WritingTestHistory.tsx:577",
+              "message": "The voice-check header is now a bare `<div>` with no classes. It works, but the wrapper does nothing. This is style only and does not block."
+            }
+          ],
+          "commit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
+          "baseCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+          "submissionId": "a5e74e7e-91ea-4a54-9db3-53d219de4cde",
+          "createdAt": "2026-12-02T14:59:03.279Z",
+          "finishedAt": "2026-12-02T15:00:44.125Z"
+        }
+      }
+    },
+    {
+      "sequence": 1494,
+      "at": "2026-12-02T15:02:31.941Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "changes_requested",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "8fe3dacd-6325-42c4-a416-81e2b88d6cb9",
+            "owner": "codex-uxmac-independent",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "The code in 56f8f1219 matches T976's scope, and I found no regression in the four callers it changes. I read the diff, `Sheet.tsx`, THEME-29 and the other widget Sheet callers. I did not rerun tests or see the Chrome screenshots, because `.tmp/uxmac-qa/t976-worker/` is not in this worktree. The task's [v] marks and agent-acceptance text are therefore a handoff claim, not something I observed. The final exact-candidate Chrome gate is still required.\n\n- **Shared ownership:** `Sheet` renders the header in a `pb-4` wrapper and the footer in a `pt-4` wrapper, each only when that slot is passed (`frontend/src/shared/ui/sheet/Sheet.tsx:196,210`). That is the 16 px gap THEME-29 specifies (`spec/ssot/THEME.md:161`).\n- **Credits:** `CreditsCard.tsx:107` drops only `pt-3` from the footer. `flex justify-end` and the close handler are unchanged.\n- **Creation offer:** `CreationOfferSheet.tsx` drops the title's `mb-4` and the footer's `mt-4`. The `flex justify-between gap-3` layout and the dismiss and accept handlers are unchanged.\n- **Voice check:** `WritingTestHistory.tsx:577` drops `px-5 pt-5 sm:px-6`. Its body is the default flush body, so the title now lines up with the content below it. The inner `mt-2` on the date line stays, as the task allows.\n- **Guideline review:** `GuidelineDirectory.tsx` keeps `px-5 sm:px-6` on the header and footer. It also keeps the body's `px-5 sm:px-6`, so all three share the same horizontal inset. Only `pt-5`, `pb-5` and `pt-2` were removed.\n- **Caller coverage in widgets:**\n  - `WorkList` and both `ClipWorkspace` sheets pass slots with no outer spacing, which fits the task note that `ClipWorkspace` already conforms.\n  - The `mb-3` items in `WritingTestHistory.tsx:431-449` belong to `HistoryGroup`'s footer, not a `Sheet`.\n  - The `mt-10` at `ClipWorkspace.tsx:659` is inside the body, not a slot.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "frontend/src/widgets/guideline-directory/ui/GuidelineDirectory.tsx:1074",
+                "message": "`bodyClassName=\"px-5 pb-4 sm:px-6\"` keeps a `pb-4` that the old header and footer paddings were probably balanced against. With the primitive's own `pt-4` over the footer, the content-to-footer gap at the bottom of a scrolled body is about 32 px, not the 16 px the task's agent-acceptance claims. THEME-29 says the primitive owns the gap over a footer, and the inset to preserve is the horizontal one. The final Chrome gate should measure the gap from the last content row to the footer's top edge. If it reads 32 px, drop `pb-4` and keep `px-5 sm:px-6`."
+              },
+              {
+                "priority": "P3",
+                "where": "spec/tasks/T976.sheet-callers-widgets.md (result.agent-acceptance)",
+                "message": "The Chrome evidence cited (`.tmp/uxmac-qa/t976-worker/*.png`) is not present in this worktree, and the task text names its measured tree (2465a704…) rather than 56f8f1219. Treat it as handoff only. The final exact-candidate Chrome gate must independently observe the guideline review sheet and the 홈 creation offer sheet at 360 px, including the guideline review's header, body and footer alignment."
+              },
+              {
+                "priority": "P3",
+                "where": "frontend/src/widgets/writing-test/ui/WritingTestHistory.tsx:577",
+                "message": "The voice-check header is now a bare `<div>` with no classes. It works, but the wrapper does nothing. This is style only and does not block."
+              }
+            ],
+            "commit": "56f8f1219f85973b0faa4f9b968a0f577281920f",
+            "baseCommit": "c34dbfbfac31b3373397b206d1d976be0ad298a3",
+            "submissionId": "a5e74e7e-91ea-4a54-9db3-53d219de4cde",
+            "createdAt": "2026-12-02T14:59:03.279Z",
+            "finishedAt": "2026-12-02T15:00:44.125Z",
+            "invalidatedAt": "2026-12-02T15:02:31.941Z",
+            "invalidationReason": "new submission"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1495,
+      "at": "2026-12-02T15:02:36.773Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "submittedBase": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
+        "submissionId": "4db20483-3aa4-4aac-ba0d-aa4daad36d34",
+        "submittedAt": "2026-12-02T15:02:36.773Z",
+        "risk": {
+          "risky": true,
+          "reasons": [
+            "no test file changed",
+            "reworked after a review or integration failure"
+          ],
+          "lines": 14,
+          "files": 4
+        },
+        "steps": [
+          {
+            "taskId": "T976",
+            "commit": "b2f9542751e617fb33272332d0b61f717ce516d7",
+            "at": "2026-12-02T15:02:36.472Z",
+            "verification": [
+              {
+                "command": "pnpm lint:style",
+                "startedAt": "2026-12-02T15:02:32.298Z",
+                "finishedAt": "2026-12-02T15:02:36.123Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint:style",
+            "startedAt": "2026-12-02T15:02:32.298Z",
+            "finishedAt": "2026-12-02T15:02:36.123Z"
+          }
+        ],
+        "verifiedCommit": "b2f9542751e617fb33272332d0b61f717ce516d7"
+      }
+    },
+    {
+      "sequence": 1496,
+      "at": "2026-12-02T15:02:48.993Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "420a3a40-9fc9-47af-bf76-011868d73d04",
+          "owner": "codex-uxmac-independent",
+          "status": "reviewing",
+          "commit": "b2f9542751e617fb33272332d0b61f717ce516d7",
+          "baseCommit": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
+          "submissionId": "4db20483-3aa4-4aac-ba0d-aa4daad36d34",
+          "createdAt": "2026-12-02T15:02:48.993Z"
+        }
+      }
+    },
+    {
+      "sequence": 1497,
+      "at": "2026-12-02T15:03:34.897Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "420a3a40-9fc9-47af-bf76-011868d73d04",
+          "owner": "codex-uxmac-independent",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "The prior P2 is resolved and I found no P1 or P2. I read the diff and the surrounding code only. I did not run tests or open Chrome.\n\n- **Prior P2:** `CandidateReview` now passes `bodyClassName=\"px-5 sm:px-6\"`, so the `pb-4` is gone. The footer gap is now only the shared wrapper (`footer && <div className=\"pt-4\">`, `frontend/src/shared/ui/sheet/Sheet.tsx:210`). That matches your 16 px Chrome measurement, down from 28.\n- **Horizontal inset:** The body keeps `px-5 sm:px-6`. The header and footer wrappers keep the same `px-5 sm:px-6`. The title, body and footer stay aligned.\n- **Focus-ring gutter:** The body still has `p-focus-gutter -m-focus-gutter`. Dropping `pb-4` does not clip the focus ring, and the negative margin offsets any bottom gutter that comes back.\n- **Header gap:** The `pt-5 pb-5` is removed from the `CandidateReview` header. The primitive's `pb-4` header wrapper now supplies the only gap below it.\n- **`VoiceCheckSheet`:** I read the sheet itself. The body has no `bodyClassName`, so it is flush. The header's old `px-5 pt-5 sm:px-6` was therefore wrong. The new bare `<div>` aligns with the flush body.\n- **`CreditsCard` and `CreationOfferSheet`:** Removing `pt-3`, `mb-4` and `mt-4` leaves only the primitive's gaps. Layout classes are unchanged.\n- **Task file:** The T976 acceptance boxes, result and agent-acceptance text match the diff and the measured 16 px.\n\nThe host's exact-candidate browser check is still required separately, as you said.",
+          "findings": [],
+          "commit": "b2f9542751e617fb33272332d0b61f717ce516d7",
+          "baseCommit": "c5e88e53cfb660cb6df062f9ba40f0756045d807",
+          "submissionId": "4db20483-3aa4-4aac-ba0d-aa4daad36d34",
+          "createdAt": "2026-12-02T15:02:48.993Z",
+          "finishedAt": "2026-12-02T15:03:34.897Z"
+        }
+      }
+    },
+    {
+      "sequence": 1498,
+      "at": "2026-12-02T15:03:35.147Z",
+      "type": "attempt",
+      "group": "uxmac",
+      "attemptId": "cf039c53-7f0f-4b16-b877-f4ef317e4a2a",
+      "taskId": "T976",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
