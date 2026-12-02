@@ -69,7 +69,7 @@ export function InspectWritingRequestAction({
         size="wide"
         onClose={() => setSession({ identity, open: false })}
         header={
-          <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-3">
             <Typography variant="title" as="h2" id={`${id}-title`}>
               {t('title')}
             </Typography>
