@@ -39,7 +39,7 @@ export function ClipSegmentSheet({
       labelledBy={titleId}
       onClose={onClose}
       header={
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <Typography variant="fieldTitle" id={titleId}>
               {t('timeline.spokenSegment', { number })}

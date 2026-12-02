@@ -158,7 +158,7 @@ export function ClipCaptionSheet({
       onClose={onClose}
       header={
         <div ref={headerRef}>
-          <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-3">
             <Typography variant="fieldTitle" id={titleId} className="min-w-0">
               {t('timeline.textControls')}
             </Typography>
@@ -198,7 +198,7 @@ export function ClipCaptionSheet({
       }
       footer={
         readOnly ? undefined : (
-          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               variant="danger"
               disabled={disabled}
