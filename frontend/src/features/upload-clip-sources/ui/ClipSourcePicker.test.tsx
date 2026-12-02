@@ -38,30 +38,69 @@ function fixture(): ComponentProps<typeof ClipSourcePicker>['upload'] {
 }
 
 describe('horizontal clip source picker', () => {
-  it('keeps only the selected full player and switches it by keyboard', async () => {
+  it('draws each source as a shared tile and opens a ready one in the one full player', async () => {
     const user = userEvent.setup()
-    const { container, rerender } = render(<ClipSourcePicker upload={fixture()} />)
-    expect(screen.getByRole('list', { name: '선택한 원본 영상' })).toHaveClass('overflow-x-auto')
-    expect(container.querySelectorAll('video[controls]')).toHaveLength(1)
+    const upload = fixture()
+    const { rerender } = render(<ClipSourcePicker upload={upload} />)
+    const strip = screen.getByRole('list', { name: '선택한 원본 영상' })
+    expect(strip).toHaveClass('overflow-x-auto')
+    // Readiness per tile: the ones still uploading say how far, and only a ready one opens.
+    expect(within(strip).getAllByText('업로드 25%')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: 'two.mp4 선택' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('one.mp4')).toHaveAttribute('src', 'blob:one.mp4')
+
+    const ready = fixture()
+    ready.entries = ready.entries.map((entry) => ({ ...entry, percent: 100, confirmed: true }))
+    rerender(<ClipSourcePicker upload={ready} />)
     const second = screen.getByRole('button', { name: 'two.mp4 선택' })
-    expect(within(second).getByText('업로드 25%')).toBeVisible()
     second.focus()
     await user.keyboard('{Enter}')
-    expect(second).toHaveAttribute('aria-pressed', 'true')
-    expect(container.querySelectorAll('video[controls]')).toHaveLength(1)
-    expect(screen.getByLabelText('two.mp4', { selector: 'video' })).toHaveAttribute(
-      'src',
-      'blob:two.mp4',
-    )
-    expect(screen.getByRole('progressbar', { name: 'two.mp4' })).toHaveAttribute(
-      'aria-valuenow',
-      '25',
-    )
-    const upload = fixture()
-    upload.entries = [upload.entries[0]!]
-    rerender(<ClipSourcePicker upload={upload} />)
+    expect(screen.getByLabelText('two.mp4')).toHaveAttribute('src', 'blob:two.mp4')
+    expect(screen.getByLabelText('two.mp4').tagName).toBe('VIDEO')
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    ready.entries = [ready.entries[0]!]
+    rerender(<ClipSourcePicker upload={{ ...ready }} />)
     expect(screen.getByLabelText('one.mp4')).toBeInTheDocument()
+  })
+
+  it('reorders through the shared move and hands over the whole new order', async () => {
+    const user = userEvent.setup()
+    const upload = fixture()
+    upload.phase = 'ready'
+    upload.entries = upload.entries.map((entry, i) => ({
+      ...entry,
+      sourceId: `s${i}`,
+      confirmed: true,
+      percent: 100,
+    }))
+    const order = { change: vi.fn() }
+    render(<ClipSourcePicker upload={upload} order={order} />)
+    await user.click(screen.getByRole('button', { name: 'three.mp4 옮기기' }))
+    await user.click(screen.getByRole('button', { name: 'one.mp4 앞에 놓기' }))
+    expect(order.change).toHaveBeenCalledWith(['s2', 's0', 's1'])
+    expect(screen.getByText('three.mp4 · 1 / 3 번째로 옮겼어요')).toBeInTheDocument()
+  })
+
+  it('marks an original that can no longer play on its own tile and retries a passing failure', async () => {
+    const upload = fixture()
+    upload.phase = 'ready'
+    upload.entries = upload.entries.map((entry, i) => ({
+      ...entry,
+      file: undefined,
+      sourceId: `s${i}`,
+      confirmed: true,
+      percent: 100,
+      availability: i === 0 ? 'expired' : 'available',
+      playbackError: i === 0 ? 'expired' : i === 1 ? 'unavailable' : undefined,
+      previewURL: i === 2 ? 'https://private.test/three.mp4' : '',
+    }))
+    render(<ClipSourcePicker upload={upload} />)
+    expect(screen.getByText('보관 기한 지남')).toBeVisible()
+    expect(screen.getByText('재생할 수 없음')).toBeVisible()
+    expect(screen.getByRole('alert')).toHaveTextContent('지금 열 수 없는 원본이 2개 있어요')
+    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(upload.ensurePlayback).toHaveBeenCalledWith('two.mp4', true)
+    expect(upload.ensurePlayback).not.toHaveBeenCalledWith('one.mp4', true)
   })
 
   it('keeps failures outside the scroller and terminal summaries without any source pixels', () => {
@@ -106,7 +145,7 @@ it.each(['local', 'retained'])(
     expect(screen.queryByRole('button', { name: '선택 취소' })).not.toBeInTheDocument()
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'two.mp4 선택' }))
-    const player = screen.getByLabelText('two.mp4', { selector: 'video' })
+    const player = screen.getByLabelText('two.mp4')
     expect(player).toHaveAttribute('src', upload.entries[1].previewURL)
     expect(player).not.toHaveAttribute('autoplay')
     expect(container.querySelectorAll('video[controls]')).toHaveLength(1)
@@ -138,7 +177,7 @@ it('distinguishes loading and missing originals and surfaces playback failures d
   rerender(<ClipSourcePicker upload={retained} processing readOnly />)
   expect(screen.getByText('원본 미리보기를 불러올 수 없어요.')).toBeVisible()
   rerender(<ClipSourcePicker upload={fixture()} processing readOnly />)
-  fireEvent.error(screen.getByLabelText('one.mp4', { selector: 'video' }))
+  fireEvent.error(screen.getByLabelText('one.mp4', { selector: 'video[aria-label]' }))
   expect(screen.getByText('원본 미리보기를 불러올 수 없어요.')).toBeVisible()
 })
 
@@ -156,10 +195,9 @@ it('opens an available original when the first retained entry is missing', async
         },
   )
   render(<ClipSourcePicker upload={upload} processing readOnly />)
-  expect(await screen.findByLabelText('two.mp4', { selector: 'video' })).toHaveAttribute(
-    'src',
-    'blob:two.mp4',
-  )
+  expect(
+    await screen.findByLabelText('two.mp4', { selector: 'video[aria-label]' }),
+  ).toHaveAttribute('src', 'blob:two.mp4')
   expect(upload.ensurePlayback).not.toHaveBeenCalledWith('one.mp4')
 })
 
@@ -192,10 +230,6 @@ it('keeps source selection/playback independent of the sibling keyboard sound sw
   expect(sound.change).toHaveBeenCalledWith(
     expect.objectContaining({ sourceId: '1', batchId: 'batch', fingerprint: 'two.mp4' }),
     false,
-  )
-  expect(screen.getByRole('button', { name: 'one.mp4 선택' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
   )
   expect(container.querySelector('video[controls]')).toHaveAttribute('src', 'blob:one.mp4')
   rerender(<ClipSourcePicker upload={upload} sound={{ ...sound, failed: true }} />)
