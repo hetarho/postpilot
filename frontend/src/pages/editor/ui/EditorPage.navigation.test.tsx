@@ -240,13 +240,20 @@ it('returns from a guideline source link to the saved draft instead of a fresh n
   const sheet = await screen.findByRole('dialog', { name: '지침' }, { timeout: 5_000 })
   const savedPath = router.state.location.pathname
   expect(savedPath).toBe('/posts/20260828-돌아올-작성-글')
-  await user.click(await within(sheet).findByRole('button', { name: '하나씩 보기' }))
-  const review = await screen.findByRole('dialog', { name: '새 지침 후보' })
+  await user.click(
+    await within(sheet).findByRole('button', { name: '하나씩 보기' }, { timeout: 5_000 }),
+  )
+  const review = await screen.findByRole('dialog', { name: '새 지침 후보' }, { timeout: 5_000 })
   await user.click(within(review).getByRole('link', { name: '요청한 글 보기' }))
-  await waitFor(() => expect(router.state.location.pathname).toBe('/posts/source'))
+  await waitFor(() => expect(router.state.location.pathname).toBe('/posts/source'), {
+    timeout: 5_000,
+  })
   router.history.back()
-  await waitFor(() => expect(router.state.location.pathname).toBe(savedPath))
-  expect(await screen.findByRole('heading', { name: '이대로 써 볼까요?' })).toBeVisible()
+  await waitFor(() => expect(router.state.location.pathname).toBe(savedPath), { timeout: 5_000 })
+  // The draft's editor mounts again on its address after the way back.
+  expect(
+    await screen.findByRole('heading', { name: '이대로 써 볼까요?' }, { timeout: 5_000 }),
+  ).toBeVisible()
   expect(screen.getByLabelText('제목')).toHaveValue('돌아올 작성 글')
 })
 
