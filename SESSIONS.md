@@ -259,27 +259,6 @@
 - 261202 decided T983: T983 화면 확인 조건이 "영상 2개와 사진 1장"을 고르게 했으나 클립 소스는 영상 컨테이너만 받음(CLIP-6, ClipSourcePicker ACCEPT). 조건에서 사진을 빼고 "영상 2개"로 고침(ba0393bd1). 대안: 사진 소스를 받도록 기능을 넓히기 — SSOT 변경이라 채택 안 함.
 - 261202 decided T983: Apply the existing shared UI rule to both clip source selection callers in T983. Use the same Attachments strip in preparation and observation. Preserve observation selection when playback is unavailable and keep duration visible with a retryable thumbnail failure. No storage or upload contract change.
 
-## unlanded
-| id | tag | branch | commit | at |
-|---|---|---|---|---|
-| T969 | uxone | gusta-session-start-uxone-0674d2cb | 0f664c9ccaa7 | 2026-12-02T06:31Z |
-| T970 | uxone | gusta-session-start-uxone-0674d2cb | b07c887277f8 | 2026-12-02T06:50Z |
-| T973 | uxone | gusta-session-start-uxone-0674d2cb | 01d8342868a9 | 2026-12-02T06:59Z |
-| T985 | work | work/uxone-par | 68dffa45ed94 | 2026-12-02T07:51Z |
-| T972 | work | work/uxone-par | 43d237be3046 | 2026-12-02T08:49Z |
-| T974 | work | work/uxone-par | 05c6dd028623 | 2026-12-02T09:08Z |
-| T971 | work | work/uxone-par | 57308613f606 | 2026-12-02T11:17Z |
-| T982 | work | work/uxone-par | 5ad83024e4f3 | 2026-12-02T11:24Z |
-| T984 | work | work/uxmac | 5494e68e5d1f | 2026-12-02T13:54Z |
-| T977 | work | work/uxmac | 0976b24d0f2a | 2026-12-02T14:16Z |
-| T978 | work | work/uxmac | 25c00be5c5df | 2026-12-02T14:55Z |
-| T979 | work | work/uxmac | f203ac3a1fa3 | 2026-12-02T14:57Z |
-| T980 | work | work/uxmac | c34dbfbfac31 | 2026-12-02T14:58Z |
-| T975 | work | work/uxmac | c5e88e53cfb6 | 2026-12-02T14:59Z |
-| T976 | work | work/uxmac | a89c390f76d8 | 2026-12-02T15:04Z |
-| T981 | work | work/uxmac | 4da83a513b00 | 2026-12-02T15:07Z |
-| T983 | work | work/uxmac | c5b21db961f7 | 2026-12-02T15:16Z |
-
 ## log
 - 261202 T983 integrated
 - 261202 T981 integrated
