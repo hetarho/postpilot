@@ -80,7 +80,7 @@ export function SpokenVoiceActions({
           </Typography>
         }
         footer={
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button variant="ghost" disabled={actions.pending} onClick={() => setRenaming(false)}>
               {t('cancel')}
             </Button>

@@ -90,7 +90,6 @@
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T975 | Drop the Sheet callers' own header and footer spacing in entities and pages | THEME | T974 | todo |
 | T976 | Drop the Sheet callers' own header and footer spacing in widgets | THEME | T974 T970 | todo |
-| T978 | Drop the Sheet callers' own header and footer spacing in clip corrections and voices | THEME | T974 | todo |
 | T979 | Drop the Sheet callers' own header and footer spacing in writing features | THEME | T974 | todo |
 | T980 | Drop the Sheet callers' own header and footer spacing in model and authoring features | THEME | T974 | todo |
 | T981 | Drop the Sheet callers' own header and footer spacing in guideline and market features | THEME | T974 | todo |
@@ -104,7 +103,7 @@
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
-| uxmac | 3 | 9 | 2 | 7 | 1 | 0 | 4 | 2026-12-02T14:10:11.308Z | [history](work/uxmac.json) |
+| uxmac | 3 | 9 | 3 | 6 | 3 | 3 | 0 | 2026-12-02T14:54:57.287Z | [history](work/uxmac.json) |
 
 ## next
 - inspect work board for remaining tasks
