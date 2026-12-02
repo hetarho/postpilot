@@ -1779,10 +1779,10 @@
       "host": "ihaelam-ui-MacBookPro",
       "device": "ihaelam-ui-MacBookPro",
       "branch": "gusta-session-start-uxmac-4283d4bd",
-      "head": "00efd0c4f6b6b2daec134794d8889708ea44d437",
+      "head": "a9885fd7631d2d73514d163dd10ea232d0949c40",
       "land": "main",
       "status": "working",
-      "at": "2026-12-02T15:16:47.134Z",
+      "at": "2026-12-02T15:17:14.317Z",
       "agentChecks": [
         {
           "id": "T984-ac4-voice-photo-360",
@@ -2246,6 +2246,192 @@
           "owner": "capable host (uxmac integration owner)",
           "candidate": null,
           "duplicationReason": "Replaces selected E2E per ARCH-24; no extra suite added"
+        },
+        {
+          "id": "T970-uxmac-candidate",
+          "scenario": "Clip content hold and deletion confirmation",
+          "steps": [
+            "Open the clip content step in Chrome at 360 px with a required answer empty.",
+            "Fill the answer and open the delete confirmation through 영상 메뉴 without confirming deletion."
+          ],
+          "expected": "The reason and disabled Next are visible. Later steps are held until the answer is entered and the menu opens the Dialog.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T971-uxmac-candidate",
+          "scenario": "Spoken voice creation progress",
+          "steps": [
+            "Open a spoken voice draft with candidates at 360 px in both themes.",
+            "Jump between details and the reached audition step."
+          ],
+          "expected": "A single three-segment row shows the reached audition panel in each theme.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T972-uxmac-candidate",
+          "scenario": "Writing voice record title and action menu",
+          "steps": [
+            "Open a saved writing voice at 360 px and inspect the title and 말투 메뉴 placement."
+          ],
+          "expected": "The title stays readable and the menu remains in its title row.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T973-uxmac-candidate",
+          "scenario": "Template and thumbnail record headers",
+          "steps": [
+            "Open a saved template and a thumbnail template with a long title at 360 px.",
+            "Inspect title width, edit and secondary actions."
+          ],
+          "expected": "Both titles stay readable. Thumbnail edit and share actions wrap below the title when needed.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T974-uxmac-candidate",
+          "scenario": "Shared Sheet and Dialog spacing",
+          "steps": [
+            "Open the post editor deletion Dialog and request inspection sheet at 360 and 1440 px in both themes.",
+            "Inspect the gaps of their rendered slots."
+          ],
+          "expected": "Supplied slots use 16 px below the title and above the footer.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T975-uxmac-candidate",
+          "scenario": "Page and entity Sheet spacing",
+          "steps": [
+            "Open the editor guideline sheet and market listing post picker at 360 px."
+          ],
+          "expected": "Their titles align with their bodies and each header uses a 16 px gap.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T976-uxmac-candidate",
+          "scenario": "Guideline review and home creation offer",
+          "steps": [
+            "At 360 px open a new post from home with an empty account fixture and open the guideline candidate review."
+          ],
+          "expected": "The title and footer gaps match the shared 16 px Sheet spacing.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T981-uxmac-candidate",
+          "scenario": "Default guideline and market share picker spacing",
+          "steps": [
+            "Open the default guideline sheet from the editor and the market share picker at 360 px."
+          ],
+          "expected": "The title fits the body inset and shared slot spacing is visible.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T982-uxmac-candidate",
+          "scenario": "Post photo slot behavior",
+          "steps": [
+            "At 360 and 1440 px pick and upload two photos using the post editor.",
+            "Reorder the files and confirm deletion of one."
+          ],
+          "expected": "The shared photo strip previews the two uploads, changes order and removes the confirmed photo.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
+        },
+        {
+          "id": "T985-uxmac-candidate",
+          "scenario": "Clip progress row and step memory",
+          "steps": [
+            "At 360 and 1440 px in both themes, open a clip at 스토리라인.",
+            "Measure the current segment, jump to 템플릿 and back, and reload."
+          ],
+          "expected": "One 11-segment row shows the current segment at 1.5 times the others. Reached jumps work and reload restores the step.",
+          "observed": "Awaiting the fixed shared candidate",
+          "evidence": [],
+          "status": "not-run",
+          "reason": "The integration host observes the exact gate commit in Chrome.",
+          "replaces": [],
+          "stage": "integration",
+          "required": true,
+          "owner": "uxmac integration host",
+          "candidate": null,
+          "duplicationReason": "Existing browser acceptance scenario; no additional E2E suite."
         }
       ],
       "verificationCommands": [
