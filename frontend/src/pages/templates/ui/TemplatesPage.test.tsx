@@ -114,7 +114,8 @@ describe('the template directory', () => {
       templates: { templates: TEMPLATES },
     })
 
-    await user.click(await screen.findByRole('button', { name: '정보성 식당 리뷰 삭제' }))
+    await user.click(await screen.findByRole('button', { name: '템플릿 메뉴' }))
+    await user.click(await screen.findByRole('menuitem', { name: '삭제' }))
     const dialog = within(await screen.findByRole('dialog'))
     expect(dialog.getByText(/2개의 글에서 템플릿이 해제됩니다/)).toBeInTheDocument()
     await user.click(dialog.getByRole('button', { name: '삭제' }))
@@ -127,7 +128,8 @@ describe('the template directory', () => {
     const user = userEvent.setup()
     renderAppAt('/templates/template-diary', { user: USER, templates: { templates: TEMPLATES } })
 
-    await user.click(await screen.findByRole('button', { name: '일기 삭제' }))
+    await user.click(await screen.findByRole('button', { name: '템플릿 메뉴' }))
+    await user.click(await screen.findByRole('menuitem', { name: '삭제' }))
     const dialog = within(await screen.findByRole('dialog'))
     expect(dialog.getByText(/이 템플릿을 쓰는 글이 없어요/)).toBeInTheDocument()
   })

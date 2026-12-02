@@ -90,7 +90,6 @@
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T971 | Show 목소리 만들기 on GuideProgress and retire SegmentedControl's steps shape | DUB THEME | T969 | todo |
 | T972 | Gather 말투's 기본으로 설정 and 삭제 in the record screen's ⋯ menu | THEME VOICE | - | todo |
-| T973 | Apply the record-screen ⋯ rule to the template and thumbnail-template screens | THEME TMPL MARKET | - | todo |
 | T974 | Let Sheet own its header and footer spacing | THEME | - | todo |
 | T975 | Drop the Sheet callers' own header and footer spacing in entities and pages | THEME | T974 | todo |
 | T976 | Drop the Sheet callers' own header and footer spacing in widgets | THEME | T974 T970 | todo |
@@ -113,7 +112,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 
 ## next
-- gusta-implement-task T973
+- gusta-implement-task T974
 - gusta-implement-task T971 T972
 - gusta-implement-task T985 (uxone: the task check and row acceptance left after T969; one guided row and one UX across screens, T969–T985)
 - owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)
