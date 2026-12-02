@@ -306,7 +306,9 @@ export function ClipSourcePicker({
     const state = readiness(entry)
     const caption = (
       <div className="min-w-0 pt-1">
-        <Typography variant="label" as="p" className="truncate" title={entry.metadata.filename}>
+        {/* The whole name wraps: clips from one camera share a long prefix, and a truncated
+            name would leave two tiles reading the same with no way to tell them apart on touch. */}
+        <Typography variant="label" as="p" className="break-words">
           {entry.metadata.filename}
         </Typography>
         {state && (
@@ -468,6 +470,7 @@ export function ClipSourcePicker({
         }
         notices={errorNotice}
         onView={(item) => setSelected(item.id)}
+        viewedId={selectedEntry?.metadata.fingerprint}
         onMove={reorderable ? move : undefined}
         onRetry={(item) =>
           void upload.retryPlayback(item.id).catch(() => {

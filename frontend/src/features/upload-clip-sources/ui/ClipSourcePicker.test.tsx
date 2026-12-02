@@ -51,8 +51,23 @@ describe('horizontal clip source picker', () => {
     expect(within(first).getByText('업로드 확인 완료')).toBeVisible()
     expect(within(strip).getAllByText('업로드 25%').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByLabelText('one.mp4')).toHaveAttribute('src', 'blob:one.mp4')
+    // An uploading tile keeps its length readable, and the viewed tile is marked.
+    const tiles = within(strip).getAllByRole('listitem')
+    expect(within(tiles[1]!).getByText('0:10')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'one.mp4 선택' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     // A pick still uploading already plays from this device, its progress kept beside it.
     await user.click(screen.getByRole('button', { name: 'two.mp4 선택' }))
+    expect(screen.getByRole('button', { name: 'two.mp4 선택' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'one.mp4 선택' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     expect(screen.getByLabelText('two.mp4', { selector: 'video' })).toHaveAttribute(
       'src',
       'blob:two.mp4',

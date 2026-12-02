@@ -106,6 +106,9 @@ export interface AttachmentsProps {
   readOnly?: boolean
   /** Opens a saved attachment large (POST-100). */
   onView?: (item: AttachmentItem) => void
+  /** The attachment the caller's large view shows now: its tile is ringed and pressed, so the
+   *  owner sees which one the view is of while the strip still moves. */
+  viewedId?: string
   /** A press on a saved photo chooses it rather than opening it; nothing is deleted, turned or
    *  moved while choosing. */
   selection?: { selectedId?: string; onSelect: (item: AttachmentItem) => void }
@@ -328,6 +331,7 @@ function AttachmentStrip({
   labels,
   readOnly,
   onView,
+  viewedId,
   selection,
   onDelete,
   onRotate,
@@ -440,12 +444,17 @@ function AttachmentStrip({
                     viewable &&
                     onView &&
                     item.previewUrl && (
-                      <ViewTarget label={labels.open(item.name)} onView={() => onView(item)} />
+                      <ViewTarget
+                        label={labels.open(item.name)}
+                        viewed={viewedId === undefined ? undefined : viewedId === item.id}
+                        onView={() => onView(item)}
+                      />
                     )
                   )}
                   {item.state !== 'saved' && (
-                    // A viewable tile's status lets the press through to the tile under it.
-                    <Overlay passThrough={viewable && !(item.state === 'failed' && onDismiss)}>
+                    // A viewable tile's status is a band over its top that lets the press through,
+                    // so its picture and length stay readable while it is still on its way.
+                    <Overlay band={viewable && !(item.state === 'failed' && onDismiss)}>
                       <Typography variant="body" as="div">
                         {item.status}
                       </Typography>
@@ -558,7 +567,7 @@ function AttachmentTile({
       durationMs={item.durationMs}
       contentType={item.contentType}
       controls={!(onView && (item.state === 'saved' || item.viewable))}
-      dimmed={item.state !== 'saved' || !!item.deleting}
+      dimmed={(item.state !== 'saved' && !item.viewable) || !!item.deleting}
     >
       {children}
     </MediaTile>
@@ -568,13 +577,26 @@ function AttachmentTile({
 /** The whole tile as the press that opens it large, laid over the picture and ringed inward because
  *  the tile clips anything drawn outside its corners. Rendered before the tile's own corner controls,
  *  so 회전 and delete paint above it and stay presses of their own. */
-function ViewTarget({ label, onView }: { label: string; onView: () => void }) {
+function ViewTarget({
+  label,
+  viewed,
+  onView,
+}: {
+  label: string
+  /** Set when the caller tracks the viewed one: pressed and ringed while its view is showing. */
+  viewed?: boolean
+  onView: () => void
+}) {
   return (
     <MediaAction
       type="button"
       aria-label={label}
+      aria-pressed={viewed}
       onClick={onView}
-      className="absolute inset-0 cursor-zoom-in rounded-lg focus-visible:-outline-offset-2"
+      className={clsx(
+        'absolute inset-0 cursor-zoom-in rounded-lg focus-visible:-outline-offset-2',
+        viewed && 'ring-stroke-accent ring-4 ring-inset',
+      )}
     />
   )
 }
@@ -644,12 +666,12 @@ function MoveTarget({
   )
 }
 
-function Overlay({ children, passThrough }: { children: ReactNode; passThrough?: boolean }) {
+function Overlay({ children, band }: { children: ReactNode; band?: boolean }) {
   return (
     <div
       className={clsx(
-        'bg-media-scrim-bg/90 text-media-scrim-fg absolute inset-0 flex flex-col items-center justify-center gap-2 p-2 text-center',
-        passThrough && 'pointer-events-none',
+        'bg-media-scrim-bg/90 text-media-scrim-fg absolute flex flex-col items-center justify-center gap-2 text-center',
+        band ? 'pointer-events-none inset-x-0 top-0 px-2 py-1' : 'inset-0 p-2',
       )}
     >
       {children}

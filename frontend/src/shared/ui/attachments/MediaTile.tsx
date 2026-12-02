@@ -94,15 +94,15 @@ export function MediaTile({
           />
         ))}
       {kind === 'video' && (
+        // The length is read aloud with the tile: it is what tells one clip from another.
         <span
-          aria-hidden="true"
           className={typographyStyles({
             variant: 'meta',
             className:
               'bg-media-scrim-bg/90 text-media-scrim-fg pointer-events-none absolute right-1 bottom-1 flex items-center gap-1 rounded px-1.5 py-0.5 tabular-nums',
           })}
         >
-          <Play className="size-3" />
+          <Play aria-hidden="true" className="size-3" />
           {formatDuration(durationMs ?? 0)}
         </span>
       )}
