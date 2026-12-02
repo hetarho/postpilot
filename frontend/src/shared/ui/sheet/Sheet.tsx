@@ -193,7 +193,7 @@ export function Sheet({
             : 'animate-sheet-in md:animate-dialog-in',
         )}
       >
-        {header}
+        {header && <div className="pb-4">{header}</div>}
         {/* `p-focus-gutter -m-focus-gutter`: the body is the sheet's one scroller, and a scroll
             container resolves BOTH axes away from `visible` — so a `w-full` field flush against
             this scrollport had the left and right edges of its focus ring cut away the moment it
@@ -207,7 +207,7 @@ export function Sheet({
         >
           {children}
         </div>
-        {footer}
+        {footer && <div className="pt-4">{footer}</div>}
       </div>
     </div>,
     document.body,
