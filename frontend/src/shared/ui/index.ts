@@ -65,6 +65,14 @@ export { radioTiles } from './radio-tiles/radioTiles'
 export { RadioTile } from './radio-tiles/RadioTile'
 export { SurfaceButton, type SurfaceButtonProps } from './surface-button/SurfaceButton'
 export { MediaAction } from './media-action/MediaAction'
+export {
+  Attachments,
+  AttachmentPicker,
+  type AttachmentItem,
+  type AttachmentsAdd,
+  type AttachmentsLabels,
+  type AttachmentsProps,
+} from './attachments/Attachments'
 export { GuideProgress, type GuideStep } from './guide-progress/GuideProgress'
 export { cardStyles, chipStyles } from './card/cardStyles'
 export { TabBar, type TabBarItem } from './tab-bar/TabBar'

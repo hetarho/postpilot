@@ -4,10 +4,8 @@ import type { PostImage } from '@/entities/image'
 import type { PostVideo } from '@/entities/video'
 import { AttachmentViewer, postAttachments } from '@/entities/post'
 import type { AppFailure } from '@/shared/api'
-import { X } from 'lucide-react'
-import { AppFailureMessage, Button, Notice, RotatedImage, Spinner, Typography } from '@/shared/ui'
+import { AppFailureMessage, Notice } from '@/shared/ui'
 import type { UploadBatchState } from '../model/upload-batch'
-import { DeletePhotoDialog } from './DeletePhotoDialog'
 import { PhotoDropZone } from './PhotoDropZone'
 import { PhotoPicker } from './PhotoPicker'
 import { PhotoStrip } from './PhotoStrip'
@@ -61,10 +59,11 @@ export interface PhotoSelection {
   onSelect: (image: PostImage) => void
 }
 
-/** The one photo slot (POST-100): pick or drop, watch the batch convert and upload, see every photo
- *  as a tile, delete, turn and move it, and press a saved one to see it large. The writing editor and
- *  every other surface that takes photos use this slot rather than a picker and a count of their
- *  own; a surface leaves out the actions it does not support. */
+/** The one photo slot (POST-100), the post's binding of the shared `Attachments` slot through
+ *  `PhotoStrip`: pick or drop, watch the batch convert and upload, see every photo as a tile,
+ *  delete, turn and move it, and press a saved one to see it large. The writing editor and every
+ *  other surface that takes photos use this slot rather than a picker and a count of their own; a
+ *  surface leaves out the actions it does not support. */
 export function PhotoAttachments({
   images,
   videos = [],
@@ -94,153 +93,81 @@ export function PhotoAttachments({
   )
   const { t } = useTranslation('posts')
   const [viewing, setViewing] = useState<string | null>(null)
-  // The single photo's own delete confirm; it closes itself once the photo is gone.
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const [deleteAttempted, setDeleteAttempted] = useState(false)
   const disabled = readOnly || !!upload.creatingPost
   const addFiles = (files: File[]) => void upload.addFiles(single ? files.slice(0, 1) : files)
+  const strip = {
+    images,
+    videos,
+    items: upload.items,
+    onDelete,
+    onRotate,
+    rotatingId,
+    onDeleteVideo,
+    deletingId,
+    deleteFailedId,
+    deleteFailure,
+    onRetry: upload.retry,
+    onDismiss: upload.dismiss,
+    onMove,
+  }
+  const progress = (
+    <UploadProgress
+      items={upload.items}
+      completed={upload.completed}
+      creatingPost={upload.creatingPost}
+    />
+  )
+  // The THEME-18 notice contract, through the primitive: explanatory copy the user has to act on
+  // is never metadata-sized (THEME-19).
+  const notices = failures.map(
+    (failure, index) =>
+      failure && (
+        <Notice key={index} tone="danger" role="alert">
+          <AppFailureMessage failure={failure} />
+        </Notice>
+      ),
+  )
 
   if (single) {
-    const kept = images[0]
-    // The photo on its way in shows in the kept one's place as soon as it is converted.
-    const incoming = upload.items.find(
-      (item) => item.status !== 'skipped' && item.status !== 'failed',
-    )
-    const src = incoming?.previewUrl ?? kept?.viewUrl
-    const deleting = !!kept && deletingId === kept.id
-    const busy = !!incoming || deleting
     return (
       <PhotoDropZone onFiles={addFiles} disabled={disabled}>
-        <div data-slot="photos" className="flex flex-col items-center gap-3">
-          <div className="bg-surface-recessed relative aspect-square w-full max-w-md overflow-hidden rounded-2xl shadow-sm">
-            {src ? (
-              <RotatedImage
-                fit="fill"
-                src={src}
-                alt={kept?.filename ?? ''}
-                rotation={incoming ? undefined : kept?.rotation}
-                className="size-full object-cover"
+        <PhotoStrip
+          {...strip}
+          single
+          readOnly={readOnly}
+          add={
+            !readOnly && (
+              <PhotoPicker
+                onFiles={addFiles}
+                disabled={disabled}
+                photosOnly={photosOnly}
+                single
+                label={t(images[0] ? 'upload.changePhoto' : 'upload.uploadPhoto')}
               />
-            ) : (
-              <Typography
-                variant="body"
-                as="p"
-                className="text-content-tertiary absolute inset-x-6 top-1/2 -translate-y-1/2 text-center"
-              >
-                {t('upload.singleEmpty')}
-              </Typography>
-            )}
-            {busy && (
-              <div className="bg-media-scrim-bg text-media-scrim-fg absolute inset-0 flex items-center justify-center">
-                <Spinner />
-              </div>
-            )}
-            {kept && !busy && !readOnly && (
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t('upload.deleteAria', { filename: kept.filename })}
-                onClick={() => {
-                  setConfirmingDelete(true)
-                  setDeleteAttempted(false)
-                }}
-                className="bg-media-scrim-bg text-media-scrim-fg hover:bg-media-scrim-bg active:bg-media-scrim-bg absolute top-3 right-3 shadow-md"
-              >
-                <X aria-hidden="true" className="size-5" />
-              </Button>
-            )}
-            {!readOnly && (
-              <div
-                className={
-                  src
-                    ? 'absolute inset-x-3 bottom-3 flex flex-wrap justify-end gap-2 *:shadow-md'
-                    : 'absolute inset-x-3 bottom-6 flex flex-wrap justify-center gap-2'
-                }
-              >
-                <PhotoPicker
-                  onFiles={addFiles}
-                  disabled={disabled}
-                  photosOnly={photosOnly}
-                  single
-                  label={t(kept ? 'upload.changePhoto' : 'upload.uploadPhoto')}
-                />
-              </div>
-            )}
-          </div>
-          <UploadProgress
-            items={upload.items}
-            completed={upload.completed}
-            creatingPost={upload.creatingPost}
-          />
-          {failures.map(
-            (failure, index) =>
-              failure && (
-                <Notice key={index} tone="danger" role="alert">
-                  <AppFailureMessage failure={failure} />
-                </Notice>
-              ),
-          )}
+            )
+          }
+        >
+          {progress}
+          {notices}
           <SkippedList items={upload.items} onDismiss={upload.dismiss} />
-          {confirmingDelete && kept && (
-            <DeletePhotoDialog
-              filename={kept.filename}
-              deleting={deleting}
-              failed={deleteAttempted && deleteFailedId === kept.id && !deleting}
-              failure={deleteFailure}
-              onConfirm={() => {
-                setDeleteAttempted(true)
-                onDelete(kept)
-              }}
-              onClose={() => setConfirmingDelete(false)}
-            />
-          )}
-        </div>
+        </PhotoStrip>
       </PhotoDropZone>
     )
   }
 
+  // A read-only choice offers nothing to add: the strip is the whole slot.
+  const adds = !(selection && readOnly)
   return (
     <PhotoDropZone onFiles={addFiles} disabled={disabled}>
-      <div data-slot="photos" className="flex flex-col gap-3">
-        {/* A read-only choice offers nothing to add: the strip is the whole slot. */}
-        {!(selection && readOnly) && (
-          <div className="flex items-center gap-3">
-            <PhotoPicker onFiles={addFiles} disabled={disabled} photosOnly={photosOnly} />
-            <UploadProgress
-              items={upload.items}
-              completed={upload.completed}
-              creatingPost={upload.creatingPost}
-            />
-          </div>
-        )}
-        {/* The THEME-18 notice contract, through the primitive: explanatory copy the user has to
-          act on is never metadata-sized (THEME-19). */}
-        {failures.map(
-          (failure, index) =>
-            failure && (
-              <Notice key={index} tone="danger" role="alert">
-                <AppFailureMessage failure={failure} />
-              </Notice>
-            ),
-        )}
-        <PhotoStrip
-          images={images}
-          videos={videos}
-          items={upload.items}
-          onDelete={onDelete}
-          onRotate={onRotate}
-          rotatingId={rotatingId}
-          onDeleteVideo={onDeleteVideo}
-          deletingId={deletingId}
-          deleteFailedId={deleteFailedId}
-          deleteFailure={deleteFailure}
-          onRetry={upload.retry}
-          onDismiss={upload.dismiss}
-          readOnly={readOnly || !!selection}
-          onView={setViewing}
-          onMove={onMove}
-          selection={selection}
-        />
+      <PhotoStrip
+        {...strip}
+        readOnly={readOnly || !!selection}
+        onView={setViewing}
+        selection={selection}
+        add={adds && <PhotoPicker onFiles={addFiles} disabled={disabled} photosOnly={photosOnly} />}
+        beside={adds && progress}
+        notices={notices}
+      >
         <SkippedList items={upload.items} onDismiss={upload.dismiss} />
         <AttachmentViewer
           files={viewOrder}
@@ -249,7 +176,7 @@ export function PhotoAttachments({
           onView={setViewing}
           onClose={() => setViewing(null)}
         />
-      </div>
+      </PhotoStrip>
     </PhotoDropZone>
   )
 }
