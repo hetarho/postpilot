@@ -1071,7 +1071,7 @@ function CandidateReview({
           )}
         </div>
       }
-      bodyClassName="px-5 pb-4 sm:px-6"
+      bodyClassName="px-5 sm:px-6"
       footer={
         <div className="flex flex-col gap-2 px-5 sm:px-6">
           {candidate ? (
