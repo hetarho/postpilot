@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { clsx } from 'clsx'
-import { RotatedImage } from '@/shared/ui'
+import { MediaTile } from '@/shared/ui'
 
 interface ThumbnailProps {
   /** Where the pixels come from; undefined renders an empty tile (for a photo still
@@ -23,44 +22,7 @@ interface ThumbnailProps {
   rotation?: number
 }
 
-/** One square tile of the photo strip. */
-export function Thumbnail({
-  src,
-  alt,
-  width,
-  height,
-  children,
-  dimmed,
-  onError,
-  size = 'strip',
-  rotation,
-}: ThumbnailProps) {
-  return (
-    <figure
-      className={clsx(
-        'bg-surface-recessed relative shrink-0 overflow-hidden rounded-lg',
-        size === 'small' ? 'size-16' : 'size-32',
-      )}
-    >
-      {src && (
-        <RotatedImage
-          fit="fill"
-          rotation={rotation}
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          // `viewUrl` is the full 1024px-long-edge JPEG, and only about two and a half tiles of
-          // the strip are on screen at 360px. Without these the editor pulls every photo of the
-          // post at full size on mount, over the same cellular link the batch is still uploading
-          // on (THEME-32).
-          loading="lazy"
-          decoding="async"
-          onError={onError}
-          className={clsx('h-full w-full object-cover', dimmed && 'opacity-40')}
-        />
-      )}
-      {children}
-    </figure>
-  )
+/** One square tile of the photo strip: the shared `MediaTile` face for a photo. */
+export function Thumbnail(props: ThumbnailProps) {
+  return <MediaTile kind="photo" {...props} />
 }

@@ -1,8 +1,5 @@
 import type { ReactNode } from 'react'
-import { clsx } from 'clsx'
-import { Play } from 'lucide-react'
-import { formatDuration } from '@/shared/lib'
-import { typographyStyles } from '@/shared/ui'
+import { MediaTile } from '@/shared/ui'
 
 interface VideoTileProps {
   /** Where the clip comes from: the presigned view URL, or a local object URL for one this
@@ -22,54 +19,8 @@ interface VideoTileProps {
   controls?: boolean
 }
 
-/** One square tile of the strip, for a clip.
- *
- *  `preload="metadata"` and no autoplay: the strip must not start pulling 200 MB of video the
- *  moment the editor mounts, and a clip that played itself under the thumb would be worse than
- *  one that waits to be tapped (VIDEO-14). The duration badge is what tells a video tile from a
- *  photo tile at a glance, so it is text and not only the play glyph.
- */
-export function VideoTile({
-  src,
-  durationMs,
-  contentType,
-  children,
-  dimmed,
-  onError,
-  size = 'strip',
-  controls = true,
-}: VideoTileProps) {
-  return (
-    <figure
-      className={clsx(
-        'bg-surface-recessed relative shrink-0 overflow-hidden rounded-lg',
-        size === 'small' ? 'size-16' : 'size-32',
-      )}
-    >
-      {src && (
-        <video
-          src={src}
-          controls={controls}
-          preload="metadata"
-          playsInline
-          onError={onError}
-          className={clsx('h-full w-full object-cover', dimmed && 'opacity-40')}
-        >
-          {contentType && <source src={src} type={contentType} />}
-        </video>
-      )}
-      <span
-        aria-hidden="true"
-        className={typographyStyles({
-          variant: 'meta',
-          className:
-            'bg-media-scrim-bg/90 text-media-scrim-fg pointer-events-none absolute right-1 bottom-1 flex items-center gap-1 rounded px-1.5 py-0.5 tabular-nums',
-        })}
-      >
-        <Play className="size-3" />
-        {formatDuration(durationMs)}
-      </span>
-      {children}
-    </figure>
-  )
+/** One square tile of the strip, for a clip: the shared `MediaTile` face with its duration badge
+ *  (VIDEO-14). */
+export function VideoTile(props: VideoTileProps) {
+  return <MediaTile kind="video" {...props} />
 }

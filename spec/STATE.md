@@ -95,7 +95,6 @@
 | T979 | Drop the Sheet callers' own header and footer spacing in writing features | THEME | T974 | todo |
 | T980 | Drop the Sheet callers' own header and footer spacing in model and authoring features | THEME | T974 | todo |
 | T981 | Drop the Sheet callers' own header and footer spacing in guideline and market features | THEME | T974 | todo |
-| T982 | Extract the photo slot's presentational strip into one domain-free primitive | THEME POST | - | todo |
 | T983 | Draw the clip's sources through the shared photo slot | THEME CLIP | T982 T969 | todo |
 | T984 | Draw the voice learning photos through the shared photo slot | THEME VOICE | T982 | todo |
 
@@ -106,7 +105,7 @@
 | tidy-261116 | 3 | 14 | 14 | 0 | 0 | 0 | 0 | 2026-11-16T08:07:39.788Z | [history](work/tidy-261116.json) |
 | redesign-261119 | 4 | 9 | 5 | 4 | 0 | 0 | 4 | 2026-11-18T18:57:10.294Z | [history](work/redesign-261119.json) |
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
-| uxone-par | 4 | 14 | 4 | 10 | 0 | 0 | 8 | 2026-12-02T11:16:54.879Z | [history](work/uxone-par.json) |
+| uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 7 | 2026-12-02T11:23:44.619Z | [history](work/uxone-par.json) |
 
 ## next
 - inspect work board for remaining tasks
