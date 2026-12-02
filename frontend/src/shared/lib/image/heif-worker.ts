@@ -52,7 +52,10 @@ function decode(
   const images = decoder.decode(buffer)
   // A HEIC from a phone is one primary image plus, at times, auxiliary ones (depth map,
   // burst frames). The primary is the photo.
-  const image = images.find((candidate) => candidate.is_primary()) ?? images[0]
+  // libheif-js 1.19.8's image wrapper calls an unbound name in is_primary().
+  const image =
+    images.find((candidate) => libheif.heif_image_handle_is_primary_image(candidate.handle)) ??
+    images[0]
   if (!image) return Promise.resolve(null)
 
   const width = image.get_width()
