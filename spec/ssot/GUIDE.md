@@ -1,5 +1,5 @@
 # GUIDE writing guidelines (작문 지침)
-> r30 | Always-applied Postpilot principles beside switchable recommendations and owner guidelines, with stage-applicable rules and stable evidence contracts.
+> r31 | Always-applied Postpilot principles beside switchable recommendations and owner guidelines, with stage-applicable rules and stable evidence contracts.
 
 ## decisions
 - GUIDE-1 [o] guidelines own writing direction beside VOICE expression, TMPL form and the stable request contracts (→GEN-14).
@@ -63,12 +63,12 @@
 - GUIDE-28 [o] a guideline outranks a memory exactly as it outranks a template instruction: a fact the memory bank carries is not written when a guideline forbids it, and the precedence sentence beside the `[기억]` section says so (→MEM-21) ← a prohibition the user added is the reason the fact must stay out of this post, and the memory bank has no per-post opt-out of its own
 - GUIDE-19 [o] ordinary post/clip generation has no per-item guideline opt-out, owner-rule toggles or implicit selection; 기본 지침 retain their explicit account on/off controls and 원칙 have none. Unified tests may vary one designated guideline slot in an isolated snapshot and disclose the compared rule without rescoping ordinary settings. Stock text editing, cross-voice scoping and automatic candidate approval remain outside guidelines.
 - GUIDE-20 [o] post guidelines on `/guidelines`, the 지침 screen of 홈's writing kit (→=THEME-38 →!THEME-81), stand as the stack the writer is given, in injection order (→!GUIDE-14), each layer numbered on one rail with its name and one line saying when it applies:
-  - the 원칙 card (→!GUIDE-53), then 기본 지침 with its `기본 지침 고르기` (→GUIDE-48), reading `아직 없어요` when none is in use, then the owner's own layers 모든 글에, 이 템플릿으로 쓸 때 and 이 분야의 글에
+  - the 원칙 card (→!GUIDE-53), then 기본 지침 as every 기본 지침 of the kind, without the 원칙, in the checkbox rows 홈's 지침 dropdown draws (→GUIDE-43), each press putting one in or out of use at once ← whether each is in use reads at a glance, with no picker to open; then the owner's own layers 모든 글에, 이 템플릿으로 쓸 때 and 이 분야의 글에
   - an owner layer with no rule is left out; when every owner layer is empty, one line under 기본 지침 says what belongs there with an example
   - a layer's rules are rows of one card, a hairline apart, never one card each
   - a 기본 지침 row shows its name and (추천) and retains recommendation and on/off behavior
   - an owned rule's row shows its text with its optional title (→!GUIDE-46), its scope being its layer; only unfinished EDIT state — unpublished changes, active AI work, a publication to confirm, a conflict — adds a line, and a saved rule shows no saved line
-  - the heading row's one 새 지침 menu offers AI와 대화로 만들기, with one line on what it does, and 직접 쓰기, each opening its new-guideline Sheet; `?new=1` opens the AI-authored one at once; nothing is docked
+  - the docked 새 지침 (→THEME-67) offers AI와 대화로 만들기, with one line on what it does, and 직접 쓰기, each opening its new-guideline Sheet; `?new=1` opens the AI-authored one at once
   - inside the editor's guideline Sheet (→~POST-123) the same rows stand in one list in injection order, with `기본 지침` and `새 지침 직접 쓰기` above it
 - GUIDE-21 [o] after a completed revision (`done`, not merely terminal ← a failed revision produced nothing worth saving), `지침으로 저장` — the one save a revision offers — opens a dialog seeded with the revision instruction, editable, offering 전역 (default) and the post's current template when it has one (read from the loaded post, no new query)
   - it calls the standard create
@@ -122,7 +122,7 @@
   - a 원칙 has no in-use state and appears in no sheet
 - GUIDE-44 [o] `/video-guidelines` (a chip of the 영상 tab, location 영상 지침, lazily split, →=THEME-38) is `/guidelines` for the 영상 지침 kind:
   - the same stack (→GUIDE-20) with the layers 원칙 · 기본 지침 · 모든 영상에 · 이 템플릿으로 쓸 때 (video templates), the same open rows (→GUIDE-47) and 기본 지침 sheet (→GUIDE-48), an owner row's scope badge reading `전역`, `영상 템플릿` or `적용 대상 없음` and its open row carrying the video-template-name chips
-  - the same heading-row 새 지침 menu (AI와 대화로 만들기 · 직접 쓰기, `?new=1`) opens its new-guideline Sheet, whose scope control offers 전역 / 특정 영상 템플릿; `기본 지침 고르기` sits in the 기본 지침 layer; nothing is docked (→THEME-67)
+  - the same docked 새 지침 (→THEME-67) (AI와 대화로 만들기 · 직접 쓰기, `?new=1`) opens its new-guideline Sheet, whose scope control offers 전역 / 특정 영상 템플릿; the 기본 지침 layer holds the kind's checkbox rows (→GUIDE-20)
   - above the list the `새 영상 지침 후보` banner and its one-at-a-time review (→!GUIDE-22/23/27), each candidate linking the clip it came from (plain text once that clip is gone)
   - its queries are keyed `(accountId, 'video-guidelines')` and `(accountId, 'video-guideline-candidates')` with `staleTime: 0` and `refetchOnMount: 'always'`, and a video template rename or delete marks the list stale
 - GUIDE-45 [o] after a completed clip revision request (→CLIP-131), ④'s composer offers `영상 지침으로 저장`, which opens the standard create seeded with that request, offering 전역 (default) and the project's video template when it has one, as `지침으로 저장` does for a post (→GUIDE-21)
@@ -135,7 +135,7 @@
   - 기본 지침 expose their target note and on/off action, not editing
   - owned rules offer named AI editing/direct editing of one shared draft and explicit deletion; Save changes title/text/scope atomically under domain bounds and preserves failed input
   - confirm deletion explains that already-admitted work keeps its frozen text
-- GUIDE-48 [o] the 기본 지침 layer's `기본 지침 고르기` (→GUIDE-20; in the editor's guideline Sheet, its `기본 지침` above the list) opens the shared `Sheet` listing every 기본 지침 of the page's kind in the product's order (→=GUIDE-41/42), each with its name, text and target note, and no 원칙 ← choosing one needs its text, which the closed list no longer shows
+- GUIDE-48 [o] inside the editor's guideline Sheet, `기본 지침` above the list (the page holds checkbox rows instead, →GUIDE-20) opens the shared `Sheet` listing every 기본 지침 of the page's kind in the product's order (→=GUIDE-41/42), each with its name, text and target note, and no 원칙 ← choosing one needs its text, which the closed list no longer shows
   - one out of use carries `추가`, which puts it in use at once (→GUIDE-43) and in the list at its product position, and the sheet stays open ← adding several is one visit
   - one in use reads `적용 중` and carries no control; taking one out of use happens on its row, never in the sheet
 
@@ -172,7 +172,7 @@
 ## flow
 - author: 홈 → 지침 `/guidelines` | 영상 → 영상 지침 `/video-guidelines` → 새 지침(AI와 대화로 만들기 | 직접 쓰기) → title(optional) + text + scope(전역 | templates | 분야, posts only) → CreateGuideline(bound, cap, dedupe within the kind → row; approves a matching candidate)
 - 원칙: guideline screen → Postpilot 원칙 card(closed) → open(name + text, no control)
-- 기본 지침: 기본 지침 layer's 기본 지침 고르기 → sheet(every 기본 지침; in use | 추가) → 추가 → in use, in its layer at its product position → open row → 적용 안함 → out of use, offered in the sheet only → the next run's frozen set
+- 기본 지침: 기본 지침 layer's checkbox row → in or out of use at once | editor's guideline Sheet: 기본 지침 → sheet(every 기본 지침; in use | 추가) → 추가 → in use, in its layer at its product position → open row → 적용 안함 → out of use, offered in the sheet only → the next run's frozen set
 - 기본 지침 from 홈: 지침 dropdown(post kind's 기본 지침 as checkbox rows) → press → in use | out of use at once → the next run's frozen set
 - browse: stack(원칙 → 기본 지침 → own layers by scope; closed rows: 기본 지침 name | owned title over whole text) → press a card → open(text, scope or target note, 수정 · 삭제 | 적용 안함) → AI editing | direct editing → shared draft(title + text + scope) → explicit named Save | Cancel
 - inject: StartGeneration / StartRevision / storyline job(resolve template id and 분야 once → ForPrompt(원칙 + enabled 기본 지침 + global + template-linked + field-linked) → freeze texts) → `[작문 지침]` after the template section → model; clip attempt(영상 지침 원칙 + enabled 기본 지침 + global + video-template-linked → freeze) → storyline, flow, narration and revision calls
@@ -186,6 +186,7 @@
 - contract: `proto/postpilot/v1/guideline.proto`
 
 ## chg
+- r31 261202 GUIDE-20✎ 기본 지침 layer with `기본 지침 고르기` and in-use rows→every 기본 지침 as checkbox rows, one press in or out of use, and heading-row 새 지침 menu, nothing docked→docked 새 지침; GUIDE-44✎ the same for 영상 지침; GUIDE-48✎ the sheet opened from the layer's 기본 지침 고르기 and the editor's Sheet→from the editor's guideline Sheet only
 - r30 261119 GUIDE-51✎ 재료에 있는 사실만 →GEN-16→+the advertiser guide counted as supplied material; 내 감상은 그대로 no verdict or praise the owner did not give, even when the advertiser guide asks→none that neither the owner nor the guide gave, a guide's emphasis or introduction request written as requested; GUIDE-54✎ a 원칙 outranks … advertiser guide item…→a post's guide is material the 원칙 count as supplied, unnamed in the precedence line; a clip's guide keeps CLIP-210's precedence
 - r29 261118 GUIDE-20✎ 내 스타일's 지침 section, one card per rule with a saved/unpublished/job state→홈's 지침 kit screen as the numbered layer stack (원칙 · 기본 지침 · 모든 글에 · 이 템플릿으로 쓸 때 · 이 분야의 글에), empty owner layers omitted, rules as rows of one card, no saved line, one 새 지침 menu (AI와 대화로 만들기 · 직접 쓰기); GUIDE-26✎ 지침 section with a 글/영상 switch→지침 a kit screen, 영상 지침 a chip of the 영상 tab, no switch; GUIDE-43✎ no surface besides the sheet and the row→also 홈's 지침 dropdown, one press per 기본 지침; GUIDE-44✎ 영상 side of 내 스타일's 지침, 기본 지침 and direct writing above the list→영상 tab chip, the same stack and 새 지침 menu; GUIDE-48✎ the page's 기본 지침 above the list→the 기본 지침 layer's 기본 지침 고르기
 - r28 261116 GUIDE-26✎ GUIDE-44✎ clip channel in the 영상 지침 link→no channel
