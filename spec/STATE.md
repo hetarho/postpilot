@@ -24,7 +24,7 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 |---|---|---|---|---|
-| ARCH | 31 | 31 | - | 0 |
+| ARCH | 32 | 32 | - | 0 |
 | AUTH | 16 | 16 | - | 0 |
 | QUOTA | 43 | 43 | - | 0 |
 | POST | 59 | 59 | - | 0 |
@@ -53,6 +53,7 @@
 ## review
 | id | st |
 |---|---|
+| test-audit-261203 | converted@261203 |
 | test-audit-261119 | converted@261201 |
 | redesign-261119 | converted@261119 |
 | audio-true-peak-261117 | converted@261117 |
@@ -88,6 +89,7 @@
 | T603 | Qualify browser analysis information preservation | ARCH CLIP CDS QUOTA | T588 T601 T602 | blocked@261007 |
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
+| T986 | Cap the related tests in the repo task check | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -101,6 +103,7 @@
 
 ## next
 - inspect work board for remaining tasks
+- gusta-implement-task T986 (test-audit-261203 F1: cap the related tests in `pnpm check:task`, ARCH-24 r32)
 - gusta-implement-task T985 (uxone: the task check and row acceptance left after T969; one guided row and one UX across screens, T969–T985)
 - owner: the production catalog needs an image model that takes an input image for 썸네일 to run (THUMB-9, admin action)
 - owner: review/test-audit-261119 F3 F6 F7 F9 stay open
