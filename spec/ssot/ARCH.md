@@ -1,5 +1,5 @@
 # ARCH postpilot architecture
-> r31 | Code placement, product stage and support scope, Gusta task/batch/CI verification and a browser-owned media pipeline.
+> r32 | Code placement, product stage and support scope, Gusta task/batch/CI verification and a browser-owned media pipeline.
 
 ## decisions
 - ARCH-1 [o] product: a paid product anyone may sign up for (→AUTH-1, →BILL) — photos + notes → a blog draft in the user's own voice → per-platform copy export for manual posting; ko/en UI. Behavior lives in the domain SSOTs; root PRD.md is a reference brief and ssot/ wins on conflict
@@ -88,7 +88,8 @@
   - frontend task static checks use changed-file ESLint/Prettier and applicable fast boundary/style checks; hand off any slower scope with its exact command and paths
   - full-project frontend TypeScript checks (`tsc -b` or whole-app `tsc --noEmit`) run through the existing `pnpm build:web` at the shared batch gate (→!ARCH-31); task checks do not repeat them
   - build, browser/integration/e2e and full-suite success belong to batch completion; task completion records implementation, affected-unit verification and the handoff without claiming unrun coverage
-  - the repo task command checks the files changed since the task base: changed-file ESLint and Prettier, `vitest related --run` bounded to changed frontend sources, `pnpm lint:fsd` and `pnpm lint:style` ← every session ran its own wider gate (whole `pnpm lint`, `tsc -b`, directory-wide vitest; median 70 s, measured 261119) though types belong to the batch
+  - the repo task command checks the files changed since the task base: changed-file ESLint and Prettier, related Vitest tests of the changed frontend sources, `pnpm lint:fsd` and `pnpm lint:style` ← every session ran its own wider gate (whole `pnpm lint`, `tsc -b`, directory-wide vitest; median 70 s, measured 261119) though types belong to the batch
+  - the related Vitest selection has a test-file cap that keeps the task check under a minute; within the cap it runs every related test; above it, only the changed test files and the tests beside changed sources, and it prints the skipped related selection as the handoff to the shared batch frontend suite ← a change to an i18n, barrel or router module pulled 161–449 of 665 test files (200–430 s, measured 261202), and the batch runs the whole suite anyway
   - task: `npx -y @haeram/gusta@$(node -p 'require("./.gusta-lock.json").packageVersion') lint`
   - task: `pnpm check:task`
   - batch: →=ARCH-31
@@ -231,6 +232,7 @@
 - dev ports: web 2564, api 7678 (compose maps 7678 → 8080; containers use 8080)
 
 ## chg
+- r32 261203 ARCH-24✎ task command `vitest related --run` on every changed frontend source→related tests within a test-file cap; above it changed and colocated tests only, the rest handed to the batch frontend suite
 - r31 261201 ARCH-24✎ task tier `gusta lint` only→+one repo task command `pnpm check:task` (changed-file ESLint/Prettier, bounded `vitest related --run`, `lint:fsd`, `lint:style`); ARCH-26✎ `-timeout 30m` reason two packages pass the ten-minute default→bounds a hang above the measured 192 s suite
 - r30 261120 ARCH-31✎ deployment unittests batch item with a trailing rationale the CLI skipped (gate ran 11 of 12 batch commands since r29)→the command alone on its item, the rationale on its own line
 - r29 261119 ARCH-31✎ deployment unittests in a shared `/tmp/postpilot-deploy-checks` venv→a worktree-local ignored `.venv-deploy-checks` venv
