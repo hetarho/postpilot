@@ -2457,7 +2457,7 @@
       "host": "DESKTOP-VKPLS8P",
       "pid": 453019
     },
-    "phase": "preparing",
+    "phase": "checking",
     "land": "main",
     "base": "76d426ce1087da7226015d71e385a5c6bf477cd3",
     "cohort": [
@@ -2513,10 +2513,17 @@
     ],
     "at": "2026-12-03T00:59:58.339Z",
     "deadline": "2026-12-03T01:59:43.237Z",
-    "candidate": null,
+    "candidate": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
     "checks": [],
     "agentChecks": [],
-    "rounds": []
+    "rounds": [],
+    "path": "/home/hrlee/project/.gusta-worktrees/postpilot-bffb2063/integration-7d2246f0-01d8-43d0-8c02-0ac31069135b",
+    "branch": "integration/7d2246f0-01d8-43d0-8c02-0ac31069135b",
+    "version": {
+      "level": "patch",
+      "from": "0.12.0",
+      "to": "0.12.1"
+    }
   },
   "history": [
     {
