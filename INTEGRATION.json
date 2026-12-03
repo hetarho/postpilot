@@ -2449,7 +2449,75 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "7d2246f0-01d8-43d0-8c02-0ac31069135b",
+    "owner": "upd1203",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 453019
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "76d426ce1087da7226015d71e385a5c6bf477cd3",
+    "cohort": [
+      {
+        "id": "4c3c797ce063e47b292b4916",
+        "tag": "upd1203",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "chore/gusta-0180",
+        "head": "46028323ef43f1c14ea694151d6f36cbe6e4576e",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "cc4c22ea189dc973ea6dab6a",
+        "tag": "cx1119",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-cx1119-7a331011",
+        "status": "paused",
+        "at": "2026-11-19T02:50:21.065Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "1ad0a646fffbca6c42863aaa",
+        "tag": "thumbrel",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-thumbrel-3564c6e1",
+        "status": "paused",
+        "at": "2026-12-01T13:38:25.118Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "a9414f1ce120e472df39ef87",
+        "tag": "uxone",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-uxone-0674d2cb",
+        "status": "paused",
+        "at": "2026-12-02T07:00:36.386Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "050556c46f9a00b6063a136a",
+        "tag": "17ed6d22",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "work/uxone-par",
+        "status": "working",
+        "at": "2026-12-02T05:56:23.983Z",
+        "reason": "no-signal"
+      }
+    ],
+    "at": "2026-12-03T00:59:58.339Z",
+    "deadline": "2026-12-03T01:59:43.237Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "51a2fdb9-ed08-444b-82be-8a7dd8019c44",
