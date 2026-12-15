@@ -1,7 +1,8 @@
 ---
 name: gusta-update-ssot
 description: >-
-  기존 SSOT의 기획 변경을 반영하는 내부 기획 스킬(rev·chg·STATE pending). 태스크화는 gusta-create-task, 사용자의 기획 요청은 gusta-sketch로.
+  기존 SSOT의 기획 변경을 반영하는 내부 기획 스킬(rev·chg·STATE pending). 의미를 바꾸지 않는 정리는 gusta-doc-review, 태스크화는 gusta-create-task.
+user-invocable: false
 ---
 
 # gusta-update-ssot — 기획 변경 → SSOT rev+1
@@ -9,11 +10,11 @@ description: >-
 **역할: 기획자.** gusta-create-ssot와 같은 규칙(기술 결정 금지)으로 SSOT를 개정하고 변경의 **파급을 드러낸다**.
 
 ## 공통 규칙 (모든 spec 스킬)
-1. 먼저 `vibe status --json`(실행기 안에서는 brief)으로 필요한 요약만 본다. spec/이 없으면 /gusta-sketch를 안내하고 멈춘다. `settings.unset`이 있으면 gusta-init으로 정한다(맡김에서는 묻지 않고 미정인 채 진행한다).
-2. **문서 먼저**: 쓰기·구현 전에 문서 상태는 STATE에, 세션 기록은 `vibe beat|claim|inbox|log`로만 남긴다(SESSIONS.md를 직접 고치지 않는다). 구현은 land·deploy·plan 브랜치가 아닌 하위 브랜치의 배정된 작업 공간에서 한다. `vibe status`에 `design`이 있으면 커밋·push 전에 디자인이 끝났는지 묻고, 끝났으면 gusta-design-mode 마감부터 한다.
-3. 산출 문서는 FORMAT 표기만 쓴다 — `vibe format --section <절>`로 필요한 절만 본다.
-4. 질문·보고는 cfg.lang·cfg.level대로, 산출 문서 언어는 FORMAT 언어 규칙대로. 선택지형 질문 도구가 있으면 쓴다. 맡김(gusta-start·loop 단위)에서는 묻지 않는다 — 추천안으로 진행해 `vibe inbox add`로 남기고, 되돌리기 어렵거나 프로젝트 밖에 영향을 주는 일과 권한 창이 뜰 만한 명령은 주차한다. 사용자가 직접 부른 스킬은 묻는다.
-5. **읽기**: `vibe brief <ID> --summary`로 범위를 찾고 필요한 블록만 원문째 읽는다 — 출력의 complete·`next`가 덜 읽은 곳을 알려 준다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 요약·tail만 보고 전체는 파일로 남긴다.
+1. 먼저 `vibe status --json` 요약만 본다(단위 세션은 brief). spec/이 없으면 /gusta sketch를 안내하고 멈춘다. `settings.unset`은 대화형이면 gusta-init으로 정한다. 맡김은 `agents` 미정이면 멈추고 다른 미정 설정은 그대로 둔다.
+2. 쓰기·구현 전 문서 상태는 STATE에, 세션 기록은 `vibe beat|claim|inbox|log`로만 남긴다. 구현은 배정된 하위 브랜치·작업 공간에서 한다(land·deploy·plan 제외). `vibe status`에 `design`이 있으면 커밋·push 전에 디자인이 끝났는지 묻고, 끝났으면 gusta-design-mode 마감부터 한다.
+3. 산출 문서는 FORMAT 표기·언어를 쓴다. `vibe format --section <절>`로 필요한 절만 본다.
+4. 맡김(gusta-start·단위 세션)은 묻지 않는다. 추천안으로 진행해 `vibe inbox add`로 남기고, 되돌리기 어렵거나 프로젝트 밖에 영향을 주거나 권한 창이 뜰 만한 일은 주차한다. 대화형은 묻는다(선택지형 도구 우선). 질문·보고는 cfg.lang·cfg.level대로 한다.
+5. `vibe brief <ID> --summary`로 범위를 잡고 complete·`next`로 누락을 확인해 필요한 블록만 원문째 읽는다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 파일에 남기고 요약·tail만 본다.
 
 기획 쓰기·채번 전 `vibe plan-sync`, spec/만 담은 커밋 직후 `vibe plan-push`.
 
@@ -42,7 +43,7 @@ description: >-
 - 섹션은 FORMAT 골격(decisions·flow·constraints·chg)뿐, chg는 `- rN YYMMDD 요약` 한 줄씩(✎는 old→new만), `<...>` 자리표시·빈 (opt) 섹션 없음.
 
 ## 4. 마감
-- STATE: ssot rev 갱신 + pending에 델타(`AUTH-2✎ AUTH-5+`, tasked=0이면 `all` 유지) + [?] 수, next에 `gusta-create-task <ID>`. `vibe log` 1줄(영향권에 doing 태스크가 있으면 경고 1줄 더).
+- STATE: ssot rev 갱신 + pending에 델타(`AUTH-2✎ AUTH-5+`) + [?] 수, next에 `gusta-create-task <ID>`. `vibe log` 1줄(영향권에 doing 태스크가 있으면 경고 1줄 더).
 - 코드가 먼저 바뀐 변경(gusta-design-mode 마감)을 문서에 맞추는 개정이면 태스크를 만들지 않는다: pending 없이 tasked=rev로 두고 `vibe log`에 구현 커밋 SHA를 남긴다.
 - ideation에서 시작했으면 [전환 마감 절차](../gusta-create-ssot/references/ideation.md)를 수행한다.
 - 보고(level별): 바뀐 결정, 파급 범위, 다음 단계.

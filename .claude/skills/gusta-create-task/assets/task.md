@@ -1,12 +1,12 @@
 # T<###> <title>
-> st:todo | ssot:<ID>-<n> <ID>-<n> | base:<ID>@<rev> | dep:- | touches:- | lane:- | explore:- | run:<tool>/<model>@<effort> or -> | ref:-
+> st:todo | ssot:<ID>-<n> <ID>-<n> | base:<ID>@<rev> | dep:- | touches:- | lane:- | explore:- | run:<tool>/<model>@<effort> or -> | ref:- | kit:-
 
 ## goal
 <one line>
 
 ## acceptance
 - [ ] <verifiable check>
-- [ ] <behavioral evidence and owner/stage: use existing affected checks; add a small test only for a real invariant gap; hand off integration-stage agent AC truthfully, with chosen E2E replacement scope>
+- [ ] <behavioral evidence and owner/stage: use existing affected checks; add a small test only for a real invariant gap; never a whole-suite pass or an E2E run>
 
 ## impl notes
 - <schema/contract/library decided at gusta-create-task, with reason>
@@ -16,4 +16,3 @@
 - at: <git commit SHA the checks ran on, or ->
 - verified: <the checks that actually ran>
 - limits: <what is still open, or ->
-- agent-acceptance: <AC scenario/steps/expected/observed/evidence/status and replaced E2E scope, or not applicable; integration-stage not-run names its capable host and reason>
