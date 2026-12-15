@@ -2476,7 +2476,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 1180
     },
-    "phase": "checking",
+    "phase": "verified",
     "land": "main",
     "base": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
     "cohort": [
@@ -2541,16 +2541,899 @@
     "at": "2026-12-15T14:53:22.545Z",
     "deadline": "2026-12-15T15:53:11.059Z",
     "candidate": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
-    "checks": [],
+    "checks": [
+      {
+        "command": "pnpm test:dev",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 5684,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-74aca6e3-3009-4c09-9319-90fcb489650b.log",
+        "tail": [
+          "ℹ tests 26",
+          "ℹ suites 0",
+          "ℹ pass 26",
+          "ℹ fail 0",
+          "ℹ cancelled 0",
+          "ℹ skipped 0",
+          "ℹ todo 0",
+          "ℹ duration_ms 5173.411625"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 5845,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-53f7aa24-499b-4fb4-905f-70a68351938a.log",
+        "tail": [
+          "",
+          "> postpilot@0.12.2 gen:proto /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
+          "> node scripts/gen.mjs proto",
+          "",
+          "",
+          "▶ codegen",
+          "  · buf generate (proto → Go·TS)",
+          "  ✓ buf 완료"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "pnpm gen:sql && git diff --exit-code -- backend",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 27714,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-01ae3024-182e-4e63-bb1b-7b531450bf49.log",
+        "tail": [
+          "",
+          "> postpilot@0.12.2 gen:sql /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
+          "> node scripts/gen.mjs sql",
+          "",
+          "",
+          "▶ codegen",
+          "  · sqlc generate (SQL → Go)",
+          "  ✓ sqlc 완료"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "pnpm lint",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 54569,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-0706a79e-a15e-493b-bd1e-835364bafb52.log",
+        "tail": [
+          "> pnpm --filter ./frontend format:check",
+          "",
+          "",
+          "> frontend@0.0.0 format:check /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888/frontend",
+          "> prettier --check .",
+          "",
+          "Checking formatting...",
+          "All matched files use Prettier code style!"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "pnpm lint:fsd",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 8081,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-df4b1c52-80e3-4278-b702-0c67dc33a9f9.log",
+        "tail": [
+          "> postpilot@0.12.2 lint:fsd /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
+          "> pnpm --filter ./frontend lint:fsd",
+          "",
+          "",
+          "> frontend@0.0.0 lint:fsd /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888/frontend",
+          "> steiger ./src",
+          "",
+          "✔ No problems found!"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "pnpm lint:retirement",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 983,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-225dbdbe-fc20-48ac-8093-5e85a5a10b8c.log",
+        "tail": [
+          "ℹ suites 0",
+          "ℹ pass 2",
+          "ℹ fail 0",
+          "ℹ cancelled 0",
+          "ℹ skipped 0",
+          "ℹ todo 0",
+          "ℹ duration_ms 129.652416",
+          "Publishing retirement absence check passed. Reviewed exceptions: migrations 0010/0015/0037/0072/0076, DB regression assertions, reserved FailureReason identities, and the single authenticated legacy redirect."
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "pnpm lint:style:probe && pnpm lint:style",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 2045,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-047dddf7-c826-425b-aa95-7e08c3e09362.log",
+        "tail": [
+          "> node scripts/lint-style-escapes.mjs --probe",
+          "",
+          "lint:style:probe — ok (84 scanner cases)",
+          "",
+          "> postpilot@0.12.2 lint:style /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
+          "> node scripts/lint-style-escapes.mjs",
+          "",
+          "lint:style — ok (no colour, type or native control escapes)"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "npx -y @haeram/gusta@$(node -p 'require(\"./.gusta-lock.json\").packageVersion') check",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 2472,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-3c685a6a-326e-4c7b-b021-50b1d2ee3783.log",
+        "tail": [
+          "스킬 동기화 상태 정상: 23개 (claude, codex)"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "pnpm --filter ./frontend test",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 213772,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-59f90bd1-616c-4e86-92bf-062c915c9f29.log",
+        "tail": [
+          "(node:28350) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.",
+          "(Use `node --trace-warnings ...` to show where the warning was created)",
+          "Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package",
+          "",
+          " Test Files  666 passed (666)",
+          "      Tests  5329 passed (5329)",
+          "   Start at  23:55:36",
+          "   Duration  210.26s (transform 45.04s, setup 369.61s, import 517.33s, tests 538.74s, environment 318.73s)"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "pnpm build:web",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 39029,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-96983970-b391-45fb-a210-059d78b6d5b1.log",
+        "tail": [
+          "[plugin builtin:vite-reporter] ",
+          "(!) Some chunks are larger than 500 kB after minification. Consider:",
+          "- Using dynamic import() to code-split the application",
+          "- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting",
+          "- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+          "[INEFFECTIVE_DYNAMIC_IMPORT] src/shared/lib/media/stream-mp4.ts is dynamically imported by src/shared/lib/media/mux-mp4.ts but also statically imported by src/shared/lib/media/index.ts, dynamic import will not move module into another chunk.",
+          "",
+          "✓ built in 1.96s"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "python3 -m venv .venv-deploy-checks && .venv-deploy-checks/bin/pip install -r deploy/requirements-test.txt && .venv-deploy-checks/bin/python -m unittest discover -s deploy -p '*_test.py' -v",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 109139,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-fd1a88b2-fa46-4c08-a77f-e7d287350aab.log",
+        "tail": [
+          "test_stopped_oom_failed_or_running_container_does_not_hide_probe_failure (media_release_test.ReleaseBudget) ... ok",
+          "test_storage_failure_precedes_application_builds_and_resources (media_release_test.ReleaseBudget) ... ok",
+          "test_storage_precedes_both_layouts_even_when_application_builds_are_skipped (media_release_test.ReleaseBudget) ... ok",
+          "",
+          "----------------------------------------------------------------------",
+          "Ran 69 tests in 105.117s",
+          "",
+          "OK"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./...",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 150359,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "alpha",
+        "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+        "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-eca3be58-601d-4653-aab4-8d0eb3abfd00.log",
+        "tail": [
+          "ok  \tgithub.com/postpilot/backend/internal/voice/spoken/store\t2.992s",
+          "?   \tgithub.com/postpilot/backend/internal/voice/spoken/store/sqlc\t[no test files]",
+          "ok  \tgithub.com/postpilot/backend/internal/voice/store\t3.233s",
+          "?   \tgithub.com/postpilot/backend/internal/voice/store/sqlc\t[no test files]",
+          "ok  \tgithub.com/postpilot/backend/internal/voucher\t2.646s",
+          "ok  \tgithub.com/postpilot/backend/internal/voucher/rpc\t3.192s",
+          "ok  \tgithub.com/postpilot/backend/internal/voucher/store\t3.225s",
+          "?   \tgithub.com/postpilot/backend/internal/voucher/store/sqlc\t[no test files]"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      }
+    ],
     "agentChecks": [],
-    "rounds": [],
+    "rounds": [
+      {
+        "candidate": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+        "checks": [
+          {
+            "command": "pnpm test:dev",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 5684,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-74aca6e3-3009-4c09-9319-90fcb489650b.log",
+            "tail": [
+              "ℹ tests 26",
+              "ℹ suites 0",
+              "ℹ pass 26",
+              "ℹ fail 0",
+              "ℹ cancelled 0",
+              "ℹ skipped 0",
+              "ℹ todo 0",
+              "ℹ duration_ms 5173.411625"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 5845,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-53f7aa24-499b-4fb4-905f-70a68351938a.log",
+            "tail": [
+              "",
+              "> postpilot@0.12.2 gen:proto /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
+              "> node scripts/gen.mjs proto",
+              "",
+              "",
+              "▶ codegen",
+              "  · buf generate (proto → Go·TS)",
+              "  ✓ buf 완료"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm gen:sql && git diff --exit-code -- backend",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 27714,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-01ae3024-182e-4e63-bb1b-7b531450bf49.log",
+            "tail": [
+              "",
+              "> postpilot@0.12.2 gen:sql /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
+              "> node scripts/gen.mjs sql",
+              "",
+              "",
+              "▶ codegen",
+              "  · sqlc generate (SQL → Go)",
+              "  ✓ sqlc 완료"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 54569,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-0706a79e-a15e-493b-bd1e-835364bafb52.log",
+            "tail": [
+              "> pnpm --filter ./frontend format:check",
+              "",
+              "",
+              "> frontend@0.0.0 format:check /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888/frontend",
+              "> prettier --check .",
+              "",
+              "Checking formatting...",
+              "All matched files use Prettier code style!"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint:fsd",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 8081,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-df4b1c52-80e3-4278-b702-0c67dc33a9f9.log",
+            "tail": [
+              "> postpilot@0.12.2 lint:fsd /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
+              "> pnpm --filter ./frontend lint:fsd",
+              "",
+              "",
+              "> frontend@0.0.0 lint:fsd /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888/frontend",
+              "> steiger ./src",
+              "",
+              "✔ No problems found!"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint:retirement",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 983,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-225dbdbe-fc20-48ac-8093-5e85a5a10b8c.log",
+            "tail": [
+              "ℹ suites 0",
+              "ℹ pass 2",
+              "ℹ fail 0",
+              "ℹ cancelled 0",
+              "ℹ skipped 0",
+              "ℹ todo 0",
+              "ℹ duration_ms 129.652416",
+              "Publishing retirement absence check passed. Reviewed exceptions: migrations 0010/0015/0037/0072/0076, DB regression assertions, reserved FailureReason identities, and the single authenticated legacy redirect."
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm lint:style:probe && pnpm lint:style",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 2045,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-047dddf7-c826-425b-aa95-7e08c3e09362.log",
+            "tail": [
+              "> node scripts/lint-style-escapes.mjs --probe",
+              "",
+              "lint:style:probe — ok (84 scanner cases)",
+              "",
+              "> postpilot@0.12.2 lint:style /Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
+              "> node scripts/lint-style-escapes.mjs",
+              "",
+              "lint:style — ok (no colour, type or native control escapes)"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "npx -y @haeram/gusta@$(node -p 'require(\"./.gusta-lock.json\").packageVersion') check",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 2472,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-3c685a6a-326e-4c7b-b021-50b1d2ee3783.log",
+            "tail": [
+              "스킬 동기화 상태 정상: 23개 (claude, codex)"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm --filter ./frontend test",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 213772,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-59f90bd1-616c-4e86-92bf-062c915c9f29.log",
+            "tail": [
+              "(node:28350) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.",
+              "(Use `node --trace-warnings ...` to show where the warning was created)",
+              "Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package",
+              "",
+              " Test Files  666 passed (666)",
+              "      Tests  5329 passed (5329)",
+              "   Start at  23:55:36",
+              "   Duration  210.26s (transform 45.04s, setup 369.61s, import 517.33s, tests 538.74s, environment 318.73s)"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "pnpm build:web",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 39029,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-96983970-b391-45fb-a210-059d78b6d5b1.log",
+            "tail": [
+              "[plugin builtin:vite-reporter] ",
+              "(!) Some chunks are larger than 500 kB after minification. Consider:",
+              "- Using dynamic import() to code-split the application",
+              "- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting",
+              "- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+              "[INEFFECTIVE_DYNAMIC_IMPORT] src/shared/lib/media/stream-mp4.ts is dynamically imported by src/shared/lib/media/mux-mp4.ts but also statically imported by src/shared/lib/media/index.ts, dynamic import will not move module into another chunk.",
+              "",
+              "✓ built in 1.96s"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "python3 -m venv .venv-deploy-checks && .venv-deploy-checks/bin/pip install -r deploy/requirements-test.txt && .venv-deploy-checks/bin/python -m unittest discover -s deploy -p '*_test.py' -v",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 109139,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-fd1a88b2-fa46-4c08-a77f-e7d287350aab.log",
+            "tail": [
+              "test_stopped_oom_failed_or_running_container_does_not_hide_probe_failure (media_release_test.ReleaseBudget) ... ok",
+              "test_storage_failure_precedes_application_builds_and_resources (media_release_test.ReleaseBudget) ... ok",
+              "test_storage_precedes_both_layouts_even_when_application_builds_are_skipped (media_release_test.ReleaseBudget) ... ok",
+              "",
+              "----------------------------------------------------------------------",
+              "Ran 69 tests in 105.117s",
+              "",
+              "OK"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "cd backend && test -z \"$(gofmt -l .)\" && go vet ./... && go build ./... && go test -timeout 30m ./...",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 150359,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "d5df4539ab61c4979eb5bb1baa8e8551dd254903",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "alpha",
+            "commit": "f2cf501682895a6c7b77c4bb4f58e6995a3e8682",
+            "tree": "5545c3185af8ec5d46a3d100a9d9d9a6bbdd5a54",
+            "log": "/Users/ihaelam/project/postpilot/.git/gusta/v1/logs/check-eca3be58-601d-4653-aab4-8d0eb3abfd00.log",
+            "tail": [
+              "ok  \tgithub.com/postpilot/backend/internal/voice/spoken/store\t2.992s",
+              "?   \tgithub.com/postpilot/backend/internal/voice/spoken/store/sqlc\t[no test files]",
+              "ok  \tgithub.com/postpilot/backend/internal/voice/store\t3.233s",
+              "?   \tgithub.com/postpilot/backend/internal/voice/store/sqlc\t[no test files]",
+              "ok  \tgithub.com/postpilot/backend/internal/voucher\t2.646s",
+              "ok  \tgithub.com/postpilot/backend/internal/voucher/rpc\t3.192s",
+              "ok  \tgithub.com/postpilot/backend/internal/voucher/store\t3.225s",
+              "?   \tgithub.com/postpilot/backend/internal/voucher/store/sqlc\t[no test files]"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-15T15:04:10.645Z"
+      }
+    ],
     "path": "/Users/ihaelam/project/.gusta-worktrees/postpilot-f6c0250f/integration-a67442af-188b-49b8-aeed-52ef21600888",
     "branch": "integration/a67442af-188b-49b8-aeed-52ef21600888",
     "version": {
       "level": "patch",
       "from": "0.12.1",
       "to": "0.12.2"
-    }
+    },
+    "ciCommands": []
   },
   "history": [
     {
