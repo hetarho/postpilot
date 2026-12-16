@@ -58,6 +58,7 @@
 | redesign-261119 | converted@261119 |
 | audio-true-peak-261117 | converted@261117 |
 | tidy-261116 | converted@261116 |
+| posts-route-lazy-261217 | converted@261217 |
 | design-system-panels-261114 | converted@261114 |
 | video-editing-ux-261114 | converted@261114 |
 | performance-design-system-261113 | converted@261113 |
@@ -90,6 +91,7 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T986 | Cap the related tests in the repo task check | ARCH | - | todo |
+| T989 | Load the 글 list route on demand | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
