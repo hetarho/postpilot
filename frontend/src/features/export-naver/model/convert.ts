@@ -68,14 +68,15 @@ function groupMarker(
  *  Every run of whitespace, punctuation and symbols becomes a single `_` and nothing else is
  *  touched: a double-click selects a word, and a space or a comma inside the marker is exactly
  *  where that selection would stop. `맥북(M4)` folds to `맥북_M4`; a caption of nothing but
- *  emoji folds to the empty string, which is why the caller falls back to the bare marker.
+ *  emoji folds to the empty string, which is why the caller falls back to the bare marker. The
+ *  invisible parts of an emoji sequence (joiner, variation selectors, keycap) fold with it.
  *
  *  The Unicode classes need the `u` flag. The build targets modern browsers only, so
  *  there is no polyfill and no hand-kept list of punctuation to fall out of date. */
 function foldCaption(caption: string): string {
   return caption
     .trim()
-    .replace(/[\s\p{P}\p{S}]+/gu, '_')
+    .replace(/(?:[\s\p{P}\p{S}]|\u200D|\uFE0E|\uFE0F|\u20E3)+/gu, '_')
     .replace(/^_+|_+$/g, '')
 }
 
