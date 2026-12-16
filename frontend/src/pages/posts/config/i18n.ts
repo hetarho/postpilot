@@ -13,7 +13,6 @@ export const i18n = {
       history: {
         directory: '글 작업 내역',
         exportReady: '내보내기 가능',
-        published: '발행한 글',
         result: '이전 AI 결과',
       },
       search: '검색',
@@ -46,7 +45,6 @@ export const i18n = {
       history: {
         directory: 'Writing history',
         exportReady: 'Ready to export',
-        published: 'Published post',
         result: 'Previous AI result',
       },
       search: 'Search',

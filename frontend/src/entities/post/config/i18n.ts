@@ -15,6 +15,7 @@ export const i18n = {
       observationReady: 'AI 사진 관찰 완료',
       storylineReady: '스토리라인 작성 완료',
     },
+    publishedLink: '발행한 글',
     published: {
       locked: '발행된 글은 바꿀 수 없어요. 글 완성에서 발행 URL을 지우면 다시 고칠 수 있어요.',
     },
@@ -229,6 +230,7 @@ export const i18n = {
       observationReady: 'AI photo observation complete',
       storylineReady: 'Storyline ready',
     },
+    publishedLink: 'Published post',
     published: {
       locked: 'A published post cannot be changed. Clear its URL in Finish to reopen it.',
     },

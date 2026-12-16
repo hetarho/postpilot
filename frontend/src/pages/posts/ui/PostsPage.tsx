@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { ExternalLink } from 'lucide-react'
 import {
   displayTitle,
   postRowState,
+  PublishedPostLink,
   POST_LIST_PATH,
   rememberPostEntry,
   usePostList,
@@ -264,15 +264,7 @@ export function PostsPage() {
                   {t('list.history.result', { ns: 'posts' })}
                 </Link>
               ) : post.publishedUrl ? (
-                <a
-                  href={post.publishedUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={buttonStyles({ variant: 'ghost', className: 'gap-1 px-3' })}
-                >
-                  {t('list.history.published', { ns: 'posts' })}
-                  <ExternalLink aria-hidden="true" className="size-4" />
-                </a>
+                <PublishedPostLink url={post.publishedUrl} />
               ) : undefined
             return (
               <WorkRow

@@ -4,6 +4,7 @@ import {
   isPublished,
   isUnfinalized,
   parseNaverBlogUrl,
+  PublishedPostLink,
   useSavePublishedUrl,
   type PostDraft,
 } from '@/entities/post'
@@ -138,6 +139,8 @@ function PublishedUrlForm({ post }: { post: PostDraft }) {
             {t('publishedUrl.clear', { ns: 'posts' })}
           </Button>
         )}
+        {/* The stored address, never the unsaved draft text (POST-130). */}
+        {published && <PublishedPostLink url={post.publishedUrl} />}
       </div>
     </form>
   )
