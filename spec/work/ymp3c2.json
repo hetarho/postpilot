@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-16T16:15:10.876Z",
-  "sourceCommit": "3c866851fa9cba6e1b084e8e2300d06d0a5a3afa",
+  "snapshotAt": "2026-12-16T16:23:09.643Z",
+  "sourceCommit": "d44b83a331f1b790931ac06b36ddf36943097b0f",
   "group": {
     "id": "ymp3c2",
     "branch": "yammy/ym1217p3/2",
@@ -34,8 +34,35 @@
     "push": null,
     "review": "all",
     "taskScope": [
-      "T992"
+      "T992",
+      "T994"
     ],
+    "runner": {
+      "id": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:19:20.809Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    },
     "lastRun": {
       "id": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
       "adapter": "builtin",
@@ -68,8 +95,8 @@
     }
   },
   "summary": {
-    "total": 1,
-    "completed": 1,
+    "total": 2,
+    "completed": 2,
     "remaining": 0,
     "running": 0,
     "review": 0,
@@ -154,6 +181,75 @@
           "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
           "startedAt": "2026-12-16T16:13:57.455Z",
           "finishedAt": "2026-12-16T16:15:00.358Z"
+        }
+      ]
+    },
+    {
+      "id": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "group": "ymp3c2",
+      "taskId": "T994",
+      "tasks": [
+        "T994"
+      ],
+      "lane": null,
+      "owner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383/worker-1",
+      "contributors": [
+        "01ad0975-bcbf-41a7-b62c-c4825d3b0383/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:19:20.990Z",
+      "startCommit": "d44b83a331f1b790931ac06b36ddf36943097b0f",
+      "verifiedCommit": "e6f066a89510ca0fdae7e0ee73bbdda537c6eeeb",
+      "submittedBase": "d44b83a331f1b790931ac06b36ddf36943097b0f",
+      "submissionId": "5a33a100-9bfa-4595-b12c-c683c668342e",
+      "submittedAt": "2026-12-16T16:22:47.987Z",
+      "risk": null,
+      "dispatch": {
+        "id": "2e7c9565-de94-4567-9c68-c028aae7ac4d",
+        "runner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:22:49.951Z",
+        "finishedAt": "2026-12-16T16:23:07.841Z",
+        "error": null,
+        "summary": "T994 승인: e6f066a에서 레일 너비가 애니메이션 기능 로딩과 무관하게 토글을 따르며, 기존 축소 동작과 모션 설정을 유지합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며, 최종 통합 검증은 코디네이터 호스트에 인계합니다."
+      },
+      "review": {
+        "id": "8006e0b8-f4eb-4baf-9af2-b8690a05156f",
+        "owner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T994 승인: e6f066a에서 레일 너비가 애니메이션 기능 로딩과 무관하게 토글을 따르며, 기존 축소 동작과 모션 설정을 유지합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며, 최종 통합 검증은 코디네이터 호스트에 인계합니다.",
+        "findings": [],
+        "commit": "e6f066a89510ca0fdae7e0ee73bbdda537c6eeeb",
+        "baseCommit": "d44b83a331f1b790931ac06b36ddf36943097b0f",
+        "submissionId": "5a33a100-9bfa-4595-b12c-c683c668342e",
+        "createdAt": "2026-12-16T16:22:48.338Z",
+        "finishedAt": "2026-12-16T16:23:07.816Z"
+      },
+      "steps": [
+        {
+          "taskId": "T994",
+          "commit": "e6f066a89510ca0fdae7e0ee73bbdda537c6eeeb",
+          "at": "2026-12-16T16:22:47.964Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+              "startedAt": "2026-12-16T16:21:42.559Z",
+              "finishedAt": "2026-12-16T16:22:47.739Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+          "startedAt": "2026-12-16T16:21:42.559Z",
+          "finishedAt": "2026-12-16T16:22:47.739Z"
         }
       ]
     }
@@ -676,6 +772,373 @@
           "autopilot": true,
           "decisionWaitMs": 900000
         }
+      }
+    },
+    {
+      "sequence": 1739,
+      "at": "2026-12-16T16:19:12.571Z",
+      "type": "group",
+      "group": "ymp3c2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T992",
+          "T994"
+        ]
+      }
+    },
+    {
+      "sequence": 1740,
+      "at": "2026-12-16T16:19:20.835Z",
+      "type": "group",
+      "group": "ymp3c2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:19:20.809Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1741,
+      "at": "2026-12-16T16:19:20.990Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+        "group": "ymp3c2",
+        "taskId": "T994",
+        "tasks": [
+          "T994"
+        ],
+        "lane": null,
+        "owner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383/worker-1",
+        "contributors": [
+          "01ad0975-bcbf-41a7-b62c-c4825d3b0383/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:19:20.990Z",
+        "startCommit": "d44b83a331f1b790931ac06b36ddf36943097b0f"
+      }
+    },
+    {
+      "sequence": 1742,
+      "at": "2026-12-16T16:19:24.824Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1743,
+      "at": "2026-12-16T16:19:25.499Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "fa86458c-9626-41b0-ba15-87c96becc139",
+          "runner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:19:25.499Z"
+        }
+      }
+    },
+    {
+      "sequence": 1744,
+      "at": "2026-12-16T16:19:25.713Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "fa86458c-9626-41b0-ba15-87c96becc139",
+          "runner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:19:25.499Z"
+        }
+      }
+    },
+    {
+      "sequence": 1745,
+      "at": "2026-12-16T16:21:41.441Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1746,
+      "at": "2026-12-16T16:21:42.167Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1747,
+      "at": "2026-12-16T16:21:42.258Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1748,
+      "at": "2026-12-16T16:22:47.987Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "e6f066a89510ca0fdae7e0ee73bbdda537c6eeeb",
+        "submittedBase": "d44b83a331f1b790931ac06b36ddf36943097b0f",
+        "submissionId": "5a33a100-9bfa-4595-b12c-c683c668342e",
+        "submittedAt": "2026-12-16T16:22:47.987Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T994",
+            "commit": "e6f066a89510ca0fdae7e0ee73bbdda537c6eeeb",
+            "at": "2026-12-16T16:22:47.964Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+                "startedAt": "2026-12-16T16:21:42.559Z",
+                "finishedAt": "2026-12-16T16:22:47.739Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+            "startedAt": "2026-12-16T16:21:42.559Z",
+            "finishedAt": "2026-12-16T16:22:47.739Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1749,
+      "at": "2026-12-16T16:22:48.014Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "fa86458c-9626-41b0-ba15-87c96becc139",
+          "runner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:19:25.499Z",
+          "finishedAt": "2026-12-16T16:22:48.014Z",
+          "error": null,
+          "summary": "CollapsibleRail is now a plain `<aside>` with `duration-base ease-standard transition-[width]` and keeps its inline width. It has no `motion` import and no `useReducedMotion`. The new CollapsibleRail.test.tsx covers open → folded → open under `LazyMotion strict` with a never-resolving features promise and with no provider, and checks the `collapsed` flag the children receive. That test fails on the parent `m.aside` version (width stayed 16rem) and passes now. `vitest run src/shared/ui/rail src/shared/ui/segmented-control` passes 4/4, `grep -c \"from 'motion\"` prints 0, and `tsc -b` exits 0. The task gate (gate-fe.sh on segmented-control, rail and app) passed 225 tests plus lint:fsd and lint:style. The task file's acceptance lines are ticked and its result is filled in. Nothing was committed. The full suite, build and full lint are left to the shared batch gate, and no browser or E2E run happened."
+        }
+      }
+    },
+    {
+      "sequence": 1750,
+      "at": "2026-12-16T16:22:48.338Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "8006e0b8-f4eb-4baf-9af2-b8690a05156f",
+          "owner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383/reviewer-1",
+          "status": "reviewing",
+          "commit": "e6f066a89510ca0fdae7e0ee73bbdda537c6eeeb",
+          "baseCommit": "d44b83a331f1b790931ac06b36ddf36943097b0f",
+          "submissionId": "5a33a100-9bfa-4595-b12c-c683c668342e",
+          "createdAt": "2026-12-16T16:22:48.338Z"
+        }
+      }
+    },
+    {
+      "sequence": 1751,
+      "at": "2026-12-16T16:22:49.951Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "2e7c9565-de94-4567-9c68-c028aae7ac4d",
+          "runner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:22:49.951Z"
+        }
+      }
+    },
+    {
+      "sequence": 1752,
+      "at": "2026-12-16T16:22:49.979Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "2e7c9565-de94-4567-9c68-c028aae7ac4d",
+          "runner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:22:49.951Z"
+        }
+      }
+    },
+    {
+      "sequence": 1753,
+      "at": "2026-12-16T16:23:07.816Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "8006e0b8-f4eb-4baf-9af2-b8690a05156f",
+          "owner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T994 승인: e6f066a에서 레일 너비가 애니메이션 기능 로딩과 무관하게 토글을 따르며, 기존 축소 동작과 모션 설정을 유지합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며, 최종 통합 검증은 코디네이터 호스트에 인계합니다.",
+          "findings": [],
+          "commit": "e6f066a89510ca0fdae7e0ee73bbdda537c6eeeb",
+          "baseCommit": "d44b83a331f1b790931ac06b36ddf36943097b0f",
+          "submissionId": "5a33a100-9bfa-4595-b12c-c683c668342e",
+          "createdAt": "2026-12-16T16:22:48.338Z",
+          "finishedAt": "2026-12-16T16:23:07.816Z"
+        }
+      }
+    },
+    {
+      "sequence": 1754,
+      "at": "2026-12-16T16:23:07.841Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "2e7c9565-de94-4567-9c68-c028aae7ac4d",
+          "runner": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:22:49.951Z",
+          "finishedAt": "2026-12-16T16:23:07.841Z",
+          "error": null,
+          "summary": "T994 승인: e6f066a에서 레일 너비가 애니메이션 기능 로딩과 무관하게 토글을 따르며, 기존 축소 동작과 모션 설정을 유지합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며, 최종 통합 검증은 코디네이터 호스트에 인계합니다."
+        }
+      }
+    },
+    {
+      "sequence": 1755,
+      "at": "2026-12-16T16:23:07.903Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "be83591b-a352-4083-b5e4-473dc3c0a84b",
+      "taskId": "T994",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
