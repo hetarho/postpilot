@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-16T16:51:13.852Z",
-  "sourceCommit": "2c58df844ad02ee6d805758526cb7a1817f5aaaa",
+  "snapshotAt": "2026-12-16T17:04:18.154Z",
+  "sourceCommit": "25574183368aa885bf7891e51ddb2058b8c68cdb",
   "group": {
     "id": "ymk4c3",
     "branch": "yammy/ym1217k4/3",
@@ -34,8 +34,36 @@
     "push": null,
     "review": "all",
     "taskScope": [
-      "T996"
+      "T996",
+      "T1002",
+      "T1003"
     ],
+    "runner": {
+      "id": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:59:37.177Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    },
     "lastRun": {
       "id": "809ff704-e527-4fc6-a646-430de95c6096",
       "adapter": "builtin",
@@ -68,15 +96,24 @@
     }
   },
   "summary": {
-    "total": 1,
-    "completed": 1,
-    "remaining": 0,
-    "running": 0,
+    "total": 3,
+    "completed": 2,
+    "remaining": 1,
+    "running": 1,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "T1003",
+      "title": "Return to the post from a voice created on the writing screen",
+      "dep": [
+        "T996"
+      ],
+      "status": "doing"
+    }
+  ],
   "attempts": [
     {
       "id": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
@@ -156,6 +193,101 @@
           "finishedAt": "2026-12-16T16:51:03.444Z"
         }
       ]
+    },
+    {
+      "id": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "group": "ymk4c3",
+      "taskId": "T1002",
+      "tasks": [
+        "T1002"
+      ],
+      "lane": null,
+      "owner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9/worker-1",
+      "contributors": [
+        "5b3e6932-511c-4e82-ab63-2ced9880bbc9/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:59:37.367Z",
+      "startCommit": "25574183368aa885bf7891e51ddb2058b8c68cdb",
+      "verifiedCommit": "202854a800e8586df9f8c5e49a151e9a5e602ca6",
+      "submittedBase": "25574183368aa885bf7891e51ddb2058b8c68cdb",
+      "submissionId": "4907ea1f-6108-4d35-bdef-1f2f979f727f",
+      "submittedAt": "2026-12-16T17:03:52.017Z",
+      "risk": null,
+      "dispatch": {
+        "id": "bfeb61c0-a11d-43c2-a56b-556f93e11f02",
+        "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T17:03:54.057Z",
+        "finishedAt": "2026-12-16T17:04:15.172Z",
+        "error": null,
+        "summary": "T1002의 커밋 202854a는 말투 생성 및 다듬기 후 글의 복귀 경로를 유지하며, 기존 테스트와 작업자 검증 근거를 확인했습니다. 최종 게이트는 조정 호스트에 맡깁니다."
+      },
+      "review": {
+        "id": "c7aba89a-f8ff-46c0-a21a-ac54ab24ee83",
+        "owner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T1002의 커밋 202854a는 말투 생성 및 다듬기 후 글의 복귀 경로를 유지하며, 기존 테스트와 작업자 검증 근거를 확인했습니다. 최종 게이트는 조정 호스트에 맡깁니다.",
+        "findings": [],
+        "commit": "202854a800e8586df9f8c5e49a151e9a5e602ca6",
+        "baseCommit": "25574183368aa885bf7891e51ddb2058b8c68cdb",
+        "submissionId": "4907ea1f-6108-4d35-bdef-1f2f979f727f",
+        "createdAt": "2026-12-16T17:03:52.260Z",
+        "finishedAt": "2026-12-16T17:04:15.139Z"
+      },
+      "steps": [
+        {
+          "taskId": "T1002",
+          "commit": "202854a800e8586df9f8c5e49a151e9a5e602ca6",
+          "at": "2026-12-16T17:03:51.987Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+              "startedAt": "2026-12-16T17:02:37.284Z",
+              "finishedAt": "2026-12-16T17:03:51.760Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+          "startedAt": "2026-12-16T17:02:37.284Z",
+          "finishedAt": "2026-12-16T17:03:51.760Z"
+        }
+      ]
+    },
+    {
+      "id": "ace5cdf2-cc53-4f4c-b3f6-7a50eb6175f2",
+      "group": "ymk4c3",
+      "taskId": "T1003",
+      "tasks": [
+        "T1003"
+      ],
+      "lane": null,
+      "owner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9/worker-2",
+      "contributors": [
+        "5b3e6932-511c-4e82-ab63-2ced9880bbc9/worker-2"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-16T16:59:42.107Z",
+      "startCommit": "25574183368aa885bf7891e51ddb2058b8c68cdb",
+      "dispatch": {
+        "id": "017b25ad-b919-4afb-8671-a361525f8b5d",
+        "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+        "role": "worker",
+        "slot": 2,
+        "provider": "claude",
+        "model": "sonnet",
+        "status": "running",
+        "startedAt": "2026-12-16T16:59:46.544Z"
+      }
     }
   ],
   "history": [
@@ -676,6 +808,457 @@
           "autopilot": true,
           "decisionWaitMs": 900000
         }
+      }
+    },
+    {
+      "sequence": 1957,
+      "at": "2026-12-16T16:59:00.256Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T996",
+          "T1002",
+          "T1003"
+        ]
+      }
+    },
+    {
+      "sequence": 1958,
+      "at": "2026-12-16T16:59:37.200Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:59:37.177Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1959,
+      "at": "2026-12-16T16:59:37.367Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+        "group": "ymk4c3",
+        "taskId": "T1002",
+        "tasks": [
+          "T1002"
+        ],
+        "lane": null,
+        "owner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9/worker-1",
+        "contributors": [
+          "5b3e6932-511c-4e82-ab63-2ced9880bbc9/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:59:37.367Z",
+        "startCommit": "25574183368aa885bf7891e51ddb2058b8c68cdb"
+      }
+    },
+    {
+      "sequence": 1960,
+      "at": "2026-12-16T16:59:41.257Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1961,
+      "at": "2026-12-16T16:59:41.716Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "50eebdb5-c69b-4b38-91eb-5c30f4838ddd",
+          "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:59:41.716Z"
+        }
+      }
+    },
+    {
+      "sequence": 1962,
+      "at": "2026-12-16T16:59:41.965Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "50eebdb5-c69b-4b38-91eb-5c30f4838ddd",
+          "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:59:41.716Z"
+        }
+      }
+    },
+    {
+      "sequence": 1963,
+      "at": "2026-12-16T16:59:42.107Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "ace5cdf2-cc53-4f4c-b3f6-7a50eb6175f2",
+      "taskId": "T1003",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ace5cdf2-cc53-4f4c-b3f6-7a50eb6175f2",
+        "group": "ymk4c3",
+        "taskId": "T1003",
+        "tasks": [
+          "T1003"
+        ],
+        "lane": null,
+        "owner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9/worker-2",
+        "contributors": [
+          "5b3e6932-511c-4e82-ab63-2ced9880bbc9/worker-2"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:59:42.107Z",
+        "startCommit": "25574183368aa885bf7891e51ddb2058b8c68cdb"
+      }
+    },
+    {
+      "sequence": 1964,
+      "at": "2026-12-16T16:59:46.352Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "ace5cdf2-cc53-4f4c-b3f6-7a50eb6175f2",
+      "taskId": "T1003",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1965,
+      "at": "2026-12-16T16:59:46.544Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "ace5cdf2-cc53-4f4c-b3f6-7a50eb6175f2",
+      "taskId": "T1003",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "017b25ad-b919-4afb-8671-a361525f8b5d",
+          "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "role": "worker",
+          "slot": 2,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:59:46.544Z"
+        }
+      }
+    },
+    {
+      "sequence": 1966,
+      "at": "2026-12-16T16:59:46.770Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "ace5cdf2-cc53-4f4c-b3f6-7a50eb6175f2",
+      "taskId": "T1003",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "017b25ad-b919-4afb-8671-a361525f8b5d",
+          "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "role": "worker",
+          "slot": 2,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:59:46.544Z"
+        }
+      }
+    },
+    {
+      "sequence": 1967,
+      "at": "2026-12-16T17:02:36.556Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1968,
+      "at": "2026-12-16T17:02:37.013Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1969,
+      "at": "2026-12-16T17:02:37.070Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1970,
+      "at": "2026-12-16T17:03:52.017Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "202854a800e8586df9f8c5e49a151e9a5e602ca6",
+        "submittedBase": "25574183368aa885bf7891e51ddb2058b8c68cdb",
+        "submissionId": "4907ea1f-6108-4d35-bdef-1f2f979f727f",
+        "submittedAt": "2026-12-16T17:03:52.017Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T1002",
+            "commit": "202854a800e8586df9f8c5e49a151e9a5e602ca6",
+            "at": "2026-12-16T17:03:51.987Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+                "startedAt": "2026-12-16T17:02:37.284Z",
+                "finishedAt": "2026-12-16T17:03:51.760Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+            "startedAt": "2026-12-16T17:02:37.284Z",
+            "finishedAt": "2026-12-16T17:03:51.760Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1971,
+      "at": "2026-12-16T17:03:52.048Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "50eebdb5-c69b-4b38-91eb-5c30f4838ddd",
+          "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:59:41.716Z",
+          "finishedAt": "2026-12-16T17:03:52.048Z",
+          "error": null,
+          "summary": "A voice opened from a post now keeps that post after it is made or refined. `PersonalVoiceLearning`'s onComplete and the 분석 page's refine save both pass `search: { post }` when `post` is present. With no `post` they navigate to exactly the address they used before. I added an it.each to `VoiceMaterialsPage.test.tsx` for `post=saved` and for no post. With `post=saved` the router search is `{ post: 'saved' }` and ← is a link named 글 작성 to `/posts/saved`. With no post the search is empty and there is no 글 작성 link. The `post=saved` case fails with the source change reverted and passes with it. Test results: `vitest run src/pages/voice` passes (63 tests), `vitest run src/pages/voice src/pages/voices src/app/routes` passes (228), and `tsc -b`, `lint:fsd` and `lint:style` are clean. Prettier and ESLint on the changed files are clean. I ran the commands from the acceptance lines directly and did not run `vibe check --tier task` or the `gate-fe.sh` gate. No test drives the refine-save path; I checked it by reading only, as the brief allows. It is recorded in the result's limits. Both acceptance lines are ticked `[v]` and the four result lines are appended to the task file. The full-suite and build gate is left to the integration owner."
+        }
+      }
+    },
+    {
+      "sequence": 1972,
+      "at": "2026-12-16T17:03:52.260Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "c7aba89a-f8ff-46c0-a21a-ac54ab24ee83",
+          "owner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9/reviewer-1",
+          "status": "reviewing",
+          "commit": "202854a800e8586df9f8c5e49a151e9a5e602ca6",
+          "baseCommit": "25574183368aa885bf7891e51ddb2058b8c68cdb",
+          "submissionId": "4907ea1f-6108-4d35-bdef-1f2f979f727f",
+          "createdAt": "2026-12-16T17:03:52.260Z"
+        }
+      }
+    },
+    {
+      "sequence": 1973,
+      "at": "2026-12-16T17:03:54.057Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "bfeb61c0-a11d-43c2-a56b-556f93e11f02",
+          "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T17:03:54.057Z"
+        }
+      }
+    },
+    {
+      "sequence": 1974,
+      "at": "2026-12-16T17:03:54.089Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "bfeb61c0-a11d-43c2-a56b-556f93e11f02",
+          "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T17:03:54.057Z"
+        }
+      }
+    },
+    {
+      "sequence": 1975,
+      "at": "2026-12-16T17:04:15.139Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "c7aba89a-f8ff-46c0-a21a-ac54ab24ee83",
+          "owner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T1002의 커밋 202854a는 말투 생성 및 다듬기 후 글의 복귀 경로를 유지하며, 기존 테스트와 작업자 검증 근거를 확인했습니다. 최종 게이트는 조정 호스트에 맡깁니다.",
+          "findings": [],
+          "commit": "202854a800e8586df9f8c5e49a151e9a5e602ca6",
+          "baseCommit": "25574183368aa885bf7891e51ddb2058b8c68cdb",
+          "submissionId": "4907ea1f-6108-4d35-bdef-1f2f979f727f",
+          "createdAt": "2026-12-16T17:03:52.260Z",
+          "finishedAt": "2026-12-16T17:04:15.139Z"
+        }
+      }
+    },
+    {
+      "sequence": 1976,
+      "at": "2026-12-16T17:04:15.172Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "bfeb61c0-a11d-43c2-a56b-556f93e11f02",
+          "runner": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T17:03:54.057Z",
+          "finishedAt": "2026-12-16T17:04:15.172Z",
+          "error": null,
+          "summary": "T1002의 커밋 202854a는 말투 생성 및 다듬기 후 글의 복귀 경로를 유지하며, 기존 테스트와 작업자 검증 근거를 확인했습니다. 최종 게이트는 조정 호스트에 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 1977,
+      "at": "2026-12-16T17:04:15.269Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "8275df06-7a3a-4cc5-abc4-c19e3b04907f",
+      "taskId": "T1002",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
