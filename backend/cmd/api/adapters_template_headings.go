@@ -12,7 +12,7 @@ import (
 type templateHeadingVoice struct{ service *voice.Service }
 
 func (a templateHeadingVoice) DefaultVoiceStyle(ctx context.Context, user string) (string, bool, error) {
-	voices, err := a.service.ListVoices(ctx, user)
+	voices, err := a.service.ListVoiceDirectory(ctx, user)
 	if err != nil {
 		return "", false, err
 	}
