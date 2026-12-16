@@ -411,6 +411,7 @@ it.each([
 ])('returns a voice opened from post=%s to that post through its tabs', async (post, href) => {
   const view = renderAppAt(`/voices/voice-default/materials?post=${post}`, {
     user: { id: 'alice' },
+    posts: { posts: [{ slug: 'saved', title: '내 글' }] },
   })
   expect(await frameReturn('글 작성')).toHaveAttribute('href', href)
   await userEvent.click(await screen.findByRole('link', { name: '말투 분석' }))
@@ -422,6 +423,7 @@ it.each([
 it('keeps the post through the redirect of an unmade voice', async () => {
   const view = renderAppAt('/voices/voice-half?post=saved', {
     user: { id: 'alice' },
+    posts: { posts: [{ slug: 'saved', title: '내 글' }] },
     voice: { voices: [{ id: 'voice-half', name: '반쯤 만든 말투', made: false }] },
   })
   await waitFor(() =>
@@ -429,4 +431,29 @@ it('keeps the post through the redirect of an unmade voice', async () => {
   )
   expect(view.router.state.location.search).toEqual({ post: 'saved' })
   expect(await frameReturn('글 작성')).toHaveAttribute('href', '/posts/saved')
+})
+
+// THEME-58: a voice names a post only when that post is the owner's; a deleted or another owner's
+// post answers the read with a failure, and `new` names no stored post so nothing is read for it.
+it('offers the post a voice was opened from only once it is read as the owners own', async () => {
+  const calls: string[] = []
+  renderAppAt('/voices/voice-default/materials?post=gone', {
+    user: { id: 'alice' },
+    calls,
+    posts: { posts: [{ slug: 'saved', title: '내 글' }] },
+  })
+  // The same address with no post: the voice's own screen is the way back.
+  expect(await frameReturn('말투 설정')).toHaveAttribute('href', '/voices/voice-default')
+  await waitFor(() => expect(calls).toContain('GetPost'))
+  expect(screen.queryByRole('link', { name: '글 작성' })).toBeNull()
+})
+
+it('reads no post for a voice opened from a draft not yet saved', async () => {
+  const calls: string[] = []
+  renderAppAt('/voices/voice-default/materials?post=new', {
+    user: { id: 'alice' },
+    calls,
+  })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', '/posts/new')
+  expect(calls).not.toContain('GetPost')
 })
