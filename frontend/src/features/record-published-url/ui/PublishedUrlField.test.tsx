@@ -160,4 +160,41 @@ describe('the field over a stored post', () => {
     expect(field.getAttribute('aria-describedby')).toContain(reason.id)
     expect(calls).not.toContain('SavePostPublishedUrl')
   })
+
+  // POST-130: the action row holds the list row's 발행한 글 link while the post is published.
+  it('offers the stored address as a link beside 저장 and 지우기 only while published', async () => {
+    const user = userEvent.setup()
+    renderField(publishedPostRow({ slug }))
+    const field = await input()
+    const link = screen.getByRole('link', { name: '발행한 글' })
+    expect(link).toHaveAttribute('href', FAKE_PUBLISHED_URL)
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noreferrer')
+    expect(link.parentElement).toBe(save().parentElement)
+    expect(link.parentElement).toBe(screen.getByRole('button', { name: '지우기' }).parentElement)
+
+    // It opens the stored address, never the unsaved text.
+    await user.clear(field)
+    await user.type(field, 'https://blog.naver.com/alice/9')
+    expect(screen.getByRole('link', { name: '발행한 글' })).toHaveAttribute(
+      'href',
+      FAKE_PUBLISHED_URL,
+    )
+
+    // Clearing returns the post to finalized: the link goes with the address.
+    await user.click(screen.getByRole('button', { name: '지우기' }))
+    await waitFor(() => expect(screen.queryByRole('link', { name: '발행한 글' })).toBeNull())
+  })
+
+  it('renders no link on a finalized post or a draft', async () => {
+    renderField(finalizedPostRow({ slug }))
+    await input()
+    expect(screen.queryByRole('link', { name: '발행한 글' })).toBeNull()
+  })
+
+  it('renders no link on a draft post', async () => {
+    renderField(finalizedPostRow({ slug, status: 'draft', finalizedRevision: 0n }))
+    await input()
+    expect(screen.queryByRole('link', { name: '발행한 글' })).toBeNull()
+  })
 })
