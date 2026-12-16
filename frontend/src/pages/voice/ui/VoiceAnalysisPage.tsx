@@ -63,7 +63,11 @@ function AnalysisPanel({ ownerId, voiceId, voice, profile }: VoiceScreenContext)
             targetId={voiceId}
             onSaved={(saved) => {
               setAuthoringOpen(false)
-              void navigate({ to: '/voices/$voiceId', params: { voiceId: saved.id } })
+              void navigate({
+                to: '/voices/$voiceId',
+                params: { voiceId: saved.id },
+                ...(post ? { search: { post } } : {}),
+              })
             }}
           />
         </>
