@@ -402,3 +402,32 @@ it('returns a voice page opened from the 말투 screen to that screen', async ()
     }),
   ).toHaveAttribute('aria-current', 'page')
 })
+
+// An unmade voice's `/voices/<id>` redirects to its 학습 데이터 screen (VOICE-10), so the list
+// the owner left must survive that hop: the ← names 말투 and the list's scroll position returns.
+it('returns an unmade voice opened from the 말투 list to that list at its scroll position', async () => {
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  vi.spyOn(window, 'scrollY', 'get').mockReturnValue(360)
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2400)
+  const view = renderAppAt('/voices', {
+    user: { id: 'alice' },
+    voice: { voices: [{ id: 'voice-default', name: '기본 말투', made: false }] },
+  })
+  await screen.findByRole('heading', { name: '말투', level: 1 })
+  await act(() =>
+    view.router.navigate({ to: '/voices/$voiceId', params: { voiceId: 'voice-default' } }),
+  )
+  await waitFor(() =>
+    expect(view.router.state.location.pathname).toBe('/voices/voice-default/materials'),
+  )
+  const back = await frameReturn('말투')
+  expect(back).toHaveAttribute('href', '/voices')
+  expect(readNavigationEntry('alice', view.router.state.location.href)).toMatchObject({
+    path: '/voices',
+    scrollY: 360,
+  })
+  scroll.mockClear()
+  await userEvent.click(back)
+  await waitFor(() => expect(view.router.state.location.pathname).toBe('/voices'))
+  await waitFor(() => expect(scroll).toHaveBeenCalledWith(0, 360))
+})

@@ -64,6 +64,7 @@
 | video-preparation-guide-261112 | converted@261112 |
 | video-request-retention-261112 | converted@261112 |
 | diff-260908 | converted@260908 |
+| voice-return-261217 | converted@261217 |
 | clip-project-update-260914 | converted@260914 |
 | clip-failure-visibility-260914 | converted@260914 |
 | clip-release-smoke-260914 | converted@260916 |
@@ -100,6 +101,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
 | uxmac | 3 | 9 | 9 | 0 | 0 | 0 | 0 | 2026-12-02T15:16:51.638Z | [history](work/uxmac.json) |
+| ymk4c2 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:16:20.702Z | [history](work/ymk4c2.json) |
 
 ## next
 - inspect work board for remaining tasks
