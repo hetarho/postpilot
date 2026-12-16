@@ -3,10 +3,12 @@
 
 ## summary
 - Yammy run ym1217k4, candidate 3 (ux: one step of the writing journey). A read-only scout walked the way out of a post to its voice and back: the post is not offered as the way back.
-- One finding. It extends THEME-58's list of explicit post origins, so the candidate carries THEME r54 and the task that implements it; nothing is published as planning until the owner selects the candidate.
+- Three findings, three tasks. F1 is the change; F2 and F3 are gaps the coordinator found reading the implemented F1 before its independent review. F1 extends THEME-58's list of explicit post origins, so the candidate carries THEME r54; nothing is published as planning until the owner selects the candidate.
 
 ## findings
 - F1 [o] P3 `frontend/src/app/routes/AuthenticatedLayout.tsx:151-175`: a template wizard and the guidelines page opened from a post name that post as their way back (`templatePostReturn`, `guidelinesPostReturn`), but a voice opened from the same writing screen does not: the three entries (`widgets/voice-warning/ui/UnmadeVoiceWarning.tsx:21-23`, `pages/editor/ui/DraftEditor.tsx:416-426`, `pages/editor/ui/EditorPage.tsx:72-75`) carry no post, no `post` search is read for `/voices/*`, and `VoiceLayout`'s redirect forwards no search ← after teaching the voice the owner's ← leads to the voice's 분석 tab (or, for a voice not made yet, back to the same screen), and the post is found again through 글, the list and its row →THEME-58 →T996
+- F2 [o] P2 `frontend/src/pages/voice/ui/PersonalVoiceLearning.tsx:22-25`: after T996 the post rides the voice's tab row, its redirect and the chat link, but finishing the voice navigates to `/voices/$voiceId` with no search (`onComplete`, used by the 학습 데이터 and the 분석 page), and so does the 분석 page's refine save (`VoiceAnalysisPage.tsx:64-67`) ← the owner who came from a post to make its voice loses the way back at the moment the voice is made, the one moment the return is for →T1002
+- F3 [o] P3 `frontend/src/features/create-voice/ui/CreateVoiceSheet.tsx:63-72`: the writing screen opens a voice a fourth way that T996's three entries did not cover: 새 말투 만들기 in ①'s 말투 picker (`pages/editor/ui/EditorDockHeader.tsx:150`) and in the new-post offer (`pages/editor/ui/EditorPage.tsx:88`) create a voice and open its 학습 데이터 with no post, and the picker's exit leaves without the flush `onGrowVoice` does first ← THEME-58 (r54) says a voice's screens opened from a post return to it, and a voice made from the post would be the exception →T1003
 
 ## notes
 - Adopted by the coordinator under the direct gusta-self-improve invocation (Yammy, level product, 4 h) as a candidate only: it changes THEME-58, so it stays the owner's choice. No billing, storage, contract or data change.
