@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T16:06:01.323Z",
+  "sourceCommit": "8c7ab08f6547f9d28b7f6d7c29525a7753c2127e",
+  "group": {
+    "id": "ymb2c2",
+    "branch": "yammy/ym1217b2/2",
+    "status": "active",
+    "createdAt": "2026-12-16T16:01:34.187Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T990"
+    ],
+    "runner": {
+      "id": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:01:41.124Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "group": "ymb2c2",
+      "taskId": "T990",
+      "tasks": [
+        "T990"
+      ],
+      "lane": null,
+      "owner": "48cd26ce-8bf9-4b79-a395-135c741680bb/worker-1",
+      "contributors": [
+        "48cd26ce-8bf9-4b79-a395-135c741680bb/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:01:41.295Z",
+      "startCommit": "8c7ab08f6547f9d28b7f6d7c29525a7753c2127e",
+      "verifiedCommit": "7ac951809f21b3de224852527bc01d3cde37ff29",
+      "submittedBase": "8c7ab08f6547f9d28b7f6d7c29525a7753c2127e",
+      "submissionId": "0ae3d428-d1dc-4b4a-b254-141893699e4f",
+      "submittedAt": "2026-12-16T16:05:39.963Z",
+      "risk": null,
+      "dispatch": {
+        "id": "882f68f2-85c5-4434-bdeb-3491a401a6ad",
+        "runner": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:05:41.978Z",
+        "finishedAt": "2026-12-16T16:05:59.255Z",
+        "error": null,
+        "summary": "T990의 제출 커밋을 acceptance와 관련 SSOT에 비추어 검토했습니다. Reader 유휴 연결을 4개까지 유지하며 writer 및 연결 설정을 보존합니다. 작업자 테스트 증거를 확인했고, 최종 게이트와 burst probe는 coordinator에 맡깁니다."
+      },
+      "review": {
+        "id": "835bd443-09c2-467d-992e-6f3391f31cd6",
+        "owner": "48cd26ce-8bf9-4b79-a395-135c741680bb/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T990의 제출 커밋을 acceptance와 관련 SSOT에 비추어 검토했습니다. Reader 유휴 연결을 4개까지 유지하며 writer 및 연결 설정을 보존합니다. 작업자 테스트 증거를 확인했고, 최종 게이트와 burst probe는 coordinator에 맡깁니다.",
+        "findings": [],
+        "commit": "7ac951809f21b3de224852527bc01d3cde37ff29",
+        "baseCommit": "8c7ab08f6547f9d28b7f6d7c29525a7753c2127e",
+        "submissionId": "0ae3d428-d1dc-4b4a-b254-141893699e4f",
+        "createdAt": "2026-12-16T16:05:40.313Z",
+        "finishedAt": "2026-12-16T16:05:59.224Z"
+      },
+      "steps": [
+        {
+          "taskId": "T990",
+          "commit": "7ac951809f21b3de224852527bc01d3cde37ff29",
+          "at": "2026-12-16T16:05:39.940Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/platform/db/...",
+              "startedAt": "2026-12-16T16:04:12.583Z",
+              "finishedAt": "2026-12-16T16:05:39.716Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/platform/db/...",
+          "startedAt": "2026-12-16T16:04:12.583Z",
+          "finishedAt": "2026-12-16T16:05:39.716Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1630,
+      "at": "2026-12-16T16:01:34.243Z",
+      "type": "group",
+      "group": "ymb2c2",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymb2c2",
+        "branch": "yammy/ym1217b2/2",
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:01:34.187Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T990"
+        ]
+      }
+    },
+    {
+      "sequence": 1631,
+      "at": "2026-12-16T16:01:34.311Z",
+      "type": "group",
+      "group": "ymb2c2",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1632,
+      "at": "2026-12-16T16:01:41.141Z",
+      "type": "group",
+      "group": "ymb2c2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:01:41.124Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1633,
+      "at": "2026-12-16T16:01:41.295Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+        "group": "ymb2c2",
+        "taskId": "T990",
+        "tasks": [
+          "T990"
+        ],
+        "lane": null,
+        "owner": "48cd26ce-8bf9-4b79-a395-135c741680bb/worker-1",
+        "contributors": [
+          "48cd26ce-8bf9-4b79-a395-135c741680bb/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:01:41.295Z",
+        "startCommit": "8c7ab08f6547f9d28b7f6d7c29525a7753c2127e"
+      }
+    },
+    {
+      "sequence": 1634,
+      "at": "2026-12-16T16:01:45.046Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1635,
+      "at": "2026-12-16T16:01:45.413Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "0142763d-f454-481a-ba26-dbfeab4420f2",
+          "runner": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:01:45.413Z"
+        }
+      }
+    },
+    {
+      "sequence": 1636,
+      "at": "2026-12-16T16:01:45.638Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "0142763d-f454-481a-ba26-dbfeab4420f2",
+          "runner": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:01:45.413Z"
+        }
+      }
+    },
+    {
+      "sequence": 1637,
+      "at": "2026-12-16T16:04:11.847Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1638,
+      "at": "2026-12-16T16:04:12.324Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1639,
+      "at": "2026-12-16T16:04:12.378Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1640,
+      "at": "2026-12-16T16:05:39.963Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "7ac951809f21b3de224852527bc01d3cde37ff29",
+        "submittedBase": "8c7ab08f6547f9d28b7f6d7c29525a7753c2127e",
+        "submissionId": "0ae3d428-d1dc-4b4a-b254-141893699e4f",
+        "submittedAt": "2026-12-16T16:05:39.963Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T990",
+            "commit": "7ac951809f21b3de224852527bc01d3cde37ff29",
+            "at": "2026-12-16T16:05:39.940Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/platform/db/...",
+                "startedAt": "2026-12-16T16:04:12.583Z",
+                "finishedAt": "2026-12-16T16:05:39.716Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/platform/db/...",
+            "startedAt": "2026-12-16T16:04:12.583Z",
+            "finishedAt": "2026-12-16T16:05:39.716Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1641,
+      "at": "2026-12-16T16:05:39.990Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "0142763d-f454-481a-ba26-dbfeab4420f2",
+          "runner": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:01:45.413Z",
+          "finishedAt": "2026-12-16T16:05:39.990Z",
+          "error": null,
+          "summary": "Reader pool now keeps 4 idle connections. In `backend/internal/platform/db/db.go`, `Open` calls `reader.SetMaxIdleConns(readerMaxIdleConns)`, where `readerMaxIdleConns = 4` is a named constant beside `busyTimeoutMillis`. I updated the `DB` doc comment. The reader max-open limit, the writer, the DSN and the pragmas are unchanged. I added `TestOpenKeepsReaderConnectionsIdle` in `db_test.go`. It takes 4 reader connections at once and releases them. It then asserts `Idle == 4` and `MaxIdleClosed == 0`. `vibe check --tier task` on `./internal/platform/db/...` passed for the db, dbtest and migrations packages. `gofmt -l`, `go vet` and `go test -run 'TestOpen|TestMigrateAppliesSchemaAndIsIdempotent'` also passed. I did not run the test with the cap removed. That it fails without the cap is reasoned from `database/sql`'s default of 2 idle connections, which would give `Idle=2` and `MaxIdleClosed=2`. I took no burst-probe measurement; the coordinator runs that. Both acceptance lines are ticked `[v]` and the result section in `spec/tasks/T990.reader-idle-pool.md` is filled in."
+        }
+      }
+    },
+    {
+      "sequence": 1642,
+      "at": "2026-12-16T16:05:40.313Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "835bd443-09c2-467d-992e-6f3391f31cd6",
+          "owner": "48cd26ce-8bf9-4b79-a395-135c741680bb/reviewer-1",
+          "status": "reviewing",
+          "commit": "7ac951809f21b3de224852527bc01d3cde37ff29",
+          "baseCommit": "8c7ab08f6547f9d28b7f6d7c29525a7753c2127e",
+          "submissionId": "0ae3d428-d1dc-4b4a-b254-141893699e4f",
+          "createdAt": "2026-12-16T16:05:40.313Z"
+        }
+      }
+    },
+    {
+      "sequence": 1643,
+      "at": "2026-12-16T16:05:41.978Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "882f68f2-85c5-4434-bdeb-3491a401a6ad",
+          "runner": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:05:41.978Z"
+        }
+      }
+    },
+    {
+      "sequence": 1644,
+      "at": "2026-12-16T16:05:42.005Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "882f68f2-85c5-4434-bdeb-3491a401a6ad",
+          "runner": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:05:41.978Z"
+        }
+      }
+    },
+    {
+      "sequence": 1645,
+      "at": "2026-12-16T16:05:59.224Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "835bd443-09c2-467d-992e-6f3391f31cd6",
+          "owner": "48cd26ce-8bf9-4b79-a395-135c741680bb/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T990의 제출 커밋을 acceptance와 관련 SSOT에 비추어 검토했습니다. Reader 유휴 연결을 4개까지 유지하며 writer 및 연결 설정을 보존합니다. 작업자 테스트 증거를 확인했고, 최종 게이트와 burst probe는 coordinator에 맡깁니다.",
+          "findings": [],
+          "commit": "7ac951809f21b3de224852527bc01d3cde37ff29",
+          "baseCommit": "8c7ab08f6547f9d28b7f6d7c29525a7753c2127e",
+          "submissionId": "0ae3d428-d1dc-4b4a-b254-141893699e4f",
+          "createdAt": "2026-12-16T16:05:40.313Z",
+          "finishedAt": "2026-12-16T16:05:59.224Z"
+        }
+      }
+    },
+    {
+      "sequence": 1646,
+      "at": "2026-12-16T16:05:59.255Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "882f68f2-85c5-4434-bdeb-3491a401a6ad",
+          "runner": "48cd26ce-8bf9-4b79-a395-135c741680bb",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:05:41.978Z",
+          "finishedAt": "2026-12-16T16:05:59.255Z",
+          "error": null,
+          "summary": "T990의 제출 커밋을 acceptance와 관련 SSOT에 비추어 검토했습니다. Reader 유휴 연결을 4개까지 유지하며 writer 및 연결 설정을 보존합니다. 작업자 테스트 증거를 확인했고, 최종 게이트와 burst probe는 coordinator에 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 1647,
+      "at": "2026-12-16T16:05:59.334Z",
+      "type": "attempt",
+      "group": "ymb2c2",
+      "attemptId": "528ffbac-5bc5-43cb-80b3-4a87fed85d2b",
+      "taskId": "T990",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
