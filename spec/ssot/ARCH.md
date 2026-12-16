@@ -105,7 +105,7 @@
 - ARCH-28 [o] verify generated code (buf and sqlc run through Docker): `pnpm gen:proto && git diff --exit-code -- backend/internal/gen frontend/src/shared/api/gen` · `pnpm gen:sql && git diff --exit-code -- backend`
 - ARCH-29 [o] format: `pnpm --filter ./frontend format` (Prettier; `dist/` and `shared/api/gen` are ignored) · `cd backend && gofmt -w .`
 - ARCH-30 [o] verify skills: `npx -y @haeram/gusta@$(node -p 'require("./.gusta-lock.json").packageVersion') check`
-  - the skills gusta installs into `.claude/skills` and `.codex/skills`, as `.gusta-lock.json` lists them, are package-managed and never hand-edited; `recomend-models`, in both directories, is the project's own skill and is edited in place
+  - the skills gusta installs into `.claude/skills`, `.codex/skills` and `.codex/gusta`, as `.gusta-lock.json` lists them, are package-managed and never hand-edited; `recomend-models`, in both `skills` directories, is the project's own skill and is edited in place
   - gusta runs through npx at the version `.gusta-lock.json` records and is never a package dependency ← check compares the files with the running package's skills, so `@latest` fails CI whenever a release lands before the update
 - ARCH-31 [o] the initiating Gusta coordinator owns task completion; the shared integration owner (the initiating coordinator when it is the only participant) owns batch/CI completion, verification and publication of the fixed candidate under SETTINGS
   - task: →=ARCH-24
