@@ -70,6 +70,7 @@
 | arch-260919 | converted@260919 |
 | publishing-260922 | converted@260922 |
 | published-quality-260924 | converted@260925 |
+| lint-concurrency-261217 | converted@261217 |
 | clip-narrate-failure-260926 | converted@260926 |
 | conformance-all-260927 | converted@260927 |
 | perf-cost-261004 | converted@261005 |
@@ -90,6 +91,7 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T986 | Cap the related tests in the repo task check | ARCH | - | todo |
+| T993 | Lint the frontend on several threads | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
