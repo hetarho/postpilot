@@ -76,7 +76,7 @@ function groupMarker(
 function foldCaption(caption: string): string {
   return caption
     .trim()
-    .replace(/(?:[\s\p{P}\p{S}]|‍|︎|️|⃣)+/gu, '_')
+    .replace(/(?:[\s\p{P}\p{S}]|\u200D|\uFE0E|\uFE0F|\u20E3)+/gu, '_')
     .replace(/^_+|_+$/g, '')
 }
 
