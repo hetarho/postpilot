@@ -186,6 +186,7 @@ describe('the 학습 데이터 screen', () => {
     const view = renderAppAt(`${MATERIALS}${post ? `?post=${post}` : ''}`, {
       user: { id: 'alice' },
       calls,
+      posts: { posts: [{ slug: 'saved', title: '내 글' }] },
       providers: WITH_ANALYZE,
       jobs: {
         jobs: [

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-16T17:09:03.540Z",
-  "sourceCommit": "c153f873f83944685f1b36798602386caf41e2df",
+  "snapshotAt": "2026-12-16T17:25:52.259Z",
+  "sourceCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
   "group": {
     "id": "ymk4c3",
     "branch": "yammy/ym1217k4/3",
@@ -36,8 +36,35 @@
     "taskScope": [
       "T996",
       "T1002",
-      "T1003"
+      "T1003",
+      "T1004"
     ],
+    "runner": {
+      "id": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T17:15:39.665Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    },
     "lastRun": {
       "id": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
       "adapter": "builtin",
@@ -70,8 +97,8 @@
     }
   },
   "summary": {
-    "total": 3,
-    "completed": 3,
+    "total": 4,
+    "completed": 4,
     "remaining": 0,
     "running": 0,
     "review": 0,
@@ -314,6 +341,98 @@
           "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
           "startedAt": "2026-12-16T17:07:35.251Z",
           "finishedAt": "2026-12-16T17:08:46.869Z"
+        }
+      ]
+    },
+    {
+      "id": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "group": "ymk4c3",
+      "taskId": "T1004",
+      "tasks": [
+        "T1004"
+      ],
+      "lane": null,
+      "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/worker-1",
+      "contributors": [
+        "42f3e9c1-21f0-4f04-939e-aabd593d4518/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T17:15:39.848Z",
+      "startCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+      "verifiedCommit": "f1762986f95580c6a81d55b9b23a76f4e811a26f",
+      "submittedBase": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+      "submissionId": "4bf91acd-3878-422f-8edb-2f33fe0f64a6",
+      "submittedAt": "2026-12-16T17:25:30.539Z",
+      "risk": null,
+      "dispatch": {
+        "id": "37db3e8d-1f46-411f-b24b-1373d2d1d436",
+        "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T17:25:32.449Z",
+        "finishedAt": "2026-12-16T17:25:50.283Z",
+        "error": null,
+        "summary": "T1004의 고정 커밋 f1762986은 소유한 글에 대해서만 말투 화면의 글 작성 복귀 링크를 제공하며, 캐시된 글의 재조회 실패도 처리합니다. 제출된 검사 증거를 확인했고, 최종 게이트는 조정자 호스트에 인계합니다."
+      },
+      "review": {
+        "id": "1e36b72a-fe16-4d6b-a4b7-21a339b5f6f5",
+        "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T1004의 고정 커밋 f1762986은 소유한 글에 대해서만 말투 화면의 글 작성 복귀 링크를 제공하며, 캐시된 글의 재조회 실패도 처리합니다. 제출된 검사 증거를 확인했고, 최종 게이트는 조정자 호스트에 인계합니다.",
+        "findings": [],
+        "commit": "f1762986f95580c6a81d55b9b23a76f4e811a26f",
+        "baseCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+        "submissionId": "4bf91acd-3878-422f-8edb-2f33fe0f64a6",
+        "createdAt": "2026-12-16T17:25:30.898Z",
+        "finishedAt": "2026-12-16T17:25:50.259Z"
+      },
+      "reviewHistory": [
+        {
+          "id": "3fc9eec8-1183-4e40-afd7-4a0409839dc3",
+          "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T1004 validates uncached post reads, but a failed refetch can leave a deleted post as the voice screen’s return destination. The worker’s recorded checks passed; the final gate remains with the coordinator host.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/app/routes/AuthenticatedLayout.tsx:177",
+              "message": "T1004: If a post is cached and then deleted elsewhere, usePost retains the cached post when its GetPost refetch fails. Checking only post.slug therefore keeps the 글 작성 link to the deleted post after the failure, contrary to THEME-58 and the task’s failure fallback. Suppress the contextual return when the read reports a failure, and cover a cached post followed by a failed refetch."
+            }
+          ],
+          "commit": "b194753de6b3aa5c3e8914d79244b50204b67248",
+          "baseCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+          "submissionId": "da026838-573e-47fc-98ff-3fe79ce62c2c",
+          "createdAt": "2026-12-16T17:21:46.632Z",
+          "finishedAt": "2026-12-16T17:22:06.570Z",
+          "invalidatedAt": "2026-12-16T17:22:06.650Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T1004",
+          "commit": "f1762986f95580c6a81d55b9b23a76f4e811a26f",
+          "at": "2026-12-16T17:25:30.509Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+              "startedAt": "2026-12-16T17:24:24.027Z",
+              "finishedAt": "2026-12-16T17:25:30.290Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+          "startedAt": "2026-12-16T17:24:24.027Z",
+          "finishedAt": "2026-12-16T17:25:30.290Z"
         }
       ]
     }
@@ -1707,6 +1826,683 @@
           "autopilot": true,
           "decisionWaitMs": 900000
         }
+      }
+    },
+    {
+      "sequence": 1999,
+      "at": "2026-12-16T17:15:34.318Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T996",
+          "T1002",
+          "T1003",
+          "T1004"
+        ]
+      }
+    },
+    {
+      "sequence": 2000,
+      "at": "2026-12-16T17:15:39.690Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T17:15:39.665Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 2001,
+      "at": "2026-12-16T17:15:39.848Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+        "group": "ymk4c3",
+        "taskId": "T1004",
+        "tasks": [
+          "T1004"
+        ],
+        "lane": null,
+        "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/worker-1",
+        "contributors": [
+          "42f3e9c1-21f0-4f04-939e-aabd593d4518/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T17:15:39.848Z",
+        "startCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4"
+      }
+    },
+    {
+      "sequence": 2002,
+      "at": "2026-12-16T17:15:43.773Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 2003,
+      "at": "2026-12-16T17:15:44.383Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "2e5cf55c-875c-4588-97e6-d16fd3ce8461",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T17:15:44.383Z"
+        }
+      }
+    },
+    {
+      "sequence": 2004,
+      "at": "2026-12-16T17:15:44.618Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "2e5cf55c-875c-4588-97e6-d16fd3ce8461",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T17:15:44.383Z"
+        }
+      }
+    },
+    {
+      "sequence": 2005,
+      "at": "2026-12-16T17:20:37.674Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 2006,
+      "at": "2026-12-16T17:20:38.095Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 2007,
+      "at": "2026-12-16T17:20:38.149Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 2008,
+      "at": "2026-12-16T17:21:46.259Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "b194753de6b3aa5c3e8914d79244b50204b67248",
+        "submittedBase": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+        "submissionId": "da026838-573e-47fc-98ff-3fe79ce62c2c",
+        "submittedAt": "2026-12-16T17:21:46.259Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T1004",
+            "commit": "b194753de6b3aa5c3e8914d79244b50204b67248",
+            "at": "2026-12-16T17:21:46.233Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+                "startedAt": "2026-12-16T17:20:38.332Z",
+                "finishedAt": "2026-12-16T17:21:46.014Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+            "startedAt": "2026-12-16T17:20:38.332Z",
+            "finishedAt": "2026-12-16T17:21:46.014Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2009,
+      "at": "2026-12-16T17:21:46.293Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "2e5cf55c-875c-4588-97e6-d16fd3ce8461",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T17:15:44.383Z",
+          "finishedAt": "2026-12-16T17:21:46.293Z",
+          "error": null,
+          "summary": "A voice's ← now names a post only when that post was read back as the owner's. In `AuthenticatedLayout.tsx`, `voicePostReturn` reads a saved post with `usePost` and offers 글 작성 only when the returned slug matches the address. `post=new` still returns to `/posts/new` and makes no `GetPost` call. While the read is pending, or when it fails, the ← falls back to the usual origin/parent link.\n\nI added two router tests in `navigation-hierarchy.test.tsx`: a slug the fake doesn't hold, and `post=new`. The existing `post=saved` tests there and in `VoiceMaterialsPage.test.tsx` now give the fake that post. I haven't confirmed that the missing-post test fails without the change; it should, since the 글 작성 link would appear.\n\nThe brief says the fallback at `/voices/voice-default/materials` is the 말투 list, named 말투. In practice that route's ← is 말투 설정, pointing to the voice's own screen `/voices/voice-default`. The missing-post test asserts that actual link, which is the same one the address shows with no `post`.\n\nChecks run here:\n- `vitest run src/app/routes src/pages/voice`: 230 passed.\n- `vitest run src/app/routes src/pages/voice src/pages/voices src/pages/editor src/widgets/voice-warning`: 439 passed.\n- `tsc -b`, `pnpm lint:fsd` and `pnpm lint:style`: clean.\n- Prettier on the changed files.\n\nI did not run `vibe check --tier task`; that is left to the host gate. Both acceptance lines are ticked `[v]` and the four result lines are written in the task file. `templatePostReturn` and `guidelinesPostReturn` still trust any post string, as the task said to leave them."
+        }
+      }
+    },
+    {
+      "sequence": 2010,
+      "at": "2026-12-16T17:21:46.632Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "3fc9eec8-1183-4e40-afd7-4a0409839dc3",
+          "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/reviewer-1",
+          "status": "reviewing",
+          "commit": "b194753de6b3aa5c3e8914d79244b50204b67248",
+          "baseCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+          "submissionId": "da026838-573e-47fc-98ff-3fe79ce62c2c",
+          "createdAt": "2026-12-16T17:21:46.632Z"
+        }
+      }
+    },
+    {
+      "sequence": 2011,
+      "at": "2026-12-16T17:21:48.092Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "f8b7c5f7-6801-47e0-870c-3631829b0f8e",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T17:21:48.092Z"
+        }
+      }
+    },
+    {
+      "sequence": 2012,
+      "at": "2026-12-16T17:21:48.124Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "f8b7c5f7-6801-47e0-870c-3631829b0f8e",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T17:21:48.092Z"
+        }
+      }
+    },
+    {
+      "sequence": 2013,
+      "at": "2026-12-16T17:22:06.570Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T1004 validates uncached post reads, but a failed refetch can leave a deleted post as the voice screen’s return destination. The worker’s recorded checks passed; the final gate remains with the coordinator host.",
+        "review": {
+          "id": "3fc9eec8-1183-4e40-afd7-4a0409839dc3",
+          "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T1004 validates uncached post reads, but a failed refetch can leave a deleted post as the voice screen’s return destination. The worker’s recorded checks passed; the final gate remains with the coordinator host.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/app/routes/AuthenticatedLayout.tsx:177",
+              "message": "T1004: If a post is cached and then deleted elsewhere, usePost retains the cached post when its GetPost refetch fails. Checking only post.slug therefore keeps the 글 작성 link to the deleted post after the failure, contrary to THEME-58 and the task’s failure fallback. Suppress the contextual return when the read reports a failure, and cover a cached post followed by a failed refetch."
+            }
+          ],
+          "commit": "b194753de6b3aa5c3e8914d79244b50204b67248",
+          "baseCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+          "submissionId": "da026838-573e-47fc-98ff-3fe79ce62c2c",
+          "createdAt": "2026-12-16T17:21:46.632Z",
+          "finishedAt": "2026-12-16T17:22:06.570Z"
+        }
+      }
+    },
+    {
+      "sequence": 2014,
+      "at": "2026-12-16T17:22:06.598Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "f8b7c5f7-6801-47e0-870c-3631829b0f8e",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T17:21:48.092Z",
+          "finishedAt": "2026-12-16T17:22:06.598Z",
+          "error": null,
+          "summary": "T1004 validates uncached post reads, but a failed refetch can leave a deleted post as the voice screen’s return destination. The worker’s recorded checks passed; the final gate remains with the coordinator host."
+        }
+      }
+    },
+    {
+      "sequence": 2015,
+      "at": "2026-12-16T17:22:06.650Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "3fc9eec8-1183-4e40-afd7-4a0409839dc3",
+            "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T1004 validates uncached post reads, but a failed refetch can leave a deleted post as the voice screen’s return destination. The worker’s recorded checks passed; the final gate remains with the coordinator host.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "frontend/src/app/routes/AuthenticatedLayout.tsx:177",
+                "message": "T1004: If a post is cached and then deleted elsewhere, usePost retains the cached post when its GetPost refetch fails. Checking only post.slug therefore keeps the 글 작성 link to the deleted post after the failure, contrary to THEME-58 and the task’s failure fallback. Suppress the contextual return when the read reports a failure, and cover a cached post followed by a failed refetch."
+              }
+            ],
+            "commit": "b194753de6b3aa5c3e8914d79244b50204b67248",
+            "baseCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+            "submissionId": "da026838-573e-47fc-98ff-3fe79ce62c2c",
+            "createdAt": "2026-12-16T17:21:46.632Z",
+            "finishedAt": "2026-12-16T17:22:06.570Z",
+            "invalidatedAt": "2026-12-16T17:22:06.650Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2016,
+      "at": "2026-12-16T17:22:06.761Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "c5d04677-b794-4486-b777-3ce46f943b54",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T17:22:06.761Z"
+        }
+      }
+    },
+    {
+      "sequence": 2017,
+      "at": "2026-12-16T17:22:06.980Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "c5d04677-b794-4486-b777-3ce46f943b54",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T17:22:06.761Z"
+        }
+      }
+    },
+    {
+      "sequence": 2018,
+      "at": "2026-12-16T17:24:23.382Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 2019,
+      "at": "2026-12-16T17:24:23.794Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 2020,
+      "at": "2026-12-16T17:24:23.845Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 2021,
+      "at": "2026-12-16T17:25:30.539Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "4bf91acd-3878-422f-8edb-2f33fe0f64a6",
+        "submittedAt": "2026-12-16T17:25:30.539Z",
+        "steps": [
+          {
+            "taskId": "T1004",
+            "commit": "f1762986f95580c6a81d55b9b23a76f4e811a26f",
+            "at": "2026-12-16T17:25:30.509Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+                "startedAt": "2026-12-16T17:24:24.027Z",
+                "finishedAt": "2026-12-16T17:25:30.290Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+            "startedAt": "2026-12-16T17:24:24.027Z",
+            "finishedAt": "2026-12-16T17:25:30.290Z"
+          }
+        ],
+        "verifiedCommit": "f1762986f95580c6a81d55b9b23a76f4e811a26f"
+      }
+    },
+    {
+      "sequence": 2022,
+      "at": "2026-12-16T17:25:30.570Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "c5d04677-b794-4486-b777-3ce46f943b54",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T17:22:06.761Z",
+          "finishedAt": "2026-12-16T17:25:30.570Z",
+          "error": null,
+          "summary": "Fixed the review's P2 finding. A voice's ← no longer names a post once its read has failed, even when a cached copy of the post is still held. In `AuthenticatedLayout.tsx`, `voicePostReturn` now offers 글 작성 only when the read returned the post with the address's slug and reported no failure. Otherwise the ← falls back to the usual origin/parent link.\n\nI added a router test in `navigation-hierarchy.test.tsx`. It opens a voice from a readable post, so the post is cached, then makes the post unreadable and invalidates the queries. The 글 작성 link disappears and the ← falls back to 말투 설정. The test fails without the fix and passes with it.\n\nChecks run here:\n- `vitest run src/app/routes src/pages/voice`: 231 passed.\n- The wider acceptance set (adds `src/pages/voices`, `src/pages/editor`, `src/widgets/voice-warning`): 440 passed.\n- `tsc -b`, `pnpm lint:fsd`, `pnpm lint:style` and Prettier on the changed files: clean.\n\nI did not run `vibe check --tier task`; that is left to the host gate. The task file's result section has a new correction line."
+        }
+      }
+    },
+    {
+      "sequence": 2023,
+      "at": "2026-12-16T17:25:30.898Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "1e36b72a-fe16-4d6b-a4b7-21a339b5f6f5",
+          "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/reviewer-1",
+          "status": "reviewing",
+          "commit": "f1762986f95580c6a81d55b9b23a76f4e811a26f",
+          "baseCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+          "submissionId": "4bf91acd-3878-422f-8edb-2f33fe0f64a6",
+          "createdAt": "2026-12-16T17:25:30.898Z"
+        }
+      }
+    },
+    {
+      "sequence": 2024,
+      "at": "2026-12-16T17:25:32.449Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "37db3e8d-1f46-411f-b24b-1373d2d1d436",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T17:25:32.449Z"
+        }
+      }
+    },
+    {
+      "sequence": 2025,
+      "at": "2026-12-16T17:25:32.477Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "37db3e8d-1f46-411f-b24b-1373d2d1d436",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T17:25:32.449Z"
+        }
+      }
+    },
+    {
+      "sequence": 2026,
+      "at": "2026-12-16T17:25:50.259Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "1e36b72a-fe16-4d6b-a4b7-21a339b5f6f5",
+          "owner": "42f3e9c1-21f0-4f04-939e-aabd593d4518/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T1004의 고정 커밋 f1762986은 소유한 글에 대해서만 말투 화면의 글 작성 복귀 링크를 제공하며, 캐시된 글의 재조회 실패도 처리합니다. 제출된 검사 증거를 확인했고, 최종 게이트는 조정자 호스트에 인계합니다.",
+          "findings": [],
+          "commit": "f1762986f95580c6a81d55b9b23a76f4e811a26f",
+          "baseCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+          "submissionId": "4bf91acd-3878-422f-8edb-2f33fe0f64a6",
+          "createdAt": "2026-12-16T17:25:30.898Z",
+          "finishedAt": "2026-12-16T17:25:50.259Z"
+        }
+      }
+    },
+    {
+      "sequence": 2027,
+      "at": "2026-12-16T17:25:50.283Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "37db3e8d-1f46-411f-b24b-1373d2d1d436",
+          "runner": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T17:25:32.449Z",
+          "finishedAt": "2026-12-16T17:25:50.283Z",
+          "error": null,
+          "summary": "T1004의 고정 커밋 f1762986은 소유한 글에 대해서만 말투 화면의 글 작성 복귀 링크를 제공하며, 캐시된 글의 재조회 실패도 처리합니다. 제출된 검사 증거를 확인했고, 최종 게이트는 조정자 호스트에 인계합니다."
+        }
+      }
+    },
+    {
+      "sequence": 2028,
+      "at": "2026-12-16T17:25:50.342Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
