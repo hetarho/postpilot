@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
+import * as m from 'motion/react-m'
 import type { RailToggle } from './useRailToggle'
 
 /** A desk rail that folds down to its glyphs instead of leaving.
@@ -45,7 +46,7 @@ export function CollapsibleRail({
   const reduced = useReducedMotion()
   const current = toggle.open ? width : collapsedWidth
   return (
-    <motion.aside
+    <m.aside
       initial={false}
       animate={{ width: current }}
       transition={{ duration: reduced ? 0 : 0.2, ease: [0.2, 0, 0, 1] }}
@@ -67,6 +68,6 @@ export function CollapsibleRail({
           {children(true)}
         </div>
       )}
-    </motion.aside>
+    </m.aside>
   )
 }

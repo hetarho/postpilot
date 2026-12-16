@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T16:13:54.123Z",
+  "sourceCommit": "4782d0d947b9cd293dd0ffbc8a934361f089fab9",
+  "group": {
+    "id": "ymp3c2",
+    "branch": "yammy/ym1217p3/2",
+    "status": "active",
+    "createdAt": "2026-12-16T16:07:36.487Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T992"
+    ],
+    "runner": {
+      "id": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:07:49.027Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "group": "ymp3c2",
+      "taskId": "T992",
+      "tasks": [
+        "T992"
+      ],
+      "lane": null,
+      "owner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7/worker-1",
+      "contributors": [
+        "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:07:49.209Z",
+      "startCommit": "4782d0d947b9cd293dd0ffbc8a934361f089fab9",
+      "verifiedCommit": "8784116fd8d7ce9ec60683c33d89ce3faa9eeaee",
+      "submittedBase": "4782d0d947b9cd293dd0ffbc8a934361f089fab9",
+      "submissionId": "e941b23b-a5ba-4e1c-b0fa-b36df17d29d8",
+      "submittedAt": "2026-12-16T16:13:29.775Z",
+      "risk": null,
+      "dispatch": {
+        "id": "41b95da3-be51-46ac-8a2d-d68856d85e3c",
+        "runner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:13:32.701Z",
+        "finishedAt": "2026-12-16T16:13:52.186Z",
+        "error": null,
+        "summary": "T992의 커밋 8784116은 배정된 구현 및 크기 기준을 충족합니다. 작업자 검증에서 관련 테스트 223개와 프런트엔드 게이트가 통과했으며, 최종 배치 검증은 코디네이터가 담당합니다."
+      },
+      "review": {
+        "id": "398d2064-905e-4bbf-b3ad-1cd4874e12bc",
+        "owner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T992의 커밋 8784116은 배정된 구현 및 크기 기준을 충족합니다. 작업자 검증에서 관련 테스트 223개와 프런트엔드 게이트가 통과했으며, 최종 배치 검증은 코디네이터가 담당합니다.",
+        "findings": [],
+        "commit": "8784116fd8d7ce9ec60683c33d89ce3faa9eeaee",
+        "baseCommit": "4782d0d947b9cd293dd0ffbc8a934361f089fab9",
+        "submissionId": "e941b23b-a5ba-4e1c-b0fa-b36df17d29d8",
+        "createdAt": "2026-12-16T16:13:30.369Z",
+        "finishedAt": "2026-12-16T16:13:52.164Z"
+      },
+      "steps": [
+        {
+          "taskId": "T992",
+          "commit": "8784116fd8d7ce9ec60683c33d89ce3faa9eeaee",
+          "at": "2026-12-16T16:13:29.743Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+              "startedAt": "2026-12-16T16:12:13.298Z",
+              "finishedAt": "2026-12-16T16:13:29.364Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+          "startedAt": "2026-12-16T16:12:13.298Z",
+          "finishedAt": "2026-12-16T16:13:29.364Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1659,
+      "at": "2026-12-16T16:07:36.554Z",
+      "type": "group",
+      "group": "ymp3c2",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymp3c2",
+        "branch": "yammy/ym1217p3/2",
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:07:36.487Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T992"
+        ]
+      }
+    },
+    {
+      "sequence": 1660,
+      "at": "2026-12-16T16:07:36.625Z",
+      "type": "group",
+      "group": "ymp3c2",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1663,
+      "at": "2026-12-16T16:07:49.057Z",
+      "type": "group",
+      "group": "ymp3c2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:07:49.027Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1664,
+      "at": "2026-12-16T16:07:49.209Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+        "group": "ymp3c2",
+        "taskId": "T992",
+        "tasks": [
+          "T992"
+        ],
+        "lane": null,
+        "owner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7/worker-1",
+        "contributors": [
+          "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:07:49.209Z",
+        "startCommit": "4782d0d947b9cd293dd0ffbc8a934361f089fab9"
+      }
+    },
+    {
+      "sequence": 1665,
+      "at": "2026-12-16T16:07:52.929Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1666,
+      "at": "2026-12-16T16:07:53.266Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "a50c4ac2-f10b-44ce-8b99-d14e5b0a8fc4",
+          "runner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:07:53.266Z"
+        }
+      }
+    },
+    {
+      "sequence": 1667,
+      "at": "2026-12-16T16:07:53.489Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "a50c4ac2-f10b-44ce-8b99-d14e5b0a8fc4",
+          "runner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:07:53.266Z"
+        }
+      }
+    },
+    {
+      "sequence": 1681,
+      "at": "2026-12-16T16:12:12.563Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1682,
+      "at": "2026-12-16T16:12:13.031Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1683,
+      "at": "2026-12-16T16:12:13.083Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1687,
+      "at": "2026-12-16T16:13:29.775Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "8784116fd8d7ce9ec60683c33d89ce3faa9eeaee",
+        "submittedBase": "4782d0d947b9cd293dd0ffbc8a934361f089fab9",
+        "submissionId": "e941b23b-a5ba-4e1c-b0fa-b36df17d29d8",
+        "submittedAt": "2026-12-16T16:13:29.775Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T992",
+            "commit": "8784116fd8d7ce9ec60683c33d89ce3faa9eeaee",
+            "at": "2026-12-16T16:13:29.743Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+                "startedAt": "2026-12-16T16:12:13.298Z",
+                "finishedAt": "2026-12-16T16:13:29.364Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+            "startedAt": "2026-12-16T16:12:13.298Z",
+            "finishedAt": "2026-12-16T16:13:29.364Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1688,
+      "at": "2026-12-16T16:13:29.844Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "a50c4ac2-f10b-44ce-8b99-d14e5b0a8fc4",
+          "runner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:07:53.266Z",
+          "finishedAt": "2026-12-16T16:13:29.844Z",
+          "error": null,
+          "summary": "The animation library's features now load after first paint, and both acceptance lines pass. SegmentedControl and CollapsibleRail use `m.*` from `motion/react-m`. `App` wraps the tree in `LazyMotion strict`, with features from a dynamic import of the new `app/providers/motion-features.ts` (`domMax`) started at module scope. I added one SegmentedControl test that selects inside `LazyMotion strict` without an error. The affected vitest run passed (28 files, 223 tests), and the task gate `gate-fe.sh` printed `GATE fe ok`. I measured with `vite build --outDir /private/tmp/claude-501/t992-dist` and gzip level 9. The entry `index-*.js` went from 1,179,258 raw / 367,768 gzip to 1,055,192 / 327,405, which is 40,363 gzip smaller against the 30,000 bar. The first load went from 548,886 gzip to 521,499, with raw bytes down from 1,747,474 to 1,665,605. It references 70 files against the base's 67. I didn't investigate the 3 extra files, and the async `motion-features-*.js` chunk (85,948 raw) is not referenced by index.html. The numbers are in the task's result `- outcome:` line, and I did not run the full suite or any E2E. `LazyMotion`'s function form must return a Promise, so the test passes `() => Promise.resolve(domMax)`."
+        }
+      }
+    },
+    {
+      "sequence": 1689,
+      "at": "2026-12-16T16:13:30.369Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "398d2064-905e-4bbf-b3ad-1cd4874e12bc",
+          "owner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7/reviewer-1",
+          "status": "reviewing",
+          "commit": "8784116fd8d7ce9ec60683c33d89ce3faa9eeaee",
+          "baseCommit": "4782d0d947b9cd293dd0ffbc8a934361f089fab9",
+          "submissionId": "e941b23b-a5ba-4e1c-b0fa-b36df17d29d8",
+          "createdAt": "2026-12-16T16:13:30.369Z"
+        }
+      }
+    },
+    {
+      "sequence": 1690,
+      "at": "2026-12-16T16:13:32.701Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "41b95da3-be51-46ac-8a2d-d68856d85e3c",
+          "runner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:13:32.701Z"
+        }
+      }
+    },
+    {
+      "sequence": 1691,
+      "at": "2026-12-16T16:13:32.730Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "41b95da3-be51-46ac-8a2d-d68856d85e3c",
+          "runner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:13:32.701Z"
+        }
+      }
+    },
+    {
+      "sequence": 1692,
+      "at": "2026-12-16T16:13:52.164Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "398d2064-905e-4bbf-b3ad-1cd4874e12bc",
+          "owner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T992의 커밋 8784116은 배정된 구현 및 크기 기준을 충족합니다. 작업자 검증에서 관련 테스트 223개와 프런트엔드 게이트가 통과했으며, 최종 배치 검증은 코디네이터가 담당합니다.",
+          "findings": [],
+          "commit": "8784116fd8d7ce9ec60683c33d89ce3faa9eeaee",
+          "baseCommit": "4782d0d947b9cd293dd0ffbc8a934361f089fab9",
+          "submissionId": "e941b23b-a5ba-4e1c-b0fa-b36df17d29d8",
+          "createdAt": "2026-12-16T16:13:30.369Z",
+          "finishedAt": "2026-12-16T16:13:52.164Z"
+        }
+      }
+    },
+    {
+      "sequence": 1693,
+      "at": "2026-12-16T16:13:52.186Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "41b95da3-be51-46ac-8a2d-d68856d85e3c",
+          "runner": "c8bed1d5-ad82-495c-89ef-22ff83aa8bd7",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:13:32.701Z",
+          "finishedAt": "2026-12-16T16:13:52.186Z",
+          "error": null,
+          "summary": "T992의 커밋 8784116은 배정된 구현 및 크기 기준을 충족합니다. 작업자 검증에서 관련 테스트 223개와 프런트엔드 게이트가 통과했으며, 최종 배치 검증은 코디네이터가 담당합니다."
+        }
+      }
+    },
+    {
+      "sequence": 1694,
+      "at": "2026-12-16T16:13:52.246Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "cf13bc20-567e-47dc-87b9-17d099f8fc81",
+      "taskId": "T992",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
