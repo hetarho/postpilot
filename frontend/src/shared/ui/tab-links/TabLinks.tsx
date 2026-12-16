@@ -14,6 +14,8 @@ export interface TabLink {
   icon?: ComponentType<{ className?: string }>
   /** Route params for a `to` with dynamic segments, such as the voice a tab row belongs to. */
   params?: Record<string, string>
+  /** Search carried by the tab's address, such as the post a voice was opened from. */
+  search?: Record<string, string>
   /** Group tabs remain current on their descendant addresses; sibling panels stay exact. */
   exact?: boolean
 }
@@ -57,6 +59,7 @@ export function TabLinks({
           key={item.to}
           to={item.to}
           params={item.params}
+          search={item.search}
           // In compact-capable rows the full label is the link's ONE accessible name: the two
           // visual captions are decoration that swaps with the container width, and without this
           // a non-CSS reader (or JSDOM) would hear both concatenated.

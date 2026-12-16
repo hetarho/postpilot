@@ -431,3 +431,86 @@ it('returns an unmade voice opened from the 말투 list to that list at its scro
   await waitFor(() => expect(view.router.state.location.pathname).toBe('/voices'))
   await waitFor(() => expect(scroll).toHaveBeenCalledWith(0, 360))
 })
+
+// THEME-58: a voice's screens opened from a post return to that post, `new` meaning the draft not
+// yet saved, and the post rides through the tab row and the unmade voice's redirect.
+it.each([
+  ['saved', '/posts/saved'],
+  ['new', '/posts/new'],
+])('returns a voice opened from post=%s to that post through its tabs', async (post, href) => {
+  const view = renderAppAt(`/voices/voice-default/materials?post=${post}`, {
+    user: { id: 'alice' },
+    posts: { posts: [{ slug: 'saved', title: '내 글' }] },
+  })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', href)
+  await userEvent.click(await screen.findByRole('link', { name: '말투 분석' }))
+  await waitFor(() => expect(view.router.state.location.pathname).toBe('/voices/voice-default'))
+  expect(view.router.state.location.search).toEqual({ post })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', href)
+})
+
+it('keeps the post through the redirect of an unmade voice', async () => {
+  const view = renderAppAt('/voices/voice-half?post=saved', {
+    user: { id: 'alice' },
+    posts: { posts: [{ slug: 'saved', title: '내 글' }] },
+    voice: { voices: [{ id: 'voice-half', name: '반쯤 만든 말투', made: false }] },
+  })
+  await waitFor(() =>
+    expect(view.router.state.location.pathname).toBe('/voices/voice-half/materials'),
+  )
+  expect(view.router.state.location.search).toEqual({ post: 'saved' })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', '/posts/saved')
+})
+
+// THEME-58: a voice names a post only when that post is the owner's; a deleted or another owner's
+// post answers the read with a failure, and `new` names no stored post so nothing is read for it.
+it('offers the post a voice was opened from only once it is read as the owners own', async () => {
+  const calls: string[] = []
+  renderAppAt('/voices/voice-default/materials?post=gone', {
+    user: { id: 'alice' },
+    calls,
+    posts: { posts: [{ slug: 'saved', title: '내 글' }] },
+  })
+  // The same address with no post: the voice's own screen is the way back.
+  expect(await frameReturn('말투 설정')).toHaveAttribute('href', '/voices/voice-default')
+  await waitFor(() => expect(calls).toContain('GetPost'))
+  expect(screen.queryByRole('link', { name: '글 작성' })).toBeNull()
+})
+
+it('reads no post for a voice opened from a draft not yet saved', async () => {
+  const calls: string[] = []
+  renderAppAt('/voices/voice-default/materials?post=new', {
+    user: { id: 'alice' },
+    calls,
+  })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', '/posts/new')
+  expect(calls).not.toContain('GetPost')
+})
+
+it('drops the post a voice was opened from once a refetch of it fails over a cached read', async () => {
+  const foreign: string[] = []
+  const view = renderAppAt('/voices/voice-default/materials?post=saved', {
+    user: { id: 'alice' },
+    posts: { posts: [{ slug: 'saved', title: '내 글' }], foreign },
+  })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', '/posts/saved')
+  // The post is gone from the owner's reach (deleted, say); the cached copy is still held.
+  foreign.push('saved')
+  await act(() => view.queryClient.invalidateQueries())
+  await waitFor(() => expect(screen.queryByRole('link', { name: '글 작성' })).toBeNull())
+  expect(await frameReturn('말투 설정')).toHaveAttribute('href', '/voices/voice-default')
+})
+
+// Pins the composition of the two return rules (THEME-58): an unmade voice whose post is not the owner's returns to the 말투 list.
+it('returns an unmade voice to the 말투 list when the post it was opened from is not the owners', async () => {
+  const calls: string[] = []
+  renderAppAt('/voices/voice-half/materials?post=gone', {
+    user: { id: 'alice' },
+    calls,
+    posts: { posts: [{ slug: 'saved', title: '내 글' }] },
+    voice: { voices: [{ id: 'voice-half', name: '반쯤 만든 말투', made: false }] },
+  })
+  await waitFor(() => expect(calls).toContain('GetPost'))
+  expect(screen.queryByRole('link', { name: '글 작성' })).toBeNull()
+  expect(await frameReturn('말투')).toHaveAttribute('href', '/voices')
+})

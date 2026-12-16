@@ -191,6 +191,8 @@ export function DraftEditor({
       toAnswerPatch(answerFields(selectedTemplate, answers)),
     [selectedTemplate],
   )
+  // The slug a save minted before its address swap reaches `post`, for a return that reads it.
+  const mintedSlug = useRef<string | undefined>(undefined)
   const autosave = useAutosave({
     post,
     answerPatch,
@@ -198,6 +200,7 @@ export function DraftEditor({
     templateId,
     targetLanguage,
     onMinted: (slug) => {
+      mintedSlug.current = slug
       caret.stash(slug)
       stashGuideStep(slug, guideRef.current)
       retainMintedPostEntry(ownerId, slug)
@@ -403,6 +406,24 @@ export function DraftEditor({
       }
     />
   )
+  // Both exits to a voice (growing one, opening one just made) save first and carry the post as
+  // the voice's ←. A refused flush does not leave: the save status explains it. Never mints a draft.
+  const leaveForVoice = (voiceId: string, extra: { learn?: 'chat' }) => {
+    void autosave
+      .flush()
+      .then(async () => {
+        if (post) await flushContentQueue(post.slug)
+        // The slug the flush left the draft with, or `new` while nothing was ever saved.
+        await navigate({
+          to: '/voices/$voiceId/materials',
+          params: { voiceId },
+          search: { ...extra, post: post?.slug ?? mintedSlug.current ?? 'new' },
+        })
+      })
+      .catch(() => {
+        /* The draft/content save status retains and explains a refusal. */
+      })
+  }
   const choices = useEditorChoices({
     briefRef,
     post,
@@ -413,21 +434,9 @@ export function DraftEditor({
     targetLength: brief.targetLength,
     tagCount: brief.tagCount,
     onVoiceSelect: post ? autosave.reassign : assignments.setVoiceId,
-    onGrowVoice: (voiceId) => {
-      void autosave
-        .flush()
-        .then(async () => {
-          if (post) await flushContentQueue(post.slug)
-          await navigate({
-            to: '/voices/$voiceId/materials',
-            params: { voiceId },
-            search: { learn: 'chat' },
-          })
-        })
-        .catch(() => {
-          /* The draft/content save status retains and explains a refusal. */
-        })
-    },
+    onGrowVoice: (voiceId) => leaveForVoice(voiceId, { learn: 'chat' }),
+    // A voice made from here opens with this post as its ←, like one continued from it.
+    onVoiceCreated: (voiceId) => leaveForVoice(voiceId, {}),
     // The template specified here is the one the next new post starts on, 없음 included; a
     // refused assignment specified nothing.
     onTemplateSelect: (templateId: string) => {
@@ -567,7 +576,9 @@ export function DraftEditor({
         templateName={selectedTemplate?.name || post?.template.name || noTemplateLabel()}
         voice={choices.voice}
         voiceWarning={
-          post ? <EditorVoiceWarning ownerId={ownerId} voice={post.voice} /> : undefined
+          post ? (
+            <EditorVoiceWarning ownerId={ownerId} voice={post.voice} postSlug={post.slug} />
+          ) : undefined
         }
         brief={choices.brief}
         onGo={setGuide}

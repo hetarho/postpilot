@@ -21,6 +21,8 @@ export interface EditorChoicesProps {
   tagCount: number
   onVoiceSelect: (id: string) => void
   onGrowVoice: (id: string) => void
+  /** A voice just made in the picker's create sheet: the editor leaves for it, post in hand. */
+  onVoiceCreated: (id: string) => void
   onTemplateSelect: (id: string) => void
   onTemplateCreate: () => void
   onTargetLanguageSelect: (language: ContentLanguage) => void
@@ -50,6 +52,7 @@ export function useEditorChoices({
   tagCount,
   onVoiceSelect,
   onGrowVoice,
+  onVoiceCreated,
   onTemplateSelect,
   onTemplateCreate,
   onTargetLanguageSelect,
@@ -147,7 +150,12 @@ export function useEditorChoices({
   )
 
   const sheet = (
-    <CreateVoiceSheet ownerId={ownerId} open={creatingVoice} onOpenChange={setCreatingVoice} />
+    <CreateVoiceSheet
+      ownerId={ownerId}
+      open={creatingVoice}
+      onOpenChange={setCreatingVoice}
+      onCreated={onVoiceCreated}
+    />
   )
 
   return { voice, template, brief, sheet }

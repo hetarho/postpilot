@@ -176,6 +176,48 @@ describe('the 학습 데이터 screen', () => {
     expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual(['말투 분석', '학습 데이터'])
   })
 
+  // THEME-58 →POST-101: a voice opened from a post keeps that post once it is made there.
+  it.each([
+    ['saved', { post: 'saved' }, '/posts/saved'],
+    [undefined, {}, undefined],
+  ])('lands on the made voice keeping post=%s', async (post, search, back) => {
+    const user = userEvent.setup()
+    const calls: string[] = []
+    const view = renderAppAt(`${MATERIALS}${post ? `?post=${post}` : ''}`, {
+      user: { id: 'alice' },
+      calls,
+      posts: { posts: [{ slug: 'saved', title: '내 글' }] },
+      providers: WITH_ANALYZE,
+      jobs: {
+        jobs: [
+          {
+            id: 'voice-job',
+            kind: 'analyze_voice',
+            status: 'done',
+            stage: 'analyze',
+            progressDone: 1,
+            progressTotal: 1,
+          },
+        ],
+      },
+      voice: {
+        voices: UNMADE,
+        prompts: LEGACY_PROMPTS,
+        samples: [{ id: 'p', label: '글', body: sentences(60) }],
+        analysisAfterAnalysis: '차분한 말투예요.',
+      },
+    })
+
+    await user.click(await screen.findByRole('button', { name: '이 자료로 내 말투 만들기' }))
+    await user.click(await screen.findByRole('button', { name: '분석 시작' }))
+    await user.click(await screen.findByRole('button', { name: '이 말투를 내 글에 사용하기' }))
+    await waitFor(() => expect(view.router.state.location.pathname).toBe('/voices/voice-default'))
+    expect(view.router.state.location.search).toEqual(search)
+    if (back)
+      expect(await screen.findByRole('link', { name: '글 작성' })).toHaveAttribute('href', back)
+    else expect(screen.queryByRole('link', { name: '글 작성' })).toBeNull()
+  })
+
   it('says a model is needed, with the way to choose one, when there is none', async () => {
     renderMaterials({ samples: [{ id: 'p', label: '글', body: sentences(60) }] }, [], {})
     expect(
