@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T16:49:40.143Z",
+  "sourceCommit": "993cbe4b94cfb7ed54c61510e2843ec986d5459d",
+  "group": {
+    "id": "ymk4c3",
+    "branch": "yammy/ym1217k4/3",
+    "status": "active",
+    "createdAt": "2026-12-16T16:31:13.666Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T996"
+    ],
+    "runner": {
+      "id": "809ff704-e527-4fc6-a646-430de95c6096",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:31:19.422Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "group": "ymk4c3",
+      "taskId": "T996",
+      "tasks": [
+        "T996"
+      ],
+      "lane": null,
+      "owner": "809ff704-e527-4fc6-a646-430de95c6096/worker-1",
+      "contributors": [
+        "809ff704-e527-4fc6-a646-430de95c6096/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:31:19.606Z",
+      "startCommit": "993cbe4b94cfb7ed54c61510e2843ec986d5459d",
+      "verifiedCommit": "2bfd976189fd75793c7a81bd50af29867968128d",
+      "submittedBase": "993cbe4b94cfb7ed54c61510e2843ec986d5459d",
+      "submissionId": "a492123f-c1e6-436b-8d79-1bb0694c91a1",
+      "submittedAt": "2026-12-16T16:49:09.502Z",
+      "risk": null,
+      "dispatch": {
+        "id": "31076167-5e01-414e-a623-366aede8a00c",
+        "runner": "809ff704-e527-4fc6-a646-430de95c6096",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:49:12.674Z",
+        "finishedAt": "2026-12-16T16:49:37.352Z",
+        "error": null,
+        "summary": "T996의 커밋 2bfd976을 기준 커밋과 수용 조건, 관련 SSOT에 대조해 검토했으며 수정이 필요한 결함을 발견하지 못했습니다. 작업자가 기록한 프런트엔드 검사 통과 근거를 확인했고, 최종 게이트는 coordinator host에 맡깁니다."
+      },
+      "review": {
+        "id": "4e661501-a2c5-42ae-b984-0b21b3dc169f",
+        "owner": "809ff704-e527-4fc6-a646-430de95c6096/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T996의 커밋 2bfd976을 기준 커밋과 수용 조건, 관련 SSOT에 대조해 검토했으며 수정이 필요한 결함을 발견하지 못했습니다. 작업자가 기록한 프런트엔드 검사 통과 근거를 확인했고, 최종 게이트는 coordinator host에 맡깁니다.",
+        "findings": [],
+        "commit": "2bfd976189fd75793c7a81bd50af29867968128d",
+        "baseCommit": "993cbe4b94cfb7ed54c61510e2843ec986d5459d",
+        "submissionId": "a492123f-c1e6-436b-8d79-1bb0694c91a1",
+        "createdAt": "2026-12-16T16:49:10.210Z",
+        "finishedAt": "2026-12-16T16:49:37.297Z"
+      },
+      "steps": [
+        {
+          "taskId": "T996",
+          "commit": "2bfd976189fd75793c7a81bd50af29867968128d",
+          "at": "2026-12-16T16:49:09.467Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor",
+              "startedAt": "2026-12-16T16:47:19.697Z",
+              "finishedAt": "2026-12-16T16:49:09.073Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor",
+          "startedAt": "2026-12-16T16:47:19.697Z",
+          "finishedAt": "2026-12-16T16:49:09.073Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1774,
+      "at": "2026-12-16T16:31:13.719Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymk4c3",
+        "branch": "yammy/ym1217k4/3",
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:31:13.666Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T996"
+        ]
+      }
+    },
+    {
+      "sequence": 1775,
+      "at": "2026-12-16T16:31:13.791Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1776,
+      "at": "2026-12-16T16:31:19.439Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "809ff704-e527-4fc6-a646-430de95c6096",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:31:19.422Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1777,
+      "at": "2026-12-16T16:31:19.606Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+        "group": "ymk4c3",
+        "taskId": "T996",
+        "tasks": [
+          "T996"
+        ],
+        "lane": null,
+        "owner": "809ff704-e527-4fc6-a646-430de95c6096/worker-1",
+        "contributors": [
+          "809ff704-e527-4fc6-a646-430de95c6096/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:31:19.606Z",
+        "startCommit": "993cbe4b94cfb7ed54c61510e2843ec986d5459d"
+      }
+    },
+    {
+      "sequence": 1778,
+      "at": "2026-12-16T16:31:23.574Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1779,
+      "at": "2026-12-16T16:31:24.228Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "825c2211-7f09-424c-a3e2-58537bbaa15e",
+          "runner": "809ff704-e527-4fc6-a646-430de95c6096",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:31:24.228Z"
+        }
+      }
+    },
+    {
+      "sequence": 1780,
+      "at": "2026-12-16T16:31:24.461Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "825c2211-7f09-424c-a3e2-58537bbaa15e",
+          "runner": "809ff704-e527-4fc6-a646-430de95c6096",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:31:24.228Z"
+        }
+      }
+    },
+    {
+      "sequence": 1903,
+      "at": "2026-12-16T16:47:18.740Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1904,
+      "at": "2026-12-16T16:47:19.337Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1905,
+      "at": "2026-12-16T16:47:19.404Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1906,
+      "at": "2026-12-16T16:49:09.502Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "2bfd976189fd75793c7a81bd50af29867968128d",
+        "submittedBase": "993cbe4b94cfb7ed54c61510e2843ec986d5459d",
+        "submissionId": "a492123f-c1e6-436b-8d79-1bb0694c91a1",
+        "submittedAt": "2026-12-16T16:49:09.502Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T996",
+            "commit": "2bfd976189fd75793c7a81bd50af29867968128d",
+            "at": "2026-12-16T16:49:09.467Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor",
+                "startedAt": "2026-12-16T16:47:19.697Z",
+                "finishedAt": "2026-12-16T16:49:09.073Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor",
+            "startedAt": "2026-12-16T16:47:19.697Z",
+            "finishedAt": "2026-12-16T16:49:09.073Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1907,
+      "at": "2026-12-16T16:49:09.543Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "825c2211-7f09-424c-a3e2-58537bbaa15e",
+          "runner": "809ff704-e527-4fc6-a646-430de95c6096",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:31:24.228Z",
+          "finishedAt": "2026-12-16T16:49:09.543Z",
+          "error": null,
+          "summary": "A voice's screens opened from a post now offer that post as their ←. The task gate passed in this workspace: eslint, prettier, vitest (40 files, 433 tests), `tsc -b`, `lint:fsd` and `lint:style`. I ran no browser or E2E. The stopped background job was my first debug run and left nothing in the worktree.\n\n- **Return:** `AuthenticatedLayout.tsx` has a third return beside the template and guidelines ones. A path under `/voices/` with a string `post` goes to `/posts/new` for `new`, otherwise `/posts/<slug>`, and the ← is named with `location.post`.\n- **Search through the voice:** `post` is accepted on the voice layout route (`voicePostSearchSchema`) and on the materials route next to `learn`. `VoiceLayout`'s tab links and its unmade-voice `<Navigate>` forward it. So does the 분석 page's link into the learning chat. `TabLink` gained an optional `search` prop for this. With no `post`, the addresses are unchanged.\n- **Entries:**\n  - `UnmadeVoiceWarning` takes an optional `postSlug` and links with `?post=<slug>`; without one it links as before.\n  - `EditorVoiceWarning` passes the post's slug.\n  - `onGrowVoice` navigates with `learn: 'chat'` and the post: the saved slug, or a slug minted during the flush (tracked from `onMinted`), or `new`. It never mints a draft for this.\n  - The new-post offer's 말투 이어서 만들기 passes `post: 'new'`.\n- **Tests:**\n  - Router tests in `navigation-hierarchy.test.tsx`: `post=saved` and `post=new` keep the ← through the 분석 tab switch, and an unmade voice's redirect lands on `/materials?post=saved` with the same ←.\n  - New `UnmadeVoiceWarning.test.tsx` covers the link with and without a post slug.\n  - I extended existing assertions in the assignments, offer and voice-warning tests for the new addresses.\n- **Limits:** The \"no `post` leaves every voice return as today\" case rests on the existing `returns a voice page opened from the 말투 screen` test, which passed unchanged. The task file has both acceptance lines ticked `[v]` and the four result lines appended."
+        }
+      }
+    },
+    {
+      "sequence": 1908,
+      "at": "2026-12-16T16:49:10.210Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "4e661501-a2c5-42ae-b984-0b21b3dc169f",
+          "owner": "809ff704-e527-4fc6-a646-430de95c6096/reviewer-1",
+          "status": "reviewing",
+          "commit": "2bfd976189fd75793c7a81bd50af29867968128d",
+          "baseCommit": "993cbe4b94cfb7ed54c61510e2843ec986d5459d",
+          "submissionId": "a492123f-c1e6-436b-8d79-1bb0694c91a1",
+          "createdAt": "2026-12-16T16:49:10.210Z"
+        }
+      }
+    },
+    {
+      "sequence": 1909,
+      "at": "2026-12-16T16:49:12.674Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "31076167-5e01-414e-a623-366aede8a00c",
+          "runner": "809ff704-e527-4fc6-a646-430de95c6096",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:49:12.674Z"
+        }
+      }
+    },
+    {
+      "sequence": 1910,
+      "at": "2026-12-16T16:49:12.712Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "31076167-5e01-414e-a623-366aede8a00c",
+          "runner": "809ff704-e527-4fc6-a646-430de95c6096",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:49:12.674Z"
+        }
+      }
+    },
+    {
+      "sequence": 1911,
+      "at": "2026-12-16T16:49:37.297Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "4e661501-a2c5-42ae-b984-0b21b3dc169f",
+          "owner": "809ff704-e527-4fc6-a646-430de95c6096/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T996의 커밋 2bfd976을 기준 커밋과 수용 조건, 관련 SSOT에 대조해 검토했으며 수정이 필요한 결함을 발견하지 못했습니다. 작업자가 기록한 프런트엔드 검사 통과 근거를 확인했고, 최종 게이트는 coordinator host에 맡깁니다.",
+          "findings": [],
+          "commit": "2bfd976189fd75793c7a81bd50af29867968128d",
+          "baseCommit": "993cbe4b94cfb7ed54c61510e2843ec986d5459d",
+          "submissionId": "a492123f-c1e6-436b-8d79-1bb0694c91a1",
+          "createdAt": "2026-12-16T16:49:10.210Z",
+          "finishedAt": "2026-12-16T16:49:37.297Z"
+        }
+      }
+    },
+    {
+      "sequence": 1912,
+      "at": "2026-12-16T16:49:37.352Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "31076167-5e01-414e-a623-366aede8a00c",
+          "runner": "809ff704-e527-4fc6-a646-430de95c6096",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:49:12.674Z",
+          "finishedAt": "2026-12-16T16:49:37.352Z",
+          "error": null,
+          "summary": "T996의 커밋 2bfd976을 기준 커밋과 수용 조건, 관련 SSOT에 대조해 검토했으며 수정이 필요한 결함을 발견하지 못했습니다. 작업자가 기록한 프런트엔드 검사 통과 근거를 확인했고, 최종 게이트는 coordinator host에 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 1913,
+      "at": "2026-12-16T16:49:37.458Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "3c369f0d-a97e-4804-aeef-6dacbec0ecb9",
+      "taskId": "T996",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}

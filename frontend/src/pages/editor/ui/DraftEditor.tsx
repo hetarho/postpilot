@@ -191,6 +191,8 @@ export function DraftEditor({
       toAnswerPatch(answerFields(selectedTemplate, answers)),
     [selectedTemplate],
   )
+  // The slug a save minted before its address swap reaches `post`, for a return that reads it.
+  const mintedSlug = useRef<string | undefined>(undefined)
   const autosave = useAutosave({
     post,
     answerPatch,
@@ -198,6 +200,7 @@ export function DraftEditor({
     templateId,
     targetLanguage,
     onMinted: (slug) => {
+      mintedSlug.current = slug
       caret.stash(slug)
       stashGuideStep(slug, guideRef.current)
       retainMintedPostEntry(ownerId, slug)
@@ -418,10 +421,11 @@ export function DraftEditor({
         .flush()
         .then(async () => {
           if (post) await flushContentQueue(post.slug)
+          // The slug the flush left the draft with, or `new` while nothing was ever saved.
           await navigate({
             to: '/voices/$voiceId/materials',
             params: { voiceId },
-            search: { learn: 'chat' },
+            search: { learn: 'chat', post: post?.slug ?? mintedSlug.current ?? 'new' },
           })
         })
         .catch(() => {
@@ -567,7 +571,9 @@ export function DraftEditor({
         templateName={selectedTemplate?.name || post?.template.name || noTemplateLabel()}
         voice={choices.voice}
         voiceWarning={
-          post ? <EditorVoiceWarning ownerId={ownerId} voice={post.voice} /> : undefined
+          post ? (
+            <EditorVoiceWarning ownerId={ownerId} voice={post.voice} postSlug={post.slug} />
+          ) : undefined
         }
         brief={choices.brief}
         onGo={setGuide}

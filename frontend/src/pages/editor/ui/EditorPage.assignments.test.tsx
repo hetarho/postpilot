@@ -134,6 +134,7 @@ describe('the post voice', () => {
     await user.click(await screen.findByRole('option', { name: '대화로 내 말투 키우기' }))
     expect(await screen.findByRole('log', { name: '말투 학습 대화' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/voices/voice-default/materials')
+    expect(router.state.location.search).toEqual({ learn: 'chat', post: 'grow-voice' })
     expect(draftMaterials.at(-1)?.title).toBe('내 초안을 더 써요')
     expect(draftSaves.every((save) => save.voiceId === undefined)).toBe(true)
     expect(calls.indexOf('SavePostDraft')).toBeLessThan(calls.indexOf('GetVoiceProfile'))
@@ -365,7 +366,7 @@ describe('the post voice', () => {
     expect(await screen.findByText(reason)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '말투 학습하기' })).toHaveAttribute(
       'href',
-      '/voices/voice-cafe',
+      expect.stringMatching(/^\/voices\/voice-cafe\?post=/),
     )
     await openStep(user, '관찰')
     await waitFor(() => expect(screen.getByRole('button', { name: '바로 글 쓰기' })).toBeDisabled())

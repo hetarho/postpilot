@@ -164,6 +164,15 @@ export function AuthenticatedLayout() {
   const guidelinesPostReturn = guidelinesPost
     ? `/posts/${encodeURIComponent(guidelinesPost)}`
     : undefined
+  // A voice's screens opened from a post (its 말투 warning, its picker's 마저 만들기, the new-post
+  // offer) return to that post too (POST-101); `new` is the draft not yet saved.
+  const voicePost =
+    pathname.startsWith('/voices/') && typeof search.post === 'string' ? search.post : ''
+  const voicePostReturn = voicePost
+    ? voicePost === 'new'
+      ? '/posts/new'
+      : `/posts/${encodeURIComponent(voicePost)}`
+    : undefined
   const parent = metadata.ancestors.at(-1)
   const returnHref =
     postReturn?.href ??
@@ -171,10 +180,11 @@ export function AuthenticatedLayout() {
     ownedSourceReturn ??
     templatePostReturn ??
     guidelinesPostReturn ??
+    voicePostReturn ??
     origin ??
     parent?.href
   const returnName =
-    ownedSourceReturn || templatePostReturn || guidelinesPostReturn
+    ownedSourceReturn || templatePostReturn || guidelinesPostReturn || voicePostReturn
       ? t('location.post')
       : parent && returnHref === parent.href
         ? t(`location.${parent.key}`)

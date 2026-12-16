@@ -73,6 +73,7 @@ describe('the new-post offer', () => {
     await user.click(within(dialog).getByRole('button', { name: '말투 이어서 만들기' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/voices/voice-half'))
+    expect(router.state.location.search).toEqual({ post: 'new' })
   })
 
   it('closes for this creation on 이대로 쓰기 and on Escape', async () => {

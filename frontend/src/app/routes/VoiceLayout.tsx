@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { Link, Navigate, Outlet, useParams, useRouterState } from '@tanstack/react-router'
+import {
+  Link,
+  Navigate,
+  Outlet,
+  useParams,
+  useRouterState,
+  useSearch,
+} from '@tanstack/react-router'
 import { Ellipsis, FileText, IdCard } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/entities/session'
@@ -38,6 +45,8 @@ const VOICE_TABS: readonly (Omit<TabLink, 'params' | 'label' | 'shortLabel'> & {
 export function VoiceLayout() {
   const { t } = useTranslation(['nav', 'voices', 'common', 'writingTests'])
   const { voiceId = '' } = useParams({ strict: false })
+  const { post } = useSearch({ strict: false }) as { post?: string }
+  const postSearch = post ? { post } : undefined
   const { user } = useSession()
   const ownerId = user?.id ?? ''
   const { voices, isPending, isError, isFetching, refetch } = useVoices(ownerId)
@@ -123,7 +132,12 @@ export function VoiceLayout() {
           className="mt-4"
         />
       ) : !made && withinVoice && pathname !== learningPath ? (
-        <Navigate to="/voices/$voiceId/materials" params={{ voiceId }} replace />
+        <Navigate
+          to="/voices/$voiceId/materials"
+          params={{ voiceId }}
+          search={postSearch}
+          replace
+        />
       ) : (
         <>
           {voice.deleted && (
@@ -144,6 +158,7 @@ export function VoiceLayout() {
                 label: t(`voice.${labelKey}`, { ns: 'nav' }),
                 shortLabel: t(`voice.short.${labelKey}`, { ns: 'nav' }),
                 params: { voiceId },
+                search: postSearch,
               }))}
               ariaLabel={t('voice.settings', { ns: 'nav' })}
               className="mt-2 sm:mt-4"
