@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T16:43:41.138Z",
+  "sourceCommit": "fbd9ff6a03bf00a4750cb0adba59b1ace0efd957",
+  "group": {
+    "id": "ymb2c5",
+    "branch": "yammy/ym1217b2/5",
+    "status": "active",
+    "createdAt": "2026-12-16T16:40:43.877Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T999"
+    ],
+    "runner": {
+      "id": "10362373-e83f-446b-aa02-5cfeabebed20",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:40:49.048Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "group": "ymb2c5",
+      "taskId": "T999",
+      "tasks": [
+        "T999"
+      ],
+      "lane": null,
+      "owner": "10362373-e83f-446b-aa02-5cfeabebed20/worker-1",
+      "contributors": [
+        "10362373-e83f-446b-aa02-5cfeabebed20/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:40:49.227Z",
+      "startCommit": "fbd9ff6a03bf00a4750cb0adba59b1ace0efd957",
+      "verifiedCommit": "160886721a21c4805363b2bfbe002a2f03bef1ae",
+      "submittedBase": "fbd9ff6a03bf00a4750cb0adba59b1ace0efd957",
+      "submissionId": "81d7e82e-f09c-4a6d-82b0-adf7015be898",
+      "submittedAt": "2026-12-16T16:43:16.370Z",
+      "risk": null,
+      "dispatch": {
+        "id": "13c98de7-f1a4-4e18-ba2b-749cf2a6455e",
+        "runner": "10362373-e83f-446b-aa02-5cfeabebed20",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:43:18.489Z",
+        "finishedAt": "2026-12-16T16:43:37.692Z",
+        "error": null,
+        "summary": "T999의 커밋 160886721a21은 서버가 보내는 모델 접근 거절 파라미터를 허용하면서 미등록 파라미터는 계속 거부합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며, 최종 배치 검증은 coordinator host에 맡깁니다."
+      },
+      "review": {
+        "id": "19dbf335-12f6-416c-9bbd-cb92b3023a32",
+        "owner": "10362373-e83f-446b-aa02-5cfeabebed20/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T999의 커밋 160886721a21은 서버가 보내는 모델 접근 거절 파라미터를 허용하면서 미등록 파라미터는 계속 거부합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며, 최종 배치 검증은 coordinator host에 맡깁니다.",
+        "findings": [],
+        "commit": "160886721a21c4805363b2bfbe002a2f03bef1ae",
+        "baseCommit": "fbd9ff6a03bf00a4750cb0adba59b1ace0efd957",
+        "submissionId": "81d7e82e-f09c-4a6d-82b0-adf7015be898",
+        "createdAt": "2026-12-16T16:43:16.913Z",
+        "finishedAt": "2026-12-16T16:43:37.645Z"
+      },
+      "steps": [
+        {
+          "taskId": "T999",
+          "commit": "160886721a21c4805363b2bfbe002a2f03bef1ae",
+          "at": "2026-12-16T16:43:16.340Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api src/app/providers/i18n",
+              "startedAt": "2026-12-16T16:42:16.787Z",
+              "finishedAt": "2026-12-16T16:43:16.034Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api src/app/providers/i18n",
+          "startedAt": "2026-12-16T16:42:16.787Z",
+          "finishedAt": "2026-12-16T16:43:16.034Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1849,
+      "at": "2026-12-16T16:40:43.943Z",
+      "type": "group",
+      "group": "ymb2c5",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymb2c5",
+        "branch": "yammy/ym1217b2/5",
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:40:43.877Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T999"
+        ]
+      }
+    },
+    {
+      "sequence": 1850,
+      "at": "2026-12-16T16:40:44.017Z",
+      "type": "group",
+      "group": "ymb2c5",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1851,
+      "at": "2026-12-16T16:40:49.065Z",
+      "type": "group",
+      "group": "ymb2c5",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "10362373-e83f-446b-aa02-5cfeabebed20",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:40:49.048Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1852,
+      "at": "2026-12-16T16:40:49.227Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+        "group": "ymb2c5",
+        "taskId": "T999",
+        "tasks": [
+          "T999"
+        ],
+        "lane": null,
+        "owner": "10362373-e83f-446b-aa02-5cfeabebed20/worker-1",
+        "contributors": [
+          "10362373-e83f-446b-aa02-5cfeabebed20/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:40:49.227Z",
+        "startCommit": "fbd9ff6a03bf00a4750cb0adba59b1ace0efd957"
+      }
+    },
+    {
+      "sequence": 1853,
+      "at": "2026-12-16T16:40:53.424Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1854,
+      "at": "2026-12-16T16:40:53.771Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "e0fecc59-dc42-4f55-b6bd-74d0c2a77431",
+          "runner": "10362373-e83f-446b-aa02-5cfeabebed20",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:40:53.771Z"
+        }
+      }
+    },
+    {
+      "sequence": 1855,
+      "at": "2026-12-16T16:40:53.981Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "e0fecc59-dc42-4f55-b6bd-74d0c2a77431",
+          "runner": "10362373-e83f-446b-aa02-5cfeabebed20",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:40:53.771Z"
+        }
+      }
+    },
+    {
+      "sequence": 1869,
+      "at": "2026-12-16T16:42:16.036Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1870,
+      "at": "2026-12-16T16:42:16.505Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1871,
+      "at": "2026-12-16T16:42:16.566Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1880,
+      "at": "2026-12-16T16:43:16.371Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "160886721a21c4805363b2bfbe002a2f03bef1ae",
+        "submittedBase": "fbd9ff6a03bf00a4750cb0adba59b1ace0efd957",
+        "submissionId": "81d7e82e-f09c-4a6d-82b0-adf7015be898",
+        "submittedAt": "2026-12-16T16:43:16.370Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T999",
+            "commit": "160886721a21c4805363b2bfbe002a2f03bef1ae",
+            "at": "2026-12-16T16:43:16.340Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api src/app/providers/i18n",
+                "startedAt": "2026-12-16T16:42:16.787Z",
+                "finishedAt": "2026-12-16T16:43:16.034Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api src/app/providers/i18n",
+            "startedAt": "2026-12-16T16:42:16.787Z",
+            "finishedAt": "2026-12-16T16:43:16.034Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1881,
+      "at": "2026-12-16T16:43:16.423Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "e0fecc59-dc42-4f55-b6bd-74d0c2a77431",
+          "runner": "10362373-e83f-446b-aa02-5cfeabebed20",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:40:53.771Z",
+          "finishedAt": "2026-12-16T16:43:16.423Z",
+          "error": null,
+          "summary": "`MODEL_UNSUITABLE`, `MODEL_UNCLASSIFIED` and `MODEL_FREE_PATH_UNAVAILABLE` now accept the optional keys `slot`, `model`, `stage`, `grade` and `required_plan` in `appFailureSpecs` (`frontend/src/shared/api/app-failure.ts`). I added `app-failure.model-access.test.ts`, which checks each reason with and without `slot` and checks that an added `media` key still gives `UNKNOWN_FAILURE`. The vitest run over `src/shared/api` and `src/app/providers/i18n/resources` passed (9 files, 70 tests), and the new test file passes alone (9 tests). `tsc -b`, `pnpm lint:fsd` and `pnpm lint:style` also passed. I didn't run the new tests against the old code. I did not run `vibe check --tier task`, a build, the full suite or a browser test; those go to the shared batch gate. Both acceptance lines are ticked `[v]` and the four result lines are appended to the task file."
+        }
+      }
+    },
+    {
+      "sequence": 1882,
+      "at": "2026-12-16T16:43:16.913Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "19dbf335-12f6-416c-9bbd-cb92b3023a32",
+          "owner": "10362373-e83f-446b-aa02-5cfeabebed20/reviewer-1",
+          "status": "reviewing",
+          "commit": "160886721a21c4805363b2bfbe002a2f03bef1ae",
+          "baseCommit": "fbd9ff6a03bf00a4750cb0adba59b1ace0efd957",
+          "submissionId": "81d7e82e-f09c-4a6d-82b0-adf7015be898",
+          "createdAt": "2026-12-16T16:43:16.913Z"
+        }
+      }
+    },
+    {
+      "sequence": 1883,
+      "at": "2026-12-16T16:43:18.489Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "13c98de7-f1a4-4e18-ba2b-749cf2a6455e",
+          "runner": "10362373-e83f-446b-aa02-5cfeabebed20",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:43:18.489Z"
+        }
+      }
+    },
+    {
+      "sequence": 1884,
+      "at": "2026-12-16T16:43:18.527Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "13c98de7-f1a4-4e18-ba2b-749cf2a6455e",
+          "runner": "10362373-e83f-446b-aa02-5cfeabebed20",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:43:18.489Z"
+        }
+      }
+    },
+    {
+      "sequence": 1888,
+      "at": "2026-12-16T16:43:37.645Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "19dbf335-12f6-416c-9bbd-cb92b3023a32",
+          "owner": "10362373-e83f-446b-aa02-5cfeabebed20/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T999의 커밋 160886721a21은 서버가 보내는 모델 접근 거절 파라미터를 허용하면서 미등록 파라미터는 계속 거부합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며, 최종 배치 검증은 coordinator host에 맡깁니다.",
+          "findings": [],
+          "commit": "160886721a21c4805363b2bfbe002a2f03bef1ae",
+          "baseCommit": "fbd9ff6a03bf00a4750cb0adba59b1ace0efd957",
+          "submissionId": "81d7e82e-f09c-4a6d-82b0-adf7015be898",
+          "createdAt": "2026-12-16T16:43:16.913Z",
+          "finishedAt": "2026-12-16T16:43:37.645Z"
+        }
+      }
+    },
+    {
+      "sequence": 1889,
+      "at": "2026-12-16T16:43:37.692Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "13c98de7-f1a4-4e18-ba2b-749cf2a6455e",
+          "runner": "10362373-e83f-446b-aa02-5cfeabebed20",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:43:18.489Z",
+          "finishedAt": "2026-12-16T16:43:37.692Z",
+          "error": null,
+          "summary": "T999의 커밋 160886721a21은 서버가 보내는 모델 접근 거절 파라미터를 허용하면서 미등록 파라미터는 계속 거부합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며, 최종 배치 검증은 coordinator host에 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 1890,
+      "at": "2026-12-16T16:43:37.782Z",
+      "type": "attempt",
+      "group": "ymb2c5",
+      "attemptId": "e47f60ef-def4-4d16-bd4c-ec89e2a690ce",
+      "taskId": "T999",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
