@@ -27,7 +27,7 @@
 | ARCH | 32 | 32 | - | 0 |
 | AUTH | 16 | 16 | - | 0 |
 | QUOTA | 43 | 43 | - | 0 |
-| POST | 59 | 59 | - | 0 |
+| POST | 60 | 60 | - | 0 |
 | VOICE | 23 | 23 | - | 0 |
 | GEN | 35 | 35 | - | 0 |
 | MODEL | 51 | 51 | - | 0 |
@@ -73,6 +73,7 @@
 | clip-narrate-failure-260926 | converted@260926 |
 | conformance-all-260927 | converted@260927 |
 | perf-cost-261004 | converted@261005 |
+| published-link-261217 | converted@261217 |
 | desktop-ux-policy-261007 | converted@261007 |
 | all-261008 | converted@261008 |
 | structure-261008 | converted@261008 |
@@ -90,6 +91,7 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T986 | Cap the related tests in the repo task check | ARCH | - | todo |
+| T995 | Open the published post from ⑤'s 발행 URL field | POST | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
