@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-16T15:49:57.064Z",
-  "sourceCommit": "b4564ad504ea54ea2498d86cb56540837181fc8b",
+  "snapshotAt": "2026-12-16T15:55:00.836Z",
+  "sourceCommit": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
   "group": {
     "id": "ymk4c1",
     "branch": "yammy/ym1217k4/1",
@@ -17,6 +17,32 @@
     "taskScope": [
       "T987"
     ],
+    "runner": {
+      "id": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T15:52:19.401Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    },
     "lastRun": {
       "id": "15376192-0c42-4035-9262-4981235debce",
       "adapter": "builtin",
@@ -56,21 +82,14 @@
   },
   "summary": {
     "total": 1,
-    "completed": 0,
-    "remaining": 1,
+    "completed": 1,
+    "remaining": 0,
     "running": 0,
     "review": 0,
-    "blocked": 1,
+    "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T987",
-      "title": "List the clip and template failure params the server sends",
-      "dep": [],
-      "status": "blocked"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
@@ -85,23 +104,64 @@
         "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
         "15376192-0c42-4035-9262-4981235debce/worker-1"
       ],
-      "status": "blocked",
-      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-16T15:48:17.121Z",
       "startCommit": "01cb0cac6a7ab62fdd51923935f677e7aa978b1a",
+      "verifiedCommit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+      "submittedBase": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+      "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+      "submittedAt": "2026-12-16T15:51:56.855Z",
+      "risk": null,
       "dispatch": {
-        "id": "f51f1a4f-9a1e-4044-8637-6c38eec17e9d",
-        "runner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
-        "role": "worker",
+        "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
+        "runner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+        "role": "reviewer",
         "slot": 1,
-        "provider": "claude",
-        "model": "sonnet",
+        "provider": "codex",
+        "model": "gpt-6-luna",
         "status": "finished",
-        "startedAt": "2026-12-16T15:48:22.035Z",
-        "finishedAt": "2026-12-16T15:49:14.873Z",
-        "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
-        "summary": "T987 is implemented. In `app-failure.ts`, `CLIP_INVALID_INPUT` now allows the optional params `cut_id`, `segment_id`, `observation_id`, `field` and `check`. `AUTHORING_FEATURE_UNAVAILABLE` now allows an optional `destination`. I added two cases to `app-failure.test.ts`: one for the clip reason with the three param shapes and one extra-param rejection, and one for the authoring reason with and without `destination` and one extra-param rejection. The task gate (`gate-fe.sh` on the listed paths) passed: the affected vitest files, changed-file lint, `lint:fsd` and `lint:style`. I did not run a pre-change check to confirm the new cases returned `UNKNOWN_FAILURE`. My first test run, made after the tests were added but before the source edit (the first `sed` edit failed), did show 2 failing tests of 10. I did not run `vibe check --tier task` separately. I did not run the shared batch gate (full suite, `pnpm build:web`, `tsc -b`). No backend, proto or i18n changes."
-      }
+        "startedAt": "2026-12-16T15:52:21.454Z",
+        "finishedAt": "2026-12-16T15:54:57.515Z",
+        "error": null,
+        "summary": "T987 adds only the server-sent params to the two reason allowlists; validateParams still rejects any unlisted key. The new cases cover the requested payloads and extra-param rejection. The worker record reports the focused gate passed on the pinned commit; the coordinator retains the final gate."
+      },
+      "review": {
+        "id": "6c2396cc-58dc-4f98-be71-27120fdb113d",
+        "owner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T987 adds only the server-sent params to the two reason allowlists; validateParams still rejects any unlisted key. The new cases cover the requested payloads and extra-param rejection. The worker record reports the focused gate passed on the pinned commit; the coordinator retains the final gate.",
+        "findings": [],
+        "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+        "baseCommit": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+        "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+        "createdAt": "2026-12-16T15:52:19.764Z",
+        "finishedAt": "2026-12-16T15:54:57.489Z"
+      },
+      "steps": [
+        {
+          "taskId": "T987",
+          "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+          "at": "2026-12-16T15:51:56.834Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+              "startedAt": "2026-12-16T15:51:56.601Z",
+              "finishedAt": "2026-12-16T15:51:56.601Z",
+              "cached": "2026-12-16T15:51:52.499Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+          "startedAt": "2026-12-16T15:51:56.601Z",
+          "finishedAt": "2026-12-16T15:51:56.601Z",
+          "cached": "2026-12-16T15:51:52.499Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -484,6 +544,278 @@
           "autopilot": true,
           "decisionWaitMs": 900000
         }
+      }
+    },
+    {
+      "sequence": 1575,
+      "at": "2026-12-16T15:51:26.375Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1579,
+      "at": "2026-12-16T15:51:52.706Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+        "submittedBase": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+        "submissionId": "50115e6b-f354-4ab0-abe8-da54857f87d4",
+        "submittedAt": "2026-12-16T15:51:52.706Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T987",
+            "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+            "at": "2026-12-16T15:51:52.681Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+                "startedAt": "2026-12-16T15:51:26.698Z",
+                "finishedAt": "2026-12-16T15:51:52.414Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+            "startedAt": "2026-12-16T15:51:26.698Z",
+            "finishedAt": "2026-12-16T15:51:52.414Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1580,
+      "at": "2026-12-16T15:51:56.298Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "ready",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying",
+        "verifiedCommit": null
+      }
+    },
+    {
+      "sequence": 1582,
+      "at": "2026-12-16T15:51:56.855Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+        "submittedAt": "2026-12-16T15:51:56.855Z",
+        "steps": [
+          {
+            "taskId": "T987",
+            "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+            "at": "2026-12-16T15:51:56.834Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+                "startedAt": "2026-12-16T15:51:56.601Z",
+                "finishedAt": "2026-12-16T15:51:56.601Z",
+                "cached": "2026-12-16T15:51:52.499Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+            "startedAt": "2026-12-16T15:51:56.601Z",
+            "finishedAt": "2026-12-16T15:51:56.601Z",
+            "cached": "2026-12-16T15:51:52.499Z"
+          }
+        ],
+        "verifiedCommit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b"
+      }
+    },
+    {
+      "sequence": 1583,
+      "at": "2026-12-16T15:52:19.436Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:52:19.401Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1584,
+      "at": "2026-12-16T15:52:19.764Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "6c2396cc-58dc-4f98-be71-27120fdb113d",
+          "owner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79/reviewer-1",
+          "status": "reviewing",
+          "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+          "baseCommit": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+          "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+          "createdAt": "2026-12-16T15:52:19.764Z"
+        }
+      }
+    },
+    {
+      "sequence": 1585,
+      "at": "2026-12-16T15:52:21.454Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
+          "runner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "status": "starting",
+          "startedAt": "2026-12-16T15:52:21.454Z"
+        }
+      }
+    },
+    {
+      "sequence": 1586,
+      "at": "2026-12-16T15:52:21.477Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
+          "runner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "status": "running",
+          "startedAt": "2026-12-16T15:52:21.454Z"
+        }
+      }
+    },
+    {
+      "sequence": 1600,
+      "at": "2026-12-16T15:54:57.489Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "6c2396cc-58dc-4f98-be71-27120fdb113d",
+          "owner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T987 adds only the server-sent params to the two reason allowlists; validateParams still rejects any unlisted key. The new cases cover the requested payloads and extra-param rejection. The worker record reports the focused gate passed on the pinned commit; the coordinator retains the final gate.",
+          "findings": [],
+          "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+          "baseCommit": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+          "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+          "createdAt": "2026-12-16T15:52:19.764Z",
+          "finishedAt": "2026-12-16T15:54:57.489Z"
+        }
+      }
+    },
+    {
+      "sequence": 1601,
+      "at": "2026-12-16T15:54:57.515Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
+          "runner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "status": "finished",
+          "startedAt": "2026-12-16T15:52:21.454Z",
+          "finishedAt": "2026-12-16T15:54:57.515Z",
+          "error": null,
+          "summary": "T987 adds only the server-sent params to the two reason allowlists; validateParams still rejects any unlisted key. The new cases cover the requested payloads and extra-param rejection. The worker record reports the focused gate passed on the pinned commit; the coordinator retains the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 1602,
+      "at": "2026-12-16T15:54:57.576Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]

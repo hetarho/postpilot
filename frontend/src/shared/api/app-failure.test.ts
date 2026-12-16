@@ -32,6 +32,32 @@ describe('application failure boundary', () => {
       params: {},
     })
   })
+  it('keeps the clip invalid-input refusal typed for cut, segment and observation targets', () => {
+    const reason = 'CLIP_INVALID_INPUT'
+    for (const params of [
+      { cut_id: 'c1', check: 'x' },
+      { segment_id: 's1', check: 'x' },
+      { observation_id: 'o1', field: 'f', check: 'x' },
+    ]) {
+      expect(normalizeAppFailure({ reason, params })).toEqual({ reason, params })
+    }
+    expect(normalizeAppFailure({ reason, params: { check: 'x', media: 'p' } })).toEqual({
+      reason: 'UNKNOWN_FAILURE',
+      params: {},
+    })
+  })
+  it('keeps the authoring unavailable refusal typed with or without a destination', () => {
+    const reason = 'AUTHORING_FEATURE_UNAVAILABLE'
+    expect(normalizeAppFailure({ reason, params: {} })).toEqual({ reason, params: {} })
+    expect(normalizeAppFailure({ reason, params: { destination: 'd' } })).toEqual({
+      reason,
+      params: { destination: 'd' },
+    })
+    expect(normalizeAppFailure({ reason, params: { other: 'd' } })).toEqual({
+      reason: 'UNKNOWN_FAILURE',
+      params: {},
+    })
+  })
   it('decodes one known Connect detail without consulting rawMessage', () => {
     const error = new ConnectError('private backend prose', Code.InvalidArgument, undefined, [
       {
