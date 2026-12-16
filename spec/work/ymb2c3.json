@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T16:17:25.202Z",
+  "sourceCommit": "3f457b9d83268905db224aac17e42fa6a733bc53",
+  "group": {
+    "id": "ymb2c3",
+    "branch": "yammy/ym1217b2/3",
+    "status": "active",
+    "createdAt": "2026-12-16T16:15:25.120Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T993"
+    ],
+    "runner": {
+      "id": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:15:32.204Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "group": "ymb2c3",
+      "taskId": "T993",
+      "tasks": [
+        "T993"
+      ],
+      "lane": null,
+      "owner": "b3cd608c-6d7b-4f75-8563-aedae09008ce/worker-1",
+      "contributors": [
+        "b3cd608c-6d7b-4f75-8563-aedae09008ce/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:15:32.374Z",
+      "startCommit": "3f457b9d83268905db224aac17e42fa6a733bc53",
+      "verifiedCommit": "ec32607f5dde7f56626db4465457833704817a68",
+      "submittedBase": "3f457b9d83268905db224aac17e42fa6a733bc53",
+      "submissionId": "f80ad8a6-1d1f-4b9a-8dda-d7543f3fdace",
+      "submittedAt": "2026-12-16T16:17:05.270Z",
+      "risk": null,
+      "dispatch": {
+        "id": "e57f5b63-26af-40f6-83fc-fb0f0ed97085",
+        "runner": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:17:06.982Z",
+        "finishedAt": "2026-12-16T16:17:23.340Z",
+        "error": null,
+        "summary": "T993의 고정 커밋 ec32607f를 baseCommit과 acceptance 및 ARCH-25에 대조했습니다. 스크립트 변경과 제출된 lint·위반 탐지 증거가 요구사항에 부합하며, 최종 게이트와 성능 비교는 coordinator가 수행합니다."
+      },
+      "review": {
+        "id": "a109f72a-0491-4cca-8f8c-2e803eb73e68",
+        "owner": "b3cd608c-6d7b-4f75-8563-aedae09008ce/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T993의 고정 커밋 ec32607f를 baseCommit과 acceptance 및 ARCH-25에 대조했습니다. 스크립트 변경과 제출된 lint·위반 탐지 증거가 요구사항에 부합하며, 최종 게이트와 성능 비교는 coordinator가 수행합니다.",
+        "findings": [],
+        "commit": "ec32607f5dde7f56626db4465457833704817a68",
+        "baseCommit": "3f457b9d83268905db224aac17e42fa6a733bc53",
+        "submissionId": "f80ad8a6-1d1f-4b9a-8dda-d7543f3fdace",
+        "createdAt": "2026-12-16T16:17:05.604Z",
+        "finishedAt": "2026-12-16T16:17:23.313Z"
+      },
+      "steps": [
+        {
+          "taskId": "T993",
+          "commit": "ec32607f5dde7f56626db4465457833704817a68",
+          "at": "2026-12-16T16:17:05.245Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-lint.sh",
+              "startedAt": "2026-12-16T16:16:48.398Z",
+              "finishedAt": "2026-12-16T16:17:05.023Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-lint.sh",
+          "startedAt": "2026-12-16T16:16:48.398Z",
+          "finishedAt": "2026-12-16T16:17:05.023Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1709,
+      "at": "2026-12-16T16:15:25.177Z",
+      "type": "group",
+      "group": "ymb2c3",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymb2c3",
+        "branch": "yammy/ym1217b2/3",
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:15:25.120Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T993"
+        ]
+      }
+    },
+    {
+      "sequence": 1710,
+      "at": "2026-12-16T16:15:25.266Z",
+      "type": "group",
+      "group": "ymb2c3",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1711,
+      "at": "2026-12-16T16:15:32.220Z",
+      "type": "group",
+      "group": "ymb2c3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:15:32.204Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1712,
+      "at": "2026-12-16T16:15:32.374Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+        "group": "ymb2c3",
+        "taskId": "T993",
+        "tasks": [
+          "T993"
+        ],
+        "lane": null,
+        "owner": "b3cd608c-6d7b-4f75-8563-aedae09008ce/worker-1",
+        "contributors": [
+          "b3cd608c-6d7b-4f75-8563-aedae09008ce/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:15:32.374Z",
+        "startCommit": "3f457b9d83268905db224aac17e42fa6a733bc53"
+      }
+    },
+    {
+      "sequence": 1713,
+      "at": "2026-12-16T16:15:36.218Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1714,
+      "at": "2026-12-16T16:15:36.715Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "ded95bea-4656-492f-a4b7-4711f3ecd3a3",
+          "runner": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:15:36.715Z"
+        }
+      }
+    },
+    {
+      "sequence": 1715,
+      "at": "2026-12-16T16:15:36.963Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "ded95bea-4656-492f-a4b7-4711f3ecd3a3",
+          "runner": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:15:36.715Z"
+        }
+      }
+    },
+    {
+      "sequence": 1722,
+      "at": "2026-12-16T16:16:47.744Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1723,
+      "at": "2026-12-16T16:16:48.165Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1724,
+      "at": "2026-12-16T16:16:48.214Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1725,
+      "at": "2026-12-16T16:17:05.270Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "ec32607f5dde7f56626db4465457833704817a68",
+        "submittedBase": "3f457b9d83268905db224aac17e42fa6a733bc53",
+        "submissionId": "f80ad8a6-1d1f-4b9a-8dda-d7543f3fdace",
+        "submittedAt": "2026-12-16T16:17:05.270Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T993",
+            "commit": "ec32607f5dde7f56626db4465457833704817a68",
+            "at": "2026-12-16T16:17:05.245Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-lint.sh",
+                "startedAt": "2026-12-16T16:16:48.398Z",
+                "finishedAt": "2026-12-16T16:17:05.023Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-lint.sh",
+            "startedAt": "2026-12-16T16:16:48.398Z",
+            "finishedAt": "2026-12-16T16:17:05.023Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1726,
+      "at": "2026-12-16T16:17:05.299Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "ded95bea-4656-492f-a4b7-4711f3ecd3a3",
+          "runner": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:15:36.715Z",
+          "finishedAt": "2026-12-16T16:17:05.299Z",
+          "error": null,
+          "summary": "I changed the `lint` script in `frontend/package.json` to `eslint . --concurrency=auto`. That is the only code change; the lockfile and ESLint config are untouched. All three acceptance lines are ticked `[v]` and the `## result` section is filled in `spec/tasks/T993.lint-concurrency.md`.\n\n- **Static check:** `grep -c` for the new script line prints 1.\n- **Clean lint:** `pnpm --filter ./frontend lint` exits 0. It took 18.1 s wall on this machine at about 520% CPU. I did not time the old script, so the base-versus-head comparison is left to the coordinator.\n- **Violation still fails:** I added `frontend/src/zz-lint-probe.ts` with `export const a: any = 1`. Lint then exited 1 and named that file for `no-explicit-any`. I deleted the probe afterwards.\n- **Task gate:** `gate-lint.sh` passed (Prettier check and ESLint).\n\nI ran no E2E or browser tests, builds or full suites. The shared batch gate owns those."
+        }
+      }
+    },
+    {
+      "sequence": 1727,
+      "at": "2026-12-16T16:17:05.604Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "a109f72a-0491-4cca-8f8c-2e803eb73e68",
+          "owner": "b3cd608c-6d7b-4f75-8563-aedae09008ce/reviewer-1",
+          "status": "reviewing",
+          "commit": "ec32607f5dde7f56626db4465457833704817a68",
+          "baseCommit": "3f457b9d83268905db224aac17e42fa6a733bc53",
+          "submissionId": "f80ad8a6-1d1f-4b9a-8dda-d7543f3fdace",
+          "createdAt": "2026-12-16T16:17:05.604Z"
+        }
+      }
+    },
+    {
+      "sequence": 1728,
+      "at": "2026-12-16T16:17:06.982Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "e57f5b63-26af-40f6-83fc-fb0f0ed97085",
+          "runner": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:17:06.982Z"
+        }
+      }
+    },
+    {
+      "sequence": 1729,
+      "at": "2026-12-16T16:17:07.006Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "e57f5b63-26af-40f6-83fc-fb0f0ed97085",
+          "runner": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:17:06.982Z"
+        }
+      }
+    },
+    {
+      "sequence": 1730,
+      "at": "2026-12-16T16:17:23.313Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "a109f72a-0491-4cca-8f8c-2e803eb73e68",
+          "owner": "b3cd608c-6d7b-4f75-8563-aedae09008ce/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T993의 고정 커밋 ec32607f를 baseCommit과 acceptance 및 ARCH-25에 대조했습니다. 스크립트 변경과 제출된 lint·위반 탐지 증거가 요구사항에 부합하며, 최종 게이트와 성능 비교는 coordinator가 수행합니다.",
+          "findings": [],
+          "commit": "ec32607f5dde7f56626db4465457833704817a68",
+          "baseCommit": "3f457b9d83268905db224aac17e42fa6a733bc53",
+          "submissionId": "f80ad8a6-1d1f-4b9a-8dda-d7543f3fdace",
+          "createdAt": "2026-12-16T16:17:05.604Z",
+          "finishedAt": "2026-12-16T16:17:23.313Z"
+        }
+      }
+    },
+    {
+      "sequence": 1731,
+      "at": "2026-12-16T16:17:23.340Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "e57f5b63-26af-40f6-83fc-fb0f0ed97085",
+          "runner": "b3cd608c-6d7b-4f75-8563-aedae09008ce",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:17:06.982Z",
+          "finishedAt": "2026-12-16T16:17:23.340Z",
+          "error": null,
+          "summary": "T993의 고정 커밋 ec32607f를 baseCommit과 acceptance 및 ARCH-25에 대조했습니다. 스크립트 변경과 제출된 lint·위반 탐지 증거가 요구사항에 부합하며, 최종 게이트와 성능 비교는 coordinator가 수행합니다."
+        }
+      }
+    },
+    {
+      "sequence": 1732,
+      "at": "2026-12-16T16:17:23.395Z",
+      "type": "attempt",
+      "group": "ymb2c3",
+      "attemptId": "35985ff9-d044-4184-8c25-3b0c77d92d9d",
+      "taskId": "T993",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
