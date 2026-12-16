@@ -457,3 +457,17 @@ it('reads no post for a voice opened from a draft not yet saved', async () => {
   expect(await frameReturn('글 작성')).toHaveAttribute('href', '/posts/new')
   expect(calls).not.toContain('GetPost')
 })
+
+it('drops the post a voice was opened from once a refetch of it fails over a cached read', async () => {
+  const foreign: string[] = []
+  const view = renderAppAt('/voices/voice-default/materials?post=saved', {
+    user: { id: 'alice' },
+    posts: { posts: [{ slug: 'saved', title: '내 글' }], foreign },
+  })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', '/posts/saved')
+  // The post is gone from the owner's reach (deleted, say); the cached copy is still held.
+  foreign.push('saved')
+  await act(() => view.queryClient.invalidateQueries())
+  await waitFor(() => expect(screen.queryByRole('link', { name: '글 작성' })).toBeNull())
+  expect(await frameReturn('말투 설정')).toHaveAttribute('href', '/voices/voice-default')
+})

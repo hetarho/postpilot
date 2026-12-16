@@ -167,14 +167,15 @@ export function AuthenticatedLayout() {
   // A voice's screens opened from a post (its 말투 warning, its picker's 마저 만들기, the new-post
   // offer) return to that post too (POST-101); `new` is the draft not yet saved. A saved post is
   // offered only once it has been read as the owner's: a deleted or another owner's post answers
-  // with a failure, and the voice then falls back to its own parent (THEME-58).
+  // with a failure, a refetch that fails over a cached post included, and the voice then falls
+  // back to its own parent (THEME-58).
   const voicePost =
     pathname.startsWith('/voices/') && typeof search.post === 'string' ? search.post : ''
   const voicePostRead = usePost(voicePost, { enabled: Boolean(voicePost) && voicePost !== 'new' })
   const voicePostReturn = voicePost
     ? voicePost === 'new'
       ? '/posts/new'
-      : voicePostRead.post?.slug === voicePost
+      : voicePostRead.post?.slug === voicePost && !voicePostRead.failure
         ? `/posts/${encodeURIComponent(voicePost)}`
         : undefined
     : undefined
