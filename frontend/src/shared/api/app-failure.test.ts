@@ -34,11 +34,12 @@ describe('application failure boundary', () => {
   })
   it('keeps the clip invalid-input refusal typed for cut, segment and observation targets', () => {
     const reason = 'CLIP_INVALID_INPUT'
-    for (const params of [
+    const cases: Record<string, string>[] = [
       { cut_id: 'c1', check: 'x' },
       { segment_id: 's1', check: 'x' },
       { observation_id: 'o1', field: 'f', check: 'x' },
-    ]) {
+    ]
+    for (const params of cases) {
       expect(normalizeAppFailure({ reason, params })).toEqual({ reason, params })
     }
     expect(normalizeAppFailure({ reason, params: { check: 'x', media: 'p' } })).toEqual({
