@@ -1455,3 +1455,43 @@ func TestListReadsSummariesInThreeQueries(t *testing.T) {
 		t.Fatalf("get = %+v err=%v", full, err)
 	}
 }
+
+// The post screen asks only whether a comparison is undecided: the answer is its head row, and
+// the candidates with their output stay behind Get.
+func TestPendingForPostReturnsTheHeadWithoutCandidates(t *testing.T) {
+	store, _ := testStore(t)
+	ctx := context.Background()
+	now := time.Date(2026, 8, 29, 0, 0, 0, 0, time.UTC)
+	found := sample("exp-head", "alice", "post-a", now)
+	if err := store.Create(ctx, found); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetJob(ctx, found.ID, "alice", "job-head"); err != nil {
+		t.Fatal(err)
+	}
+	finished := now.Add(time.Second)
+	for i, candidate := range found.Candidates {
+		candidate.Status = experiment.CandidateSucceeded
+		candidate.Output = []byte(fmt.Sprintf(`{"title":"result %d"}`, i))
+		candidate.FinishedAt = &finished
+		if err := store.CompleteCandidate(ctx, candidate); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pending, err := store.PendingForPost(ctx, "alice", "post-a")
+	if err != nil || pending == nil {
+		t.Fatalf("pending = %+v, %v", pending, err)
+	}
+	if pending.ID != found.ID || pending.JobID != "job-head" || len(pending.Candidates) != 0 {
+		t.Fatalf("pending head = id %q job %q candidates %d", pending.ID, pending.JobID, len(pending.Candidates))
+	}
+	full, err := store.Get(ctx, found.ID)
+	if err != nil || len(full.Candidates) != 2 {
+		t.Fatalf("get = %+v, %v", full.Candidates, err)
+	}
+	for i, candidate := range full.Candidates {
+		if want := fmt.Sprintf(`{"title":"result %d"}`, i); string(candidate.Output) != want {
+			t.Fatalf("candidate %d output = %q, want %q", i, candidate.Output, want)
+		}
+	}
+}

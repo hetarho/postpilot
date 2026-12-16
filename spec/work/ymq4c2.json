@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T16:43:22.764Z",
+  "sourceCommit": "a289dac24e066aa1818709d6ae3153e820efacaa",
+  "group": {
+    "id": "ymq4c2",
+    "branch": "yammy/ym1217q4/2",
+    "status": "active",
+    "createdAt": "2026-12-16T16:41:41.009Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T1000"
+    ],
+    "runner": {
+      "id": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:41:47.160Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "group": "ymq4c2",
+      "taskId": "T1000",
+      "tasks": [
+        "T1000"
+      ],
+      "lane": null,
+      "owner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7/worker-1",
+      "contributors": [
+        "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:41:47.343Z",
+      "startCommit": "a289dac24e066aa1818709d6ae3153e820efacaa",
+      "verifiedCommit": "edeab0fda3fe20e580b9f306d89200630f3dcb8d",
+      "submittedBase": "a289dac24e066aa1818709d6ae3153e820efacaa",
+      "submissionId": "7fc0d429-74ec-47fc-bd5f-bbfc84b4a0a5",
+      "submittedAt": "2026-12-16T16:43:00.166Z",
+      "risk": null,
+      "dispatch": {
+        "id": "b820454a-160f-41e2-8cf8-4f1ae5fecff7",
+        "runner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:43:02.901Z",
+        "finishedAt": "2026-12-16T16:43:20.559Z",
+        "error": null,
+        "summary": "T1000의 커밋 edeab0f는 보류 중인 비교를 후보 데이터 없이 조회하며, 기존 호출자와 SSOT에 부합합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며 최종 게이트는 조정 호스트에 맡깁니다."
+      },
+      "review": {
+        "id": "3cc96693-5176-4ce1-97b2-f4e83a32401d",
+        "owner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T1000의 커밋 edeab0f는 보류 중인 비교를 후보 데이터 없이 조회하며, 기존 호출자와 SSOT에 부합합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며 최종 게이트는 조정 호스트에 맡깁니다.",
+        "findings": [],
+        "commit": "edeab0fda3fe20e580b9f306d89200630f3dcb8d",
+        "baseCommit": "a289dac24e066aa1818709d6ae3153e820efacaa",
+        "submissionId": "7fc0d429-74ec-47fc-bd5f-bbfc84b4a0a5",
+        "createdAt": "2026-12-16T16:43:00.626Z",
+        "finishedAt": "2026-12-16T16:43:20.520Z"
+      },
+      "steps": [
+        {
+          "taskId": "T1000",
+          "commit": "edeab0fda3fe20e580b9f306d89200630f3dcb8d",
+          "at": "2026-12-16T16:43:00.126Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/... ./internal/post/...",
+              "startedAt": "2026-12-16T16:42:52.562Z",
+              "finishedAt": "2026-12-16T16:42:59.779Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/... ./internal/post/...",
+          "startedAt": "2026-12-16T16:42:52.562Z",
+          "finishedAt": "2026-12-16T16:42:59.779Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1856,
+      "at": "2026-12-16T16:41:41.068Z",
+      "type": "group",
+      "group": "ymq4c2",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymq4c2",
+        "branch": "yammy/ym1217q4/2",
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:41:41.009Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T1000"
+        ]
+      }
+    },
+    {
+      "sequence": 1857,
+      "at": "2026-12-16T16:41:41.144Z",
+      "type": "group",
+      "group": "ymq4c2",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1858,
+      "at": "2026-12-16T16:41:47.179Z",
+      "type": "group",
+      "group": "ymq4c2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:41:47.160Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1859,
+      "at": "2026-12-16T16:41:47.343Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "8347940c-3816-4bbe-a2df-84ff5653792e",
+        "group": "ymq4c2",
+        "taskId": "T1000",
+        "tasks": [
+          "T1000"
+        ],
+        "lane": null,
+        "owner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7/worker-1",
+        "contributors": [
+          "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:41:47.343Z",
+        "startCommit": "a289dac24e066aa1818709d6ae3153e820efacaa"
+      }
+    },
+    {
+      "sequence": 1860,
+      "at": "2026-12-16T16:41:51.380Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1861,
+      "at": "2026-12-16T16:41:51.919Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "c82def0c-3a06-4e2b-9af5-3eb0777d719c",
+          "runner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:41:51.919Z"
+        }
+      }
+    },
+    {
+      "sequence": 1862,
+      "at": "2026-12-16T16:41:52.162Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "c82def0c-3a06-4e2b-9af5-3eb0777d719c",
+          "runner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:41:51.919Z"
+        }
+      }
+    },
+    {
+      "sequence": 1872,
+      "at": "2026-12-16T16:42:51.639Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1873,
+      "at": "2026-12-16T16:42:52.143Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1874,
+      "at": "2026-12-16T16:42:52.254Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1875,
+      "at": "2026-12-16T16:43:00.166Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "edeab0fda3fe20e580b9f306d89200630f3dcb8d",
+        "submittedBase": "a289dac24e066aa1818709d6ae3153e820efacaa",
+        "submissionId": "7fc0d429-74ec-47fc-bd5f-bbfc84b4a0a5",
+        "submittedAt": "2026-12-16T16:43:00.166Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T1000",
+            "commit": "edeab0fda3fe20e580b9f306d89200630f3dcb8d",
+            "at": "2026-12-16T16:43:00.126Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/... ./internal/post/...",
+                "startedAt": "2026-12-16T16:42:52.562Z",
+                "finishedAt": "2026-12-16T16:42:59.779Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/... ./internal/post/...",
+            "startedAt": "2026-12-16T16:42:52.562Z",
+            "finishedAt": "2026-12-16T16:42:59.779Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1876,
+      "at": "2026-12-16T16:43:00.208Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "c82def0c-3a06-4e2b-9af5-3eb0777d719c",
+          "runner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:41:51.919Z",
+          "finishedAt": "2026-12-16T16:43:00.208Z",
+          "error": null,
+          "summary": "`Store.PendingForPost` now returns the head row only, using `toExperiment` in place of `withCandidates`. The no-row and error branches are unchanged. I put a one-line doc comment on the method and on the `RunLedger.PendingForPost` port saying head row only, no candidates, and that `Get` loads them. No caller reads `Candidates` from this result. `experiment/service.go:115` uses ID and JobID, and `cmd/api/adapters_experiment.go` uses ID. The other callers and the tests use only the ID. I added `TestPendingForPostReturnsTheHeadWithoutCandidates` to `store_test.go`. It builds a write comparison with two succeeded candidates that carry output, and a job id. It asserts `PendingForPost` returns the right `ID` and `JobID` with no `Candidates`, and that `Get` still returns both candidates with their output. It passes. I did not run it against the unchanged store, so I haven't seen it fail before the change. The `TestPendingForPost` run, gofmt, vet, `./internal/experiment/... ./internal/post/...` and `./cmd/api/ -run 'Experiment|WritingTest|Post'` all pass. I ran these commands directly, not through `vibe check --tier task`. I ticked both acceptance lines `[v]` and appended the four result lines to the task file. No integration or full suite was run."
+        }
+      }
+    },
+    {
+      "sequence": 1877,
+      "at": "2026-12-16T16:43:00.626Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "3cc96693-5176-4ce1-97b2-f4e83a32401d",
+          "owner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7/reviewer-1",
+          "status": "reviewing",
+          "commit": "edeab0fda3fe20e580b9f306d89200630f3dcb8d",
+          "baseCommit": "a289dac24e066aa1818709d6ae3153e820efacaa",
+          "submissionId": "7fc0d429-74ec-47fc-bd5f-bbfc84b4a0a5",
+          "createdAt": "2026-12-16T16:43:00.626Z"
+        }
+      }
+    },
+    {
+      "sequence": 1878,
+      "at": "2026-12-16T16:43:02.901Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "b820454a-160f-41e2-8cf8-4f1ae5fecff7",
+          "runner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:43:02.901Z"
+        }
+      }
+    },
+    {
+      "sequence": 1879,
+      "at": "2026-12-16T16:43:02.953Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "b820454a-160f-41e2-8cf8-4f1ae5fecff7",
+          "runner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:43:02.901Z"
+        }
+      }
+    },
+    {
+      "sequence": 1885,
+      "at": "2026-12-16T16:43:20.520Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "3cc96693-5176-4ce1-97b2-f4e83a32401d",
+          "owner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T1000의 커밋 edeab0f는 보류 중인 비교를 후보 데이터 없이 조회하며, 기존 호출자와 SSOT에 부합합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며 최종 게이트는 조정 호스트에 맡깁니다.",
+          "findings": [],
+          "commit": "edeab0fda3fe20e580b9f306d89200630f3dcb8d",
+          "baseCommit": "a289dac24e066aa1818709d6ae3153e820efacaa",
+          "submissionId": "7fc0d429-74ec-47fc-bd5f-bbfc84b4a0a5",
+          "createdAt": "2026-12-16T16:43:00.626Z",
+          "finishedAt": "2026-12-16T16:43:20.520Z"
+        }
+      }
+    },
+    {
+      "sequence": 1886,
+      "at": "2026-12-16T16:43:20.559Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "b820454a-160f-41e2-8cf8-4f1ae5fecff7",
+          "runner": "19fe87d2-e0aa-4b34-bfbd-c4461044c9c7",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:43:02.901Z",
+          "finishedAt": "2026-12-16T16:43:20.559Z",
+          "error": null,
+          "summary": "T1000의 커밋 edeab0f는 보류 중인 비교를 후보 데이터 없이 조회하며, 기존 호출자와 SSOT에 부합합니다. 제출된 단위 테스트와 정적 검사 근거를 확인했으며 최종 게이트는 조정 호스트에 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 1887,
+      "at": "2026-12-16T16:43:20.641Z",
+      "type": "attempt",
+      "group": "ymq4c2",
+      "attemptId": "8347940c-3816-4bbe-a2df-84ff5653792e",
+      "taskId": "T1000",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
