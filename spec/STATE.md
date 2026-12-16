@@ -61,6 +61,7 @@
 | design-system-panels-261114 | converted@261114 |
 | video-editing-ux-261114 | converted@261114 |
 | performance-design-system-261113 | converted@261113 |
+| reader-idle-pool-261217 | converted@261217 |
 | video-preparation-guide-261112 | converted@261112 |
 | video-request-retention-261112 | converted@261112 |
 | diff-260908 | converted@260908 |
@@ -90,6 +91,7 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T986 | Cap the related tests in the repo task check | ARCH | - | todo |
+| T990 | Keep the reader pool's connections idle between concurrent reads | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
