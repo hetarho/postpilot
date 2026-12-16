@@ -1,6 +1,7 @@
 import { useId, type KeyboardEvent, type ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
+import * as m from 'motion/react-m'
 import { twMerge } from '@/shared/lib'
 
 export interface SegmentedOption<T extends string> {
@@ -120,7 +121,7 @@ export function SegmentedControl<T extends string>({
           )}
         >
           {option.value === value && (
-            <motion.span
+            <m.span
               aria-hidden="true"
               layoutId={thumbId}
               transition={{ duration: reduced ? 0 : 0.2, ease: [0.2, 0, 0, 1] }}
