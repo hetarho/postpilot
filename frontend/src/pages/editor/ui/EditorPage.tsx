@@ -85,7 +85,19 @@ export function NewDraftPage() {
         onClose={offer.close}
         onDismiss={offer.dismiss}
       />
-      <CreateVoiceSheet ownerId={ownerId} open={creatingVoice} onOpenChange={setCreatingVoice} />
+      <CreateVoiceSheet
+        ownerId={ownerId}
+        open={creatingVoice}
+        onOpenChange={setCreatingVoice}
+        onCreated={(voiceId) => {
+          // Like continuing a voice from here: the new draft is the voice's ←.
+          void navigate({
+            to: '/voices/$voiceId/materials',
+            params: { voiceId },
+            search: { post: 'new' },
+          })
+        }}
+      />
     </>
   )
 }

@@ -60,6 +60,30 @@ describe('the new-post offer', () => {
     expect(screen.queryByRole('dialog', { name: '말투가 아직 없어요' })).not.toBeInTheDocument()
   })
 
+  it('lands a voice created from the offer on its materials with the new draft as its return', async () => {
+    const user = userEvent.setup()
+    const { router } = renderAppAt('/posts/new', {
+      user: USER,
+      creationOffers: true,
+      ...NO_VOICE,
+      ...WITH_TEMPLATE,
+    })
+
+    await user.click(
+      within(await offerDialog('말투가 아직 없어요')).getByRole('button', {
+        name: '새 말투 만들기',
+      }),
+    )
+    const sheet = await offerDialog('새 말투')
+    await user.type(within(sheet).getByLabelText('말투 이름'), '새 목소리')
+    await user.click(within(sheet).getByRole('button', { name: '말투 만들기' }))
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toMatch(/^\/voices\/voice-[^/]+\/materials$/),
+    )
+    expect(router.state.location.search).toEqual({ post: 'new' })
+  })
+
   it('continues a voice still being made instead of starting a second one', async () => {
     const user = userEvent.setup()
     const { router } = renderAppAt('/posts/new', {
@@ -72,7 +96,7 @@ describe('the new-post offer', () => {
     const dialog = await offerDialog('말투가 아직 없어요')
     await user.click(within(dialog).getByRole('button', { name: '말투 이어서 만들기' }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/voices/voice-half'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/voices/voice-half/materials'))
     expect(router.state.location.search).toEqual({ post: 'new' })
   })
 
