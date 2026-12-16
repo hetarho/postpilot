@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-16T15:55:00.836Z",
-  "sourceCommit": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+  "snapshotAt": "2026-12-16T15:56:30.145Z",
+  "sourceCommit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
   "group": {
     "id": "ymk4c1",
     "branch": "yammy/ym1217k4/1",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+      "at": "2026-12-16T15:56:13.267Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym1217k4",
+        "branch": "yammy/ym1217k4/1"
+      },
+      "checks": [
+        "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe-final.sh"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T987"
     ],
-    "runner": {
+    "lastRun": {
       "id": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
       "adapter": "builtin",
       "providers": {
@@ -40,42 +59,10 @@
         }
       ],
       "startedAt": "2026-12-16T15:52:19.401Z",
-      "autopilot": true,
-      "decisionWaitMs": 900000
-    },
-    "lastRun": {
-      "id": "15376192-0c42-4035-9262-4981235debce",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-16T15:49:55.390Z",
-      "stoppedAt": "2026-12-16T15:49:55.857Z",
-      "dispatched": 0,
-      "outcome": "needs-attention",
-      "failures": [
-        {
-          "attempt": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
-          "role": "worker",
-          "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
-        }
-      ],
+      "stoppedAt": "2026-12-16T15:56:27.475Z",
+      "dispatched": 1,
+      "outcome": "completed",
+      "failures": [],
       "autopilot": true,
       "decisionWaitMs": 900000
     }
@@ -112,6 +99,9 @@
       "submittedBase": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
       "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
       "submittedAt": "2026-12-16T15:51:56.855Z",
+      "integratedCommit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+      "integratedAt": "2026-12-16T15:56:12.462Z",
+      "cleanedAt": "2026-12-16T15:56:27.445Z",
       "risk": null,
       "dispatch": {
         "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
@@ -160,6 +150,13 @@
           "startedAt": "2026-12-16T15:51:56.601Z",
           "finishedAt": "2026-12-16T15:51:56.601Z",
           "cached": "2026-12-16T15:51:52.499Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+          "startedAt": "2026-12-16T15:55:22.559Z",
+          "finishedAt": "2026-12-16T15:56:11.809Z"
         }
       ]
     }
@@ -816,6 +813,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1611,
+      "at": "2026-12-16T15:56:12.123Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+            "startedAt": "2026-12-16T15:55:22.559Z",
+            "finishedAt": "2026-12-16T15:56:11.809Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1612,
+      "at": "2026-12-16T15:56:12.462Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+        "integratedAt": "2026-12-16T15:56:12.462Z"
+      }
+    },
+    {
+      "sequence": 1613,
+      "at": "2026-12-16T15:56:13.280Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+          "at": "2026-12-16T15:56:13.267Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym1217k4",
+            "branch": "yammy/ym1217k4/1"
+          },
+          "checks": [
+            "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe-final.sh"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 1614,
+      "at": "2026-12-16T15:56:13.443Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1616,
+      "at": "2026-12-16T15:56:27.445Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-16T15:56:27.445Z"
+      }
+    },
+    {
+      "sequence": 1617,
+      "at": "2026-12-16T15:56:27.475Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:52:19.401Z",
+          "stoppedAt": "2026-12-16T15:56:27.475Z",
+          "dispatched": 1,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
       }
     }
   ]
