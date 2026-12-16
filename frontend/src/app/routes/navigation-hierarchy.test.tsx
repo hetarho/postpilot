@@ -402,3 +402,31 @@ it('returns a voice page opened from the 말투 screen to that screen', async ()
     }),
   ).toHaveAttribute('aria-current', 'page')
 })
+
+// THEME-58: a voice's screens opened from a post return to that post, `new` meaning the draft not
+// yet saved, and the post rides through the tab row and the unmade voice's redirect.
+it.each([
+  ['saved', '/posts/saved'],
+  ['new', '/posts/new'],
+])('returns a voice opened from post=%s to that post through its tabs', async (post, href) => {
+  const view = renderAppAt(`/voices/voice-default/materials?post=${post}`, {
+    user: { id: 'alice' },
+  })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', href)
+  await userEvent.click(await screen.findByRole('link', { name: '말투 분석' }))
+  await waitFor(() => expect(view.router.state.location.pathname).toBe('/voices/voice-default'))
+  expect(view.router.state.location.search).toEqual({ post })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', href)
+})
+
+it('keeps the post through the redirect of an unmade voice', async () => {
+  const view = renderAppAt('/voices/voice-half?post=saved', {
+    user: { id: 'alice' },
+    voice: { voices: [{ id: 'voice-half', name: '반쯤 만든 말투', made: false }] },
+  })
+  await waitFor(() =>
+    expect(view.router.state.location.pathname).toBe('/voices/voice-half/materials'),
+  )
+  expect(view.router.state.location.search).toEqual({ post: 'saved' })
+  expect(await frameReturn('글 작성')).toHaveAttribute('href', '/posts/saved')
+})

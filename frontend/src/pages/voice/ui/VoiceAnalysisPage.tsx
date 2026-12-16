@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   fingerprintRows,
@@ -33,6 +33,7 @@ function AnalysisPanel({ ownerId, voiceId, voice, profile }: VoiceScreenContext)
   const [authoringOpen, setAuthoringOpen] = useState(false)
   const { t: authoringText } = useTranslation('authoring')
   const navigate = useNavigate()
+  const { post } = useSearch({ strict: false }) as { post?: string }
   const jobId = startedJobId || profile.activeJobId
   if (guided || !profile.analysis)
     return voice.deleted ? (
@@ -74,7 +75,7 @@ function AnalysisPanel({ ownerId, voiceId, voice, profile }: VoiceScreenContext)
             <Link
               to="/voices/$voiceId/materials"
               params={{ voiceId }}
-              search={{ learn: 'chat' }}
+              search={{ learn: 'chat', ...(post ? { post } : {}) }}
               className={buttonStyles({
                 variant: 'secondary',
                 className: 'max-w-full text-center',

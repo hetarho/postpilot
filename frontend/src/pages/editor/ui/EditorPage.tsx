@@ -71,7 +71,11 @@ export function NewDraftPage() {
         }}
         onContinueVoice={(voiceId) => {
           offer.close()
-          void navigate({ to: '/voices/$voiceId', params: { voiceId } })
+          void navigate({
+            to: '/voices/$voiceId',
+            params: { voiceId },
+            search: { post: 'new' },
+          })
         }}
         onCreateTemplate={() => {
           offer.close()
