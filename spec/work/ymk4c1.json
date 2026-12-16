@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-16T15:49:16.695Z",
-  "sourceCommit": "01cb0cac6a7ab62fdd51923935f677e7aa978b1a",
+  "snapshotAt": "2026-12-16T15:49:57.064Z",
+  "sourceCommit": "b4564ad504ea54ea2498d86cb56540837181fc8b",
   "group": {
     "id": "ymk4c1",
     "branch": "yammy/ym1217k4/1",
@@ -18,7 +18,7 @@
       "T987"
     ],
     "lastRun": {
-      "id": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+      "id": "15376192-0c42-4035-9262-4981235debce",
       "adapter": "builtin",
       "providers": {
         "worker": {
@@ -39,15 +39,15 @@
           "version": null
         }
       ],
-      "startedAt": "2026-12-16T15:48:16.945Z",
-      "stoppedAt": "2026-12-16T15:49:15.260Z",
-      "dispatched": 1,
+      "startedAt": "2026-12-16T15:49:55.390Z",
+      "stoppedAt": "2026-12-16T15:49:55.857Z",
+      "dispatched": 0,
       "outcome": "needs-attention",
       "failures": [
         {
           "attempt": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
           "role": "worker",
-          "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+          "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
         }
       ],
       "autopilot": true,
@@ -80,12 +80,13 @@
         "T987"
       ],
       "lane": null,
-      "owner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
+      "owner": "15376192-0c42-4035-9262-4981235debce/worker-1",
       "contributors": [
-        "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1"
+        "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
+        "15376192-0c42-4035-9262-4981235debce/worker-1"
       ],
       "status": "blocked",
-      "reason": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
       "createdAt": "2026-12-16T15:48:17.121Z",
       "startCommit": "01cb0cac6a7ab62fdd51923935f677e7aa978b1a",
       "dispatch": {
@@ -350,6 +351,134 @@
               "attempt": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
               "role": "worker",
               "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1570,
+      "at": "2026-12-16T15:49:50.991Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1571,
+      "at": "2026-12-16T15:49:55.420Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "15376192-0c42-4035-9262-4981235debce",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:49:55.390Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1572,
+      "at": "2026-12-16T15:49:55.464Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "owner": "15376192-0c42-4035-9262-4981235debce/worker-1",
+        "contributors": [
+          "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
+          "15376192-0c42-4035-9262-4981235debce/worker-1"
+        ]
+      }
+    },
+    {
+      "sequence": 1573,
+      "at": "2026-12-16T15:49:55.553Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+      }
+    },
+    {
+      "sequence": 1574,
+      "at": "2026-12-16T15:49:55.858Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "15376192-0c42-4035-9262-4981235debce",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:49:55.390Z",
+          "stoppedAt": "2026-12-16T15:49:55.857Z",
+          "dispatched": 0,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+              "role": "worker",
+              "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
             }
           ],
           "autopilot": true,
