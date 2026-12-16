@@ -25,6 +25,8 @@ describe('loadMotionFeatures', () => {
 
   it("resolves to the module's default export when the chunk loads", async () => {
     const features = { renderer: () => null } as unknown as FeatureBundle
-    await expect(loadMotionFeatures(() => Promise.resolve(features))).resolves.toBe(features)
+    await expect(
+      loadMotionFeatures(() => Promise.resolve({ default: features, other: 1 })),
+    ).resolves.toBe(features)
   })
 })
