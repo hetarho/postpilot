@@ -292,7 +292,7 @@
   - first-use setup is a focused process without a back link into structure; its current step and progress communicate location
   - top-level destinations have no implicit return; moving between sibling destinations does not establish a parent or overwrite a child origin
   - the back link names its actual destination: a validated contextual return when there is one, otherwise the structural parent; a contextual return never changes the route's structural parent
-  - automatic return context comes only from structural ancestors; explicit workflow origins may cross destinations when validated, including an owned source post: writing tests, the new-template conversation (→TMPL-32), the guidelines page (→POST-123) and a voice's screens (→POST-101) opened from a post return to it
+  - automatic return context comes only from structural ancestors; explicit workflow origins may cross destinations when validated, including an owned source post: writing tests, the new-template conversation (→TMPL-32), the guidelines page (→POST-123) and a voice's screens (→POST-101 →POST-121) opened from a post return to it
   - test results opened directly return to writing tests; results opened from test history retain that filtered history; retained comparison records use test history as their named parent
   - creation returns to its list: a post started from 홈's 글쓰기 or 글's 새 글 returns to 글, a clip started from 홈's 영상 만들기 or 영상's 새 영상 returns to 영상 (→THEME-80 →THEME-67); work opened from 글 or 영상 returns to that list with its filters and scroll position
   - a destination opened from the account menu (설정, 계정 설정, 플랜 보기, 결제 관리, 운영 관리) returns to the screen the menu was opened over; a kit screen opened from 홈 returns to 홈
