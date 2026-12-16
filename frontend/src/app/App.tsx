@@ -5,6 +5,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { LazyMotion } from 'motion/react'
 import { transport } from '@/shared/api'
 import { registerAuthRedirect } from './providers/auth-redirect'
+import { loadMotionFeatures } from './providers/motion-loader'
 import { queryClient } from './providers/query-client'
 import { ThemeProvider, type ThemeBootstrapSnapshot } from './providers/theme'
 import { router } from './routes/router'
@@ -12,8 +13,6 @@ import { router } from './routes/router'
 /** The animation library's feature bundle is requested once, here at module scope, so the request
  *  starts at boot and not at the first render; until it lands (or if the chunk fails) the `m.*`
  *  primitives render as plain elements and nothing waits on it. */
-const loadMotionFeatures = () =>
-  import('./providers/motion-features').then((module) => module.default)
 const motionFeatures = loadMotionFeatures()
 
 /** TransportProvider sits OUTSIDE QueryClientProvider (connect-query v2's documented

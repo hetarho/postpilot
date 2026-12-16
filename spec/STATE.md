@@ -91,7 +91,6 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T986 | Cap the related tests in the repo task check | ARCH | - | todo |
-| T997 | Keep a failed animation chunk quiet | ARCH | T992 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -102,7 +101,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
 | uxmac | 3 | 9 | 9 | 0 | 0 | 0 | 0 | 2026-12-02T15:16:51.638Z | [history](work/uxmac.json) |
-| ymp3c2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-16T16:24:52.465Z | [history](work/ymp3c2.json) |
+| ymp3c2 | 2 | 3 | 3 | 0 | 0 | 0 | 0 | 2026-12-16T16:40:45.410Z | [history](work/ymp3c2.json) |
 
 ## next
 - inspect work board for remaining tasks

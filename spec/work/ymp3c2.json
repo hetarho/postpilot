@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-16T16:24:52.465Z",
-  "sourceCommit": "8944fe0cf077eba3df2303993c280595ffdcee4d",
+  "snapshotAt": "2026-12-16T16:40:45.410Z",
+  "sourceCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
   "group": {
     "id": "ymp3c2",
     "branch": "yammy/ym1217p3/2",
@@ -35,8 +35,35 @@
     "review": "all",
     "taskScope": [
       "T992",
-      "T994"
+      "T994",
+      "T997"
     ],
+    "runner": {
+      "id": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:32:16.881Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    },
     "lastRun": {
       "id": "01ad0975-bcbf-41a7-b62c-c4825d3b0383",
       "adapter": "builtin",
@@ -69,8 +96,8 @@
     }
   },
   "summary": {
-    "total": 2,
-    "completed": 2,
+    "total": 3,
+    "completed": 3,
     "remaining": 0,
     "running": 0,
     "review": 0,
@@ -234,6 +261,98 @@
           "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
           "startedAt": "2026-12-16T16:23:13.126Z",
           "finishedAt": "2026-12-16T16:24:35.684Z"
+        }
+      ]
+    },
+    {
+      "id": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "group": "ymp3c2",
+      "taskId": "T997",
+      "tasks": [
+        "T997"
+      ],
+      "lane": null,
+      "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/worker-1",
+      "contributors": [
+        "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:32:17.163Z",
+      "startCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+      "verifiedCommit": "1905f180cfa5360af8087f5cd2fb6d557ac06896",
+      "submittedBase": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+      "submissionId": "c7f7d3b6-e87d-40e9-9739-d937a33712c1",
+      "submittedAt": "2026-12-16T16:40:25.349Z",
+      "risk": null,
+      "dispatch": {
+        "id": "5f033498-9c9e-4aa2-8da6-fbfa19e940ea",
+        "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:40:27.408Z",
+        "finishedAt": "2026-12-16T16:40:43.812Z",
+        "error": null,
+        "summary": "T997 커밋 1905f180은 실패한 애니메이션 청크의 거부를 처리하고 정적 화면을 유지합니다. 성공 경로와 부모 로더의 실패 증거를 포함한 작업자 검증 기록을 확인했습니다. 최종 게이트는 coordinator host에 맡깁니다."
+      },
+      "review": {
+        "id": "20820cb9-ab84-4689-97b8-4a6efcd7e995",
+        "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T997 커밋 1905f180은 실패한 애니메이션 청크의 거부를 처리하고 정적 화면을 유지합니다. 성공 경로와 부모 로더의 실패 증거를 포함한 작업자 검증 기록을 확인했습니다. 최종 게이트는 coordinator host에 맡깁니다.",
+        "findings": [],
+        "commit": "1905f180cfa5360af8087f5cd2fb6d557ac06896",
+        "baseCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+        "submissionId": "c7f7d3b6-e87d-40e9-9739-d937a33712c1",
+        "createdAt": "2026-12-16T16:40:25.717Z",
+        "finishedAt": "2026-12-16T16:40:43.784Z"
+      },
+      "reviewHistory": [
+        {
+          "id": "8bccec84-7312-4026-9e27-f3e1f89fc0d9",
+          "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T997의 실패 처리 구현은 검토한 범위에서 요구 동작과 일치하지만, 필수 회귀 검증이 완료되지 않았습니다. 최종 게이트는 coordinator host에 맡깁니다.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/app/providers/motion-loader.test.ts:26",
+              "message": "T997의 성공 테스트는 import가 반환하는 모듈이 아니라 이미 추출된 FeatureBundle을 주입하므로 실제 default export 추출을 검증하지 못합니다. 또한 작업 결과에 부모 커밋의 기존 로더에 대해 테스트를 실행하지 않았다고 기록되어 있어, 같은 테스트가 기존 결함을 잡는다는 acceptance도 입증되지 않았습니다. 모듈 형태의 import 결과를 사용해 성공 경로를 검증하고, 기존 로더에 대한 실패 증거를 기록해 주세요."
+            }
+          ],
+          "commit": "db92775bb33424fe2068a077465464befd8c3a83",
+          "baseCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+          "submissionId": "fb43fde2-bf74-4576-a294-ffffdf000f29",
+          "createdAt": "2026-12-16T16:36:52.619Z",
+          "finishedAt": "2026-12-16T16:37:13.740Z",
+          "invalidatedAt": "2026-12-16T16:37:13.852Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T997",
+          "commit": "1905f180cfa5360af8087f5cd2fb6d557ac06896",
+          "at": "2026-12-16T16:40:25.322Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+              "startedAt": "2026-12-16T16:39:18.791Z",
+              "finishedAt": "2026-12-16T16:40:25.095Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+          "startedAt": "2026-12-16T16:39:18.791Z",
+          "finishedAt": "2026-12-16T16:40:25.095Z"
         }
       ]
     }
@@ -1248,6 +1367,682 @@
           "autopilot": true,
           "decisionWaitMs": 900000
         }
+      }
+    },
+    {
+      "sequence": 1782,
+      "at": "2026-12-16T16:32:05.497Z",
+      "type": "group",
+      "group": "ymp3c2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T992",
+          "T994",
+          "T997"
+        ]
+      }
+    },
+    {
+      "sequence": 1784,
+      "at": "2026-12-16T16:32:16.952Z",
+      "type": "group",
+      "group": "ymp3c2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:32:16.881Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1785,
+      "at": "2026-12-16T16:32:17.163Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+        "group": "ymp3c2",
+        "taskId": "T997",
+        "tasks": [
+          "T997"
+        ],
+        "lane": null,
+        "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/worker-1",
+        "contributors": [
+          "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:32:17.163Z",
+        "startCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f"
+      }
+    },
+    {
+      "sequence": 1789,
+      "at": "2026-12-16T16:32:21.601Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1790,
+      "at": "2026-12-16T16:32:22.069Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f6572972-b0fc-4316-aae5-158196ca5259",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:32:22.069Z"
+        }
+      }
+    },
+    {
+      "sequence": 1791,
+      "at": "2026-12-16T16:32:22.357Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f6572972-b0fc-4316-aae5-158196ca5259",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:32:22.069Z"
+        }
+      }
+    },
+    {
+      "sequence": 1816,
+      "at": "2026-12-16T16:35:15.800Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1817,
+      "at": "2026-12-16T16:35:16.589Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1818,
+      "at": "2026-12-16T16:35:16.691Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1828,
+      "at": "2026-12-16T16:36:51.866Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "db92775bb33424fe2068a077465464befd8c3a83",
+        "submittedBase": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+        "submissionId": "fb43fde2-bf74-4576-a294-ffffdf000f29",
+        "submittedAt": "2026-12-16T16:36:51.866Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T997",
+            "commit": "db92775bb33424fe2068a077465464befd8c3a83",
+            "at": "2026-12-16T16:36:51.824Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+                "startedAt": "2026-12-16T16:35:17.118Z",
+                "finishedAt": "2026-12-16T16:36:51.445Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+            "startedAt": "2026-12-16T16:35:17.118Z",
+            "finishedAt": "2026-12-16T16:36:51.445Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1829,
+      "at": "2026-12-16T16:36:51.901Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "f6572972-b0fc-4316-aae5-158196ca5259",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:32:22.069Z",
+          "finishedAt": "2026-12-16T16:36:51.901Z",
+          "error": null,
+          "summary": "The loader now lives in `frontend/src/app/providers/motion-loader.ts` as `loadMotionFeatures(load)`. `App.tsx` calls it once at module scope and hands that one promise to `LazyMotion strict`. If the import rejects, the rejection is handled and the promise stays pending, so the app keeps its static state with no unhandled rejection. If the import resolves, the promise resolves to the module's default export. The new `motion-loader.test.ts` covers both cases. Both acceptance lines are ticked and the result is appended to the task file. I did not run that test against the parent commit's inline loader, so the \"fails against the parent\" requirement is unconfirmed.\n\nChecks run in this workspace:\n- **Vitest:** `src/app src/shared/ui/segmented-control src/shared/ui/rail` passed (30 files, 227 tests).\n- **Grep:** `grep -c \"domMax\\|domAnimation\"` prints 0 for `App.tsx` and `motion-loader.ts`.\n- **Static checks:** `tsc -b`, `lint:fsd` and `lint:style` pass, and ESLint and Prettier are clean on the changed files.\n- **Task gate:** `gate-fe.sh` printed \"GATE fe ok\".\n\nI ran no browser or E2E checks. The build and full suites are left to the shared batch gate. Nothing is committed."
+        }
+      }
+    },
+    {
+      "sequence": 1830,
+      "at": "2026-12-16T16:36:52.619Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "8bccec84-7312-4026-9e27-f3e1f89fc0d9",
+          "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/reviewer-1",
+          "status": "reviewing",
+          "commit": "db92775bb33424fe2068a077465464befd8c3a83",
+          "baseCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+          "submissionId": "fb43fde2-bf74-4576-a294-ffffdf000f29",
+          "createdAt": "2026-12-16T16:36:52.619Z"
+        }
+      }
+    },
+    {
+      "sequence": 1831,
+      "at": "2026-12-16T16:36:55.787Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "db143b53-c2b0-4989-b2a1-f4eb713a07bd",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:36:55.787Z"
+        }
+      }
+    },
+    {
+      "sequence": 1832,
+      "at": "2026-12-16T16:36:56.086Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "db143b53-c2b0-4989-b2a1-f4eb713a07bd",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:36:55.787Z"
+        }
+      }
+    },
+    {
+      "sequence": 1833,
+      "at": "2026-12-16T16:37:13.740Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T997의 실패 처리 구현은 검토한 범위에서 요구 동작과 일치하지만, 필수 회귀 검증이 완료되지 않았습니다. 최종 게이트는 coordinator host에 맡깁니다.",
+        "review": {
+          "id": "8bccec84-7312-4026-9e27-f3e1f89fc0d9",
+          "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T997의 실패 처리 구현은 검토한 범위에서 요구 동작과 일치하지만, 필수 회귀 검증이 완료되지 않았습니다. 최종 게이트는 coordinator host에 맡깁니다.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/app/providers/motion-loader.test.ts:26",
+              "message": "T997의 성공 테스트는 import가 반환하는 모듈이 아니라 이미 추출된 FeatureBundle을 주입하므로 실제 default export 추출을 검증하지 못합니다. 또한 작업 결과에 부모 커밋의 기존 로더에 대해 테스트를 실행하지 않았다고 기록되어 있어, 같은 테스트가 기존 결함을 잡는다는 acceptance도 입증되지 않았습니다. 모듈 형태의 import 결과를 사용해 성공 경로를 검증하고, 기존 로더에 대한 실패 증거를 기록해 주세요."
+            }
+          ],
+          "commit": "db92775bb33424fe2068a077465464befd8c3a83",
+          "baseCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+          "submissionId": "fb43fde2-bf74-4576-a294-ffffdf000f29",
+          "createdAt": "2026-12-16T16:36:52.619Z",
+          "finishedAt": "2026-12-16T16:37:13.740Z"
+        }
+      }
+    },
+    {
+      "sequence": 1834,
+      "at": "2026-12-16T16:37:13.773Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "db143b53-c2b0-4989-b2a1-f4eb713a07bd",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:36:55.787Z",
+          "finishedAt": "2026-12-16T16:37:13.773Z",
+          "error": null,
+          "summary": "T997의 실패 처리 구현은 검토한 범위에서 요구 동작과 일치하지만, 필수 회귀 검증이 완료되지 않았습니다. 최종 게이트는 coordinator host에 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 1835,
+      "at": "2026-12-16T16:37:13.852Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "8bccec84-7312-4026-9e27-f3e1f89fc0d9",
+            "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T997의 실패 처리 구현은 검토한 범위에서 요구 동작과 일치하지만, 필수 회귀 검증이 완료되지 않았습니다. 최종 게이트는 coordinator host에 맡깁니다.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "frontend/src/app/providers/motion-loader.test.ts:26",
+                "message": "T997의 성공 테스트는 import가 반환하는 모듈이 아니라 이미 추출된 FeatureBundle을 주입하므로 실제 default export 추출을 검증하지 못합니다. 또한 작업 결과에 부모 커밋의 기존 로더에 대해 테스트를 실행하지 않았다고 기록되어 있어, 같은 테스트가 기존 결함을 잡는다는 acceptance도 입증되지 않았습니다. 모듈 형태의 import 결과를 사용해 성공 경로를 검증하고, 기존 로더에 대한 실패 증거를 기록해 주세요."
+              }
+            ],
+            "commit": "db92775bb33424fe2068a077465464befd8c3a83",
+            "baseCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+            "submissionId": "fb43fde2-bf74-4576-a294-ffffdf000f29",
+            "createdAt": "2026-12-16T16:36:52.619Z",
+            "finishedAt": "2026-12-16T16:37:13.740Z",
+            "invalidatedAt": "2026-12-16T16:37:13.852Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1836,
+      "at": "2026-12-16T16:37:14.031Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "86ccdc02-008b-4d53-bff4-001c295c2eda",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:37:14.031Z"
+        }
+      }
+    },
+    {
+      "sequence": 1837,
+      "at": "2026-12-16T16:37:14.976Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "86ccdc02-008b-4d53-bff4-001c295c2eda",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:37:14.031Z"
+        }
+      }
+    },
+    {
+      "sequence": 1838,
+      "at": "2026-12-16T16:39:18.089Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1839,
+      "at": "2026-12-16T16:39:18.532Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1840,
+      "at": "2026-12-16T16:39:18.587Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1841,
+      "at": "2026-12-16T16:40:25.349Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "c7f7d3b6-e87d-40e9-9739-d937a33712c1",
+        "submittedAt": "2026-12-16T16:40:25.349Z",
+        "steps": [
+          {
+            "taskId": "T997",
+            "commit": "1905f180cfa5360af8087f5cd2fb6d557ac06896",
+            "at": "2026-12-16T16:40:25.322Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+                "startedAt": "2026-12-16T16:39:18.791Z",
+                "finishedAt": "2026-12-16T16:40:25.095Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app",
+            "startedAt": "2026-12-16T16:39:18.791Z",
+            "finishedAt": "2026-12-16T16:40:25.095Z"
+          }
+        ],
+        "verifiedCommit": "1905f180cfa5360af8087f5cd2fb6d557ac06896"
+      }
+    },
+    {
+      "sequence": 1842,
+      "at": "2026-12-16T16:40:25.380Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "86ccdc02-008b-4d53-bff4-001c295c2eda",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:37:14.031Z",
+          "finishedAt": "2026-12-16T16:40:25.379Z",
+          "error": null,
+          "summary": "Both review gaps are fixed. `loadMotionFeatures` now takes the module-shaped import (default `() => import('./motion-features')`) and extracts `default` itself. The success test passes a `{ default: features, other: 1 }` module and expects the bundle back, so the extraction is covered. A temporary probe of the parent's inline logic (`import().then(m => m.default)`) failed on the \"promise never settles\" assertion, because the promise rejected. The probe file is deleted. The task result records this evidence. The edits are uncommitted.\n\n`gate-fe.sh src/shared/ui/segmented-control src/shared/ui/rail src/app` printed \"GATE fe ok\" (30 files, 227 tests). `grep -c \"domMax\\|domAnimation\"` prints 0 for `App.tsx` and `motion-loader.ts`. I ran no browser or E2E checks. The build and full suites are left to the shared batch gate."
+        }
+      }
+    },
+    {
+      "sequence": 1843,
+      "at": "2026-12-16T16:40:25.717Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "20820cb9-ab84-4689-97b8-4a6efcd7e995",
+          "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/reviewer-1",
+          "status": "reviewing",
+          "commit": "1905f180cfa5360af8087f5cd2fb6d557ac06896",
+          "baseCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+          "submissionId": "c7f7d3b6-e87d-40e9-9739-d937a33712c1",
+          "createdAt": "2026-12-16T16:40:25.717Z"
+        }
+      }
+    },
+    {
+      "sequence": 1844,
+      "at": "2026-12-16T16:40:27.408Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "5f033498-9c9e-4aa2-8da6-fbfa19e940ea",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:40:27.408Z"
+        }
+      }
+    },
+    {
+      "sequence": 1845,
+      "at": "2026-12-16T16:40:27.438Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "5f033498-9c9e-4aa2-8da6-fbfa19e940ea",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:40:27.408Z"
+        }
+      }
+    },
+    {
+      "sequence": 1846,
+      "at": "2026-12-16T16:40:43.784Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "20820cb9-ab84-4689-97b8-4a6efcd7e995",
+          "owner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T997 커밋 1905f180은 실패한 애니메이션 청크의 거부를 처리하고 정적 화면을 유지합니다. 성공 경로와 부모 로더의 실패 증거를 포함한 작업자 검증 기록을 확인했습니다. 최종 게이트는 coordinator host에 맡깁니다.",
+          "findings": [],
+          "commit": "1905f180cfa5360af8087f5cd2fb6d557ac06896",
+          "baseCommit": "953a272d8f1433cf014d6e0e498f5c0ac3a30b4f",
+          "submissionId": "c7f7d3b6-e87d-40e9-9739-d937a33712c1",
+          "createdAt": "2026-12-16T16:40:25.717Z",
+          "finishedAt": "2026-12-16T16:40:43.784Z"
+        }
+      }
+    },
+    {
+      "sequence": 1847,
+      "at": "2026-12-16T16:40:43.813Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "5f033498-9c9e-4aa2-8da6-fbfa19e940ea",
+          "runner": "75a4c3b5-1fdf-40a9-b30e-94dd63b46f3e",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:40:27.408Z",
+          "finishedAt": "2026-12-16T16:40:43.812Z",
+          "error": null,
+          "summary": "T997 커밋 1905f180은 실패한 애니메이션 청크의 거부를 처리하고 정적 화면을 유지합니다. 성공 경로와 부모 로더의 실패 증거를 포함한 작업자 검증 기록을 확인했습니다. 최종 게이트는 coordinator host에 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 1848,
+      "at": "2026-12-16T16:40:43.872Z",
+      "type": "attempt",
+      "group": "ymp3c2",
+      "attemptId": "1b81249e-9fcd-4cab-81f7-1e312a496e2e",
+      "taskId": "T997",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
