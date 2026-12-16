@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-16T17:25:52.259Z",
-  "sourceCommit": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
+  "snapshotAt": "2026-12-16T17:27:15.855Z",
+  "sourceCommit": "2508d56f6b6d17f72020656ba8a4b9585d79d8c5",
   "group": {
     "id": "ymk4c3",
     "branch": "yammy/ym1217k4/3",
@@ -13,8 +13,8 @@
       "maxPending": 8
     },
     "ready": {
-      "commit": "c153f873f83944685f1b36798602386caf41e2df",
-      "at": "2026-12-16T17:08:47.985Z",
+      "commit": "2508d56f6b6d17f72020656ba8a4b9585d79d8c5",
+      "at": "2026-12-16T17:27:07.328Z",
       "verified": false,
       "owner": {
         "tag": "ym1217k4",
@@ -39,7 +39,7 @@
       "T1003",
       "T1004"
     ],
-    "runner": {
+    "lastRun": {
       "id": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
       "adapter": "builtin",
       "providers": {
@@ -62,33 +62,7 @@
         }
       ],
       "startedAt": "2026-12-16T17:15:39.665Z",
-      "autopilot": true,
-      "decisionWaitMs": 900000
-    },
-    "lastRun": {
-      "id": "5b3e6932-511c-4e82-ab63-2ced9880bbc9",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-16T16:59:37.177Z",
-      "stoppedAt": "2026-12-16T17:09:02.374Z",
+      "stoppedAt": "2026-12-16T17:27:14.675Z",
       "dispatched": 4,
       "outcome": "completed",
       "failures": [],
@@ -364,6 +338,9 @@
       "submittedBase": "6d13e32e5aad31460a747b16f98d26ab84e552c4",
       "submissionId": "4bf91acd-3878-422f-8edb-2f33fe0f64a6",
       "submittedAt": "2026-12-16T17:25:30.539Z",
+      "integratedCommit": "2508d56f6b6d17f72020656ba8a4b9585d79d8c5",
+      "integratedAt": "2026-12-16T17:27:06.637Z",
+      "cleanedAt": "2026-12-16T17:27:14.647Z",
       "risk": null,
       "dispatch": {
         "id": "37db3e8d-1f46-411f-b24b-1373d2d1d436",
@@ -433,6 +410,13 @@
           "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
           "startedAt": "2026-12-16T17:24:24.027Z",
           "finishedAt": "2026-12-16T17:25:30.290Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+          "startedAt": "2026-12-16T17:25:55.349Z",
+          "finishedAt": "2026-12-16T17:27:06.238Z"
         }
       ]
     }
@@ -2503,6 +2487,131 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 2029,
+      "at": "2026-12-16T17:27:06.421Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning src/pages/editor src/features/create-voice src/features/select-post-voice src/widgets/writing-kit",
+            "startedAt": "2026-12-16T17:25:55.349Z",
+            "finishedAt": "2026-12-16T17:27:06.238Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2030,
+      "at": "2026-12-16T17:27:06.637Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "2508d56f6b6d17f72020656ba8a4b9585d79d8c5",
+        "integratedAt": "2026-12-16T17:27:06.637Z"
+      }
+    },
+    {
+      "sequence": 2031,
+      "at": "2026-12-16T17:27:07.343Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "2508d56f6b6d17f72020656ba8a4b9585d79d8c5",
+          "at": "2026-12-16T17:27:07.328Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym1217k4",
+            "branch": "yammy/ym1217k4/3"
+          },
+          "checks": [
+            "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe-final.sh"
+          ],
+          "agentChecks": []
+        }
+      }
+    },
+    {
+      "sequence": 2032,
+      "at": "2026-12-16T17:27:07.487Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 2033,
+      "at": "2026-12-16T17:27:14.647Z",
+      "type": "attempt",
+      "group": "ymk4c3",
+      "attemptId": "69a09334-a2ea-41ef-9413-496afc1cc0e3",
+      "taskId": "T1004",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-16T17:27:14.647Z"
+      }
+    },
+    {
+      "sequence": 2034,
+      "at": "2026-12-16T17:27:14.675Z",
+      "type": "group",
+      "group": "ymk4c3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "42f3e9c1-21f0-4f04-939e-aabd593d4518",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T17:15:39.665Z",
+          "stoppedAt": "2026-12-16T17:27:14.675Z",
+          "dispatched": 4,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
       }
     }
   ]
