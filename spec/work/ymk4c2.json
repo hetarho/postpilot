@@ -1,0 +1,849 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T16:14:44.308Z",
+  "sourceCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+  "group": {
+    "id": "ymk4c2",
+    "branch": "yammy/ym1217k4/2",
+    "status": "active",
+    "createdAt": "2026-12-16T16:06:28.048Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T991"
+    ],
+    "runner": {
+      "id": "12b67330-0244-4b16-969a-eb06592bc548",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:06:33.511Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "group": "ymk4c2",
+      "taskId": "T991",
+      "tasks": [
+        "T991"
+      ],
+      "lane": null,
+      "owner": "12b67330-0244-4b16-969a-eb06592bc548/worker-1",
+      "contributors": [
+        "12b67330-0244-4b16-969a-eb06592bc548/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:06:33.673Z",
+      "startCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+      "verifiedCommit": "c4cfce67298588404956f25385fa28b86afb0bb1",
+      "submittedBase": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+      "submissionId": "2ffa628e-38be-4d02-9bf9-a2f21a1bf7f7",
+      "submittedAt": "2026-12-16T16:14:20.314Z",
+      "risk": null,
+      "dispatch": {
+        "id": "e49d5813-63cf-48da-9795-85876e642508",
+        "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:14:22.191Z",
+        "finishedAt": "2026-12-16T16:14:42.380Z",
+        "error": null,
+        "summary": "T991 at c4cfce67298588404956f25385fa28b86afb0bb1 meets the reviewed return-navigation contract. The worker’s scoped gate passed 230 tests; the final gate remains with the coordinator host."
+      },
+      "review": {
+        "id": "6015de7c-e377-458c-9073-2b06331c6454",
+        "owner": "12b67330-0244-4b16-969a-eb06592bc548/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T991 at c4cfce67298588404956f25385fa28b86afb0bb1 meets the reviewed return-navigation contract. The worker’s scoped gate passed 230 tests; the final gate remains with the coordinator host.",
+        "findings": [],
+        "commit": "c4cfce67298588404956f25385fa28b86afb0bb1",
+        "baseCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+        "submissionId": "2ffa628e-38be-4d02-9bf9-a2f21a1bf7f7",
+        "createdAt": "2026-12-16T16:14:20.661Z",
+        "finishedAt": "2026-12-16T16:14:42.356Z"
+      },
+      "reviewHistory": [
+        {
+          "id": "1e1a715e-1805-4a35-b532-15ffb3781bfd",
+          "owner": "12b67330-0244-4b16-969a-eb06592bc548/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T991 fixes the direct-link back destination, but the list-to-voice flow still loses its saved list context. The worker’s scoped gate passed; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/app/routes/VoiceLayout.tsx:68",
+              "message": "T991: When an unmade voice is opened from /voices, the intermediate /voices/<id> route redirects to materials and is recorded as that page’s navigation entry. This override sends the back link to /voices, but the shell’s scroll restoration still looks for the recorded /voices/<id> entry, so the saved list position is not restored. Preserve the original list entry through the redirect and add the acceptance-required list-to-unmade-voice coverage, including return and scroll restoration."
+            }
+          ],
+          "commit": "11051097cf6c51001e6841678023f7ff554f5e3b",
+          "baseCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+          "submissionId": "7bf4aee1-146b-4784-8422-b123d9355c68",
+          "createdAt": "2026-12-16T16:10:51.968Z",
+          "finishedAt": "2026-12-16T16:11:16.506Z",
+          "invalidatedAt": "2026-12-16T16:11:16.586Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T991",
+          "commit": "c4cfce67298588404956f25385fa28b86afb0bb1",
+          "at": "2026-12-16T16:14:20.281Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning",
+              "startedAt": "2026-12-16T16:13:16.770Z",
+              "finishedAt": "2026-12-16T16:14:20.049Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning",
+          "startedAt": "2026-12-16T16:13:16.770Z",
+          "finishedAt": "2026-12-16T16:14:20.049Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1648,
+      "at": "2026-12-16T16:06:28.102Z",
+      "type": "group",
+      "group": "ymk4c2",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymk4c2",
+        "branch": "yammy/ym1217k4/2",
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:06:28.048Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T991"
+        ]
+      }
+    },
+    {
+      "sequence": 1649,
+      "at": "2026-12-16T16:06:28.168Z",
+      "type": "group",
+      "group": "ymk4c2",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1650,
+      "at": "2026-12-16T16:06:33.527Z",
+      "type": "group",
+      "group": "ymk4c2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "12b67330-0244-4b16-969a-eb06592bc548",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:06:33.511Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1651,
+      "at": "2026-12-16T16:06:33.673Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+        "group": "ymk4c2",
+        "taskId": "T991",
+        "tasks": [
+          "T991"
+        ],
+        "lane": null,
+        "owner": "12b67330-0244-4b16-969a-eb06592bc548/worker-1",
+        "contributors": [
+          "12b67330-0244-4b16-969a-eb06592bc548/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:06:33.673Z",
+        "startCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7"
+      }
+    },
+    {
+      "sequence": 1652,
+      "at": "2026-12-16T16:06:37.704Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1653,
+      "at": "2026-12-16T16:06:38.332Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f05c1267-a9eb-403e-9c8e-786bbce5780f",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:06:38.332Z"
+        }
+      }
+    },
+    {
+      "sequence": 1654,
+      "at": "2026-12-16T16:06:38.702Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f05c1267-a9eb-403e-9c8e-786bbce5780f",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:06:38.332Z"
+        }
+      }
+    },
+    {
+      "sequence": 1668,
+      "at": "2026-12-16T16:09:40.053Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1669,
+      "at": "2026-12-16T16:09:40.707Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1670,
+      "at": "2026-12-16T16:09:40.807Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1671,
+      "at": "2026-12-16T16:10:51.624Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "11051097cf6c51001e6841678023f7ff554f5e3b",
+        "submittedBase": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+        "submissionId": "7bf4aee1-146b-4784-8422-b123d9355c68",
+        "submittedAt": "2026-12-16T16:10:51.624Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T991",
+            "commit": "11051097cf6c51001e6841678023f7ff554f5e3b",
+            "at": "2026-12-16T16:10:51.597Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning",
+                "startedAt": "2026-12-16T16:09:41.148Z",
+                "finishedAt": "2026-12-16T16:10:51.363Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning",
+            "startedAt": "2026-12-16T16:09:41.148Z",
+            "finishedAt": "2026-12-16T16:10:51.363Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1672,
+      "at": "2026-12-16T16:10:51.652Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "f05c1267-a9eb-403e-9c8e-786bbce5780f",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:06:38.332Z",
+          "finishedAt": "2026-12-16T16:10:51.652Z",
+          "error": null,
+          "summary": "An unmade voice's 학습 데이터 screen now returns to the 말투 list. `VoiceLayout` wraps its frame in a `NavigationProvider` that swaps `returnTo` for the `/voices` ancestor. It does this only when the voice is loaded and unmade, the path is `/materials`, and the return in force is the structural parent `/voices/<id>`. A stored entry or an explicit return has a different href, so it still wins. `routeLocation` and `AuthenticatedLayout` are unchanged. I added two cases to `router.test.tsx`: the unmade voice gets one back link with `href` `/voices` named 말투, and a made voice keeps its link to `/voices/voice-default` named 말투 설정. The gate passed (changed-file lint and Prettier, 18 test files / 229 tests, `lint:fsd`, `lint:style`). I did not run the new unmade-voice test against the old code. It looks up a link named 말투, and the old link was named 말투 설정, so it should fail there. The full suite, `pnpm build:web` and `tsc -b` are left to the shared batch gate, and I ran no browser or E2E tests."
+        }
+      }
+    },
+    {
+      "sequence": 1673,
+      "at": "2026-12-16T16:10:51.968Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "1e1a715e-1805-4a35-b532-15ffb3781bfd",
+          "owner": "12b67330-0244-4b16-969a-eb06592bc548/reviewer-1",
+          "status": "reviewing",
+          "commit": "11051097cf6c51001e6841678023f7ff554f5e3b",
+          "baseCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+          "submissionId": "7bf4aee1-146b-4784-8422-b123d9355c68",
+          "createdAt": "2026-12-16T16:10:51.968Z"
+        }
+      }
+    },
+    {
+      "sequence": 1674,
+      "at": "2026-12-16T16:10:53.498Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "84f570ef-df12-47a9-b846-87bfe662f785",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:10:53.498Z"
+        }
+      }
+    },
+    {
+      "sequence": 1675,
+      "at": "2026-12-16T16:10:53.527Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "84f570ef-df12-47a9-b846-87bfe662f785",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:10:53.498Z"
+        }
+      }
+    },
+    {
+      "sequence": 1676,
+      "at": "2026-12-16T16:11:16.506Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T991 fixes the direct-link back destination, but the list-to-voice flow still loses its saved list context. The worker’s scoped gate passed; the final gate remains with the coordinator.",
+        "review": {
+          "id": "1e1a715e-1805-4a35-b532-15ffb3781bfd",
+          "owner": "12b67330-0244-4b16-969a-eb06592bc548/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T991 fixes the direct-link back destination, but the list-to-voice flow still loses its saved list context. The worker’s scoped gate passed; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "frontend/src/app/routes/VoiceLayout.tsx:68",
+              "message": "T991: When an unmade voice is opened from /voices, the intermediate /voices/<id> route redirects to materials and is recorded as that page’s navigation entry. This override sends the back link to /voices, but the shell’s scroll restoration still looks for the recorded /voices/<id> entry, so the saved list position is not restored. Preserve the original list entry through the redirect and add the acceptance-required list-to-unmade-voice coverage, including return and scroll restoration."
+            }
+          ],
+          "commit": "11051097cf6c51001e6841678023f7ff554f5e3b",
+          "baseCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+          "submissionId": "7bf4aee1-146b-4784-8422-b123d9355c68",
+          "createdAt": "2026-12-16T16:10:51.968Z",
+          "finishedAt": "2026-12-16T16:11:16.506Z"
+        }
+      }
+    },
+    {
+      "sequence": 1677,
+      "at": "2026-12-16T16:11:16.534Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "84f570ef-df12-47a9-b846-87bfe662f785",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:10:53.498Z",
+          "finishedAt": "2026-12-16T16:11:16.534Z",
+          "error": null,
+          "summary": "T991 fixes the direct-link back destination, but the list-to-voice flow still loses its saved list context. The worker’s scoped gate passed; the final gate remains with the coordinator."
+        }
+      }
+    },
+    {
+      "sequence": 1678,
+      "at": "2026-12-16T16:11:16.586Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "1e1a715e-1805-4a35-b532-15ffb3781bfd",
+            "owner": "12b67330-0244-4b16-969a-eb06592bc548/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T991 fixes the direct-link back destination, but the list-to-voice flow still loses its saved list context. The worker’s scoped gate passed; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "frontend/src/app/routes/VoiceLayout.tsx:68",
+                "message": "T991: When an unmade voice is opened from /voices, the intermediate /voices/<id> route redirects to materials and is recorded as that page’s navigation entry. This override sends the back link to /voices, but the shell’s scroll restoration still looks for the recorded /voices/<id> entry, so the saved list position is not restored. Preserve the original list entry through the redirect and add the acceptance-required list-to-unmade-voice coverage, including return and scroll restoration."
+              }
+            ],
+            "commit": "11051097cf6c51001e6841678023f7ff554f5e3b",
+            "baseCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+            "submissionId": "7bf4aee1-146b-4784-8422-b123d9355c68",
+            "createdAt": "2026-12-16T16:10:51.968Z",
+            "finishedAt": "2026-12-16T16:11:16.506Z",
+            "invalidatedAt": "2026-12-16T16:11:16.586Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1679,
+      "at": "2026-12-16T16:11:16.694Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "8d9bb7c5-aadd-4284-9369-b4dec668ddc3",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:11:16.694Z"
+        }
+      }
+    },
+    {
+      "sequence": 1680,
+      "at": "2026-12-16T16:11:16.911Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "8d9bb7c5-aadd-4284-9369-b4dec668ddc3",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:11:16.694Z"
+        }
+      }
+    },
+    {
+      "sequence": 1684,
+      "at": "2026-12-16T16:13:16.019Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1685,
+      "at": "2026-12-16T16:13:16.513Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1686,
+      "at": "2026-12-16T16:13:16.568Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1695,
+      "at": "2026-12-16T16:14:20.314Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "2ffa628e-38be-4d02-9bf9-a2f21a1bf7f7",
+        "submittedAt": "2026-12-16T16:14:20.314Z",
+        "steps": [
+          {
+            "taskId": "T991",
+            "commit": "c4cfce67298588404956f25385fa28b86afb0bb1",
+            "at": "2026-12-16T16:14:20.281Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning",
+                "startedAt": "2026-12-16T16:13:16.770Z",
+                "finishedAt": "2026-12-16T16:14:20.049Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/voice src/pages/voices src/widgets/voice-warning",
+            "startedAt": "2026-12-16T16:13:16.770Z",
+            "finishedAt": "2026-12-16T16:14:20.049Z"
+          }
+        ],
+        "verifiedCommit": "c4cfce67298588404956f25385fa28b86afb0bb1"
+      }
+    },
+    {
+      "sequence": 1696,
+      "at": "2026-12-16T16:14:20.343Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "8d9bb7c5-aadd-4284-9369-b4dec668ddc3",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:11:16.694Z",
+          "finishedAt": "2026-12-16T16:14:20.343Z",
+          "error": null,
+          "summary": "I could not reproduce the review finding, so I changed no production code. I added the list-to-unmade-voice test the finding asked for, and it passes.\n\nThe new case in `navigation-hierarchy.test.tsx` goes from the 말투 list at scrollY 360 to an unmade voice. The `/voices/<id>` hop redirects to its 학습 데이터 screen. The test then checks three things: the one back link names 말투 with `href` `/voices`, the stored navigation entry for the materials URL is `/voices` with scrollY 360, and clicking ← goes to `/voices` and calls `scrollTo(0, 360)`.\n\nThe redirect hop already stores the list entry, so list-origin scroll restoration works with no change. On that hop the shell stores the materials entry as `/voices` with the list's scrollY. The `VoiceLayout` override only applies when the return in force is `/voices/<id>`, so it stays inactive here.\n\nThe task gate passed on the changed scope: changed-file lint and Prettier, 18 test files / 230 tests, `lint:fsd` and `lint:style`. I appended the correction note to the task result. The full suite, `pnpm build:web` and `tsc -b` are left to the shared batch gate. I ran no browser or E2E tests."
+        }
+      }
+    },
+    {
+      "sequence": 1697,
+      "at": "2026-12-16T16:14:20.661Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "6015de7c-e377-458c-9073-2b06331c6454",
+          "owner": "12b67330-0244-4b16-969a-eb06592bc548/reviewer-1",
+          "status": "reviewing",
+          "commit": "c4cfce67298588404956f25385fa28b86afb0bb1",
+          "baseCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+          "submissionId": "2ffa628e-38be-4d02-9bf9-a2f21a1bf7f7",
+          "createdAt": "2026-12-16T16:14:20.661Z"
+        }
+      }
+    },
+    {
+      "sequence": 1698,
+      "at": "2026-12-16T16:14:22.191Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "e49d5813-63cf-48da-9795-85876e642508",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:14:22.191Z"
+        }
+      }
+    },
+    {
+      "sequence": 1699,
+      "at": "2026-12-16T16:14:22.219Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "e49d5813-63cf-48da-9795-85876e642508",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:14:22.191Z"
+        }
+      }
+    },
+    {
+      "sequence": 1700,
+      "at": "2026-12-16T16:14:42.356Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "6015de7c-e377-458c-9073-2b06331c6454",
+          "owner": "12b67330-0244-4b16-969a-eb06592bc548/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T991 at c4cfce67298588404956f25385fa28b86afb0bb1 meets the reviewed return-navigation contract. The worker’s scoped gate passed 230 tests; the final gate remains with the coordinator host.",
+          "findings": [],
+          "commit": "c4cfce67298588404956f25385fa28b86afb0bb1",
+          "baseCommit": "c36217ed8fb82ad3836647a0079847ba2d2afba7",
+          "submissionId": "2ffa628e-38be-4d02-9bf9-a2f21a1bf7f7",
+          "createdAt": "2026-12-16T16:14:20.661Z",
+          "finishedAt": "2026-12-16T16:14:42.356Z"
+        }
+      }
+    },
+    {
+      "sequence": 1701,
+      "at": "2026-12-16T16:14:42.380Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "e49d5813-63cf-48da-9795-85876e642508",
+          "runner": "12b67330-0244-4b16-969a-eb06592bc548",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:14:22.191Z",
+          "finishedAt": "2026-12-16T16:14:42.380Z",
+          "error": null,
+          "summary": "T991 at c4cfce67298588404956f25385fa28b86afb0bb1 meets the reviewed return-navigation contract. The worker’s scoped gate passed 230 tests; the final gate remains with the coordinator host."
+        }
+      }
+    },
+    {
+      "sequence": 1702,
+      "at": "2026-12-16T16:14:42.439Z",
+      "type": "attempt",
+      "group": "ymk4c2",
+      "attemptId": "0c05c85a-28a1-4611-8caf-3e8c2fba281e",
+      "taskId": "T991",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
