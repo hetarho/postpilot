@@ -2477,8 +2477,8 @@
       "branch": "chore/gusta-0233",
       "head": "92e215f6cd12d18b13a7adad368318606092723c",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-16T13:31:24.263Z",
+      "status": "ready",
+      "at": "2026-12-16T13:31:29.478Z",
       "agentChecks": [],
       "verificationCommands": []
     }
