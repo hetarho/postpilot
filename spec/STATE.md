@@ -102,6 +102,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
 | uxmac | 3 | 9 | 9 | 0 | 0 | 0 | 0 | 2026-12-02T15:16:51.638Z | [history](work/uxmac.json) |
+| ymk4c1 | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 2026-12-16T15:49:16.695Z | [history](work/ymk4c1.json) |
 
 ## next
 - inspect work board for remaining tasks

@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T15:49:16.695Z",
+  "sourceCommit": "01cb0cac6a7ab62fdd51923935f677e7aa978b1a",
+  "group": {
+    "id": "ymk4c1",
+    "branch": "yammy/ym1217k4/1",
+    "status": "active",
+    "createdAt": "2026-12-16T15:48:09.059Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T987"
+    ],
+    "lastRun": {
+      "id": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T15:48:16.945Z",
+      "stoppedAt": "2026-12-16T15:49:15.260Z",
+      "dispatched": 1,
+      "outcome": "needs-attention",
+      "failures": [
+        {
+          "attempt": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+          "role": "worker",
+          "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+        }
+      ],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 0,
+    "remaining": 1,
+    "running": 0,
+    "review": 0,
+    "blocked": 1,
+    "unassigned": 0
+  },
+  "tasks": [
+    {
+      "id": "T987",
+      "title": "List the clip and template failure params the server sends",
+      "dep": [],
+      "status": "blocked"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "group": "ymk4c1",
+      "taskId": "T987",
+      "tasks": [
+        "T987"
+      ],
+      "lane": null,
+      "owner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
+      "contributors": [
+        "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1"
+      ],
+      "status": "blocked",
+      "reason": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+      "createdAt": "2026-12-16T15:48:17.121Z",
+      "startCommit": "01cb0cac6a7ab62fdd51923935f677e7aa978b1a",
+      "dispatch": {
+        "id": "f51f1a4f-9a1e-4044-8637-6c38eec17e9d",
+        "runner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+        "role": "worker",
+        "slot": 1,
+        "provider": "claude",
+        "model": "sonnet",
+        "status": "finished",
+        "startedAt": "2026-12-16T15:48:22.035Z",
+        "finishedAt": "2026-12-16T15:49:14.873Z",
+        "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+        "summary": "T987 is implemented. In `app-failure.ts`, `CLIP_INVALID_INPUT` now allows the optional params `cut_id`, `segment_id`, `observation_id`, `field` and `check`. `AUTHORING_FEATURE_UNAVAILABLE` now allows an optional `destination`. I added two cases to `app-failure.test.ts`: one for the clip reason with the three param shapes and one extra-param rejection, and one for the authoring reason with and without `destination` and one extra-param rejection. The task gate (`gate-fe.sh` on the listed paths) passed: the affected vitest files, changed-file lint, `lint:fsd` and `lint:style`. I did not run a pre-change check to confirm the new cases returned `UNKNOWN_FAILURE`. My first test run, made after the tests were added but before the source edit (the first `sed` edit failed), did show 2 failing tests of 10. I did not run `vibe check --tier task` separately. I did not run the shared batch gate (full suite, `pnpm build:web`, `tsc -b`). No backend, proto or i18n changes."
+      }
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1559,
+      "at": "2026-12-16T15:48:09.114Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymk4c1",
+        "branch": "yammy/ym1217k4/1",
+        "status": "preparing",
+        "createdAt": "2026-12-16T15:48:09.059Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T987"
+        ]
+      }
+    },
+    {
+      "sequence": 1560,
+      "at": "2026-12-16T15:48:09.180Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1561,
+      "at": "2026-12-16T15:48:16.973Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:48:16.945Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1562,
+      "at": "2026-12-16T15:48:17.121Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+        "group": "ymk4c1",
+        "taskId": "T987",
+        "tasks": [
+          "T987"
+        ],
+        "lane": null,
+        "owner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
+        "contributors": [
+          "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T15:48:17.121Z",
+        "startCommit": "01cb0cac6a7ab62fdd51923935f677e7aa978b1a"
+      }
+    },
+    {
+      "sequence": 1563,
+      "at": "2026-12-16T15:48:21.651Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1564,
+      "at": "2026-12-16T15:48:22.035Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f51f1a4f-9a1e-4044-8637-6c38eec17e9d",
+          "runner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T15:48:22.035Z"
+        }
+      }
+    },
+    {
+      "sequence": 1565,
+      "at": "2026-12-16T15:48:22.239Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f51f1a4f-9a1e-4044-8637-6c38eec17e9d",
+          "runner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T15:48:22.035Z"
+        }
+      }
+    },
+    {
+      "sequence": 1566,
+      "at": "2026-12-16T15:49:14.735Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1567,
+      "at": "2026-12-16T15:49:14.827Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "committing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+      }
+    },
+    {
+      "sequence": 1568,
+      "at": "2026-12-16T15:49:14.873Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "f51f1a4f-9a1e-4044-8637-6c38eec17e9d",
+          "runner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T15:48:22.035Z",
+          "finishedAt": "2026-12-16T15:49:14.873Z",
+          "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+          "summary": "T987 is implemented. In `app-failure.ts`, `CLIP_INVALID_INPUT` now allows the optional params `cut_id`, `segment_id`, `observation_id`, `field` and `check`. `AUTHORING_FEATURE_UNAVAILABLE` now allows an optional `destination`. I added two cases to `app-failure.test.ts`: one for the clip reason with the three param shapes and one extra-param rejection, and one for the authoring reason with and without `destination` and one extra-param rejection. The task gate (`gate-fe.sh` on the listed paths) passed: the affected vitest files, changed-file lint, `lint:fsd` and `lint:style`. I did not run a pre-change check to confirm the new cases returned `UNKNOWN_FAILURE`. My first test run, made after the tests were added but before the source edit (the first `sed` edit failed), did show 2 failing tests of 10. I did not run `vibe check --tier task` separately. I did not run the shared batch gate (full suite, `pnpm build:web`, `tsc -b`). No backend, proto or i18n changes."
+        }
+      }
+    },
+    {
+      "sequence": 1569,
+      "at": "2026-12-16T15:49:15.260Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:48:16.945Z",
+          "stoppedAt": "2026-12-16T15:49:15.260Z",
+          "dispatched": 1,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+              "role": "worker",
+              "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}
