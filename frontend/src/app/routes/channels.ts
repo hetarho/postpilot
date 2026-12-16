@@ -1,6 +1,6 @@
 import { createRoute, lazyRouteComponent, redirect } from '@tanstack/react-router'
 import { clipsSearchSchema } from '@/pages/clips'
-import { PostsPage, postsSearchSchema } from '@/pages/posts'
+import { postsSearchSchema } from '@/pages/posts'
 import { authenticatedRoute } from './tree'
 
 /** The 글 list and the 영상 list are 내 콘텐츠's own sections (THEME-38, POST-43, CLIP-41). */
@@ -8,7 +8,7 @@ const postsListRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/posts',
   validateSearch: postsSearchSchema,
-  component: PostsPage,
+  component: lazyRouteComponent(() => import('@/pages/posts'), 'PostsPage'),
 })
 const clipsListRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
