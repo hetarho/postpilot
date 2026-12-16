@@ -91,6 +91,7 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T986 | Cap the related tests in the repo task check | ARCH | - | todo |
+| T1004 | Offer the post a voice was opened from only when it is the owner's | THEME | T996 T1002 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
