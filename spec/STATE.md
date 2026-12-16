@@ -35,7 +35,7 @@
 | GUIDE | 31 | 31 | - | 0 |
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
-| THEME | 53 | 53 | - | 2 |
+| THEME | 54 | 54 | - | 2 |
 | THUMB | 7 | 7 | - | 0 |
 | MARKET | 2 | 2 | - | 1 |
 | MKT | 13 | 13 | - | 0 |
@@ -76,6 +76,7 @@
 | desktop-ux-policy-261007 | converted@261007 |
 | all-261008 | converted@261008 |
 | structure-261008 | converted@261008 |
+| voice-post-return-261217 | converted@261217 |
 | perf-quality-261109 | converted@261109 |
 | perf-quality-si4-261109 | converted@261109 |
 | perf-quality-sil5-261110 | converted@261110 |
@@ -90,6 +91,7 @@
 | T604 | Qualify browser rendering and static deployment | ARCH CLIP CDS INFRA | T588 T590 T599 T600 T601 T602 T748 T750 | blocked@261111 |
 | T697 | Expose Content-Range on private storage and gate the deploy on it | ARCH INFRA | - | blocked@261016 |
 | T986 | Cap the related tests in the repo task check | ARCH | - | todo |
+| T996 | Return to the post from a voice's screens opened from it | THEME | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
