@@ -23,8 +23,15 @@ func (a *PostJobs) ActiveForPost(ctx context.Context, slug string) (*post.Active
 	return a.project(found), err
 }
 func (a *PostJobs) ActiveOrdinaryForPost(ctx context.Context, user, slug string) (*post.ActiveJob, error) {
+	// One read first: its rows are a superset of every per-kind read's rows, so a post with
+	// no active job answers nil without asking once per ordinary kind.
+	subject := job.Subject{Dimension: post.JobSubject, ID: slug}
+	active, err := a.queue.ActiveFor(ctx, subject, job.Filter{UserID: user})
+	if err != nil || active == nil {
+		return nil, err
+	}
 	for _, kind := range a.ordinary {
-		found, err := a.queue.ActiveFor(ctx, job.Subject{Dimension: post.JobSubject, ID: slug}, job.Filter{UserID: user, Kind: kind})
+		found, err := a.queue.ActiveFor(ctx, subject, job.Filter{UserID: user, Kind: kind})
 		if err != nil {
 			return nil, err
 		}

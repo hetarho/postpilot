@@ -1,0 +1,682 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T16:36:15.971Z",
+  "sourceCommit": "dec5e878fb81d62d3cead60a6fd15573e6fbcabd",
+  "group": {
+    "id": "ymq4c1",
+    "branch": "yammy/ym1217q4/1",
+    "status": "active",
+    "createdAt": "2026-12-16T16:33:52.038Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "dec5e878fb81d62d3cead60a6fd15573e6fbcabd",
+      "at": "2026-12-16T16:36:04.399Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym1217q4",
+        "branch": "yammy/ym1217q4/1"
+      },
+      "checks": [
+        "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be-final.sh"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T998"
+    ],
+    "lastRun": {
+      "id": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T16:33:56.890Z",
+      "stoppedAt": "2026-12-16T16:36:14.207Z",
+      "dispatched": 2,
+      "outcome": "completed",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "group": "ymq4c1",
+      "taskId": "T998",
+      "tasks": [
+        "T998"
+      ],
+      "lane": null,
+      "owner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47/worker-1",
+      "contributors": [
+        "12d13ba2-5a2e-4c56-89a5-7d00029f3c47/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T16:33:57.099Z",
+      "startCommit": "ae8a47ad767ab82c9eb81bf32892b540ba5558ca",
+      "verifiedCommit": "b0f743b8086f0676d4fee2f0443b3be27b8a1d3d",
+      "submittedBase": "ae8a47ad767ab82c9eb81bf32892b540ba5558ca",
+      "submissionId": "bd17a524-918c-4f79-8119-da18daf570ea",
+      "submittedAt": "2026-12-16T16:35:13.777Z",
+      "integratedCommit": "dec5e878fb81d62d3cead60a6fd15573e6fbcabd",
+      "integratedAt": "2026-12-16T16:36:03.463Z",
+      "cleanedAt": "2026-12-16T16:36:14.159Z",
+      "risk": null,
+      "dispatch": {
+        "id": "6d762cb3-b351-44f2-945a-149e3b8086d3",
+        "runner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-16T16:35:15.469Z",
+        "finishedAt": "2026-12-16T16:35:35.211Z",
+        "error": null,
+        "summary": "T998 meets the acceptance criteria: the initial read avoids per-kind lookups when no active job exists, while the existing kind-order behavior remains intact. The worker reported the required checks passing, and the host runner will own the final gate."
+      },
+      "review": {
+        "id": "f3516602-5fc5-4a06-b4d4-de7cb3b84d8c",
+        "owner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T998 meets the acceptance criteria: the initial read avoids per-kind lookups when no active job exists, while the existing kind-order behavior remains intact. The worker reported the required checks passing, and the host runner will own the final gate.",
+        "findings": [],
+        "commit": "b0f743b8086f0676d4fee2f0443b3be27b8a1d3d",
+        "baseCommit": "ae8a47ad767ab82c9eb81bf32892b540ba5558ca",
+        "submissionId": "bd17a524-918c-4f79-8119-da18daf570ea",
+        "createdAt": "2026-12-16T16:35:14.134Z",
+        "finishedAt": "2026-12-16T16:35:35.173Z"
+      },
+      "steps": [
+        {
+          "taskId": "T998",
+          "commit": "b0f743b8086f0676d4fee2f0443b3be27b8a1d3d",
+          "at": "2026-12-16T16:35:13.752Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/app/... ./internal/post/... ./internal/job/...",
+              "startedAt": "2026-12-16T16:35:08.406Z",
+              "finishedAt": "2026-12-16T16:35:13.487Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/app/... ./internal/post/... ./internal/job/...",
+          "startedAt": "2026-12-16T16:35:08.406Z",
+          "finishedAt": "2026-12-16T16:35:13.487Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/app/... ./internal/post/... ./internal/job/...",
+          "startedAt": "2026-12-16T16:35:43.834Z",
+          "finishedAt": "2026-12-16T16:36:02.905Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1795,
+      "at": "2026-12-16T16:33:52.098Z",
+      "type": "group",
+      "group": "ymq4c1",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymq4c1",
+        "branch": "yammy/ym1217q4/1",
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:33:52.038Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T998"
+        ]
+      }
+    },
+    {
+      "sequence": 1796,
+      "at": "2026-12-16T16:33:52.178Z",
+      "type": "group",
+      "group": "ymq4c1",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1797,
+      "at": "2026-12-16T16:33:56.907Z",
+      "type": "group",
+      "group": "ymq4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:33:56.890Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1798,
+      "at": "2026-12-16T16:33:57.099Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+        "group": "ymq4c1",
+        "taskId": "T998",
+        "tasks": [
+          "T998"
+        ],
+        "lane": null,
+        "owner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47/worker-1",
+        "contributors": [
+          "12d13ba2-5a2e-4c56-89a5-7d00029f3c47/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T16:33:57.099Z",
+        "startCommit": "ae8a47ad767ab82c9eb81bf32892b540ba5558ca"
+      }
+    },
+    {
+      "sequence": 1799,
+      "at": "2026-12-16T16:34:02.022Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1800,
+      "at": "2026-12-16T16:34:02.673Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "fd777f0f-d9b8-44f5-a75a-0091fe13f6f7",
+          "runner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:34:02.673Z"
+        }
+      }
+    },
+    {
+      "sequence": 1801,
+      "at": "2026-12-16T16:34:02.939Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "fd777f0f-d9b8-44f5-a75a-0091fe13f6f7",
+          "runner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T16:34:02.673Z"
+        }
+      }
+    },
+    {
+      "sequence": 1808,
+      "at": "2026-12-16T16:35:07.657Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1809,
+      "at": "2026-12-16T16:35:08.142Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1810,
+      "at": "2026-12-16T16:35:08.197Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1811,
+      "at": "2026-12-16T16:35:13.777Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "b0f743b8086f0676d4fee2f0443b3be27b8a1d3d",
+        "submittedBase": "ae8a47ad767ab82c9eb81bf32892b540ba5558ca",
+        "submissionId": "bd17a524-918c-4f79-8119-da18daf570ea",
+        "submittedAt": "2026-12-16T16:35:13.777Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T998",
+            "commit": "b0f743b8086f0676d4fee2f0443b3be27b8a1d3d",
+            "at": "2026-12-16T16:35:13.752Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/app/... ./internal/post/... ./internal/job/...",
+                "startedAt": "2026-12-16T16:35:08.406Z",
+                "finishedAt": "2026-12-16T16:35:13.487Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/app/... ./internal/post/... ./internal/job/...",
+            "startedAt": "2026-12-16T16:35:08.406Z",
+            "finishedAt": "2026-12-16T16:35:13.487Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1812,
+      "at": "2026-12-16T16:35:13.807Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "fd777f0f-d9b8-44f5-a75a-0091fe13f6f7",
+          "runner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:34:02.673Z",
+          "finishedAt": "2026-12-16T16:35:13.807Z",
+          "error": null,
+          "summary": "ActiveOrdinaryForPost now makes one ActiveFor read for the user's jobs on the post. It returns nil when that read finds nothing. Otherwise the per-kind loop runs unchanged. I added post_jobs_test.go, which wraps a real migrated job store to count ActiveFor calls. Counts per case: no job 1 (was 5); active generate job 2; only a non-ordinary job 6; another user's post 1; empty user with an active generate job 2. Both acceptance commands passed (gofmt, go vet, the experiment/app, post and job packages, and the cmd/api pin). I did not run `vibe check --tier task`, a build or the full suite. Both acceptance lines are ticked `[v]` and the four result lines are written. The edits are uncommitted for the host runner."
+        }
+      }
+    },
+    {
+      "sequence": 1813,
+      "at": "2026-12-16T16:35:14.134Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "f3516602-5fc5-4a06-b4d4-de7cb3b84d8c",
+          "owner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47/reviewer-1",
+          "status": "reviewing",
+          "commit": "b0f743b8086f0676d4fee2f0443b3be27b8a1d3d",
+          "baseCommit": "ae8a47ad767ab82c9eb81bf32892b540ba5558ca",
+          "submissionId": "bd17a524-918c-4f79-8119-da18daf570ea",
+          "createdAt": "2026-12-16T16:35:14.134Z"
+        }
+      }
+    },
+    {
+      "sequence": 1814,
+      "at": "2026-12-16T16:35:15.469Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "6d762cb3-b351-44f2-945a-149e3b8086d3",
+          "runner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-16T16:35:15.469Z"
+        }
+      }
+    },
+    {
+      "sequence": 1815,
+      "at": "2026-12-16T16:35:15.497Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "6d762cb3-b351-44f2-945a-149e3b8086d3",
+          "runner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-16T16:35:15.469Z"
+        }
+      }
+    },
+    {
+      "sequence": 1819,
+      "at": "2026-12-16T16:35:35.173Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "f3516602-5fc5-4a06-b4d4-de7cb3b84d8c",
+          "owner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T998 meets the acceptance criteria: the initial read avoids per-kind lookups when no active job exists, while the existing kind-order behavior remains intact. The worker reported the required checks passing, and the host runner will own the final gate.",
+          "findings": [],
+          "commit": "b0f743b8086f0676d4fee2f0443b3be27b8a1d3d",
+          "baseCommit": "ae8a47ad767ab82c9eb81bf32892b540ba5558ca",
+          "submissionId": "bd17a524-918c-4f79-8119-da18daf570ea",
+          "createdAt": "2026-12-16T16:35:14.134Z",
+          "finishedAt": "2026-12-16T16:35:35.173Z"
+        }
+      }
+    },
+    {
+      "sequence": 1820,
+      "at": "2026-12-16T16:35:35.211Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "6d762cb3-b351-44f2-945a-149e3b8086d3",
+          "runner": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-16T16:35:15.469Z",
+          "finishedAt": "2026-12-16T16:35:35.211Z",
+          "error": null,
+          "summary": "T998 meets the acceptance criteria: the initial read avoids per-kind lookups when no active job exists, while the existing kind-order behavior remains intact. The worker reported the required checks passing, and the host runner will own the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 1821,
+      "at": "2026-12-16T16:35:35.313Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1822,
+      "at": "2026-12-16T16:36:03.180Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/experiment/app/... ./internal/post/... ./internal/job/...",
+            "startedAt": "2026-12-16T16:35:43.834Z",
+            "finishedAt": "2026-12-16T16:36:02.905Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1823,
+      "at": "2026-12-16T16:36:03.463Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "dec5e878fb81d62d3cead60a6fd15573e6fbcabd",
+        "integratedAt": "2026-12-16T16:36:03.463Z"
+      }
+    },
+    {
+      "sequence": 1824,
+      "at": "2026-12-16T16:36:04.416Z",
+      "type": "group",
+      "group": "ymq4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "dec5e878fb81d62d3cead60a6fd15573e6fbcabd",
+          "at": "2026-12-16T16:36:04.399Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym1217q4",
+            "branch": "yammy/ym1217q4/1"
+          },
+          "checks": [
+            "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be-final.sh"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 1825,
+      "at": "2026-12-16T16:36:04.589Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1826,
+      "at": "2026-12-16T16:36:14.159Z",
+      "type": "attempt",
+      "group": "ymq4c1",
+      "attemptId": "1bb7132a-5dcd-4a1b-8496-433e337c649d",
+      "taskId": "T998",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-16T16:36:14.159Z"
+      }
+    },
+    {
+      "sequence": 1827,
+      "at": "2026-12-16T16:36:14.207Z",
+      "type": "group",
+      "group": "ymq4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "12d13ba2-5a2e-4c56-89a5-7d00029f3c47",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T16:33:56.890Z",
+          "stoppedAt": "2026-12-16T16:36:14.207Z",
+          "dispatched": 2,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}

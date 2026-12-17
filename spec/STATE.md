@@ -91,6 +91,7 @@
 | posts-route-lazy-261217 | converted@261217 |
 | motion-lazy-features-261217 | converted@261217 |
 | naver-marker-emoji-fold-261217 | converted@261217 |
+| post-active-job-read-261217 | converted@261217 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -122,6 +123,7 @@
 | ymp3c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T15:57:55.113Z | [history](work/ymp3c1.json) |
 | ymp3c2 | 2 | 3 | 3 | 0 | 0 | 0 | 0 | 2026-12-16T16:42:05.002Z | [history](work/ymp3c2.json) |
 | ymp3c3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:57:59.078Z | [history](work/ymp3c3.json) |
+| ymq4c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:36:15.971Z | [history](work/ymq4c1.json) |
 
 ## next
 - inspect work board for remaining tasks
