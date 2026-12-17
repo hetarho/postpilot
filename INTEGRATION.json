@@ -2519,8 +2519,8 @@
   },
   "gate": {
     "token": "7dd37424-3cdf-474c-b92c-3f0f4f101c22",
-    "owner": "921f9105",
-    "ownerId": "30c0f5af98a2576c01d69053",
+    "owner": "0d4276a4",
+    "ownerId": "ef3703918b25efe3b165b3ee",
     "agentExpiry": "exclude",
     "via": "merge",
     "executor": {
@@ -3484,7 +3484,14 @@
       "from": "0.12.3",
       "to": "0.12.4"
     },
-    "ciCommands": []
+    "ciCommands": [],
+    "adopted": [
+      {
+        "from": "921f9105",
+        "by": "0d4276a4",
+        "at": "2026-12-17T09:28:50.584Z"
+      }
+    ]
   },
   "history": [
     {
