@@ -2517,7 +2517,85 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "7dd37424-3cdf-474c-b92c-3f0f4f101c22",
+    "owner": "921f9105",
+    "ownerId": "30c0f5af98a2576c01d69053",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 1546011
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "4215f1b419866b67a706582d97a07b207ad59f27",
+    "cohort": [
+      {
+        "id": "30c0f5af98a2576c01d69053",
+        "tag": "921f9105",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-921f9105-8a59bfa2",
+        "head": "7f02904c8354981ba357d9585c8deab169908965",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "cc4c22ea189dc973ea6dab6a",
+        "tag": "cx1119",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-cx1119-7a331011",
+        "status": "paused",
+        "at": "2026-11-19T02:50:21.065Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "1ad0a646fffbca6c42863aaa",
+        "tag": "thumbrel",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-thumbrel-3564c6e1",
+        "status": "paused",
+        "at": "2026-12-01T13:38:25.118Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "a9414f1ce120e472df39ef87",
+        "tag": "uxone",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-uxone-0674d2cb",
+        "status": "paused",
+        "at": "2026-12-02T07:00:36.386Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "050556c46f9a00b6063a136a",
+        "tag": "17ed6d22",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "work/uxone-par",
+        "status": "working",
+        "at": "2026-12-02T05:56:23.983Z",
+        "reason": "no-signal"
+      },
+      {
+        "tag": "upd1203",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "chore/gusta-0180",
+        "id": "4c3c797ce063e47b292b4916",
+        "at": "2026-12-03T00:59Z",
+        "reason": "no-signal"
+      }
+    ],
+    "at": "2026-12-17T08:39:21.905Z",
+    "deadline": "2026-12-17T09:39:08.046Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "259c9c7d-2dcc-43e5-bec2-59852a174f1f",
