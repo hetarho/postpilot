@@ -38,7 +38,7 @@ func (a postVoices) voices() *voice.Service {
 }
 
 func (a postVoices) Voices(ctx context.Context, userID string) ([]post.VoiceRef, error) {
-	voices, err := a.voices().ListVoices(ctx, userID)
+	voices, err := a.voices().ListVoiceDirectory(ctx, userID)
 	if err != nil {
 		return nil, err
 	}

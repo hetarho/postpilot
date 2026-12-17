@@ -49,12 +49,23 @@ func (s *Service) ConfigurePhotos(objects ObjectStore, limits PhotoLimits) {
 
 // --- directory ---
 
-// ListVoices is the directory, each voice not yet made carrying its readiness (VOICE-9). The
-// bodies of every such voice are read at once, however many there are.
-func (s *Service) ListVoices(ctx context.Context, userID string) ([]Voice, error) {
+// ListVoiceDirectory is the directory rows as stored, in directory order, without reading any
+// 학습 글: ReadinessPercent is left zero. Internal lookups that need only a voice's id, name,
+// made, default or deleted state use it; VOICE-9's ListVoices is the read that carries readiness.
+func (s *Service) ListVoiceDirectory(ctx context.Context, userID string) ([]Voice, error) {
 	voices, err := s.directory.ListVoices(ctx, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list voices: %w", err)
+	}
+	return voices, nil
+}
+
+// ListVoices is the directory, each voice not yet made carrying its readiness (VOICE-9). The
+// bodies of every such voice are read at once, however many there are.
+func (s *Service) ListVoices(ctx context.Context, userID string) ([]Voice, error) {
+	voices, err := s.ListVoiceDirectory(ctx, userID)
+	if err != nil {
+		return nil, err
 	}
 	var unmade []string
 	for _, found := range voices {

@@ -55,6 +55,7 @@
 |---|---|
 | test-audit-261203 | converted@261203 |
 | test-audit-261119 | converted@261201 |
+| voice-directory-read-261217 | converted@261217 |
 | redesign-261119 | converted@261119 |
 | audio-true-peak-261117 | converted@261117 |
 | tidy-261116 | converted@261116 |
@@ -100,6 +101,7 @@
 | cxperf01 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-01T05:47:18.807Z | [history](work/cxperf01.json) |
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
 | uxmac | 3 | 9 | 9 | 0 | 0 | 0 | 0 | 2026-12-02T15:16:51.638Z | [history](work/uxmac.json) |
+| ymb2c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T15:55:40.382Z | [history](work/ymb2c1.json) |
 
 ## next
 - inspect work board for remaining tasks

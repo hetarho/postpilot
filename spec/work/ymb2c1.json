@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T15:55:40.382Z",
+  "sourceCommit": "361fb3e5dd647d3c0ba0e19f3b4500052d540397",
+  "group": {
+    "id": "ymb2c1",
+    "branch": "yammy/ym1217b2/1",
+    "status": "active",
+    "createdAt": "2026-12-16T15:51:51.377Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "361fb3e5dd647d3c0ba0e19f3b4500052d540397",
+      "at": "2026-12-16T15:55:23.353Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym1217b2",
+        "branch": "yammy/ym1217b2/1"
+      },
+      "checks": [
+        "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be-final.sh"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T988"
+    ],
+    "lastRun": {
+      "id": "96afab3b-681a-4009-aadb-b3ad6ca40bce",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T15:54:20.252Z",
+      "stoppedAt": "2026-12-16T15:55:36.569Z",
+      "dispatched": 1,
+      "outcome": "completed",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "group": "ymb2c1",
+      "taskId": "T988",
+      "tasks": [
+        "T988"
+      ],
+      "lane": null,
+      "owner": "claude-worker-b1",
+      "contributors": [
+        "claude-worker-b1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T15:51:52.220Z",
+      "startCommit": "d6b26615ff4605b4e3c7d99eba224bec17321310",
+      "verifiedCommit": "b69c4205fe77c050295b43c1f507e7d1305bb280",
+      "submittedBase": "d6b26615ff4605b4e3c7d99eba224bec17321310",
+      "submissionId": "b7d442b2-eb3a-46ca-9c06-c75dd932f88f",
+      "submittedAt": "2026-12-16T15:53:33.938Z",
+      "integratedCommit": "361fb3e5dd647d3c0ba0e19f3b4500052d540397",
+      "integratedAt": "2026-12-16T15:55:22.371Z",
+      "cleanedAt": "2026-12-16T15:55:36.521Z",
+      "risk": null,
+      "dispatch": {
+        "id": "008c8c9d-6ca6-44a0-9259-486f2e435660",
+        "runner": "96afab3b-681a-4009-aadb-b3ad6ca40bce",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": "sonnet",
+        "status": "finished",
+        "startedAt": "2026-12-16T15:54:22.244Z",
+        "finishedAt": "2026-12-16T15:54:41.104Z",
+        "error": null,
+        "summary": "T988 matches its acceptance and ARCH-7/24. I did not run the tests; I read the diff and the worker's recorded evidence. voice.Service.ListVoiceDirectory returns the stored directory rows with ReadinessPercent left at zero and reads no 학습 글 body. ListVoices now builds on it and keeps its batched readiness read, so the directory is still read in one place and the ListVoices RPC is unchanged. postVoices.Voices, clipUploadVoice.DefaultClipVoice and templateHeadingVoice.DefaultVoiceStyle use only ID, Name, Deleted(), Made and IsDefault, so dropping readiness cannot change their behaviour. The error wrapping stays \"list voices: ...\" because ListVoices returns the helper's error unchanged. TestVoiceDirectoryReadsNoSampleBodies uses the existing countingStore. It checks zero per-voice and zero batch body reads for the directory read, identical ids, names, Made, IsDefault, Deleted and order against ListVoices, and non-zero readiness for the not-made voice in ListVoices. No existing test changed, and the task file's result section is filled in."
+      },
+      "review": {
+        "id": "c70ce396-4222-415a-aabd-b601a66cafd6",
+        "owner": "96afab3b-681a-4009-aadb-b3ad6ca40bce/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T988 matches its acceptance and ARCH-7/24. I did not run the tests; I read the diff and the worker's recorded evidence. voice.Service.ListVoiceDirectory returns the stored directory rows with ReadinessPercent left at zero and reads no 학습 글 body. ListVoices now builds on it and keeps its batched readiness read, so the directory is still read in one place and the ListVoices RPC is unchanged. postVoices.Voices, clipUploadVoice.DefaultClipVoice and templateHeadingVoice.DefaultVoiceStyle use only ID, Name, Deleted(), Made and IsDefault, so dropping readiness cannot change their behaviour. The error wrapping stays \"list voices: ...\" because ListVoices returns the helper's error unchanged. TestVoiceDirectoryReadsNoSampleBodies uses the existing countingStore. It checks zero per-voice and zero batch body reads for the directory read, identical ids, names, Made, IsDefault, Deleted and order against ListVoices, and non-zero readiness for the not-made voice in ListVoices. No existing test changed, and the task file's result section is filled in.",
+        "findings": [],
+        "commit": "b69c4205fe77c050295b43c1f507e7d1305bb280",
+        "baseCommit": "d6b26615ff4605b4e3c7d99eba224bec17321310",
+        "submissionId": "b7d442b2-eb3a-46ca-9c06-c75dd932f88f",
+        "createdAt": "2026-12-16T15:54:20.597Z",
+        "finishedAt": "2026-12-16T15:54:41.075Z"
+      },
+      "steps": [
+        {
+          "taskId": "T988",
+          "commit": "b69c4205fe77c050295b43c1f507e7d1305bb280",
+          "at": "2026-12-16T15:53:33.915Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/voice/... ./internal/post/... ./cmd/api/...",
+              "startedAt": "2026-12-16T15:53:12.703Z",
+              "finishedAt": "2026-12-16T15:53:33.694Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/voice/... ./internal/post/... ./cmd/api/...",
+          "startedAt": "2026-12-16T15:53:12.703Z",
+          "finishedAt": "2026-12-16T15:53:33.694Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/voice/... ./internal/post/... ./cmd/api/...",
+          "startedAt": "2026-12-16T15:54:46.262Z",
+          "finishedAt": "2026-12-16T15:55:21.860Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1576,
+      "at": "2026-12-16T15:51:51.435Z",
+      "type": "group",
+      "group": "ymb2c1",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymb2c1",
+        "branch": "yammy/ym1217b2/1",
+        "status": "preparing",
+        "createdAt": "2026-12-16T15:51:51.377Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T988"
+        ]
+      }
+    },
+    {
+      "sequence": 1577,
+      "at": "2026-12-16T15:51:51.506Z",
+      "type": "group",
+      "group": "ymb2c1",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1578,
+      "at": "2026-12-16T15:51:52.220Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+        "group": "ymb2c1",
+        "taskId": "T988",
+        "tasks": [
+          "T988"
+        ],
+        "lane": null,
+        "owner": "claude-worker-b1",
+        "contributors": [
+          "claude-worker-b1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T15:51:52.220Z",
+        "startCommit": "d6b26615ff4605b4e3c7d99eba224bec17321310"
+      }
+    },
+    {
+      "sequence": 1581,
+      "at": "2026-12-16T15:51:56.697Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1587,
+      "at": "2026-12-16T15:53:12.461Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1588,
+      "at": "2026-12-16T15:53:33.938Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "b69c4205fe77c050295b43c1f507e7d1305bb280",
+        "submittedBase": "d6b26615ff4605b4e3c7d99eba224bec17321310",
+        "submissionId": "b7d442b2-eb3a-46ca-9c06-c75dd932f88f",
+        "submittedAt": "2026-12-16T15:53:33.938Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T988",
+            "commit": "b69c4205fe77c050295b43c1f507e7d1305bb280",
+            "at": "2026-12-16T15:53:33.915Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/voice/... ./internal/post/... ./cmd/api/...",
+                "startedAt": "2026-12-16T15:53:12.703Z",
+                "finishedAt": "2026-12-16T15:53:33.694Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/voice/... ./internal/post/... ./cmd/api/...",
+            "startedAt": "2026-12-16T15:53:12.703Z",
+            "finishedAt": "2026-12-16T15:53:33.694Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1593,
+      "at": "2026-12-16T15:54:20.280Z",
+      "type": "group",
+      "group": "ymb2c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "96afab3b-681a-4009-aadb-b3ad6ca40bce",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:54:20.252Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1594,
+      "at": "2026-12-16T15:54:20.597Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "c70ce396-4222-415a-aabd-b601a66cafd6",
+          "owner": "96afab3b-681a-4009-aadb-b3ad6ca40bce/reviewer-1",
+          "status": "reviewing",
+          "commit": "b69c4205fe77c050295b43c1f507e7d1305bb280",
+          "baseCommit": "d6b26615ff4605b4e3c7d99eba224bec17321310",
+          "submissionId": "b7d442b2-eb3a-46ca-9c06-c75dd932f88f",
+          "createdAt": "2026-12-16T15:54:20.597Z"
+        }
+      }
+    },
+    {
+      "sequence": 1595,
+      "at": "2026-12-16T15:54:22.244Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "008c8c9d-6ca6-44a0-9259-486f2e435660",
+          "runner": "96afab3b-681a-4009-aadb-b3ad6ca40bce",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T15:54:22.244Z"
+        }
+      }
+    },
+    {
+      "sequence": 1596,
+      "at": "2026-12-16T15:54:22.267Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "008c8c9d-6ca6-44a0-9259-486f2e435660",
+          "runner": "96afab3b-681a-4009-aadb-b3ad6ca40bce",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T15:54:22.244Z"
+        }
+      }
+    },
+    {
+      "sequence": 1597,
+      "at": "2026-12-16T15:54:41.075Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "c70ce396-4222-415a-aabd-b601a66cafd6",
+          "owner": "96afab3b-681a-4009-aadb-b3ad6ca40bce/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T988 matches its acceptance and ARCH-7/24. I did not run the tests; I read the diff and the worker's recorded evidence. voice.Service.ListVoiceDirectory returns the stored directory rows with ReadinessPercent left at zero and reads no 학습 글 body. ListVoices now builds on it and keeps its batched readiness read, so the directory is still read in one place and the ListVoices RPC is unchanged. postVoices.Voices, clipUploadVoice.DefaultClipVoice and templateHeadingVoice.DefaultVoiceStyle use only ID, Name, Deleted(), Made and IsDefault, so dropping readiness cannot change their behaviour. The error wrapping stays \"list voices: ...\" because ListVoices returns the helper's error unchanged. TestVoiceDirectoryReadsNoSampleBodies uses the existing countingStore. It checks zero per-voice and zero batch body reads for the directory read, identical ids, names, Made, IsDefault, Deleted and order against ListVoices, and non-zero readiness for the not-made voice in ListVoices. No existing test changed, and the task file's result section is filled in.",
+          "findings": [],
+          "commit": "b69c4205fe77c050295b43c1f507e7d1305bb280",
+          "baseCommit": "d6b26615ff4605b4e3c7d99eba224bec17321310",
+          "submissionId": "b7d442b2-eb3a-46ca-9c06-c75dd932f88f",
+          "createdAt": "2026-12-16T15:54:20.597Z",
+          "finishedAt": "2026-12-16T15:54:41.075Z"
+        }
+      }
+    },
+    {
+      "sequence": 1598,
+      "at": "2026-12-16T15:54:41.104Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "008c8c9d-6ca6-44a0-9259-486f2e435660",
+          "runner": "96afab3b-681a-4009-aadb-b3ad6ca40bce",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T15:54:22.244Z",
+          "finishedAt": "2026-12-16T15:54:41.104Z",
+          "error": null,
+          "summary": "T988 matches its acceptance and ARCH-7/24. I did not run the tests; I read the diff and the worker's recorded evidence. voice.Service.ListVoiceDirectory returns the stored directory rows with ReadinessPercent left at zero and reads no 학습 글 body. ListVoices now builds on it and keeps its batched readiness read, so the directory is still read in one place and the ListVoices RPC is unchanged. postVoices.Voices, clipUploadVoice.DefaultClipVoice and templateHeadingVoice.DefaultVoiceStyle use only ID, Name, Deleted(), Made and IsDefault, so dropping readiness cannot change their behaviour. The error wrapping stays \"list voices: ...\" because ListVoices returns the helper's error unchanged. TestVoiceDirectoryReadsNoSampleBodies uses the existing countingStore. It checks zero per-voice and zero batch body reads for the directory read, identical ids, names, Made, IsDefault, Deleted and order against ListVoices, and non-zero readiness for the not-made voice in ListVoices. No existing test changed, and the task file's result section is filled in."
+        }
+      }
+    },
+    {
+      "sequence": 1599,
+      "at": "2026-12-16T15:54:41.163Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1604,
+      "at": "2026-12-16T15:55:22.075Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be.sh ./internal/voice/... ./internal/post/... ./cmd/api/...",
+            "startedAt": "2026-12-16T15:54:46.262Z",
+            "finishedAt": "2026-12-16T15:55:21.860Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1605,
+      "at": "2026-12-16T15:55:22.371Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "361fb3e5dd647d3c0ba0e19f3b4500052d540397",
+        "integratedAt": "2026-12-16T15:55:22.371Z"
+      }
+    },
+    {
+      "sequence": 1606,
+      "at": "2026-12-16T15:55:23.370Z",
+      "type": "group",
+      "group": "ymb2c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "361fb3e5dd647d3c0ba0e19f3b4500052d540397",
+          "at": "2026-12-16T15:55:23.353Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym1217b2",
+            "branch": "yammy/ym1217b2/1"
+          },
+          "checks": [
+            "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-be-final.sh"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 1607,
+      "at": "2026-12-16T15:55:23.637Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1608,
+      "at": "2026-12-16T15:55:36.521Z",
+      "type": "attempt",
+      "group": "ymb2c1",
+      "attemptId": "264f8d09-2fa4-4867-a547-c108f424b1aa",
+      "taskId": "T988",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-16T15:55:36.521Z"
+      }
+    },
+    {
+      "sequence": 1609,
+      "at": "2026-12-16T15:55:36.569Z",
+      "type": "group",
+      "group": "ymb2c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "96afab3b-681a-4009-aadb-b3ad6ca40bce",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:54:20.252Z",
+          "stoppedAt": "2026-12-16T15:55:36.569Z",
+          "dispatched": 1,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}

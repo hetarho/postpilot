@@ -8,7 +8,7 @@ import (
 type clipUploadVoice struct{ service *voice.Service }
 
 func (a clipUploadVoice) DefaultClipVoice(ctx context.Context, user, language string) (string, error) {
-	voices, err := a.service.ListVoices(ctx, user)
+	voices, err := a.service.ListVoiceDirectory(ctx, user)
 	if err != nil {
 		return "", err
 	}

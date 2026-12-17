@@ -1387,3 +1387,47 @@ func TestAnalysesAreGuardedPerVoiceThroughTheQueue(t *testing.T) {
 		t.Fatalf("delete with a queued analysis = %v", err)
 	}
 }
+
+// The readiness-free directory read serves post reads and default-voice lookups: the same rows as
+// ListVoices, no 학습 글 body read, while ListVoices keeps the readiness.
+func TestVoiceDirectoryReadsNoSampleBodies(t *testing.T) {
+	h := newVoiceHarness(t)
+	counting := &countingStore{Store: h.store}
+	svc := voice.NewService(counting, h.models, h.jobs)
+	ctx := context.Background()
+	first := h.voice("alice")
+	second, err := svc.CreateVoice(ctx, "alice", "리뷰 말투")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.makeVoice(t, "alice", first)
+	h.addSample(t, "alice", second.ID, "second-1", "카페", strings.Repeat("커피가 고소했어요. ", 9), time.Now().Add(-time.Hour))
+
+	counting.bodyReads, counting.batchBodyReads = 0, 0
+	directory, err := svc.ListVoiceDirectory(ctx, "alice")
+	if err != nil || len(directory) != 2 {
+		t.Fatalf("directory = %d voices err=%v", len(directory), err)
+	}
+	if counting.bodyReads != 0 || counting.batchBodyReads != 0 {
+		t.Fatalf("the directory read bodies %d times at once and %d times per voice", counting.batchBodyReads, counting.bodyReads)
+	}
+	listed, err := svc.ListVoices(ctx, "alice")
+	if err != nil || len(listed) != len(directory) {
+		t.Fatalf("listed = %d voices err=%v", len(listed), err)
+	}
+	if counting.batchBodyReads < 1 {
+		t.Fatalf("ListVoices read bodies %d times, want at least 1", counting.batchBodyReads)
+	}
+	for i, found := range directory {
+		got := listed[i]
+		if found.ID != got.ID || found.Name != got.Name || found.Made != got.Made || found.IsDefault != got.IsDefault || found.Deleted() != got.Deleted() {
+			t.Fatalf("row %d differs: %+v vs %+v", i, found, got)
+		}
+		if found.ReadinessPercent != 0 {
+			t.Fatalf("directory row %d carries readiness %d", i, found.ReadinessPercent)
+		}
+		if !got.Made && got.ReadinessPercent == 0 {
+			t.Fatalf("ListVoices lost the readiness of %s", got.ID)
+		}
+	}
+}
