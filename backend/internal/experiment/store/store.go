@@ -135,6 +135,8 @@ func (s *Store) List(ctx context.Context, userID string, stage experiment.Stage,
 	return out, nil
 }
 
+// PendingForPost is the post's undecided write comparison as its head row only: ID, JobID and
+// the other columns of the experiment, no Candidates. Get loads them.
 func (s *Store) PendingForPost(ctx context.Context, userID, postSlug string) (*experiment.Experiment, error) {
 	row, err := s.read.PendingWriteForPost(ctx, sqlc.PendingWriteForPostParams{UserID: userID, PostSlug: nullString(postSlug)})
 	if errors.Is(err, sql.ErrNoRows) {
@@ -143,8 +145,11 @@ func (s *Store) PendingForPost(ctx context.Context, userID, postSlug string) (*e
 	if err != nil {
 		return nil, fmt.Errorf("pending experiment: %w", err)
 	}
-	found, err := s.withCandidates(ctx, row)
-	return &found, err
+	found, err := toExperiment(row)
+	if err != nil {
+		return nil, err
+	}
+	return &found, nil
 }
 
 func (s *Store) BlockingWriteForPost(ctx context.Context, userID, postSlug string) (string, error) {

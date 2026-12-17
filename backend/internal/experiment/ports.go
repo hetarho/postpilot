@@ -18,6 +18,7 @@ type RunLedger interface {
 	Get(ctx context.Context, id string) (Experiment, error)
 	// List is the account's comparisons newest first; an empty stage or source is every one.
 	List(ctx context.Context, userID string, stage Stage, source Source) ([]Experiment, error)
+	// PendingForPost is the post's undecided write comparison, head row only: no Candidates; Get loads them.
 	PendingForPost(ctx context.Context, userID, postSlug string) (*Experiment, error)
 	BlockingWriteForPost(ctx context.Context, userID, postSlug string) (string, error)
 	SetJob(ctx context.Context, id, userID, jobID string) error
