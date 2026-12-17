@@ -1,0 +1,950 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T15:56:30.145Z",
+  "sourceCommit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+  "group": {
+    "id": "ymk4c1",
+    "branch": "yammy/ym1217k4/1",
+    "status": "active",
+    "createdAt": "2026-12-16T15:48:09.059Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+      "at": "2026-12-16T15:56:13.267Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym1217k4",
+        "branch": "yammy/ym1217k4/1"
+      },
+      "checks": [
+        "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe-final.sh"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T987"
+    ],
+    "lastRun": {
+      "id": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T15:52:19.401Z",
+      "stoppedAt": "2026-12-16T15:56:27.475Z",
+      "dispatched": 1,
+      "outcome": "completed",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "group": "ymk4c1",
+      "taskId": "T987",
+      "tasks": [
+        "T987"
+      ],
+      "lane": null,
+      "owner": "15376192-0c42-4035-9262-4981235debce/worker-1",
+      "contributors": [
+        "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
+        "15376192-0c42-4035-9262-4981235debce/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T15:48:17.121Z",
+      "startCommit": "01cb0cac6a7ab62fdd51923935f677e7aa978b1a",
+      "verifiedCommit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+      "submittedBase": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+      "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+      "submittedAt": "2026-12-16T15:51:56.855Z",
+      "integratedCommit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+      "integratedAt": "2026-12-16T15:56:12.462Z",
+      "cleanedAt": "2026-12-16T15:56:27.445Z",
+      "risk": null,
+      "dispatch": {
+        "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
+        "runner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6-luna",
+        "status": "finished",
+        "startedAt": "2026-12-16T15:52:21.454Z",
+        "finishedAt": "2026-12-16T15:54:57.515Z",
+        "error": null,
+        "summary": "T987 adds only the server-sent params to the two reason allowlists; validateParams still rejects any unlisted key. The new cases cover the requested payloads and extra-param rejection. The worker record reports the focused gate passed on the pinned commit; the coordinator retains the final gate."
+      },
+      "review": {
+        "id": "6c2396cc-58dc-4f98-be71-27120fdb113d",
+        "owner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T987 adds only the server-sent params to the two reason allowlists; validateParams still rejects any unlisted key. The new cases cover the requested payloads and extra-param rejection. The worker record reports the focused gate passed on the pinned commit; the coordinator retains the final gate.",
+        "findings": [],
+        "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+        "baseCommit": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+        "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+        "createdAt": "2026-12-16T15:52:19.764Z",
+        "finishedAt": "2026-12-16T15:54:57.489Z"
+      },
+      "steps": [
+        {
+          "taskId": "T987",
+          "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+          "at": "2026-12-16T15:51:56.834Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+              "startedAt": "2026-12-16T15:51:56.601Z",
+              "finishedAt": "2026-12-16T15:51:56.601Z",
+              "cached": "2026-12-16T15:51:52.499Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+          "startedAt": "2026-12-16T15:51:56.601Z",
+          "finishedAt": "2026-12-16T15:51:56.601Z",
+          "cached": "2026-12-16T15:51:52.499Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+          "startedAt": "2026-12-16T15:55:22.559Z",
+          "finishedAt": "2026-12-16T15:56:11.809Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1559,
+      "at": "2026-12-16T15:48:09.114Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymk4c1",
+        "branch": "yammy/ym1217k4/1",
+        "status": "preparing",
+        "createdAt": "2026-12-16T15:48:09.059Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T987"
+        ]
+      }
+    },
+    {
+      "sequence": 1560,
+      "at": "2026-12-16T15:48:09.180Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1561,
+      "at": "2026-12-16T15:48:16.973Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:48:16.945Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1562,
+      "at": "2026-12-16T15:48:17.121Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+        "group": "ymk4c1",
+        "taskId": "T987",
+        "tasks": [
+          "T987"
+        ],
+        "lane": null,
+        "owner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
+        "contributors": [
+          "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T15:48:17.121Z",
+        "startCommit": "01cb0cac6a7ab62fdd51923935f677e7aa978b1a"
+      }
+    },
+    {
+      "sequence": 1563,
+      "at": "2026-12-16T15:48:21.651Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1564,
+      "at": "2026-12-16T15:48:22.035Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f51f1a4f-9a1e-4044-8637-6c38eec17e9d",
+          "runner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T15:48:22.035Z"
+        }
+      }
+    },
+    {
+      "sequence": 1565,
+      "at": "2026-12-16T15:48:22.239Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f51f1a4f-9a1e-4044-8637-6c38eec17e9d",
+          "runner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T15:48:22.035Z"
+        }
+      }
+    },
+    {
+      "sequence": 1566,
+      "at": "2026-12-16T15:49:14.735Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 1567,
+      "at": "2026-12-16T15:49:14.827Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "committing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+      }
+    },
+    {
+      "sequence": 1568,
+      "at": "2026-12-16T15:49:14.873Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "f51f1a4f-9a1e-4044-8637-6c38eec17e9d",
+          "runner": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T15:48:22.035Z",
+          "finishedAt": "2026-12-16T15:49:14.873Z",
+          "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+          "summary": "T987 is implemented. In `app-failure.ts`, `CLIP_INVALID_INPUT` now allows the optional params `cut_id`, `segment_id`, `observation_id`, `field` and `check`. `AUTHORING_FEATURE_UNAVAILABLE` now allows an optional `destination`. I added two cases to `app-failure.test.ts`: one for the clip reason with the three param shapes and one extra-param rejection, and one for the authoring reason with and without `destination` and one extra-param rejection. The task gate (`gate-fe.sh` on the listed paths) passed: the affected vitest files, changed-file lint, `lint:fsd` and `lint:style`. I did not run a pre-change check to confirm the new cases returned `UNKNOWN_FAILURE`. My first test run, made after the tests were added but before the source edit (the first `sed` edit failed), did show 2 failing tests of 10. I did not run `vibe check --tier task` separately. I did not run the shared batch gate (full suite, `pnpm build:web`, `tsc -b`). No backend, proto or i18n changes."
+        }
+      }
+    },
+    {
+      "sequence": 1569,
+      "at": "2026-12-16T15:49:15.260Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:48:16.945Z",
+          "stoppedAt": "2026-12-16T15:49:15.260Z",
+          "dispatched": 1,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+              "role": "worker",
+              "error": "T987: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요."
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1570,
+      "at": "2026-12-16T15:49:50.991Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 1571,
+      "at": "2026-12-16T15:49:55.420Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "15376192-0c42-4035-9262-4981235debce",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:49:55.390Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1572,
+      "at": "2026-12-16T15:49:55.464Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "owner": "15376192-0c42-4035-9262-4981235debce/worker-1",
+        "contributors": [
+          "b78aa1f6-f2a7-4e24-8cf0-2187bf53f4d1/worker-1",
+          "15376192-0c42-4035-9262-4981235debce/worker-1"
+        ]
+      }
+    },
+    {
+      "sequence": 1573,
+      "at": "2026-12-16T15:49:55.553Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+      }
+    },
+    {
+      "sequence": 1574,
+      "at": "2026-12-16T15:49:55.858Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "15376192-0c42-4035-9262-4981235debce",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:49:55.390Z",
+          "stoppedAt": "2026-12-16T15:49:55.857Z",
+          "dispatched": 0,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+              "role": "worker",
+              "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1575,
+      "at": "2026-12-16T15:51:26.375Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1579,
+      "at": "2026-12-16T15:51:52.706Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+        "submittedBase": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+        "submissionId": "50115e6b-f354-4ab0-abe8-da54857f87d4",
+        "submittedAt": "2026-12-16T15:51:52.706Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T987",
+            "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+            "at": "2026-12-16T15:51:52.681Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+                "startedAt": "2026-12-16T15:51:26.698Z",
+                "finishedAt": "2026-12-16T15:51:52.414Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+            "startedAt": "2026-12-16T15:51:26.698Z",
+            "finishedAt": "2026-12-16T15:51:52.414Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1580,
+      "at": "2026-12-16T15:51:56.298Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "ready",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying",
+        "verifiedCommit": null
+      }
+    },
+    {
+      "sequence": 1582,
+      "at": "2026-12-16T15:51:56.855Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+        "submittedAt": "2026-12-16T15:51:56.855Z",
+        "steps": [
+          {
+            "taskId": "T987",
+            "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+            "at": "2026-12-16T15:51:56.834Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+                "startedAt": "2026-12-16T15:51:56.601Z",
+                "finishedAt": "2026-12-16T15:51:56.601Z",
+                "cached": "2026-12-16T15:51:52.499Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+            "startedAt": "2026-12-16T15:51:56.601Z",
+            "finishedAt": "2026-12-16T15:51:56.601Z",
+            "cached": "2026-12-16T15:51:52.499Z"
+          }
+        ],
+        "verifiedCommit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b"
+      }
+    },
+    {
+      "sequence": 1583,
+      "at": "2026-12-16T15:52:19.436Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:52:19.401Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1584,
+      "at": "2026-12-16T15:52:19.764Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "6c2396cc-58dc-4f98-be71-27120fdb113d",
+          "owner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79/reviewer-1",
+          "status": "reviewing",
+          "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+          "baseCommit": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+          "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+          "createdAt": "2026-12-16T15:52:19.764Z"
+        }
+      }
+    },
+    {
+      "sequence": 1585,
+      "at": "2026-12-16T15:52:21.454Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
+          "runner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "status": "starting",
+          "startedAt": "2026-12-16T15:52:21.454Z"
+        }
+      }
+    },
+    {
+      "sequence": 1586,
+      "at": "2026-12-16T15:52:21.477Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
+          "runner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "status": "running",
+          "startedAt": "2026-12-16T15:52:21.454Z"
+        }
+      }
+    },
+    {
+      "sequence": 1600,
+      "at": "2026-12-16T15:54:57.489Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "6c2396cc-58dc-4f98-be71-27120fdb113d",
+          "owner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T987 adds only the server-sent params to the two reason allowlists; validateParams still rejects any unlisted key. The new cases cover the requested payloads and extra-param rejection. The worker record reports the focused gate passed on the pinned commit; the coordinator retains the final gate.",
+          "findings": [],
+          "commit": "ed4fb7e90f65185b22c051b237c7e07cfd3a617b",
+          "baseCommit": "069d77bac260ce237cd3dd5dbf75f6649482eed7",
+          "submissionId": "d987e0a6-97ee-47ff-ab1e-40dfb8710b61",
+          "createdAt": "2026-12-16T15:52:19.764Z",
+          "finishedAt": "2026-12-16T15:54:57.489Z"
+        }
+      }
+    },
+    {
+      "sequence": 1601,
+      "at": "2026-12-16T15:54:57.515Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "a3eeafae-93e2-458c-856f-b16a57878e1a",
+          "runner": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6-luna",
+          "status": "finished",
+          "startedAt": "2026-12-16T15:52:21.454Z",
+          "finishedAt": "2026-12-16T15:54:57.515Z",
+          "error": null,
+          "summary": "T987 adds only the server-sent params to the two reason allowlists; validateParams still rejects any unlisted key. The new cases cover the requested payloads and extra-param rejection. The worker record reports the focused gate passed on the pinned commit; the coordinator retains the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 1602,
+      "at": "2026-12-16T15:54:57.576Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1611,
+      "at": "2026-12-16T15:56:12.123Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/shared/api/app-failure.test.ts src/features/inspect-clip-observations src/features/edit-clip-project/model/clip-draft-queue.test.ts src/pages/clip/ui/ClipObservations.test.tsx src/app/providers/i18n/resources src/features/generate-clip",
+            "startedAt": "2026-12-16T15:55:22.559Z",
+            "finishedAt": "2026-12-16T15:56:11.809Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1612,
+      "at": "2026-12-16T15:56:12.462Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+        "integratedAt": "2026-12-16T15:56:12.462Z"
+      }
+    },
+    {
+      "sequence": 1613,
+      "at": "2026-12-16T15:56:13.280Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "89ae12202dc6c724e2c3ebb4980d3b5613e55393",
+          "at": "2026-12-16T15:56:13.267Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym1217k4",
+            "branch": "yammy/ym1217k4/1"
+          },
+          "checks": [
+            "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe-final.sh"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 1614,
+      "at": "2026-12-16T15:56:13.443Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1616,
+      "at": "2026-12-16T15:56:27.445Z",
+      "type": "attempt",
+      "group": "ymk4c1",
+      "attemptId": "94fa3d1c-b951-4b06-9224-0b4b1ec77024",
+      "taskId": "T987",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-16T15:56:27.445Z"
+      }
+    },
+    {
+      "sequence": 1617,
+      "at": "2026-12-16T15:56:27.475Z",
+      "type": "group",
+      "group": "ymk4c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "5226c13f-977a-4cd1-8cf4-d02beefbaf79",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:52:19.401Z",
+          "stoppedAt": "2026-12-16T15:56:27.475Z",
+          "dispatched": 1,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}
