@@ -84,6 +84,7 @@
 | reader-idle-pool-261217 | converted@261217 |
 | lint-concurrency-261217 | converted@261217 |
 | published-link-261217 | converted@261217 |
+| model-access-failure-params-261217 | converted@261217 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -108,6 +109,7 @@
 | ymb2c2 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:07:43.793Z | [history](work/ymb2c2.json) |
 | ymb2c3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:17:54.922Z | [history](work/ymb2c3.json) |
 | ymb2c4 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:34:24.382Z | [history](work/ymb2c4.json) |
+| ymb2c5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:45:56.463Z | [history](work/ymb2c5.json) |
 
 ## next
 - inspect work board for remaining tasks
