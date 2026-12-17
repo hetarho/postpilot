@@ -18,10 +18,18 @@ import (
 // brief overlap when the single writer is mid-transaction.
 const busyTimeoutMillis = 5000
 
+// readerMaxIdleConns is how many reader connections stay open while idle. database/sql
+// keeps only 2 by default, so a burst of three or more concurrent reads closed the extras
+// and opened a fresh connection (page cache and parsed schema lost) on the next burst.
+// Each idle connection holds its own page cache, and the colocated API container defaults
+// to 256 MiB, so the cap stays small.
+const readerMaxIdleConns = 4
+
 // DB holds the two handles a SQLite process needs. Splitting them is the point: SQLite
 // serializes writes at the file level, so a pool of writers just converts contention
 // into SQLITE_BUSY errors. Writer is capped at one connection (ARCHITECTURE §2.4) and
-// Reader keeps the default pool, which WAL lets read concurrently with a live write.
+// Reader is an uncapped pool that keeps readerMaxIdleConns connections idle, which WAL
+// lets read concurrently with a live write.
 type DB struct {
 	Writer *sql.DB
 	Reader *sql.DB
@@ -54,6 +62,10 @@ func Open(path string) (*DB, error) {
 		writer.Close()
 		return nil, err
 	}
+
+	// No SetMaxOpenConns: a goroutine holding a reader transaction may ask for a second
+	// connection, and a cap would deadlock it.
+	reader.SetMaxIdleConns(readerMaxIdleConns)
 
 	return &DB{Writer: writer, Reader: reader}, nil
 }

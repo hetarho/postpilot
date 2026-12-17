@@ -81,6 +81,7 @@
 | perf-quality-si4-261109 | converted@261109 |
 | perf-quality-sil5-261110 | converted@261110 |
 | voice-adverb-261201 | converted@261201 |
+| reader-idle-pool-261217 | converted@261217 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -102,6 +103,7 @@
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
 | uxmac | 3 | 9 | 9 | 0 | 0 | 0 | 0 | 2026-12-02T15:16:51.638Z | [history](work/uxmac.json) |
 | ymb2c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T15:55:40.382Z | [history](work/ymb2c1.json) |
+| ymb2c2 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:07:43.793Z | [history](work/ymb2c2.json) |
 
 ## next
 - inspect work board for remaining tasks

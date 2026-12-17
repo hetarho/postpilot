@@ -80,6 +80,35 @@ func TestOpenAppliesPragmas(t *testing.T) {
 	}
 }
 
+// TestOpenKeepsReaderConnectionsIdle: a burst of concurrent reads as wide as the idle cap
+// must leave every connection open, not close the ones past database/sql's default of 2.
+func TestOpenKeepsReaderConnectionsIdle(t *testing.T) {
+	handle := openTemp(t)
+	ctx := context.Background()
+
+	conns := make([]*sql.Conn, 0, readerMaxIdleConns)
+	for i := 0; i < readerMaxIdleConns; i++ {
+		conn, err := handle.Reader.Conn(ctx)
+		if err != nil {
+			t.Fatalf("reader Conn %d: %v", i, err)
+		}
+		conns = append(conns, conn)
+	}
+	for _, conn := range conns {
+		if err := conn.Close(); err != nil {
+			t.Fatalf("release reader conn: %v", err)
+		}
+	}
+
+	stats := handle.Reader.Stats()
+	if stats.Idle != readerMaxIdleConns {
+		t.Errorf("reader Idle = %d, want %d", stats.Idle, readerMaxIdleConns)
+	}
+	if stats.MaxIdleClosed != 0 {
+		t.Errorf("reader MaxIdleClosed = %d, want 0", stats.MaxIdleClosed)
+	}
+}
+
 func TestMigrateAppliesSchemaAndIsIdempotent(t *testing.T) {
 	handle := openTemp(t)
 	ctx := context.Background()
