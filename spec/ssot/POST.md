@@ -1,5 +1,5 @@
 # POST posts, drafts, photos
-> r59 | Owner-controlled Naver Blog writing for sponsored products/services and self-paid experiences, with in-place review settings, safe first-save handoffs, an advertiser guide and pre-submission checklist, phrase-level semantic-origin review, explicit lifecycle and private effective-request inspection.
+> r60 | Owner-controlled Naver Blog writing for sponsored products/services and self-paid experiences, with in-place review settings, safe first-save handoffs, an advertiser guide and pre-submission checklist, phrase-level semantic-origin review, explicit lifecycle and private effective-request inspection.
 
 ## decisions
 - POST-1 [o] a post is identified by a slug minted once on the first save and never changed ← it is the primary key and part of every photo object key, so renaming would orphan the photos
@@ -162,6 +162,7 @@
 - POST-73 [o] a finalized post becomes `published` when its owner pastes the post's `blog.naver.com` URL into the field at the foot of ⑤; the product publishes nothing itself; saving the URL is refused `FailedPrecondition` `POST_BUSY` while a job that writes the post's content runs
 - POST-74 [o] a `published` post is read-only: every write to it is refused — content saves, draft saves (가제, memo, 분야, voice, template and every generation option), storyline edits and storyline jobs, photo and video upload or deletion, photo reorder, generation, revision, applying a write-comparison candidate and finalize — except replacing or clearing its URL (→POST-75) and DeletePost; export and copy stay available because neither changes the post, and a delete still waits for a running job exactly as POST-29 requires ← the lock exists so the stored copy cannot drift from the post readers see, and a named list of locked operations would leave every unnamed write open
 - POST-75 [o] the URL of a published post may be replaced directly, which restamps `published_at`, or cleared, which returns the post to `finalized` and unlocks it (→QUAL-3), each refused `POST_BUSY` while a content-writing job runs (→POST-73) ← a mistyped address and a post taken down on Naver leave by the same door, and a correction should not pass through an intermediate status
+- POST-130 [o] a published post's address opens from ⑤'s foot: while the post is published the 발행 URL field's action row holds the 글 list row's 발행한 글 link (→=POST-64), one component for both, opening the stored address in a new tab; nothing else marks the save (→POST-49) ← the address was just pasted there, and a mistyped one (→POST-75) is found by opening it without a trip to the list
 - POST-76 [o] 발행됨 is the fourth list badge beside 초안 · 검토 · 확정 and the fourth value of the status filter (→POST-66) ← a post that is 확정 but never went up becomes its own visible group
 - POST-127 [o] a draft holding a storyline and no content shows `스토리라인 작성 완료` as its list badge, the state a clip shows under the same name (→CLIP-226), derived from stored facts without a persisted status; a running or failed job's row state outranks it, and the status filter keeps it under 초안 (→POST-66) ← the aggregate 내 글 lists posts and clips together, so one stage reads one way
 - POST-129 [o] the shared post history row (→!POST-64) shows `AI 사진 관찰 완료` (en `AI photo observation complete`) for an observation-complete draft before it has a storyline or written content
@@ -310,6 +311,7 @@
 - ops: the production bucket needs a CORS rule allowing PUT/GET/HEAD from the FE origin (DEPLOY.md); MinIO in `docker-compose.yml` serves local development
 
 ## chg
+- r60 261217 POST-130+ ⑤'s 발행 URL field carries the list row's 발행한 글 link while the post is published
 - r59 261202 POST-44✎ five lifecycle steps on their own bar→one row from ① 생성's screens to 완성, opening on the later of the facts' step and the step last shown on this browser; POST-27✎ top-row danger trigger→a `글 삭제하기` row of the ⋯ menu; POST-122✎ progress `2 / 7`→the one row `2 / 11`, 다음 never held→내용's 다음 held while a required answer is empty
 - r58 261123 POST-66✎ derived badges omit observation completion→include AI 사진 관찰 완료 under 초안; POST-129+ shared observation-complete draft badge
 - r57 261119 POST-118✎ counted items −필수 해시태그 (hashtags stay in the free text, stored or clip-seeded ones appended as `#tag`), scan chips −`#`hashtags, never the owner's experience→requests as owner-supplied facts; POST-119✎ each 필수 해시태그→each `#`hashtag the free text holds; POST-124✎ 필수 해시태그→the guide's hashtags; schema −`advertiser_hashtags`

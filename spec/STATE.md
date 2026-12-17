@@ -27,7 +27,7 @@
 | ARCH | 32 | 32 | - | 0 |
 | AUTH | 16 | 16 | - | 0 |
 | QUOTA | 43 | 43 | - | 0 |
-| POST | 59 | 59 | - | 0 |
+| POST | 60 | 60 | - | 0 |
 | VOICE | 23 | 23 | - | 0 |
 | GEN | 35 | 35 | - | 0 |
 | MODEL | 51 | 51 | - | 0 |
@@ -83,6 +83,7 @@
 | voice-adverb-261201 | converted@261201 |
 | reader-idle-pool-261217 | converted@261217 |
 | lint-concurrency-261217 | converted@261217 |
+| published-link-261217 | converted@261217 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -106,6 +107,7 @@
 | ymb2c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T15:55:40.382Z | [history](work/ymb2c1.json) |
 | ymb2c2 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:07:43.793Z | [history](work/ymb2c2.json) |
 | ymb2c3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:17:54.922Z | [history](work/ymb2c3.json) |
+| ymb2c4 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:34:24.382Z | [history](work/ymb2c4.json) |
 
 ## next
 - inspect work board for remaining tasks
