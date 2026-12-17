@@ -1,6 +1,5 @@
 import { type ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { motion, useReducedMotion } from 'motion/react'
 import type { RailToggle } from './useRailToggle'
 
 /** A desk rail that folds down to its glyphs instead of leaving.
@@ -8,9 +7,10 @@ import type { RailToggle } from './useRailToggle'
  *  Folding is not closing (owner decision 2026-09-22): a destination stays one press away at
  *  either width, so the rail never has to hand its way back to somebody else's chrome, and the
  *  one control that folds it never leaves the screen. That is also why there is no presence to
- *  animate — the aside is always mounted and only its WIDTH moves, on `--duration-base` and
- *  `--ease-standard` as motion reads them, so it travels on the same clock as every CSS
- *  transition in the app. A reduced-motion request collapses the period, not the change.
+ *  animate — the aside is always mounted and only its WIDTH moves, on a plain CSS transition that
+ *  reads `--duration-base` and `--ease-standard` itself, so it travels on the same clock as every
+ *  other transition in the app and needs no animation chunk to have loaded. A reduced-motion
+ *  request collapses the period (the global rule in `index.css`), not the change.
  *
  *  The control that folds it is NOT here. It is one button beside the brand mark, in the same
  *  place at either width (owner decision 2026-09-22): a control that moves when it is pressed
@@ -42,17 +42,17 @@ export function CollapsibleRail({
   collapsedBoxClassName?: string
   children: (collapsed: boolean) => ReactNode
 }) {
-  const reduced = useReducedMotion()
   const current = toggle.open ? width : collapsedWidth
   return (
-    <motion.aside
-      initial={false}
-      animate={{ width: current }}
-      transition={{ duration: reduced ? 0 : 0.2, ease: [0.2, 0, 0, 1] }}
+    <aside
       // Clipped only while it is showing its names: the open column is wider than the folded one
       // it animates from, so its rows would spill during the change. Folded, nothing inside is
       // wider than the column except a tooltip, which is meant to reach past its edge.
-      className={clsx(toggle.open ? 'overflow-hidden' : 'overflow-visible', className)}
+      className={clsx(
+        'duration-base ease-standard transition-[width]',
+        toggle.open ? 'overflow-hidden' : 'overflow-visible',
+        className,
+      )}
       style={{ width: current }}
     >
       {toggle.open ? (
@@ -67,6 +67,6 @@ export function CollapsibleRail({
           {children(true)}
         </div>
       )}
-    </motion.aside>
+    </aside>
   )
 }
