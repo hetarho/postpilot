@@ -88,6 +88,7 @@
 | failure-params-261217 | converted@261217 |
 | voice-return-261217 | converted@261217 |
 | voice-post-return-261217 | converted@261217 |
+| posts-route-lazy-261217 | converted@261217 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -116,6 +117,7 @@
 | ymk4c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T15:56:30.145Z | [history](work/ymk4c1.json) |
 | ymk4c2 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:16:20.702Z | [history](work/ymk4c2.json) |
 | ymk4c3 | 2 | 4 | 4 | 0 | 0 | 0 | 0 | 2026-12-16T17:27:15.855Z | [history](work/ymk4c3.json) |
+| ymp3c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T15:57:55.113Z | [history](work/ymp3c1.json) |
 
 ## next
 - inspect work board for remaining tasks

@@ -1,0 +1,599 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T15:57:55.113Z",
+  "sourceCommit": "f4da5caaf6e61964792969e257e12c2fa0d02395",
+  "group": {
+    "id": "ymp3c1",
+    "branch": "yammy/ym1217p3/1",
+    "status": "active",
+    "createdAt": "2026-12-16T15:53:54.636Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "f4da5caaf6e61964792969e257e12c2fa0d02395",
+      "at": "2026-12-16T15:57:43.164Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym1217p3",
+        "branch": "yammy/ym1217p3/1"
+      },
+      "checks": [
+        "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe-final.sh"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T989"
+    ],
+    "lastRun": {
+      "id": "21c0270f-32c5-4223-993e-62867fd3e33f",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-16T15:56:27.000Z",
+      "stoppedAt": "2026-12-16T15:57:53.280Z",
+      "dispatched": 1,
+      "outcome": "completed",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "group": "ymp3c1",
+      "taskId": "T989",
+      "tasks": [
+        "T989"
+      ],
+      "lane": null,
+      "owner": "claude-worker-p1",
+      "contributors": [
+        "claude-worker-p1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T15:53:55.395Z",
+      "startCommit": "db86cf7961fbdc085f01b1bd1dfca85063be7910",
+      "verifiedCommit": "8db9e485186a9b06bf6d804900639445fe31fd24",
+      "submittedBase": "db86cf7961fbdc085f01b1bd1dfca85063be7910",
+      "submissionId": "266e98c6-414e-4621-b6e8-6eebece83811",
+      "submittedAt": "2026-12-16T15:56:07.064Z",
+      "integratedCommit": "f4da5caaf6e61964792969e257e12c2fa0d02395",
+      "integratedAt": "2026-12-16T15:57:41.949Z",
+      "cleanedAt": "2026-12-16T15:57:53.243Z",
+      "risk": null,
+      "dispatch": {
+        "id": "3fe83f12-e148-4d7e-aa0d-f55ba97c918d",
+        "runner": "21c0270f-32c5-4223-993e-62867fd3e33f",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": "sonnet",
+        "status": "finished",
+        "startedAt": "2026-12-16T15:56:30.431Z",
+        "finishedAt": "2026-12-16T15:56:54.715Z",
+        "error": null,
+        "summary": "T989 is correct and matches its acceptance. In frontend/src/app/routes/channels.ts, `/posts` now uses `lazyRouteComponent(() => import('@/pages/posts'), 'PostsPage')`. Only `postsSearchSchema` is imported statically, and the path, `validateSearch` and legacy redirects are unchanged. It follows the `/clips` pattern directly below it. No other non-test code imports `PostsPage`, so nothing else pulls the page back into the entry chunk. Tab preloading still applies because it is generic router behaviour (`defaultPreload: 'intent'` and `preloadWhenIdle` in AuthenticatedLayout). The recorded results are credible and I did not re-run them: 216 route, posts and home tests pass, and the first load shrank from 67 to 55 files and from 1,747,474 to 1,714,652 raw bytes. The result notes also say the posts-only strings appear only in the lazy chunk. The spec file's acceptance ticks and `## result` are filled in."
+      },
+      "review": {
+        "id": "2772a5b3-4d6c-4c9f-b340-7594328f99d1",
+        "owner": "21c0270f-32c5-4223-993e-62867fd3e33f/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T989 is correct and matches its acceptance. In frontend/src/app/routes/channels.ts, `/posts` now uses `lazyRouteComponent(() => import('@/pages/posts'), 'PostsPage')`. Only `postsSearchSchema` is imported statically, and the path, `validateSearch` and legacy redirects are unchanged. It follows the `/clips` pattern directly below it. No other non-test code imports `PostsPage`, so nothing else pulls the page back into the entry chunk. Tab preloading still applies because it is generic router behaviour (`defaultPreload: 'intent'` and `preloadWhenIdle` in AuthenticatedLayout). The recorded results are credible and I did not re-run them: 216 route, posts and home tests pass, and the first load shrank from 67 to 55 files and from 1,747,474 to 1,714,652 raw bytes. The result notes also say the posts-only strings appear only in the lazy chunk. The spec file's acceptance ticks and `## result` are filled in.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T989.posts-route-lazy.md:result",
+            "message": "`at:` and `limits:` are left as `-`. It is cosmetic, because the runner accepted the submission."
+          }
+        ],
+        "commit": "8db9e485186a9b06bf6d804900639445fe31fd24",
+        "baseCommit": "db86cf7961fbdc085f01b1bd1dfca85063be7910",
+        "submissionId": "266e98c6-414e-4621-b6e8-6eebece83811",
+        "createdAt": "2026-12-16T15:56:27.578Z",
+        "finishedAt": "2026-12-16T15:56:54.692Z"
+      },
+      "steps": [
+        {
+          "taskId": "T989",
+          "commit": "8db9e485186a9b06bf6d804900639445fe31fd24",
+          "at": "2026-12-16T15:56:07.031Z",
+          "verification": [
+            {
+              "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/posts src/pages/home",
+              "startedAt": "2026-12-16T15:55:14.676Z",
+              "finishedAt": "2026-12-16T15:56:06.649Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/posts src/pages/home",
+          "startedAt": "2026-12-16T15:55:14.676Z",
+          "finishedAt": "2026-12-16T15:56:06.649Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/posts src/pages/home",
+          "startedAt": "2026-12-16T15:57:04.259Z",
+          "finishedAt": "2026-12-16T15:57:41.528Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1589,
+      "at": "2026-12-16T15:53:54.687Z",
+      "type": "group",
+      "group": "ymp3c1",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ymp3c1",
+        "branch": "yammy/ym1217p3/1",
+        "status": "preparing",
+        "createdAt": "2026-12-16T15:53:54.636Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T989"
+        ]
+      }
+    },
+    {
+      "sequence": 1590,
+      "at": "2026-12-16T15:53:54.749Z",
+      "type": "group",
+      "group": "ymp3c1",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 1591,
+      "at": "2026-12-16T15:53:55.395Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+        "group": "ymp3c1",
+        "taskId": "T989",
+        "tasks": [
+          "T989"
+        ],
+        "lane": null,
+        "owner": "claude-worker-p1",
+        "contributors": [
+          "claude-worker-p1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T15:53:55.395Z",
+        "startCommit": "db86cf7961fbdc085f01b1bd1dfca85063be7910"
+      }
+    },
+    {
+      "sequence": 1592,
+      "at": "2026-12-16T15:53:59.420Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 1603,
+      "at": "2026-12-16T15:55:14.479Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 1610,
+      "at": "2026-12-16T15:56:07.064Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "8db9e485186a9b06bf6d804900639445fe31fd24",
+        "submittedBase": "db86cf7961fbdc085f01b1bd1dfca85063be7910",
+        "submissionId": "266e98c6-414e-4621-b6e8-6eebece83811",
+        "submittedAt": "2026-12-16T15:56:07.064Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T989",
+            "commit": "8db9e485186a9b06bf6d804900639445fe31fd24",
+            "at": "2026-12-16T15:56:07.031Z",
+            "verification": [
+              {
+                "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/posts src/pages/home",
+                "startedAt": "2026-12-16T15:55:14.676Z",
+                "finishedAt": "2026-12-16T15:56:06.649Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/posts src/pages/home",
+            "startedAt": "2026-12-16T15:55:14.676Z",
+            "finishedAt": "2026-12-16T15:56:06.649Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1615,
+      "at": "2026-12-16T15:56:27.020Z",
+      "type": "group",
+      "group": "ymp3c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "21c0270f-32c5-4223-993e-62867fd3e33f",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:56:27.000Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 1618,
+      "at": "2026-12-16T15:56:27.578Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "2772a5b3-4d6c-4c9f-b340-7594328f99d1",
+          "owner": "21c0270f-32c5-4223-993e-62867fd3e33f/reviewer-1",
+          "status": "reviewing",
+          "commit": "8db9e485186a9b06bf6d804900639445fe31fd24",
+          "baseCommit": "db86cf7961fbdc085f01b1bd1dfca85063be7910",
+          "submissionId": "266e98c6-414e-4621-b6e8-6eebece83811",
+          "createdAt": "2026-12-16T15:56:27.578Z"
+        }
+      }
+    },
+    {
+      "sequence": 1619,
+      "at": "2026-12-16T15:56:30.431Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "3fe83f12-e148-4d7e-aa0d-f55ba97c918d",
+          "runner": "21c0270f-32c5-4223-993e-62867fd3e33f",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "starting",
+          "startedAt": "2026-12-16T15:56:30.431Z"
+        }
+      }
+    },
+    {
+      "sequence": 1620,
+      "at": "2026-12-16T15:56:30.468Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "3fe83f12-e148-4d7e-aa0d-f55ba97c918d",
+          "runner": "21c0270f-32c5-4223-993e-62867fd3e33f",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "running",
+          "startedAt": "2026-12-16T15:56:30.431Z"
+        }
+      }
+    },
+    {
+      "sequence": 1621,
+      "at": "2026-12-16T15:56:54.692Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "2772a5b3-4d6c-4c9f-b340-7594328f99d1",
+          "owner": "21c0270f-32c5-4223-993e-62867fd3e33f/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T989 is correct and matches its acceptance. In frontend/src/app/routes/channels.ts, `/posts` now uses `lazyRouteComponent(() => import('@/pages/posts'), 'PostsPage')`. Only `postsSearchSchema` is imported statically, and the path, `validateSearch` and legacy redirects are unchanged. It follows the `/clips` pattern directly below it. No other non-test code imports `PostsPage`, so nothing else pulls the page back into the entry chunk. Tab preloading still applies because it is generic router behaviour (`defaultPreload: 'intent'` and `preloadWhenIdle` in AuthenticatedLayout). The recorded results are credible and I did not re-run them: 216 route, posts and home tests pass, and the first load shrank from 67 to 55 files and from 1,747,474 to 1,714,652 raw bytes. The result notes also say the posts-only strings appear only in the lazy chunk. The spec file's acceptance ticks and `## result` are filled in.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T989.posts-route-lazy.md:result",
+              "message": "`at:` and `limits:` are left as `-`. It is cosmetic, because the runner accepted the submission."
+            }
+          ],
+          "commit": "8db9e485186a9b06bf6d804900639445fe31fd24",
+          "baseCommit": "db86cf7961fbdc085f01b1bd1dfca85063be7910",
+          "submissionId": "266e98c6-414e-4621-b6e8-6eebece83811",
+          "createdAt": "2026-12-16T15:56:27.578Z",
+          "finishedAt": "2026-12-16T15:56:54.692Z"
+        }
+      }
+    },
+    {
+      "sequence": 1622,
+      "at": "2026-12-16T15:56:54.715Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "3fe83f12-e148-4d7e-aa0d-f55ba97c918d",
+          "runner": "21c0270f-32c5-4223-993e-62867fd3e33f",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": "sonnet",
+          "status": "finished",
+          "startedAt": "2026-12-16T15:56:30.431Z",
+          "finishedAt": "2026-12-16T15:56:54.715Z",
+          "error": null,
+          "summary": "T989 is correct and matches its acceptance. In frontend/src/app/routes/channels.ts, `/posts` now uses `lazyRouteComponent(() => import('@/pages/posts'), 'PostsPage')`. Only `postsSearchSchema` is imported statically, and the path, `validateSearch` and legacy redirects are unchanged. It follows the `/clips` pattern directly below it. No other non-test code imports `PostsPage`, so nothing else pulls the page back into the entry chunk. Tab preloading still applies because it is generic router behaviour (`defaultPreload: 'intent'` and `preloadWhenIdle` in AuthenticatedLayout). The recorded results are credible and I did not re-run them: 216 route, posts and home tests pass, and the first load shrank from 67 to 55 files and from 1,747,474 to 1,714,652 raw bytes. The result notes also say the posts-only strings appear only in the lazy chunk. The spec file's acceptance ticks and `## result` are filled in."
+        }
+      }
+    },
+    {
+      "sequence": 1623,
+      "at": "2026-12-16T15:56:54.781Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 1624,
+      "at": "2026-12-16T15:57:41.733Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe.sh src/app/routes src/pages/posts src/pages/home",
+            "startedAt": "2026-12-16T15:57:04.259Z",
+            "finishedAt": "2026-12-16T15:57:41.528Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1625,
+      "at": "2026-12-16T15:57:41.949Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "f4da5caaf6e61964792969e257e12c2fa0d02395",
+        "integratedAt": "2026-12-16T15:57:41.949Z"
+      }
+    },
+    {
+      "sequence": 1626,
+      "at": "2026-12-16T15:57:43.192Z",
+      "type": "group",
+      "group": "ymp3c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "f4da5caaf6e61964792969e257e12c2fa0d02395",
+          "at": "2026-12-16T15:57:43.164Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym1217p3",
+            "branch": "yammy/ym1217p3/1"
+          },
+          "checks": [
+            "bash /private/tmp/claude-501/s/568443048814/scratchpad/gates/gate-fe-final.sh"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 1627,
+      "at": "2026-12-16T15:57:43.624Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 1628,
+      "at": "2026-12-16T15:57:53.244Z",
+      "type": "attempt",
+      "group": "ymp3c1",
+      "attemptId": "8d4fa761-aaca-40df-a895-e6280b41fc64",
+      "taskId": "T989",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-16T15:57:53.243Z"
+      }
+    },
+    {
+      "sequence": 1629,
+      "at": "2026-12-16T15:57:53.280Z",
+      "type": "group",
+      "group": "ymp3c1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "21c0270f-32c5-4223-993e-62867fd3e33f",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-16T15:56:27.000Z",
+          "stoppedAt": "2026-12-16T15:57:53.280Z",
+          "dispatched": 1,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}
