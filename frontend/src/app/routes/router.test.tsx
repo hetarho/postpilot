@@ -428,6 +428,30 @@ describe('lazily loaded routes', () => {
     expect(router.state.location.pathname).toBe('/voices/voice-default/materials')
   })
 
+  // THEME-58: `/voices/<id>` redirects while the voice is unmade, so its 학습 데이터 screen's
+  // structural parent cannot be the way back — it names the 말투 list. A made voice keeps its tab.
+  it("returns an unmade voice's 학습 데이터 screen to the 말투 list", async () => {
+    renderAppAt('/voices/voice-default/materials', {
+      user: { id: 'alice' },
+      voice: { voices: [{ id: 'voice-default', name: '기본 말투', made: false }] },
+    })
+
+    await screen.findByRole('heading', { level: 1, name: '기본 말투' })
+    const back = await screen.findByRole('link', { name: '말투' })
+    expect(back).toHaveAttribute('href', '/voices')
+    expect(screen.getAllByRole('link', { name: /^(말투|기본 말투)$/ })).toHaveLength(1)
+  })
+
+  it("keeps a made voice's 학습 데이터 screen returning to its voice", async () => {
+    renderAppAt('/voices/voice-default/materials', { user: { id: 'alice' } })
+
+    await screen.findByRole('link', { name: '말투 분석' })
+    expect(screen.getByRole('link', { name: '말투 설정' })).toHaveAttribute(
+      'href',
+      '/voices/voice-default',
+    )
+  })
+
   // The two editor routes share one chunk: a direct load of either, and an in-app move into
   // it from another page, each still end on the editor.
   it.each([

@@ -11,9 +11,11 @@ import { DeletedVoiceWarning, UnmadeVoiceWarning } from '@/widgets/voice-warning
 export function EditorVoiceWarning({
   ownerId,
   voice,
+  postSlug,
 }: {
   ownerId: string
   voice: VoiceRef | undefined
+  postSlug?: string
 }) {
   if (!voice) return null
   if (voice.deleted) {
@@ -26,7 +28,7 @@ export function EditorVoiceWarning({
   if (!voice.made) {
     return (
       <div className="mt-6">
-        <UnmadeVoiceWarning voice={voice} />
+        <UnmadeVoiceWarning voice={voice} postSlug={postSlug} />
       </div>
     )
   }

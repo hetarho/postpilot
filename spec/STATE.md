@@ -35,7 +35,7 @@
 | GUIDE | 31 | 31 | - | 0 |
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
-| THEME | 53 | 53 | - | 2 |
+| THEME | 54 | 54 | - | 2 |
 | THUMB | 7 | 7 | - | 0 |
 | MARKET | 2 | 2 | - | 1 |
 | MKT | 13 | 13 | - | 0 |
@@ -81,6 +81,8 @@
 | perf-quality-si4-261109 | converted@261109 |
 | perf-quality-sil5-261110 | converted@261110 |
 | voice-adverb-261201 | converted@261201 |
+| voice-return-261217 | converted@261217 |
+| voice-post-return-261217 | converted@261217 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -102,6 +104,8 @@
 | uxone-par | 4 | 14 | 5 | 9 | 0 | 0 | 9 | 2026-12-02T11:47:24.979Z | [history](work/uxone-par.json) |
 | uxmac | 3 | 9 | 9 | 0 | 0 | 0 | 0 | 2026-12-02T15:16:51.638Z | [history](work/uxmac.json) |
 | ymk4c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T15:56:30.145Z | [history](work/ymk4c1.json) |
+| ymk4c2 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:16:20.702Z | [history](work/ymk4c2.json) |
+| ymk4c3 | 2 | 4 | 4 | 0 | 0 | 0 | 0 | 2026-12-16T17:27:15.855Z | [history](work/ymk4c3.json) |
 
 ## next
 - inspect work board for remaining tasks

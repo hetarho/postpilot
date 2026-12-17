@@ -134,6 +134,7 @@ describe('the post voice', () => {
     await user.click(await screen.findByRole('option', { name: '대화로 내 말투 키우기' }))
     expect(await screen.findByRole('log', { name: '말투 학습 대화' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/voices/voice-default/materials')
+    expect(router.state.location.search).toEqual({ learn: 'chat', post: 'grow-voice' })
     expect(draftMaterials.at(-1)?.title).toBe('내 초안을 더 써요')
     expect(draftSaves.every((save) => save.voiceId === undefined)).toBe(true)
     expect(calls.indexOf('SavePostDraft')).toBeLessThan(calls.indexOf('GetVoiceProfile'))
@@ -251,6 +252,40 @@ describe('the post voice', () => {
     expect(draftSaves).toEqual([])
   })
 
+  // POST-101: a voice made from the writing screen opens with that post as its ←, after the
+  // draft's pending save went out, as growing one does.
+  it('lands a voice created in the sheet on its materials with the post as its return', async () => {
+    const user = userEvent.setup()
+    const calls: string[] = []
+    const draftSaves: FakeDraftSave[] = []
+    const { router } = renderAppAt('/posts/grow-voice', {
+      user: USER,
+      calls,
+      posts: {
+        posts: [{ slug: 'grow-voice', title: '내 초안', voice: POST_VOICES[0]! }],
+        voices: POST_VOICES,
+        draftSaves,
+      },
+      voice: { voices: TWO_VOICES },
+    })
+
+    await user.type(await screen.findByLabelText('제목'), '을 더 써요')
+    const picker = await voiceField(user)
+    await waitFor(() => expect(picker).toBeEnabled())
+    await user.click(picker)
+    await user.click(await screen.findByRole('option', { name: '새 말투 만들기' }))
+    const sheet = await screen.findByRole('dialog', { name: '새 말투' })
+    await user.type(within(sheet).getByLabelText('말투 이름'), '새 목소리')
+    await user.click(within(sheet).getByRole('button', { name: '말투 만들기' }))
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toMatch(/^\/voices\/voice-[^/]+\/materials$/),
+    )
+    expect(router.state.location.search).toEqual({ post: 'grow-voice' })
+    expect(draftSaves.length).toBeGreaterThan(0)
+    expect(draftSaves.every((save) => save.voiceId === undefined)).toBe(true)
+  })
+
   it('lets a new draft pick another voice before anything is typed', async () => {
     const user = userEvent.setup()
     const draftSaves: FakeDraftSave[] = []
@@ -365,7 +400,7 @@ describe('the post voice', () => {
     expect(await screen.findByText(reason)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '말투 학습하기' })).toHaveAttribute(
       'href',
-      '/voices/voice-cafe',
+      expect.stringMatching(/^\/voices\/voice-cafe\?post=/),
     )
     await openStep(user, '관찰')
     await waitFor(() => expect(screen.getByRole('button', { name: '바로 글 쓰기' })).toBeDisabled())
