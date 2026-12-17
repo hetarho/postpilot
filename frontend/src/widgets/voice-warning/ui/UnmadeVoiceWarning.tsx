@@ -7,7 +7,14 @@ import { Notice, buttonStyles } from '@/shared/ui'
  *  other, but every AI action is refused until the voice is made or the post moved. The way to
  *  make it is that voice's own 학습 글, so the notice links there; the other way out is the
  *  picker above it. */
-export function UnmadeVoiceWarning({ voice }: { voice: Pick<VoiceRef, 'id'> }) {
+export function UnmadeVoiceWarning({
+  voice,
+  postSlug,
+}: {
+  voice: Pick<VoiceRef, 'id'>
+  /** The post the warning stands on, so the voice's screens return to it (THEME-58). */
+  postSlug?: string
+}) {
   const { t } = useTranslation('voices')
   return (
     <aside>
@@ -21,6 +28,7 @@ export function UnmadeVoiceWarning({ voice }: { voice: Pick<VoiceRef, 'id'> }) {
         <Link
           to="/voices/$voiceId"
           params={{ voiceId: voice.id }}
+          search={postSlug ? { post: postSlug } : undefined}
           className={buttonStyles({
             variant: 'ghost',
             className: 'text-notice-warning-fg shrink-0 underline',

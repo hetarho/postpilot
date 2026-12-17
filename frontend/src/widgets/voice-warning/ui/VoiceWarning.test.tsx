@@ -23,7 +23,7 @@ describe('the editor voice warning', () => {
     await guideTo(userEvent.setup(), GUIDE.review)
     expect(await screen.findByRole('link', { name: '말투 학습하기' })).toHaveAttribute(
       'href',
-      '/voices/voice-cafe',
+      '/voices/voice-cafe?post=20260820-jeju',
     )
   })
 

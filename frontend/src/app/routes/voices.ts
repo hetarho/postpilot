@@ -1,6 +1,6 @@
 import { createRoute, lazyRouteComponent, redirect } from '@tanstack/react-router'
 import { defaultVoice, loadVoices } from '@/entities/voice'
-import { voiceMaterialsSearchSchema } from '@/pages/voice'
+import { voiceMaterialsSearchSchema, voicePostSearchSchema } from '@/pages/voice'
 import { authenticatedRoute, type RouterContext } from './tree'
 
 // The three voice tabs all name the same specifier, so the bundler emits one chunk for the
@@ -52,6 +52,7 @@ export const voicesRoute = createRoute({
 export const voiceLayoutRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/voices/$voiceId',
+  validateSearch: voicePostSearchSchema,
   component: lazyRouteComponent(() => import('./VoiceLayout'), 'VoiceLayout'),
 })
 

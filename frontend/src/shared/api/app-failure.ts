@@ -20,7 +20,7 @@ export type AppFailureReason = keyof typeof FailureReason
 export const appFailureSpecs = {
   AUTHORING_CANDIDATE_COUNT_INVALID: {},
   AUTHORING_DRAFT_INVALID: {},
-  AUTHORING_FEATURE_UNAVAILABLE: {},
+  AUTHORING_FEATURE_UNAVAILABLE: { optional: ['destination'] },
   AUTHORING_REFERENCE_UNAVAILABLE: { optional: ['refusal'] },
   VOICE_SAMPLE_REVISION_CONFLICT: {},
   VOICE_SAMPLE_UPDATE_INVALID: {},
@@ -127,7 +127,9 @@ export const appFailureSpecs = {
   VOICE_ANALYZE_MODEL_REQUIRED: {},
   VOICE_INVALID_LIFECYCLE: {},
   CLIP_RATIO_UNSUPPORTED: {},
-  CLIP_INVALID_INPUT: { optional: ['cut_id', 'check'] },
+  CLIP_INVALID_INPUT: {
+    optional: ['cut_id', 'segment_id', 'observation_id', 'field', 'check'],
+  },
   CLIP_COPY_TOO_LONG: {},
   CLIP_INSUFFICIENT_FOOTAGE: {},
   CLIP_LAYOUT_SAFE_AREA: {},

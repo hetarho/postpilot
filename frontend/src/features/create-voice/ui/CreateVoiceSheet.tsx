@@ -4,7 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { VOICE_NAME_MAX_CHARS, useCreateVoice } from '@/entities/voice'
 import { Button, FieldLabel, FieldMessage, Sheet, TextField, Typography } from '@/shared/ui'
 
-type CreateVoiceSheetProps = { ownerId: string; className?: string } & (
+type CreateVoiceSheetProps = {
+  ownerId: string
+  className?: string
+  /** Optional: a caller that leaves for the new voice itself (the writing screen, which keeps its
+   *  post as the voice's ←, POST-101) takes the new id; the sheet then closes and does not
+   *  navigate. Without it the sheet lands on the voice's 학습 데이터 as before. */
+  onCreated?: (voiceId: string) => void
+} & (
   | { open?: undefined; onOpenChange?: undefined }
   | {
       /** Controlled: the caller owns the open state and renders its own way in — the post voice
@@ -20,6 +27,7 @@ type CreateVoiceSheetProps = { ownerId: string; className?: string } & (
 export function CreateVoiceSheet({
   ownerId,
   className,
+  onCreated,
   open,
   onOpenChange,
 }: CreateVoiceSheetProps) {
@@ -35,7 +43,9 @@ export function CreateVoiceSheet({
           {t('create.open')}
         </Button>
       )}
-      {shown && <CreateVoicePanel ownerId={ownerId} onClose={() => setShown(false)} />}
+      {shown && (
+        <CreateVoicePanel ownerId={ownerId} onCreated={onCreated} onClose={() => setShown(false)} />
+      )}
     </>
   )
 }
@@ -43,7 +53,15 @@ export function CreateVoiceSheet({
 /** Mounted only while the sheet is open, so the field starts blank on each visit and a failed
  *  attempt's message does not greet the next one. The name is all a voice is created with
  *  (VOICE-10, VOICE-53). */
-function CreateVoicePanel({ ownerId, onClose }: { ownerId: string; onClose: () => void }) {
+function CreateVoicePanel({
+  ownerId,
+  onCreated,
+  onClose,
+}: {
+  ownerId: string
+  onCreated?: (voiceId: string) => void
+  onClose: () => void
+}) {
   const { t } = useTranslation(['voices', 'common'])
   const navigate = useNavigate()
   const id = useId()
@@ -66,7 +84,9 @@ function CreateVoicePanel({ ownerId, onClose }: { ownerId: string; onClose: () =
     try {
       const response = await create.create({ name: name.trim() })
       onClose()
-      if (response.voice) {
+      if (response.voice && onCreated) {
+        onCreated(response.voice.id)
+      } else if (response.voice) {
         // A new voice has nothing to read yet: it lands where its 학습 글 are gathered.
         await navigate({ to: '/voices/$voiceId/materials', params: { voiceId: response.voice.id } })
       }

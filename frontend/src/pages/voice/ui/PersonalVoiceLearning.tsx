@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { PrepareWritingVoice, LearningMaterials } from '@/features/prepare-writing-voice'
 import { VoiceQuestionnaire } from '@/features/answer-voice-prompt'
 import { EditVoiceMaterial } from '@/features/edit-voice-material'
@@ -15,13 +15,18 @@ export function PersonalVoiceLearning({
   onComplete?: () => void
 }) {
   const navigate = useNavigate()
+  const { post } = useSearch({ strict: false }) as { post?: string }
   return (
     <PrepareWritingVoice
       ownerId={ownerId}
       initialVoiceId={voiceId}
       onComplete={(voice) => {
         onComplete?.()
-        void navigate({ to: '/voices/$voiceId', params: { voiceId: voice.id } })
+        void navigate({
+          to: '/voices/$voiceId',
+          params: { voiceId: voice.id },
+          ...(post ? { search: { post } } : {}),
+        })
       }}
       renderQuestions={(props) => (
         <VoiceQuestionnaire

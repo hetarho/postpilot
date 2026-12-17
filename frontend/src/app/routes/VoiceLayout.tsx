@@ -1,5 +1,12 @@
-import { useState } from 'react'
-import { Link, Navigate, Outlet, useParams, useRouterState } from '@tanstack/react-router'
+import { useMemo, useState } from 'react'
+import {
+  Link,
+  Navigate,
+  Outlet,
+  useParams,
+  useRouterState,
+  useSearch,
+} from '@tanstack/react-router'
 import { Ellipsis, FileText, IdCard } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/entities/session'
@@ -14,11 +21,14 @@ import {
   FieldMessage,
   Notice,
   LoadingState,
+  NavigationProvider,
   TabLinks,
   PageFrame,
   Typography,
   type TabLink,
   buttonStyles,
+  useNavigationContext,
+  type NavigationValue,
 } from '@/shared/ui'
 
 /** The three tabs of one voice, in one list so the row and the routes cannot drift — the same
@@ -38,6 +48,8 @@ const VOICE_TABS: readonly (Omit<TabLink, 'params' | 'label' | 'shortLabel'> & {
 export function VoiceLayout() {
   const { t } = useTranslation(['nav', 'voices', 'common', 'writingTests'])
   const { voiceId = '' } = useParams({ strict: false })
+  const { post } = useSearch({ strict: false }) as { post?: string }
+  const postSearch = post ? { post } : undefined
   const { user } = useSession()
   const ownerId = user?.id ?? ''
   const { voices, isPending, isError, isFetching, refetch } = useVoices(ownerId)
@@ -52,8 +64,25 @@ export function VoiceLayout() {
   const [deleteSignal, setDeleteSignal] = useState(0)
   const defaultRow = useSetDefaultVoiceItem(ownerId, voice)
 
+  // `/voices/<id>` redirects here while the voice is unmade, so the path-derived parent of its
+  // 학습 데이터 screen is a place that cannot be shown: the ← goes to the 말투 list instead
+  // (THEME-58). A stored entry or an explicit contextual return is some other href and stays.
+  const shell = useNavigationContext()
+  const listAncestor = shell?.ancestors.find((item) => item.href === '/voices')
+  const returnsToList =
+    !!voice &&
+    !profilePending &&
+    !made &&
+    pathname === learningPath &&
+    shell?.returnTo?.href === voicePath &&
+    !!listAncestor
+  const navigation = useMemo<NavigationValue | null>(
+    () => (shell && returnsToList ? { ...shell, returnTo: listAncestor } : shell),
+    [shell, returnsToList, listAncestor],
+  )
+
   const ready = !!voice && !isPending && !profilePending
-  return (
+  const frame = (
     <PageFrame
       as="div"
       width="wide"
@@ -123,7 +152,12 @@ export function VoiceLayout() {
           className="mt-4"
         />
       ) : !made && withinVoice && pathname !== learningPath ? (
-        <Navigate to="/voices/$voiceId/materials" params={{ voiceId }} replace />
+        <Navigate
+          to="/voices/$voiceId/materials"
+          params={{ voiceId }}
+          search={postSearch}
+          replace
+        />
       ) : (
         <>
           {voice.deleted && (
@@ -144,6 +178,7 @@ export function VoiceLayout() {
                 label: t(`voice.${labelKey}`, { ns: 'nav' }),
                 shortLabel: t(`voice.short.${labelKey}`, { ns: 'nav' }),
                 params: { voiceId },
+                search: postSearch,
               }))}
               ariaLabel={t('voice.settings', { ns: 'nav' })}
               className="mt-2 sm:mt-4"
@@ -174,4 +209,5 @@ export function VoiceLayout() {
       )}
     </PageFrame>
   )
+  return navigation ? <NavigationProvider value={navigation}>{frame}</NavigationProvider> : frame
 }

@@ -35,7 +35,7 @@
 | GUIDE | 31 | 31 | - | 0 |
 | EXPORT | 12 | 12 | - | 0 |
 | LANG | 12 | 12 | - | 0 |
-| THEME | 53 | 53 | - | 2 |
+| THEME | 54 | 54 | - | 2 |
 | THUMB | 7 | 7 | - | 0 |
 | MARKET | 2 | 2 | - | 1 |
 | MKT | 13 | 13 | - | 0 |
@@ -85,6 +85,9 @@
 | lint-concurrency-261217 | converted@261217 |
 | published-link-261217 | converted@261217 |
 | model-access-failure-params-261217 | converted@261217 |
+| failure-params-261217 | converted@261217 |
+| voice-return-261217 | converted@261217 |
+| voice-post-return-261217 | converted@261217 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -110,6 +113,9 @@
 | ymb2c3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:17:54.922Z | [history](work/ymb2c3.json) |
 | ymb2c4 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:34:24.382Z | [history](work/ymb2c4.json) |
 | ymb2c5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:45:56.463Z | [history](work/ymb2c5.json) |
+| ymk4c1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T15:56:30.145Z | [history](work/ymk4c1.json) |
+| ymk4c2 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T16:16:20.702Z | [history](work/ymk4c2.json) |
+| ymk4c3 | 2 | 4 | 4 | 0 | 0 | 0 | 0 | 2026-12-16T17:27:15.855Z | [history](work/ymk4c3.json) |
 
 ## next
 - inspect work board for remaining tasks
