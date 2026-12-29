@@ -10,11 +10,11 @@ user-invocable: false
 **역할: 개선 조정자.** 문제 발견 → 고정 지표의 반복 실험 → 최선 후보 → 독립 검토 → PR → 결과 관찰을 운영한다. 태스크·구현·기획은 기존 스킬에 맡긴다. 위임 범위·예산·발행 권한은 ARCH 결정에서 온다.
 
 ## 공통 규칙 (모든 spec 스킬)
-1. 먼저 `vibe status --json` 요약만 본다(단위 세션은 brief). spec/이 없으면 /gusta sketch를 안내하고 멈춘다. `settings.unset`은 대화형이면 gusta-init으로 정한다. 맡김은 `agents` 미정이면 멈추고 다른 미정 설정은 그대로 둔다.
+1. 배정된 brief나 지정된 status를 먼저 본다. 없으면 `vibe status --section summary`만 본다. spec/이 없으면 /gusta sketch를 안내하고 멈춘다. `settings.unset`은 대화형이면 gusta-init으로 정한다. 맡김은 미정 설정을 그대로 둔다.
 2. 쓰기·구현 전 문서 상태는 STATE에, 세션 기록은 `vibe beat|claim|inbox|log`로만 남긴다. 구현은 배정된 하위 브랜치·작업 공간에서 한다(land·deploy·plan 제외). `vibe status`에 `design`이 있으면 커밋·push 전에 디자인이 끝났는지 묻고, 끝났으면 gusta-design-mode 마감부터 한다.
 3. 산출 문서는 FORMAT 표기·언어를 쓴다. `vibe format --section <절>`로 필요한 절만 본다.
 4. 맡김(gusta-start·단위 세션)은 묻지 않는다. 추천안으로 진행해 `vibe inbox add`로 남기고, 되돌리기 어렵거나 프로젝트 밖에 영향을 주거나 권한 창이 뜰 만한 일은 주차한다. 대화형은 묻는다(선택지형 도구 우선). 질문·보고는 cfg.lang·cfg.level대로 한다.
-5. `vibe brief <ID> --summary`로 범위를 잡고 complete·`next`로 누락을 확인해 필요한 블록만 원문째 읽는다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 파일에 남기고 요약·tail만 본다.
+5. brief가 없으면 `vibe brief <ID> --summary`로 시작한다. sourceComplete·`next`를 확인해 필요한 블록만 통째로 읽는다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 파일에 남기고 요약·tail만 본다.
 
 ## 1. 활성화·재개
 SETTINGS `usage-measurement`가 true인 시작 대화는 [사용량 절차](../gusta-start/references/usage.md)로 작업 전 기준선을 시작하고, 마감(할 일 없음·실패·주차 포함)에 Markdown을 저장해 최종 **채팅**에 summary·reportFile 링크를 전달한다(JSON artifact만으로 끝내지 않음).
@@ -47,6 +47,8 @@ SETTINGS `usage-measurement`가 true인 시작 대화는 [사용량 절차](../g
 
 ## 5. 독립 검토·PR
 구현 전에 검토자와 발행 경로를 확인하고, 제출할 때 [검토·발행 절차](references/review.md)를 읽는다. **모든 자율 개선은 작성자와 다른 새 세션의 검토가 필요하다**(같은 LLM의 별도 세션도 된다). 검토자·권한이 없으면 검토 패킷을 남기고 review pending으로 끝낸다.
+
+독립 검토에 제출하기 전에 개선 브랜치에서 끝난 태스크마다 `vibe integration note --task T### --text '<한 줄>'`로 릴리스 기록의 글을 넘기고 `vibe integration note --enter`로 대기 항목을 커밋한다. 글은 cfg.lang 한 줄이고, 제품을 쓰는 사람에게 무엇이 달라졌는지 쓴다. PR head가 응답의 `head`를 포함하고 `waiting`이 그 태스크를 모두 넘긴 글로 담았는지 확인한다.
 
 개선 브랜치 push·PR은 사전 위임 범위에서 한다. PR 대상(base)은 SETTINGS land이고, land가 미정이면 PR 없이 parked에 남긴다. `vibe push`나 plan 브랜치로 land에 직행하지 않는다. 기본 종료점은 독립 검토와 필수 관문을 통과한 PR이다 — merge는 별도의 명시적 사전 위임이 있을 때만 한다.
 

@@ -16,37 +16,38 @@ user-invocable: false
 - 예외는 2절의 경량 경로와 [조정자 절차](references/coordinator.md)뿐이다.
 
 ## 공통 규칙 (모든 spec 스킬)
-1. 먼저 `vibe status --json` 요약만 본다(단위 세션은 brief). spec/이 없으면 /gusta sketch를 안내하고 멈춘다. `settings.unset`은 대화형이면 gusta-init으로 정한다. 맡김은 `agents` 미정이면 멈추고 다른 미정 설정은 그대로 둔다.
+1. 배정된 brief나 지정된 status를 먼저 본다. 없으면 `vibe status --section summary`만 본다. spec/이 없으면 /gusta sketch를 안내하고 멈춘다. `settings.unset`은 대화형이면 gusta-init으로 정한다. 맡김은 미정 설정을 그대로 둔다.
 2. 쓰기·구현 전 문서 상태는 STATE에, 세션 기록은 `vibe beat|claim|inbox|log`로만 남긴다. 구현은 배정된 하위 브랜치·작업 공간에서 한다(land·deploy·plan 제외). `vibe status`에 `design`이 있으면 커밋·push 전에 디자인이 끝났는지 묻고, 끝났으면 gusta-design-mode 마감부터 한다.
 3. 산출 문서는 FORMAT 표기·언어를 쓴다. `vibe format --section <절>`로 필요한 절만 본다.
 4. 맡김(gusta-start·단위 세션)은 묻지 않는다. 추천안으로 진행해 `vibe inbox add`로 남기고, 되돌리기 어렵거나 프로젝트 밖에 영향을 주거나 권한 창이 뜰 만한 일은 주차한다. 대화형은 묻는다(선택지형 도구 우선). 질문·보고는 cfg.lang·cfg.level대로 한다.
-5. `vibe brief <ID> --summary`로 범위를 잡고 complete·`next`로 누락을 확인해 필요한 블록만 원문째 읽는다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 파일에 남기고 요약·tail만 본다.
+5. brief가 없으면 `vibe brief <ID> --summary`로 시작한다. sourceComplete·`next`를 확인해 필요한 블록만 통째로 읽는다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 파일에 남기고 요약·tail만 본다.
 
-CLI는 `npx @haeram/gusta` 뒤에 붙인다.
+CLI는 `gusta` 뒤에 붙인다.
 
 ## 1. 시작 — 보여 주고 바로 실행
+- 자동 진행은 VISION·요청·SSOT를 지키고 열린 선택에만 확정 취향(프로젝트 → 전역)을 적용한다. 사용자 선택을 대신 기록하거나 가설을 승격하지 않는다.
 인자가 없으면 STATE·태스크대로 실행한다. 남은 작업·이어서 구현도 같다.
-1. 첫 status는 `vibe status --tag <tag> --json` 한 번이다. 기획 브랜치가 앞서면(`planAhead`) 4번의 전용 공간에서 `vibe plan-sync` 뒤 status를 갱신한다. 디자인이 열려 있거나 agents 미정이면 동기화 전에 3번으로 간다.
+1. 첫 status는 `vibe status --tag <tag> --compact --json` 한 번이다. 기획 브랜치가 앞서면(`planAhead`) 4번의 전용 공간에서 `vibe plan-sync` 뒤 status를 갱신한다. 디자인이 열려 있으면 동기화 전에 3번으로 간다.
 2. SETTINGS `usage-measurement`가 true인 시작 대화는 분기 전에 [사용량 기준선](references/usage.md)을 시작하고, 아래 조기 종료에도 5절의 Markdown 보고·채팅 요약/링크를 붙인다.
 3. 멈추는 경우 — 이미 연 전용 공간은 `vibe integration close --tag <tag>`로 닫고 한 줄로 끝낸다:
    - 남은 작업 실행인데 태스크가 없으면(route `sketch-first`) 미반영 작업·남은 기획·`attention`과 함께 알린다. 여기서 기획하거나 태스크를 만들지 않는다.
    - route `design`: "디자인이 열려 있습니다 — /gusta design-mode로 마감한 뒤 다시 실행하세요".
-   - `settings.unset`에 `agents`: "쓸 AI 도구가 미정입니다 — /gusta init으로 정하세요". 직접 구현하지 않는다.
 4. 쓰기 전에 아직 열지 않았으면 `vibe session open --kind start --tag <tag> --json`으로 전용 worktree·하위 브랜치를 확보하고 이후 cwd를 반환된 targetRoot로 둔다. 원래 checkout의 미커밋 작업은 건드리지 않는다. 열기가 거절되면 [세션 절차](references/session.md)를 읽는다.
 5. 규칙·동작을 바로 바꾸는 요청이면 [요청 실행](references/request.md)을 읽고 아래 dry-run에 `--request-file`을 넣는다.
-6. loop 실행만 `vibe loop --tag <tag> --dry-run --json`으로 한 번 예고한다:
+6. loop 실행이면 옵션이 없어도 [세션 절차](references/session.md)의 loop 옵션을 먼저 읽는다. 거기서 정한 대로 `gusta agents brief`를 읽고 `--prefer`를 붙일지 정한다.
+7. loop 실행만 `vibe loop --tag <tag> --dry-run --compact --json`으로 한 번 예고한다:
    - 맨 위에 `vibe status`의 `attention`(붙여 넣을 명령까지)과 결정함 미확인 수.
-   - 대상 태스크(ID·제목), dep 순서·병렬(lane), 마감, 단위별 배정(`routing`).
-   - 검증 단계(`phaseGates` 포함), 반영 설정(land·land-via·push·sessionPush), 완료 알림 연결 여부.
+   - 대상 태스크(`remaining` 표의 ID·제목), dep 순서·병렬(lane), 마감, 단위별 배정(`routing`의 `tasks`별).
+   - 검증 단계, 반영 설정(land·land-via·push·sessionPush), 완료 알림 연결 여부.
    - 다른 세션·기기의 진행(`others` — `pushed:false`는 "아직 push 안 됨")과 건너뛸 태스크(`held`·`unlanded`).
    - ARCH의 제품 단계(`verify.stage`).
-7. 제품 단계가 미정이면 실행 정보 맨 위에 "제품 단계 미정 — /gusta sketch로 정하세요"를 올린다. 단계를 추측하거나 여기서 정하지 않는다.
-8. dry-run의 `verify`가 `declared:false`·`partial`이면 그 범위를 미연결로 밝힌다. 시작 대화는 ARCH·검사 계획을 고치지 않는다 — 연결은 /gusta update 몫이다.
-9. preflight가 사람만 고칠 수 있는 문제(needsUser: 권한 규칙·인증·원격)로 실패하면 목록과 고칠 방법을 한 번 묻는다. 고쳐지지 않으면 멈춘다.
+8. 제품 단계가 미정이면 실행 정보 맨 위에 "제품 단계 미정 — /gusta sketch로 정하세요"를 올린다. 단계를 추측하거나 여기서 정하지 않는다.
+9. dry-run의 `verify`가 `declared:false`·`partial`이면 그 범위를 미연결로 밝힌다. 시작 대화는 ARCH·검사 계획을 고치지 않는다 — 연결은 /gusta update 몫이다.
+10. preflight가 사람만 고칠 수 있는 문제(needsUser: 권한 규칙·인증·원격)로 실패하면 목록과 고칠 방법을 한 번 묻는다. 고쳐지지 않으면 멈춘다.
 
 ## 2. 실행 — 맡기고 기다린다
 - 아래 표에서 loop에 맡기는 일은 dry-run의 `launch.command`를 `launch.wait`대로 실행한다.
-- 실행 옵션(마감·`--tasks`·단위 상한·권한 모드 등)은 dry-run 전, 진행 보고·설정 변경·취소·정지는 제어 전에 [세션 절차](references/session.md)를 읽는다.
+- 실행 옵션(마감·`--tasks`·단위 상한·권한 모드 등)과 진행 보고·설정 변경·취소·정지는 [세션 절차](references/session.md)를 따른다.
 - 영수증을 받은 뒤 새 tag·새 마감으로 다시 시작하지 않는다 — 쓴 시도·마감·한도는 이어진다.
 - CLI 결함은 익명화해 보고서에 남긴다. 대상 프로젝트 작업에 패키지 수정을 끼워 넣지 않는다.
 - 작업 묶음은 사용자의 병렬 요청, 또는 독립 단위 2개 이상·각 태스크 3개 이상·touches 분리·explore 제외일 때만 쓴다. 그때 [조정자 절차](references/coordinator.md)를 읽는다.
@@ -59,6 +60,7 @@ CLI는 `npx @haeram/gusta` 뒤에 붙인다.
 | 규칙·동작을 바꾸는 요청 | [요청 실행](references/request.md)대로 `vibe loop --request-file` | 기획 단위 → 태스크 단위 |
 | 작은 버그·문구·스타일 수정 요청 | 아래 경량 경로 | 시작 대화 |
 | inbox 정리 요청 | `vibe inbox list`에서 확인받은 것만 `vibe inbox resolve --id <id> --log '<한 줄>'`. 결정을 바꾸는 요청은 /gusta sketch로 보낸다 | 시작 대화(CLI만) |
+| inbox 번역 요청 | [inbox 번역](references/inbox-translate.md)을 읽고 그대로 한다 | 시작 대화(CLI만) |
 | 원격에서 이어가기·상태 보존만 | 수정·반영 없이 `vibe checkpoint --handoff --tag <tag>` | 시작 대화(CLI만) |
 | 일 없음·parked만 남음 | 새 일을 만들지 않고 마감한다 | — |
 
@@ -75,8 +77,8 @@ CLI는 `npx @haeram/gusta` 뒤에 붙인다.
   - 그래도 필요한 일은 parked로 남긴다.
 
 ## 4. 커밋·검증·반영
-- loop가 한 일의 커밋·ready 제출·최종 관문·반영은 호스트가 SETTINGS `land`·`land-via`·`push`대로 한다. 시작 대화가 따로 검사·push하지 않는다.
-- 시작 대화가 직접 커밋한 일(경량 경로·조정자 기획)이 있으면 [세션 절차](references/session.md)의 마감과 [검증 절차](references/verification.md)의 공동 마감을 읽고 ready로 제출한다.
+- loop가 한 일의 커밋·병합·마감·반영은 호스트가 SETTINGS `land`·`land-via`·`push`대로 한다. 시작 대화가 따로 검사·push하지 않는다.
+- 시작 대화가 직접 커밋한 일(경량 경로·조정자 기획)이 있으면 [세션 절차](references/session.md)의 마감과 [검증 절차](references/verification.md)의 공동 마감을 읽고 `finish`한다.
 - "배포해줘"는 [세션 절차](references/session.md)를 읽고 `vibe deploy`로 한다.
 - 프로젝트 지침이 패키지 기본과 실제로 충돌하면 그 차이를 parked로 남긴다. 무엇이 충돌인지 가려야 할 때만 [규칙 대조](../gusta-update/references/project-rules.md)를 읽는다.
 

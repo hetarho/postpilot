@@ -10,16 +10,20 @@ user-invocable: false
 **역할: 기획 진행자.** 요구사항을 함께 정해 실행할 태스크까지 기획 브랜치에 올린다. 이 checkout의 제품 코드·테스트는 고치지 않는다.
 
 ## 공통 규칙 (모든 spec 스킬)
-1. 먼저 `vibe status --json` 요약만 본다(단위 세션은 brief). spec/이 없으면 gusta-create-architecture부터 한다. `settings.unset`은 대화형이면 gusta-init으로 정한다. 맡김은 `agents` 미정이면 멈추고 다른 미정 설정은 그대로 둔다.
+1. 배정된 brief나 지정된 status를 먼저 본다. 없으면 `vibe status --section summary`만 본다. spec/이 없으면 gusta-create-architecture부터 한다. 새 프로젝트는 VISION부터 채운다. `settings.unset`은 대화형이면 gusta-init으로 정한다. 맡김은 미정 설정을 그대로 둔다.
 2. 쓰기·구현 전 문서 상태는 STATE에, 세션 기록은 `vibe beat|claim|inbox|log`로만 남긴다. 구현은 배정된 하위 브랜치·작업 공간에서 한다(land·deploy·plan 제외). `vibe status`에 `design`이 있으면 커밋·push 전에 디자인이 끝났는지 묻고, 끝났으면 gusta-design-mode 마감부터 한다.
 3. 산출 문서는 FORMAT 표기·언어를 쓴다. `vibe format --section <절>`로 필요한 절만 본다.
 4. 맡김(gusta-start·단위 세션)은 묻지 않는다. 추천안으로 진행해 `vibe inbox add`로 남기고, 되돌리기 어렵거나 프로젝트 밖에 영향을 주거나 권한 창이 뜰 만한 일은 주차한다. 대화형은 묻는다(선택지형 도구 우선). 질문·보고는 cfg.lang·cfg.level대로 한다.
-5. `vibe brief <ID> --summary`로 범위를 잡고 complete·`next`로 누락을 확인해 필요한 블록만 원문째 읽는다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 파일에 남기고 요약·tail만 본다.
+5. brief가 없으면 `vibe brief <ID> --summary`로 시작한다. sourceComplete·`next`를 확인해 필요한 블록만 통째로 읽는다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 파일에 남기고 요약·tail만 본다.
 
-기획 쓰기·채번 전 `vibe plan-sync`, spec/만 담은 커밋 직후 `vibe plan-push`. CLI는 `npx @haeram/gusta` 뒤에 붙인다.
+기획 쓰기·채번 전 `vibe plan-sync`, spec/만 담은 커밋 직후 `vibe plan-push`. CLI는 `gusta` 뒤에 붙인다.
 
 ## 1. 시작
-- spec/이 없거나 스택·구조·검증 명령·제품 단계를 정하거나 바꿔야 하면 gusta-create-architecture부터 한다.
+- ARCH가 없는 새 프로젝트는 gusta-create-architecture의 VISION 단계부터 시작한다. 기존 프로젝트는 VISION을 먼저 확인한다. 바꾸려면 사용자 확인을 받고 gusta-update-ssot로 넘긴다.
+- 시안과 프로토타입은 `gusta taste show`의 확정 원칙과 최근 선택을 참고한다. 사용자가 고르면 `gusta taste guide`로 이유·기존 가설을 확인한다.
+- 스택·구조·검증 명령·제품 단계를 정하거나 바꿔야 하면 gusta-create-architecture부터 한다.
+- 이어갈 때 `choices list --archived --json`에서 이 주제의 `sketch:<slug>`·`showcase:<slug>` 선택을 확인한다. 요청한 revision이 다르거나 경고·누락·시안·변형·대화·hub와 불일치가 있으면 중단하고 선택을 확인한다. 선택만으로 구현·배포하지 않는다.
+- `discarded`면 사용자가 그 후보를 전부 버린 것이다. 요청대로 새 후보를 만들거나 6절의 전환 마감으로 닫는다. 요청이 없으면 둘 중 하나를 묻는다.
 - 인자가 ideation slug이거나 같은 주제의 open/ready ideation이 있으면 그 문서의 `stage:`(마친 단계) 다음 단계부터 이어 간다 — 마친 단계는 사용자가 원할 때만 다시 열고, 문서에 이미 적힌 것은 다시 묻지 않는다.
 - 인자 `review/<slug>`가 있으면 그것부터, 요청이 없으면 남은 기획 재료(ideation, SSOT pending, 채택된 review, `vibe inbox list --kind decided`)를 보여 고르게 한다. pending·채택 review는 물을 것이 없으면 바로 4단계로. 잠정 결정을 바꾸면 gusta-update-ssot 뒤 `vibe inbox resolve --id <id> --log '<한 줄>'`.
 - `vibe log --text 'sketch <slug> start'`(slug=영문 kebab).
@@ -34,8 +38,11 @@ user-invocable: false
 
 - 라운드마다 첫 줄에 진행 줄을 보인다: `sketch <slug> · 1 아이디어 ✓ → [2 시각화] → 3 프로토타입 → 4 문서화`(건너뛴 단계는 `–`).
 - 어느 단계든 건너뛸 수 있다. 선택이 끝나면 다음 단계로 직접 진행한다. 멈춤·수정 요청은 우선한다.
-- 배치·흐름이 갈리면 지금 정한 것과 비교할 차이를 짚고 시각화를 제안한다. 형식과 개수를 한 번에 고르게 한다(추천 2안 / 3안 / 말로 계속). 이미 정한 것은 다시 묻지 않는다.
-- 동작감·성능이나 남은 안의 차이는 코드 비교를 제안한다(추천 2안, 2~6개). 선택 전에는 만들지 않는다. 비교가 필요 없으면 바로 4단계로 간다.
+- 화면이 보여 주는 것을 바꾸는 요청이면 시각화할지 묻지 않는다. 의미 있는 차이 하나로 갈리는 와이어프레임 두 장을 그려 띄우고 같은 답에서 선택을 묻는다.
+- 이 기기에서 일하는 사용자에게는 선택을 물을 때 브라우저로 비교하는 `gusta choices serve`도 안내한다.
+- 고르면 요청이 말한 문서·태스크·gusta-start 인계까지 다시 요청받지 않고 이어 간다.
+- 고른 와이어프레임이 움직임·느낌·속도처럼 그림으로 답할 수 없는 질문을 남기면 Showcase를 제안한다: 변형 두 개, 각 변형이 시도하는 것, provider 할당량을 쓴다는 점.
+- Showcase는 사용자가 승인하기 전에는 시작하지 않는다. 남은 질문이 없으면 바로 4단계로 간다.
 - **저장**: 질문하고 멈출 때와 단계를 마칠 때마다 [단계 기록](references/ideation.md)대로 지금까지 정한 것을 쓰고 `vibe sketch save <slug>`한다. `stage:`는 단계를 마쳤을 때만 올린다. 다른 기기는 `vibe plan-sync` 뒤 `/gusta <slug> 기획 이어가기`로 이어 간다.
 
 ## 3. 1단계 — 아이디어
@@ -63,4 +70,6 @@ user-invocable: false
 정하지 않은 것(미룬 구상·고르지 않은 방향·남은 질문)은 [단계 기록](references/ideation.md)대로 ideation 문서에만 남긴다.
 
 ## 8. 마감
-띄운 시안은 `vibe sketch stop <slug>`, 고르지 않고 끝낸 프로토타입은 `vibe ab stop <slug> --remove`. `vibe log` 1줄. cfg.lang 요약: 진행 줄 / 요구사항 → 결정(ID@rev) → 태스크(T###, ref 브랜치) / 미룬 것 / 버린 것(이유) / plan-push 결과(브랜치, 실패 이유) / 다음 — 멈췄으면 "/gusta <slug> 기획 이어가기로 N단계부터", 끝났으면 "/gusta로 남은 작업 실행".
+- 띄운 시안은 `vibe sketch stop <slug>`로 멈춘다.
+- 대화를 마칠 때마다 이어서 `vibe prune --comparisons`를 실행하고 그 한 줄을 요약에 싣는다. 그 줄이 이름을 댄 비교는 같은 턴에 처리한다: 이 대화가 끝낸 것은 마무리하고, 이 대화가 만들지 않은 것은 사용자에게 묻는다.
+- `vibe log` 1줄. cfg.lang 요약: 진행 줄 / 요구사항 → 결정(ID@rev) → 태스크(T###, ref 브랜치) / 미룬 것 / 버린 것(이유) / plan-push 결과(브랜치, 실패 이유) / 다음 — 멈췄으면 "/gusta <slug> 기획 이어가기로 N단계부터", 끝났으면 "/gusta로 남은 작업 실행".
