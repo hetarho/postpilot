@@ -36,12 +36,17 @@ ARCH·SSOT·코드에 답이 없는 것만 묻는다(스키마·인터페이스 
   - 상한: 관심사 하나·모듈 경계 하나, 테스트를 뺀 touches 5개 이하, 단위 상한(기본 60분) 안.
   - 쓴 뒤 `vibe brief T### --summary --limit 1`의 `size.budget.over`에 해당하는 범위를 도메인·모듈별로 쪼갠다. 참조 연쇄만 크면 도메인 전체를 가리키는 참조부터 검토한다.
   - 큰 파일은 impl notes에 읽을 범위를 적는다. 기준 창은 `gusta agents --json`의 `minContext`다(null이면 위 상한만).
-- **실행 추천 `run:`**: 쓰기 전에 `gusta agents brief`를 읽고 이 일의 종류에 맞는 모델을 추린다. `gusta agents --json`의 options는 싼 순서다 — 추린 모델의 `allowed` 조합 중 이 태스크를 완주하기에 충분한 첫 조합을 쓴다.
-  - 설계 판단·여러 모듈 계약은 높은 score, 기계적 변경·문서는 낮은 score.
+- **실행 추천 `run:`·`kind:`**: 쓰기 전에 `gusta agents brief`를 읽고 이 일의 종류에 맞는 모델을 추린다. `gusta agents --json`의 options는 싼 순서다 — 추린 모델의 `allowed` 조합 중 이 태스크를 완주하기에 충분한 첫 조합을 쓴다.
+  - `run:`은 모델 등급과 에포트를 정한다. 적은 도구는 예시이며 실행 때 점수가 바꿀 수 있다.
+  - 코드를 포함한 모든 새 태스크의 `run:` 옆에 `kind:`를 적는다. 종류는 [조정자 절차](../gusta-start/references/coordinator.md) 2절에서 고른다.
   - 높은 조합이 필요해 보이면 먼저 쪼갤 수 있는지 보고, score 9 이상이면 impl notes에 이유 한 줄.
 - **참고 브랜치 `ref:`**: gusta-sketch가 넘긴 프로토타입 브랜치를 그 구현을 쓰는 태스크에 적는다(없으면 `-`). 브랜치에 남은 mock·scaffold는 impl notes에 적는다.
 - **explore**: 측정해서 정하는 일(보정·튜닝·밸런스)은 `explore:<시간>`(예 `2h`) 태스크로 분리하고 acceptance에 `- [ ] exit: <시간이 다 되면 무엇을 기록하고 done인지>`를 둔다. 규칙 변경이 필요하면 gusta-update-ssot 거리로 impl notes에 적고, lane에 넣지 않는다(후속 포함).
-- **lane**: 단독이면 `lane:-`. 여러 세션의 병렬 묶음을 설계할 때만 [기반 → 줄기 → 통합](references/lanes.md)을 읽는다.
+- **단계**: 요청이 크면 사용자가 쓸 수 있는 다음 결과 하나까지만 태스크로 만든다. ideation에 v1 줄이 있으면 그것이 이번 단계다.
+  - 뒤 단계는 태스크 없이 ideation 문서의 `## shape`에 남긴다. 문서가 없으면 gusta-sketch의 저장 규칙대로 만든다.
+- **lane**: 같은 파일을 고치는 열린 태스크는 한 lane에 둔다. 단독 실행도 같다.
+  - 새 태스크의 touches를 서로, 그리고 열린 태스크(`spec/tasks/T*.md` 인용줄)의 touches와 비교한다.
+  - 겹치는 파일이 없으면 `lane:-`다. 겹치거나 병렬 묶음을 설계하면 [lane 나누기](references/lanes.md)를 읽는다.
 - **acceptance**: 관찰할 동작·주 검증 방법·owner/stage를 적는다.
   - 전체 스위트 성공이나 E2E 실행을 완료 조건으로 쓰지 않는다. acceptance·검증 줄에는 태스크 단계 영향 검사만 쓴다.
   - 전체 검수와 integration 관찰 pass는 공동 고정 후보의 최종 관문, 지원 브라우저 호환 검사는 CI 몫이다. 반영 뒤 CI에서만 관찰하는 AC는 stage `post-land`다. 명령이 실제로 돌리는 범위를 확인한다.
