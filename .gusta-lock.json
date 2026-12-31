@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "packageName": "@haeram/gusta",
-  "packageVersion": "0.37.8",
+  "packageVersion": "0.38.0",
   "agents": [
     "claude",
     "codex"
   ],
   "agentVersions": {
-    "claude": "0.37.8",
-    "codex": "0.37.8"
+    "claude": "0.38.0",
+    "codex": "0.38.0"
   },
   "files": {
     ".claude/skills/gusta-config/SKILL.md": {
@@ -105,7 +105,7 @@
       "sha256": "b9643a423070b66e4bf4f0e313ce9179d4d9a84e15925dddc9aab496aa0dde51"
     },
     ".claude/skills/gusta-implement-task/SKILL.md": {
-      "sha256": "c6f8fbb6b0d56b3073d204c671c279f9b8879e23961a57aa596b74fa547b8273"
+      "sha256": "29e3e9220d9ae064deda7510a3d7478340a998e699247166e6622e1ff7d5b8f5"
     },
     ".claude/skills/gusta-improve/SKILL.md": {
       "sha256": "04feb8be1eb7fd359753a64bf0fafec060eaaae789ff4d6549bd417a0e5e9f07"
@@ -123,7 +123,7 @@
       "sha256": "99ade558271816c5cd85eb182a76a0f7675b10b67f9ed1c1756374d54ec810ef"
     },
     ".claude/skills/gusta-manage-work/references/adapter.md": {
-      "sha256": "30c506b2919e84a65d099b4903353d45216d81a2ba26c81a4bb34d9113bfbb56"
+      "sha256": "65c8ae2b614651241de78c194acbaebcdd7137dea515b2e5e64f3b68255109e8"
     },
     ".claude/skills/gusta-manage-work/references/runner.md": {
       "sha256": "cd918244a00ff335ddbeb7ab0bb3ef8c911ef8407d2e1d779a60f868e0b169f4"
@@ -381,7 +381,7 @@
       "sha256": "b9643a423070b66e4bf4f0e313ce9179d4d9a84e15925dddc9aab496aa0dde51"
     },
     ".codex/gusta/gusta-implement-task/SKILL.md": {
-      "sha256": "c6f8fbb6b0d56b3073d204c671c279f9b8879e23961a57aa596b74fa547b8273"
+      "sha256": "29e3e9220d9ae064deda7510a3d7478340a998e699247166e6622e1ff7d5b8f5"
     },
     ".codex/gusta/gusta-improve/agents/openai.yaml": {
       "sha256": "bd3c9a8b432c5a96dcd95da5ce334a67b458f38a0f733b59c29450a6d82741d1"
@@ -411,7 +411,7 @@
       "sha256": "29df69f690434a8d4c5dcd2e2cedfc3bc3997d721eeee0c7834ed387c10549db"
     },
     ".codex/gusta/gusta-manage-work/references/adapter.md": {
-      "sha256": "30c506b2919e84a65d099b4903353d45216d81a2ba26c81a4bb34d9113bfbb56"
+      "sha256": "65c8ae2b614651241de78c194acbaebcdd7137dea515b2e5e64f3b68255109e8"
     },
     ".codex/gusta/gusta-manage-work/references/runner.md": {
       "sha256": "cd918244a00ff335ddbeb7ab0bb3ef8c911ef8407d2e1d779a60f868e0b169f4"
